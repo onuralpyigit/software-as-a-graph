@@ -1,7 +1,7 @@
 \section{The Architectural Digital Twin}
 \label{sec:twin}
 
-Figure~\ref{fig:architecture} summarises the twin's artefacts and transformations around one model instance. Below we define the metamodel (\S\ref{sec:metamodel}), services (\S\ref{sec:services}) and maturity (\S\ref{sec:maturity}).
+Figure~\ref{fig:architecture} summarises the twin's artefacts and transformations around one model instance. Below we define the multi-view metamodel (\S\ref{sec:metamodel}), services (\S\ref{sec:services}) and maturity positioning (\S\ref{sec:maturity}).
 
 \begin{figure}[t]
 \centering
@@ -58,7 +58,7 @@ and edges $E = E_s \cup E_d$ partitioned into derived edges $\tau_E(E_d) = \{\te
 Topics carry QoS contracts (reliability, durability, history depth, deadline, priority, payload size, rate); hosts carry capacities; undirected \textsc{connects\_to} edges (modelled as symmetric pairs) carry link capacity and latency.
 \end{definition}
 
-Each instance exposes two views: the \textbf{structural view} $\Gs = (V, E_s)$ and the \textbf{analysis view} $\Ga(\ell)$, which holds \textsc{depends\_on} edges derived by seven rules (extending \citealp{yigit2025graph}) and filtered by layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$:
+Table~\ref{tab:metamodel} summarises the metamodel's abstract syntax, edge semantics and view projections. Each instance exposes two views: the \textbf{structural view} $\Gs = (V, E_s)$ and the \textbf{analysis view} $\Ga(\ell)$, which holds \textsc{depends\_on} edges derived by seven rules (extending the reduced subset of \citealp{yigit2025graph}) and filtered by layer projection $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$:
 \begin{enumerate}[leftmargin=*,nosep]
   \item a subscriber depends on its topics' publishers (including through library chains);
   \item an application depends on the broker routing its topics;
@@ -68,7 +68,47 @@ Each instance exposes two views: the \textbf{structural view} $\Gs = (V, E_s)$ a
   \item brokers on the same host share fate;
   \item a host depends on network devices separating it from a host it depends on.
 \end{enumerate}
-Rules~1--2 combine shared topics by probabilistic union and Rules~3--4 by worst-case lift~\citep{sag-software}. Crucially, \emph{analysis consumes $\Ga$ while simulation consumes $\Gs$ only} (R3). Simulators that need dependency arcs (change propagation and library-chain fault injection) re-derive them independently from $\Gs$, guarded against drift by CI invariants (\S\ref{sec:consistency}).
+
+When multiple topics $T_{uv} = \{t_1, \dots, t_m\}$ mediate a dependency $(u, v)$ under Rules~1--2, individual topic weights $w(t_i) \in [0.01, 1]$ aggregate by probabilistic union:
+\begin{equation}
+  w_E(u, v) = 1 - \prod_{t \in T_{uv}} \bigl(1 - w(t)\bigr),
+  \label{eq:prob_union}
+\end{equation}
+capturing cumulative exposure across shared channels without exceeding unity. When application-level dependencies lift to hosting nodes under Rules~3--4, host-to-host weights aggregate by worst-case lift over all resident pairs $(a, b)$ hosted on $(h_1, h_2)$:
+\begin{equation}
+  w_E(h_1, h_2) = \max_{(a,b) \in R(h_1, h_2)} w_E(a, b).
+  \label{eq:worst_lift}
+\end{equation}
+
+\begin{table}[t]
+\centering
+\caption{Abstract syntax of the multi-view architecture metamodel ($\mathcal{G}$): vertex types, structural relations ($E_s$), and derived analysis layer projections $\Ga(\ell)$.}
+\label{tab:metamodel}
+\small
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+Category & Element / Projection & Key attributes and semantics \\
+\midrule
+\multirow{6}{*}{Vertices ($V$)} & \textsf{Application} & Trigger policy (periodic, any-of, all-of, \texttt{k\_of\_n:$K$}), service time, replicas \\
+ & \textsf{Library} & Shared software module transitively coupling applications via \textsc{uses} \\
+ & \textsf{Topic} & QoS contract: reliability, durability, history depth, deadline, priority, payload, rate \\
+ & \textsf{Broker} & Message relay routing topics; service time and active/standby failover role \\
+ & \textsf{Node} & Hosting compute node; CPU capacity, failure domain, resident components \\
+ & \textsf{NetworkDevice} & Switch or router on physical paths; separates host partitions when failed \\
+\midrule
+\multirow{6}{*}{Structural ($E_s$)} & \textsc{publishes\_to} & $\textsf{App}/\textsf{Lib} \to \textsf{Topic}$ (data emission) \\
+ & \textsc{subscribes\_to} & $\textsf{App}/\textsf{Lib} \to \textsf{Topic}$ (data consumption) \\
+ & \textsc{routes} & $\textsf{Broker} \to \textsf{Topic}$ (brokered topic mediation) \\
+ & \textsc{runs\_on} & $\textsf{App}/\textsf{Broker} \to \textsf{Node}$ (deployment placement; multi-edge denotes replicas) \\
+ & \textsc{connects\_to} & $\textsf{Node}/\textsf{NetDev} \leftrightarrow \textsf{Node}/\textsf{NetDev}$ (symmetric link: bandwidth, latency) \\
+ & \textsc{uses} & $\textsf{App}/\textsf{Lib} \to \textsf{Lib}$ (code dependency chain) \\
+\midrule
+Analysis ($\Ga$) & $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$ & Derived \textsc{depends\_on} edges (Rules~1--7; Eqs.~\ref{eq:prob_union}--\ref{eq:worst_lift}) projected by architectural layer \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Crucially, \emph{analysis consumes $\Ga$ while simulation consumes $\Gs$ only} (R3). Simulators that need dependency arcs (change propagation $I_M$ and library-chain fault injection) re-derive them independently from $\Gs$, guarded against silent semantic drift by CI invariants (\S\ref{sec:consistency}).
 
 \subsection{Twin services}
 \label{sec:services}

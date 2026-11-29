@@ -4,7 +4,7 @@
 
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
-- **Current Status:** Complete, condensed 21-page draft ([manuscript.pdf](latex/manuscript.pdf)) + GitHub reproducibility supplement ([SUPPLEMENT.md](SUPPLEMENT.md)); Study 1 (`9f84aad9`, $n = 8$, 2,738 runs, $\approx$56 h: H1 inconclusive) + **Study 2 (`0bbe06af`, $n = 14$ incl. 5 real-world OSS topologies, $\approx 853$ runs, $\approx 18.0$ h: H2.1 Better $p = 0.00061$, H2.2a/b & H2.3 Holm $p = 0.00049$)** + Docker `hybrid-verify` (`atm`, 107.4 min) all complete.
+- **Current Status:** Self-contained, SoSyM-compliant **29-page** draft ([manuscript.pdf](latex/manuscript.pdf): 11pt Times New Roman, 1.5 line spacing, PDF 1.5; 2 figures, 14 main tables, Appendix A Tables A1–A2, 42 references) + GitHub reproducibility companion ([SUPPLEMENT.md](SUPPLEMENT.md)); Study 1 (`9f84aad9`, $n = 8$, 2,738 runs, $\approx$56 h: H1 inconclusive) + **Study 2 (`0bbe06af`, $n = 14$ incl. 5 real-world OSS topologies, $\approx 853$ runs, $\approx 18.0$ h: H2.1 Better $p = 0.00061$, H2.2a/b & H2.3 Holm $p = 0.00049$)** + Docker `hybrid-verify` (`atm`, 107.4 min) all complete.
 
 ---
 
@@ -62,7 +62,7 @@ Reviewers in EDTConf scrutinize *"is this really a digital twin?"* We answer up 
 > **Bounded claim & defense (why an emulated counterpart rather than a physical system?):**
 > 1. **Real-middleware emulation $\neq$ discrete-event simulation:** The Docker counterpart runs real Cyclone DDS 11.0.1, Linux kernel networking (`tc`), OS scheduling, and `docker kill`/`pause`—only application business logic is stubbed.
 > 2. **Pre-deployment necessity:** Safety-critical systems (ATM, AV) either do not exist yet during architecture verification or cannot endure ~3,600 destructive crash/partition runs across 14 topologies.
-> 3. **Non-circular & falsifiable:** Table 4 separates independent runtime evidence from shared-plan construction, and the counterpart *falsified* the simulator (exposing the $\approx 6$ s DDS rediscovery gap, Study 1's tie with $R$, and H2.4 n.s.). All claims are strictly bounded to **middleware, timing, and transport behaviour under declared application behaviour**.
+> 3. **Non-circular & falsifiable:** Table 8 separates independent runtime evidence from shared-plan construction (paired with Claim Table 9), and the counterpart *falsified* the simulator (exposing the $\approx 6$ s DDS rediscovery gap, Study 1's tie with $R$, and H2.4 n.s.). All claims are strictly bounded to **middleware, timing, and transport behaviour under declared application behaviour**.
 
 ---
 
@@ -110,11 +110,11 @@ Each twin service matches what an engineering pipeline can afford:
 ## 8. Fit to SoSyM & Overlap Safety
 
 - **Strong venue fit:** The call explicitly asks for *engineering methods* for digital twins—not just another domain application. Our paper hits 7 call topics (modeling, simulation, QA/fidelity, uncertainty, models+data, consistency, DevOps).
-- **Low overlap risk:**
-  - **RASSE 2025 (published):** Cited; metamodel condensed in §4.1.
-  - **JSS (under review):** Cited for simulators as ranking oracles; **no results reused**.
-  - **SoSyM Tool Paper (in prep):** Disclosed; covers language/diagnosis/refactoring, **no overlap** with testbed, calibration, or fidelity.
-  - **Verbatim 8-gram overlap:** **< 0.6%** against all companion drafts.
+- **Low overlap & full SoSyM policy compliance:**
+  - **RASSE 2025 (published):** Cited; extended in §4.1 (**0.00%** verbatim 8-gram overlap).
+  - **JSS (under review):** Cited for simulators as ranking oracles; **no results reused** (**0.02%** 8-gram overlap).
+  - **SoSyM Tool Paper (in prep):** Disclosed; covers modelling language/diagnosis/refactoring (**0.26%** 8-gram overlap).
+  - **SoSyM format & quality ready:** 11pt Times New Roman, 1.5 spacing, PDF 1.5, 42 references (incl. *SoSyM* articles & journal extensions), 14 main tables + Appendix A self-contained in the PDF.
 
 ---
 

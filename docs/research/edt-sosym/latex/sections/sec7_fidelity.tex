@@ -1,14 +1,14 @@
 \section{Fidelity Assessment}
 \label{sec:fidelity}
 
-Fidelity is among the least operationalised characteristics of digital twins~\citep{jones2020characterising}. We define three comparison dimensions (\S\ref{sec:dimensions}), separate independent evidence from shared construction (\S\ref{sec:independence}), and freeze our confirmatory analysis in a pre-registered protocol (\S\ref{sec:protocol}).
+Fidelity is among the least operationalised characteristics of digital twins~\citep{jones2020characterising,lehner2025mde}. We define three comparison dimensions (\S\ref{sec:dimensions}), separate independent evidence from shared construction (\S\ref{sec:independence}), and freeze our confirmatory analysis and claim boundaries in two pre-registered protocols (\S\ref{sec:protocol}).
 
 \subsection{Fidelity dimensions and feedback diagnostics}
 \label{sec:dimensions}
 
 Every fidelity report compares one simulated trace ($\Idyn$) against one observed trace in the shared schema of \S\ref{sec:s2m}, never gating builds (R6):
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Steady state:} Per-element errors against default tolerances (5\% topic publication rate, 10\% reader delivery rate, 25\%/35\% p50/p95 latency, 0.05 absolute deadline-miss share; supplement Table~S3~\citealp{sag-software}).
+  \item \textbf{Steady state:} Per-element errors against default tolerances: 5\% relative error for topic publication rate, 10\% for reader delivery rate, 25\%/35\% for p50/p95 latency, and 0.05 absolute difference for deadline-miss share.
   \item \textbf{Fault response:} Observed impact $\Iobs(v)$ mirrors $\Idyn$'s definition (pre-fault minus post-fault delivery rate over surviving readers, matching engine $\Idyn$ within 0.0002 on ATM). We compare impact rankings via Spearman's $\rho$ (with top-$K$ Jaccard also computed in operational triage reports) and per-fault stalled reader sets via Jaccard index $J$.
   \item \textbf{Middleware status:} Compares entities with non-zero DDS counters (liveliness alive/not-alive, offered/requested deadline misses, lost/rejected/cache-replaced samples), excluding broker-relay endpoints.
 \end{itemize}
@@ -40,12 +40,32 @@ Application logic & no (stubs) & no result covers real application behaviour \\
 \subsection{Pre-registered fidelity studies}
 \label{sec:protocol}
 
-To prevent post-hoc metric or scenario selection, we froze the confirmatory study protocol on 16 November 2026 (commit \texttt{9f84aad9}; simulator arms and analysis executed on tag \texttt{fidelity-study-arms-code}) before computing any simulator--counterpart comparison~\citep{sag-software}. Only capacity and noise pilots ran before freezing. Full exclusion, rerun and amendment rules are archived in the repository supplement~\citep{sag-software}.
+To prevent post-hoc metric or scenario selection, we froze the Study~1 confirmatory protocol on 16 November 2026 (commit \texttt{9f84aad9}; simulator arms and analysis executed on tag \texttt{fidelity-study-arms-code}) before computing any simulator--counterpart comparison~\citep{sag-software}. Only capacity and noise pilots ran before freezing. Full exclusion, rerun and amendment rules are archived in the repository supplement~\citep{sag-software}.
 
 \paragraph{Population, capacity gate and amendments.} The unit of analysis is the \emph{scenario} (avoiding pseudo-replication across components or seeds). Twelve candidate scenarios (eleven generated domains plus ATM) faced a fault-free capacity gate (rate error $\le 5\%$, container CPU p95 $\le 80\%$, rate-scaling factor $\kappa \ge 0.2$ from pilot capacity $B_h = 3{,}033$\,msg/s). Nine passed at full rate ($\kappa = 1$), so latency counts on every included scenario; \texttt{av} (CPU gate), \texttt{enterprise} (peer-discovery/rate gate) and \texttt{financial\_trading} ($\kappa < 0.2$) were excluded. Two blinded amendments were registered before any simulator arm ran: Amendment~1 judged standby-only hosts (\texttt{industrial\_scada}'s \texttt{N4}) by container liveness instead of log recency; Amendment~2 withdrew \texttt{industrial\_scada} for compute cost ($\approx 400$ re-runs), yielding $n = 8$.
 
-\paragraph{Conditions, arms and hypotheses.} The confirmatory condition (\textbf{O-open}) makes all applications periodic to avoid trigger-policy circularity (Table~\ref{tab:independence}); \textbf{O-react} is descriptive only. Seven arms are compared against $\Iobs$ (three repetitions per target): \textbf{S0} (published queue-flow engine), \textbf{S1} (S0 + DDS deadline semantics), \textbf{S2} (current model: S1 + host stations, per-process RNG, replica awareness), \textbf{S3} (S2 calibrated from a disjoint fault-free run, respecting R5 vs.\ R6), \textbf{S4} (reactive S2, O-react only), \textbf{R} (closed-form first-order rate $\times$ readership formula, no simulation), and \textbf{N} (shuffled-label instrument check, must lie within $\pm 0.10$).
+\paragraph{Conditions, arms and hypotheses (Study~1).} The confirmatory condition (\textbf{O-open}) makes all applications periodic to avoid trigger-policy circularity (Table~\ref{tab:independence}); \textbf{O-react} is descriptive only. Seven arms are compared against $\Iobs$ (three repetitions per target): \textbf{S0} (published queue-flow engine), \textbf{S1} (S0 + DDS deadline semantics), \textbf{S2} (current model: S1 + host stations, per-process RNG, replica awareness), \textbf{S3} (S2 calibrated from a disjoint fault-free run, respecting R5 vs.\ R6), \textbf{S4} (reactive S2, O-react only), \textbf{R} (closed-form first-order rate $\times$ readership formula, no simulation), and \textbf{N} (shuffled-label instrument check, must lie within $\pm 0.10$).
 
-Primary hypothesis \textbf{H1} tests whether S2 ranks publishing applications closer to $\Iobs$ than S0 under O-open (one-sided exact Wilcoxon~\citealp{wilcoxon1945individual}, $\alpha = 0.05$, Hodges--Lehmann effect size + 95\% CI, TOST equivalence against $\delta = 0.05$ fixed from the noise pilot), mapped by a pre-fixed decision table onto \emph{better}, \emph{equivalent}, \emph{inconclusive} or \emph{worse}. A Holm-corrected two-sided secondary family tests \textbf{H2} ($\rho(\mathrm{S0}) > 0.70$), \textbf{H3} (S2 vs.\ R), \textbf{H4} (S0 vs.\ R) and \textbf{H5} (S2 vs.\ S3 delivery error). Every per-scenario $\rho$ is paired with the counterpart's leave-one-repetition-out noise ceiling $C_s$ and a formal claim table stating what each outcome licenses.
+Primary hypothesis \textbf{H1} tests whether S2 ranks publishing applications closer to $\Iobs$ than S0 under O-open (one-sided exact Wilcoxon~\citealp{wilcoxon1945individual}, $\alpha = 0.05$, Hodges--Lehmann effect size + 95\% CI, TOST equivalence against $\delta = 0.05$ fixed from the noise pilot), mapped by a pre-fixed decision table onto \emph{better}, \emph{equivalent}, \emph{inconclusive} or \emph{worse}. A Holm-corrected two-sided secondary family tests \textbf{H2} ($\rho(\mathrm{S0}) > 0.70$), \textbf{H3} (S2 vs.\ R), \textbf{H4} (S0 vs.\ R) and \textbf{H5} (S2 vs.\ S3 delivery error). Every per-scenario $\rho$ is paired with the counterpart's leave-one-repetition-out noise ceiling $C_s$.
 
 \paragraph{Follow-up pre-registered study (Study~2).} Because Study~1's O-open publisher contrast exercised mainly the dependent rows of Table~\ref{tab:independence} and left $n = 8$ underpowered for Holm, we froze a separate Study~2 protocol on 24 November 2026 (commit \texttt{0bbe06af}, leaving Study~1 unmodified) across $n = 14$ topologies passing the capacity gate ($\approx 853$ Docker runs): the 8 Study~1 scenarios, \texttt{industrial\_scada} (restored under Amendment~1), four full-rate real-world OSS topologies (\texttt{autoware\_ros2}, \texttt{edgex}, \texttt{homeassistant}, \texttt{trainticket}, all $\kappa = 1$) and \texttt{cloud\_microservices} ($\kappa = 0.74$, excluded from latency per the $\kappa = 1$ rule). Study~2 targets the independent rows directly: primary \textbf{H2.1} (steady-state p50 latency error S0 $-$ S2, $n = 13$, one-sided exact Wilcoxon) and Holm-corrected secondary tests \textbf{H2.2a/b} (broker/host crash $\rho > 0.85$ and stall-set $J > 0.85$, $n = 14$), \textbf{H2.3} (perturbed-counterpart delivery error S2 $-$ S3, $n = 14$) and \textbf{H2.4} (gray-failure \texttt{omission} $p = 0.5$ impact error on the top-3 highest-fanout publishers vs.\ an unscaled crash reference, $n = 14$).
+
+\paragraph{Pre-registered claim boundaries.} Both protocols pair every statistical decision with an explicit claim table (Table~\ref{tab:claims}) stating what each outcome licenses and forbids, preventing fidelity numbers from being quoted outside the independence boundary of Table~\ref{tab:independence}.
+
+\begin{table}[t]
+\centering
+\caption{Pre-registered claim table governing interpretation of Study~1 and Study~2 outcomes.}
+\label{tab:claims}
+\small
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Outcome & Licensed claim & Disallowed claim \\
+\midrule
+Study~1 H1 inconclusive; H3 n.s. & On 8 emulated DDS systems under periodic open-loop behaviour, S2 and S0 are indistinguishable on publisher ranking and add no ranking value over closed-form R. & That S2 and S0 are equal; that added model detail is useless; that $\Idyn$ is validated for production apps. \\
+Study~2 H2.1 better & Modelling host stations (S2) significantly lowers steady-state p50 latency error on full-rate ($\kappa = 1$) emulated DDS topologies. & That simulated latencies match production C++ application logic. \\
+Study~2 H2.2a/b significant & S2 reproduces broker and host crash rankings ($\rho > 0.85$) and stall sets ($J > 0.85$) across synthetic and OSS-derived topologies. & That open-loop publisher ranking beats R (Study~1 stands unmodified). \\
+Study~2 H2.3 significant & Under parameter misspecification, S2M calibration (S3) significantly cuts per-reader delivery error on emulated DDS systems. & That non-identifiable parameters (staleness window, periodic burstiness) are recovered. \\
+Study~2 H2.4 n.s. & S2 does not significantly outperform an unscaled crash reference on 10\,s $p = 0.5$ top-3 publisher omissions. & That gray-failure modelling is superior on all fault modes or that unsupported modes work. \\
+\bottomrule
+\end{tabularx}
+\end{table}

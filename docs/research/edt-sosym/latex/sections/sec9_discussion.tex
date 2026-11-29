@@ -3,19 +3,20 @@
 
 \subsection{Lessons for engineering architectural digital twins}
 
+Although demonstrated on Cyclone DDS, the six engineering lessons below address general model-driven engineering concerns---view consistency, transformation traceability, calibration identifiability and non-circular validation---that apply across architectural digital twins for distributed middleware (ROS~2, Kafka, MQTT and service meshes):
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{L1: Generate the physical stand-in; do not build it by hand.} Generating the counterpart from $\mathcal{G}$ ensures traceability (\S\ref{sec:tracelinks}), co-evolution, and enumerable shared assumptions for Table~\ref{tab:independence}.
-  \item \textbf{L2: Share one trace schema across simulation and observation.} Writing calibration and fidelity once for both sides eliminates dual-parser drift; it is cheapest early and costliest to retrofit.
-  \item \textbf{L3: Fidelity evidence requires an independence analysis.} Table~\ref{tab:independence} prevents mistaking shared-plan agreement (e.g.\ exact topic rates) for validation; the informative findings lie strictly in independent rows (stall sets, liveliness, partition rediscovery, latency).
+  \item \textbf{L1: Generate the physical stand-in; do not build it by hand.} Generating the counterpart from $\mathcal{G}$ ensures end-to-end traceability (\S\ref{sec:tracelinks}), co-evolution with architecture changes, and enumerable shared assumptions for Table~\ref{tab:independence}.
+  \item \textbf{L2: Share one trace schema across simulation and observation.} Writing S2M calibration and fidelity comparison once for both sides eliminates dual-parser drift; it is cheapest early and costliest to retrofit.
+  \item \textbf{L3: Fidelity evidence requires an independence analysis and claim table.} Tables~\ref{tab:independence} and~\ref{tab:claims} prevent mistaking shared-plan agreement (e.g.\ exact topic rates) for validation; informative evidence lies strictly in independent rows (stall sets, liveliness, partition rediscovery, latency).
   \item \textbf{L4: Calibrators must abstain and disclose unidentifiable parameters.} Table~\ref{tab:identifiability} keeps realistic-scale evidence separate from unit round trips and prevents presenting unobservable staleness windows or periodic burstiness as calibrated.
-  \item \textbf{L5: Make consistency debt visible.} One model instance is not enough; executable CI parity checks catch silent re-derivation bugs while an explicit debt register documents unfixed divergences.
-  \item \textbf{L6: Match each service to its rung on the cost ladder.} Sub-second gates per commit, queue-flow screening, $\approx$48--54\,min/probe Docker \texttt{hybrid-verify} for milestone triage, and machine-hour counterpart sweeps for periodic twin validation keep the twin viable in CI/CD.
+  \item \textbf{L5: Make consistency debt visible.} One model instance is not enough; executable CI parity checks (Table~\ref{tab:invariants}) catch silent re-derivation bugs while an explicit debt register documents unfixed divergences.
+  \item \textbf{L6: Match each service to its rung on the cost ladder.} Sub-second gates per commit, queue-flow screening, $\approx$48--54\,min/probe Docker \texttt{hybrid-verify} for milestone triage, and machine-hour counterpart sweeps for periodic twin validation (Table~\ref{tab:cost}) keep the twin viable in CI/CD.
 \end{itemize}
 
 \subsection{From digital shadow to live digital twin (R7)}
 \label{sec:livetwin}
 
-The twin reaches the batch-shadow level (Table~\ref{tab:maturity}), with batch parameter/behavioural drift detection (\texttt{detect\_drift}, \texttt{diagnose\_fault\_residuals}) and incremental EMA re-calibration (\texttt{update\_profile}) evaluated on perturbed Docker counterparts (\S\ref{sec:evaluation}). That evaluation showed that rate/delivery drift and latency drift must be thresholded separately because single-machine latency can exceed 25\% even when delivery agrees within 0.3\% median error (0.3--2.9\% across topologies). Three live-twin capabilities remain \emph{designed} (stated in requirements voice):
+The twin reaches the batch-shadow level (Table~\ref{tab:maturity}), with batch parameter/behavioural drift detection (\texttt{detect\_drift}, \texttt{diagnose\_\allowbreak fault\_\allowbreak residuals}) and incremental EMA re-calibration (\texttt{update\_\allowbreak profile}) evaluated on perturbed Docker counterparts (\S\ref{sec:evaluation}). That evaluation showed that rate/delivery drift and latency drift must be thresholded separately because single-machine latency can exceed 25\% even when delivery agrees within 0.3\% median error (0.3--2.9\% across topologies). Three live-twin capabilities remain \emph{designed} (stated in requirements voice):
 \begin{itemize}[leftmargin=*,nosep]
   \item \textbf{Continuous ingestion:} The twin shall ingest OTel-shaped telemetry continuously, tagged with project, platform and version.
   \item \textbf{Topology drift:} Observed (application, topic) relations differing from $\Gs$ shall produce a graph diff and an engineer-reviewed \emph{model-repair proposal}, never an automatic rewrite.

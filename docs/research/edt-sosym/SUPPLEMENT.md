@@ -1,6 +1,6 @@
 # Online Reproducibility Supplement: Engineering an Architectural Digital Twin for Distributed Publish–Subscribe Systems
 
-This document is the GitHub companion supplement to the *Software and Systems Modeling (SoSyM)* Theme Section manuscript ([manuscript.pdf](latex/manuscript.pdf)). It preserves the detailed mapping tables, telemetry schema specifications, experimental protocol details, per-scenario matrices, and exact CLI reproduction commands offloaded from the main paper for readability.
+This document is the GitHub reproducibility companion to the *Software and Systems Modeling (SoSyM)* Theme Section manuscript ([manuscript.pdf](latex/manuscript.pdf), 29 pages, 11pt Times New Roman, 1.5 line spacing, PDF 1.5). Core transformation tables (Tables 5–6), evaluation breakdowns (Tables 10–12), and per-scenario matrices (Appendix A, Tables A1–A2) are now embedded directly in `manuscript.pdf` so the submission is self-contained for review; this supplement preserves the full opt-in simulator details, harness notes, archival tables S1–S8, and exact CLI reproduction scripts.
 
 ---
 

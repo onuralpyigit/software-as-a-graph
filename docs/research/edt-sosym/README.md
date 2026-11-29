@@ -5,7 +5,7 @@
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
 - **Framework:** [Software-as-a-Graph (SaG)](../../../README.md): Study 1 protocol freeze commit `9f84aad9` (study code tag `fidelity-study-arms-code`); Study 2 protocol freeze commit `0bbe06af`; paper release tag TBD
-- **Status:** Condensed full draft (**21 pages**, 2 figures, 6 core tables + [SUPPLEMENT.md](SUPPLEMENT.md)). Prototype evaluation (`[P]`), Study 1 (`[S1]`, `9f84aad9`, $n = 8$, 2,738 runs, [RESULTS.md](../fidelity/RESULTS.md)), and **Study 2 (`[S2]`, `0bbe06af`, $n = 14$ incl. 5 real-world OSS topologies, $\approx 853$ runs, $\approx 18.0$ h, [RESULTS_V2.md](../fidelity/RESULTS_V2.md))** are all complete.
+- **Status:** SoSyM-compliant full draft (**29 pages**, 11pt Times New Roman, 1.5 line spacing, PDF 1.5; 2 vector figures, 14 main tables, Appendix A Tables A1–A2, 42 references + [SUPPLEMENT.md](SUPPLEMENT.md)). Prototype evaluation (`[P]`), Study 1 (`[S1]`, `9f84aad9`, $n = 8$, 2,738 runs, [RESULTS.md](../fidelity/RESULTS.md)), and **Study 2 (`[S2]`, `0bbe06af`, $n = 14$ incl. 5 real-world OSS topologies, $\approx 853$ runs, $\approx 18.0$ h, [RESULTS_V2.md](../fidelity/RESULTS_V2.md))** are all complete. Verbatim 8-gram overlap: **0.00%** (RASSE 2025), **0.02%** (JSS under review), **0.26%** (SoSyM tool paper in prep).
 
 ---
 
@@ -33,7 +33,7 @@ A shared **OpenTelemetry-shaped trace schema** connects the counterpart back to 
 
 ## Headline Results
 
-- **Model Consistency (RQ1, `[P]`):** 103 automated test cases (Supplement Table S4) enforce substrate separation, rule-by-rule parity across repositories/simulators/testbed, and the hybrid two-tiered protocol invariants. These checks caught and fixed a historical bug where 6 of 7 rules were missing in $I_M$ re-derivation; one residual Rule 1 edge-weight divergence is measured and documented transparently.
+- **Model Consistency (RQ1, `[P]`):** 103 automated test cases (Table 10) enforce substrate separation, rule-by-rule parity across repositories/simulators/testbed, and the hybrid two-tiered protocol invariants. These checks caught and fixed a historical bug where 6 of 7 rules were missing in $I_M$ re-derivation; one residual Rule 1 edge-weight divergence is measured and documented transparently.
 - **Calibration Identifiability & Perturbed Docker Recovery (RQ2, `[P]`):** On the 74-component ATM scenario, calibration recovers topic rates within **3%** median error, application service-time means and CVs within **1%** (avoiding a 45% survivor bias by recording service times on deadline misses), and trigger policies with **100% accuracy** whenever a discriminating outage occurs. Under controlled $+50\% / -35\%$ rate shifts and $2\times$ busiest-host service times on three Docker + Cyclone DDS counterparts (`tiny_system`, `atm`, `realworld_autoware_ros2`), batch calibration (`S2 → S3`) cuts delivery error by **77%–96%** and p50/p95 latency error by **10%–63%**, with monotonic 3-window EMA convergence. Staleness windows, and burstiness under the periodic declared workload, are not identifiable. Broker service times, `k_of_n:K` policies and MMPP burstiness of a bursty workload are recovered so far only in unit round trips on small synthetic systems.
 - **Fidelity & Real Gap Exposed (RQ3, `[P]` / `[S1]` / `[S2]`):**
   - *Smoke test (`tiny_system`, 4 containers):* Exact stall-set agreement ($J = 1.0$), exact DDS liveliness alive counts across all 15 readers, and per-reader delivery within 6%.
@@ -48,16 +48,16 @@ A shared **OpenTelemetry-shaped trace schema** connects the counterpart back to 
 
 | File | Description |
 |---|---|
-| [draft.md](draft.md) | 1:1 Markdown mirror of the condensed 21-page manuscript (with Mermaid diagrams and KaTeX math) |
-| [overview.md](overview.md) / [overview.pdf](overview.pdf) | Standalone 6-page executive research overview with embedded figures and core tables (Tables 1–6) |
+| [draft.md](draft.md) | 1:1 Markdown mirror of the SoSyM-compliant 29-page manuscript (with Mermaid diagrams and KaTeX math) |
+| [overview.md](overview.md) / [overview.pdf](overview.pdf) | Standalone 6-page executive research overview with embedded figures and core headline tables |
 | [figures/](figures/) | Exported high-resolution PNG renders of Figures 1–2 (`fig1_architecture.png`, `fig2_m2s.png`) |
-| [outline.md](outline.md) | Advisor-ready paper overview: abstract, structure, embedded figures, experimental design, quantitative results, and review checklist |
+| [outline.md](outline.md) | Advisor-ready paper overview: abstract, structure, embedded figures, experimental design, quantitative results, and SoSyM compliance checklist |
 | [presentation.md](presentation.md) | Concise advisor briefing covering problem, contributions, maturity bounds, headline results, and submission decisions |
-| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 21-page PDF manuscript (2 figures, 6 core tables) |
-| [SUPPLEMENT.md](SUPPLEMENT.md) | Online reproducibility supplement: detailed QoS/chaos mappings, trace schema, Tables S1–S8, and CLI reproduction commands |
-| [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class; includes instructions for `sn-jnl`) |
-| [latex/sections/](latex/sections/) | Individual LaTeX source files for the abstract, §§1–10, and declarations |
-| [latex/refs.bib](latex/refs.bib) | Bibliography (38 entries) |
+| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 29-page SoSyM review PDF (11pt Times New Roman, 1.5 spacing, PDF 1.5; 2 figures, 14 main tables + Appendix A Tables A1–A2) |
+| [SUPPLEMENT.md](SUPPLEMENT.md) | Online reproducibility companion: opt-in simulator arms, harness notes, archival tables S1–S8, and exact CLI commands |
+| [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.5; notes for `sn-jnl`) |
+| [latex/sections/](latex/sections/) | Individual LaTeX source files for the abstract, §§1–10, declarations, and Appendix A (`appendix.tex`) |
+| [latex/refs.bib](latex/refs.bib) | Bibliography (42 entries, including *SoSyM* articles and journal extensions) |
 | [cover_letter.md](cover_letter.md) | Submission cover letter for the SoSyM EDTConf Theme Section |
 | [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) | Frozen Study 1 protocol (`9f84aad9`; arms/analysis on tag `fidelity-study-arms-code`) |
 | [../fidelity/RESULTS.md](../fidelity/RESULTS.md) | Study 1 results (2,738 counterpart runs, 10,950 simulator runs across 8 scenarios) |

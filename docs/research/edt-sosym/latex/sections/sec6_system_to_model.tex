@@ -1,19 +1,29 @@
 \section{System to Model: Telemetry and Calibration}
 \label{sec:s2m}
 
-Pre-deployment models must guess runtime parameters (publication rates, service times, reactive trigger policies). The S2M transformation turns a trace into a \emph{calibrated profile} that overrides declared values in $\Idyn$ (R5), recording provenance for every fitted value and abstaining rather than guessing when telemetry cannot determine a parameter.
+Pre-deployment models must guess runtime parameters (publication rates, service times, reactive trigger policies). The S2M transformation turns an observed trace into a \emph{calibrated profile} that overrides declared values in $\Idyn$ (R5), recording provenance for every fitted value and abstaining rather than guessing when telemetry cannot determine a parameter.
 
 \subsection{Shared trace schema and calibrator}
 
-Both $\Idyn$ and the counterpart emit the same OpenTelemetry-shaped JSON-lines schema (shared-clock timestamps, messaging attributes, and seven operational event kinds---\emph{publish}, \emph{deliver}, \emph{deadline miss}, \emph{drop}, \emph{forward}, \emph{state}, \emph{status}---plus an eighth \emph{health} event for operational summaries; full specification in the online supplement~\citealp{sag-software}). Sharing one schema eliminates dual-parser drift.
+Both $\Idyn$ and the counterpart emit the same OpenTelemetry-shaped JSON-lines schema carrying shared-clock timestamps (\texttt{time\_unix\_s}), event names and OpenTelemetry messaging attributes (\texttt{service.name}, \texttt{messaging.destination.name}, \texttt{messaging.message.id}). Seven event kinds capture operational behaviour:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \texttt{publish}: topic emission;
+  \item \texttt{deliver}: sample processed within deadline, carrying end-to-end latency and service time;
+  \item \texttt{deadline\_miss}: sample processed and dropped as late, carrying its service time;
+  \item \texttt{drop}: queue overflow, dead-broker drop or network-partition drop;
+  \item \texttt{forward}: broker relay forwarding a sample, carrying measured broker service time without double-counting application deliveries;
+  \item \texttt{state}: component lifecycle transition (crash, recovery, freeze/thaw, overload, replica takeover);
+  \item \texttt{status}: periodic DDS middleware status counts.
+\end{enumerate}
+An eighth kind, \texttt{health}, records component health-state transitions for the operational health summary (\S\ref{sec:dimensions}) and is not read by calibration or fidelity comparison. Sharing one schema across simulation and observation eliminates dual-parser drift.
 
-On the post-warm-up window, the calibrator fits five parameter groups (with exact estimator thresholds in the supplement~\citealp{sag-software}):
+On the post-warm-up window, the calibrator fits five parameter groups with explicit statistical thresholds:
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Topic rates:} Emissions per active second, subtracting silence gaps from mid-run crashes so fault traces do not bias healthy rates low.
-  \item \textbf{Application and broker service times:} Mean and CV from \emph{deliver} and \emph{deadline miss} events (applications) and \emph{forward} events (brokers), fitted as exponential ($\text{CV} \in [0.7, 1.3]$) or lognormal. Including \emph{deadline miss} events is essential: fitting on-time survivors alone biased one ATM application's mean 45\% low.
-  \item \textbf{Workload burstiness:} Classifies topics with $\ge 30$ emissions as periodic, homogeneous Poisson, or Markov-modulated Poisson process (MMPP) via inter-arrival CV and Fano-factor segmentation.
-  \item \textbf{Trigger policies:} Infers \emph{periodic}, \emph{any-of}, \emph{all-of} or \texttt{k\_of\_n:$K$} from realised emission rates across input-freshness states whenever discriminating outages occur; abstains otherwise.
-  \item \textbf{Incremental EMA updates:} \texttt{update\_profile} blends new steady-state windows against a prior profile for rolling re-calibration (\S\ref{sec:evaluation}).
+  \item \textbf{Outage-robust topic rates:} Emissions per active second across publishers, subtracting silence gaps exceeding $\max(5\,\text{s}, 10\cdot\text{median gap})$ so mid-run crashes do not bias healthy rates low.
+  \item \textbf{Application and broker service times:} Mean and CV from \texttt{deliver} and \texttt{deadline\_miss} events (applications) and \texttt{forward} events (brokers), requiring $\ge 5$ samples and selecting an exponential family when $\text{CV} \in [0.7, 1.3]$ or lognormal otherwise. Including \texttt{deadline\_miss} events is essential: fitting on-time survivors alone biased one ATM application's mean 45\% low.
+  \item \textbf{Workload burstiness:} For topics with $\ge 30$ active emissions, classifies $\text{CV} < 0.25$ as periodic; $\text{CV} > 1.15$ and binned count Fano factor $> 1.5$ as a Markov-modulated Poisson process (MMPP), using 1D two-means rate segmentation into burst/calm states to estimate burst ratio, burst fraction and mean burst duration; and homogeneous Poisson otherwise.
+  \item \textbf{Trigger policies:} Infers \emph{periodic}, \emph{any-of}, \emph{all-of} or \texttt{k\_of\_n:$K$} from realised emission rates across input-freshness states lasting long enough for $\ge 3$ expected emissions. Partial-outage emission shares in $(0.2, 0.8)$ are matched against candidate $K \in \{2,\dots,N\}$ ramps and emitted as \texttt{k\_of\_n:$K$} only when a unique $K$ fits within tolerance; otherwise the calibrator abstains.
+  \item \textbf{Incremental EMA updates:} \texttt{update\_profile} blends new steady-state windows against a prior profile ($\alpha = 0.5$) for rolling re-calibration (\S\ref{sec:evaluation}).
 \end{itemize}
 The calibrator deliberately refuses to populate semantically mismatched slots used by other simulators (such as per-edge failure-correlation probabilities or starvation tolerances), preferring empty slots over plausible-looking miscalibrations.
 
@@ -39,11 +49,11 @@ Staleness window & no & no estimator; not determined by trace \\
 Workload burstiness & no, if periodic & periodic declared workload leaves burst ratio unobservable \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{(b) Unit round trips}} \\
-Broker service mean \& CV & yes & from \emph{forward} events of simulator and testbed relays \\
+Broker service mean \& CV & yes & from \texttt{forward} events of simulator and testbed relays \\
 \texttt{k\_of\_n:$K$} trigger policy & yes & $K = 2$ identified on 3-input app from partial-outage ramp \\
 Workload burstiness (MMPP) & yes, if bursty & burst ratio 4.0 recovered in 1.5--6.0; burst fraction 0.1 in 0.02--0.35; zero false positives on periodic/Poisson traces \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The negative rows are a first-class result: post-deployment periodic traces cannot narrow staleness windows or latent burstiness, so twin conclusions sensitive to them must keep carrying that uncertainty. Evaluating calibration on counterpart telemetry is addressed in \S\ref{sec:evaluation}.
+The negative rows are a first-class modelling result: post-deployment periodic traces cannot narrow staleness windows or latent burstiness, so twin conclusions sensitive to them must keep carrying that uncertainty. Evaluating calibration on counterpart telemetry is addressed in \S\ref{sec:evaluation}.

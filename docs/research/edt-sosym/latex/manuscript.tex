@@ -3,24 +3,28 @@
 % Manuscript type at submission: "Theme Section Paper"
 %
 % ---------------------------------------------------------------------------
-% SUBMISSION FORMAT NOTE
+% SUBMISSION FORMAT NOTE (SoSyM Guidelines Compliant)
 % ---------------------------------------------------------------------------
-% SoSyM is published by Springer and imposes no page limit or template for
-% theme-section submissions (PDF accepted). This file uses the standard
-% article class so it compiles without external class bundles. To switch to
-% the Springer Nature template, replace the preamble with
-% \documentclass[sn-mathphys-ay]{sn-jnl} and move the title/author block
-% to \title / \author / \affil; the sections need no change.
+% Prepared per SoSyM Author Information: 11pt font, 1.5 line spacing,
+% preferred Times New Roman typography (newtxtext/newtxmath), one-column
+% review layout with line numbers, and PDF 1.5 compatibility (\pdfminorversion=5).
+% To switch to the Springer Nature production template, replace the preamble
+% with \documentclass[sn-mathphys-ay]{sn-jnl} and move title/author metadata
+% to \title / \author / \affil; the section files need no change.
 % ---------------------------------------------------------------------------
 
+\pdfminorversion=5
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
 \usepackage{geometry}
 \geometry{margin=1in}
-\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{setspace}
+\usepackage{etoolbox}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
@@ -36,6 +40,10 @@
 \usepackage{enumitem}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,calc}
+
+% Single-space floats for clean visual density while keeping body prose at 1.5 spacing.
+\AtBeginEnvironment{table}{\singlespacing}
+\AtBeginEnvironment{figure}{\singlespacing}
 
 \hypersetup{
     colorlinks=true,
@@ -74,11 +82,13 @@
 
 \maketitle
 
+\onehalfspacing
+
 \begin{abstract}
 \input{sections/abstract.tex}
 \end{abstract}
 
-\noindent\textbf{Keywords:} Digital twin engineering; Architectural models; Model-driven engineering; Publish--subscribe middleware; DDS; Fault injection; Simulation fidelity; Calibration; Container-based testbed.
+\noindent\textbf{Keywords:} Digital twin engineering; Architectural models; Model-driven engineering; Multi-view modelling; Model transformations; Publish--subscribe middleware; DDS; Simulation fidelity; Calibration; Container-based testbed.
 
 \linenumbers
 
@@ -95,7 +105,15 @@
 
 \input{sections/declarations.tex}
 
+\appendix
+\renewcommand{\thetable}{\thesection\arabic{table}}
+\setcounter{table}{0}
+\input{sections/appendix.tex}
+
+\begingroup
+\singlespacing
 \bibliographystyle{plainnat}
 \bibliography{refs}
+\endgroup
 
 \end{document}
