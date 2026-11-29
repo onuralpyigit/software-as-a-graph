@@ -48,7 +48,8 @@ A shared **OpenTelemetry-shaped trace schema** connects the counterpart back to 
 
 | File | Description |
 |---|---|
-| [draft/draft.md](draft/draft.md) | Master Markdown index of the streamlined 20-page SoSyM manuscript, linking 1:1 to [draft/sections/](draft/sections/) and [draft/references.md](draft/references.md) (with Mermaid diagrams and KaTeX math) |
+| [draft.md](draft.md) | Assembled single-file Markdown mirror of the streamlined 20-page SoSyM manuscript (regenerated from `draft/sections/` + `draft/references.md`, with Mermaid diagrams and KaTeX math) |
+| [draft/draft.md](draft/draft.md) | Modular Markdown index linking 1:1 to [draft/sections/](draft/sections/) and [draft/references.md](draft/references.md) |
 | [draft/sections/](draft/sections/) | Individual Markdown section files (`abstract.md`, `sec1_introduction.md`–`sec8_conclusion.md`, `declarations.md`) mirroring `latex/sections/` 1:1 |
 | [draft/references.md](draft/references.md) | Markdown bibliography (42 entries, mirroring `latex/refs.bib`) |
 | [overview.md](overview.md) / [overview.pdf](overview.pdf) | Standalone 6-page executive research overview with embedded figures and core headline tables |
