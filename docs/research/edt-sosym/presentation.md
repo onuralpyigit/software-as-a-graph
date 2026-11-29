@@ -121,7 +121,7 @@ Each twin service matches what an engineering pipeline can afford:
 ## 9. Next Steps & Decisions for Advisor Review
 
 ### Action Plan
-1. **Advisor review** of the complete draft ([overview.pdf](overview.pdf) / [outline.md](outline.md) / [draft.md](draft.md) / [manuscript.pdf](latex/manuscript.pdf)), supplement ([SUPPLEMENT.md](SUPPLEMENT.md)), and pre-registered results ([RESULTS.md](../fidelity/RESULTS.md) & [RESULTS_V2.md](../fidelity/RESULTS_V2.md)).
+1. **Advisor review** of the complete draft ([overview.pdf](overview.pdf) / [outline.md](outline.md) / [draft/draft.md](draft/draft.md) / [manuscript.pdf](latex/manuscript.pdf)), supplement ([SUPPLEMENT.md](SUPPLEMENT.md)), and pre-registered results ([RESULTS.md](../fidelity/RESULTS.md) & [RESULTS_V2.md](../fidelity/RESULTS_V2.md)).
 2. **Incorporate feedback**, archive raw traces and mint the Zenodo DOI, fill author/grant/release-tag metadata, and submit.
 
 ### Open Decisions
