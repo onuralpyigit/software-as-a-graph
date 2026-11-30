@@ -72,7 +72,7 @@ Figure~\ref{fig:architecture} shows the twin's artefacts and transformations aro
 \subsection{Requirements and architectural tensions}
 \label{sec:requirements}
 
-The requirements were distilled from the pre-deployment verification requirements of an industrial ATM publish--subscribe programme (not publicly available) into seven domain-independent ones:
+We distil seven domain-independent engineering requirements from publish--subscribe dependability challenges~\citep{eugster2003faces,rathfelder2014event} and open challenges in model-driven digital-twin engineering~\citep{bordeleau2020towards,lehner2025mde,michael2025mde}:
 \begin{itemize}[leftmargin=*,nosep]
   \item \textbf{R1 (Single source of truth):} every twin artefact is derived from one model instance by defined transformations (\S\ref{sec:metamodel}, \S\ref{sec:m2s}).
   \item \textbf{R2 (Semantic consistency):} all consumers of derived dependencies apply the same rules, checked by executable tests (\S\ref{sec:consistency}).
@@ -91,7 +91,7 @@ These requirements create four tensions. \textbf{R1 vs.\ R3} requires a strict v
 An architecture model is a tuple $\mathcal{G} = (V, E, \tau_V, \tau_E, w_V, w_E)$ where $\tau_V : V \to \mathcal{T}_V = \{\textsf{Application}, \textsf{Library}, \textsf{Topic}, \textsf{Broker}, \textsf{Node}, \textsf{NetworkDevice}\}$ types the vertices and $E \subseteq V \times V \times \mathcal{T}_E$ is a set of typed edges, with $\mathcal{T}_E = \mathcal{T}_s \cup \{\textsc{depends\_on}\}$ and $\mathcal{T}_s = \{\textsc{publishes\_to}, \textsc{subscribes\_to}, \textsc{routes}, \textsc{runs\_on}, \textsc{connects\_to}, \textsc{uses}\}$. Parallel edges between two vertices therefore differ in type (derived edges additionally carry a rule label), and $\tau_E(u,v,k) = k$. $E$ is partitioned into structural edges $E_s = \{e : \tau_E(e) \in \mathcal{T}_s\}$ and derived edges $E_d = \{e : \tau_E(e) = \textsc{depends\_on}\}$. Weights $w_V : V \to [w_{\min}, 1]$ and $w_E : E \to [w_{\min}, 1]$ use a floor $w_{\min} = 0.01$, which keeps every weight positive so that the products and harmonic means below are always defined.
 \end{definition}
 
-Figure~\ref{fig:metamodel} shows the abstract syntax as a class diagram, with the attributes of each vertex type (full list in Online Resource~1, Table~S1). Two well-formedness constraints apply. \textbf{WF1 (typing)}: every structural edge connects the vertex types shown in Figure~\ref{fig:metamodel}. \textbf{WF2 (identity)}: every vertex has a non-empty identifier and every edge names both endpoints. Only WF2 is checked at import. WF1 holds for all 20,741 structural edges of the scenarios in our corpus but is not yet enforced by a validator, so we state it as an assumption of the derivation rules.
+Figure~\ref{fig:metamodel} shows the abstract syntax as a class diagram, with the attributes of each vertex type (full list in Online Resource~1, Table~S1). Two well-formedness constraints apply. \textbf{WF1 (typing)}: every structural edge connects the vertex types shown in Figure~\ref{fig:metamodel}. \textbf{WF2 (identity)}: every vertex has a non-empty identifier and every edge names both endpoints. Both WF1 and WF2 are enforced at import by \texttt{validate\_well\_formedness}; automated tests check that all 49 committed scenario and network JSON files (40,164 structural edges) satisfy both constraints and that malformed graphs are rejected (\S\ref{sec:consistency}).
 
 \begin{figure}[t]
 \centering
@@ -139,7 +139,7 @@ Figure~\ref{fig:metamodel} shows the abstract syntax as a class diagram, with th
 \label{fig:metamodel}
 \end{figure}
 
-Each instance gives rise to two views: the \textbf{structural view} $\Gs = (V, E_s)$ and the \textbf{analysis view} $\Ga(\ell)$, the derived edges $E_d$ projected onto a layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$. Table~\ref{tab:rules} states the seven derivation rules as graph patterns; each match of a premise yields one \textsc{depends\_on} edge from the dependent to its dependency, against the direction of data flow. Rules~1--5 extend the reduced subset of \citet{yigit2025graph}. Rule~7 fires only when the model declares \textsf{NetworkDevice}s; none of the scenarios in our studies does, so Rule~7 is covered by unit tests but not by the evaluation.
+Each instance gives rise to two views: the \textbf{structural view} $\Gs = (V, E_s)$ and the \textbf{analysis view} $\Ga(\ell)$, the derived edges $E_d$ projected onto a layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$. Table~\ref{tab:rules} states the seven derivation rules as graph patterns; each match of a premise yields one \textsc{depends\_on} edge from the dependent to its dependency, against the direction of data flow. Rules~1--5 extend the reduced subset of \citet{yigit2025graph}. Rule~7 fires only when the model declares \textsf{NetworkDevice}s; none of the scenarios in Studies~1--2 does, while our post-Study-2 partition evaluation exercises Rule~7 and switch crashes on \texttt{atm\_two\_tier} (\S\ref{sec:rq3}).
 
 \begin{table}[t]
 \centering
@@ -184,7 +184,7 @@ Level & Model $\to$ counterpart & Counterpart $\to$ model & Status \\
 \midrule
 Digital model & Model authored or generated; analysis and simulation run on it & None & built \\
 Generated counterpart (DTP) & Model compiled automatically into a Docker + DDS deployment and chaos plan (\S\ref{sec:m2s}) & None & built \\
-Digital shadow (batch, emulated counterpart) & As above & Automated trace calibration and fidelity reports, invoked per run (\S\ref{sec:s2m}--\S\ref{sec:fidelity}); batch drift detection implemented but not usable at its declared latency tolerances (\S\ref{sec:rq2}) & built, partly \\
+Digital shadow (batch, emulated counterpart) & As above & Automated trace calibration, fidelity reports and noise-calibrated batch drift detection evaluated on held-out runs (\S\ref{sec:s2m}--\S\ref{sec:rq2}); declared latency tolerances fail without baseline noise calibration & built \\
 Digital twin (deployed instance) & Engineer-approved decisions pushed to the deployed system & Continuous ingestion; topology-drift diffing and repair proposals (\S\ref{sec:livetwin}) & designed \\
 \bottomrule
 \end{tabularx}

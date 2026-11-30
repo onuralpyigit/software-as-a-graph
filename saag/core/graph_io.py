@@ -43,6 +43,45 @@ logger = logging.getLogger("saag.core.graph_io")
 
 _TOPIC_MEDIATED_EDGES = ("PUBLISHES_TO", "SUBSCRIBES_TO", "ROUTES")
 
+#: WF1 edge-typing signature of the multi-view architecture metamodel.
+WF1_SIGNATURES: Dict[str, tuple] = {
+    "PUBLISHES_TO": (frozenset({"Application", "Library"}), frozenset({"Topic"})),
+    "SUBSCRIBES_TO": (frozenset({"Application", "Library"}), frozenset({"Topic"})),
+    "ROUTES": (frozenset({"Broker"}), frozenset({"Topic"})),
+    "RUNS_ON": (frozenset({"Application", "Broker"}), frozenset({"Node"})),
+    "USES": (frozenset({"Application", "Library"}), frozenset({"Library"})),
+    "CONNECTS_TO": (frozenset({"Node", "NetworkDevice"}), frozenset({"Node", "NetworkDevice"})),
+}
+
+
+def validate_well_formedness(g: nx.DiGraph, strict: bool = True) -> list:
+    """Enforce metamodel well-formedness constraints WF1 (typing) and WF2 (identity).
+
+    Returns a list of violation descriptions. When *strict* is True (default),
+    raises ``ValueError`` if any violation is found.
+    """
+    violations = []
+    for n in g.nodes():
+        if n is None or (isinstance(n, str) and not n.strip()):
+            violations.append(f"WF2: vertex has empty identifier: {n!r}")
+    for u, v, data in g.edges(data=True):
+        if u is None or v is None or (isinstance(u, str) and not u.strip()) or (isinstance(v, str) and not v.strip()):
+            violations.append(f"WF2: edge has empty endpoint: ({u!r}, {v!r})")
+            continue
+        etype = (data.get("type") or data.get("etype") or "").upper()
+        if etype in WF1_SIGNATURES:
+            allowed_src, allowed_dst = WF1_SIGNATURES[etype]
+            src_type = g.nodes[u].get("type")
+            dst_type = g.nodes[v].get("type")
+            if src_type not in allowed_src or dst_type not in allowed_dst:
+                violations.append(
+                    f"WF1: {etype} edge ({u}:{src_type!r} -> {v}:{dst_type!r}) "
+                    f"violates {sorted(allowed_src)} -> {sorted(allowed_dst)}"
+                )
+    if strict and violations:
+        raise ValueError(f"Metamodel well-formedness failed ({len(violations)} violation(s)): " + "; ".join(violations[:5]))
+    return violations
+
 
 def _project_topic_qos_onto_edges(g: nx.DiGraph) -> None:
     """Inherit each Topic's w(t) and QoS profile onto its incident pub/sub edges.
@@ -85,7 +124,7 @@ def _project_topic_qos_onto_edges(g: nx.DiGraph) -> None:
             data["weight"] = topic_weight_from_node_attrs(attrs)
 
 
-def build_graph_from_json(topology: Dict[str, Any]) -> nx.DiGraph:
+def build_graph_from_json(topology: Dict[str, Any], validate: bool = True) -> nx.DiGraph:
     """Lightweight builder, peer of cli/simulate_graph.py:_load_graph fallback path."""
     g = nx.DiGraph()
 
@@ -153,10 +192,12 @@ def build_graph_from_json(topology: Dict[str, Any]) -> nx.DiGraph:
     _project_topic_qos_onto_edges(g)
     for _, _, data in g.edges(data=True):
         data.setdefault("weight", 1.0)
+    if validate:
+        validate_well_formedness(g, strict=True)
     return g
 
 
-def load_graph(input_path: Path):
+def load_graph(input_path: Path, validate: bool = True):
     """
     Load a SaG graph from a scenario JSON file and return a NetworkX DiGraph.
     """
@@ -259,6 +300,8 @@ def load_graph(input_path: Path):
     # Topology JSON states QoS on Topic nodes only, so without this the pub/sub
     # edges reach the injector with an empty qos_profile and a constant weight.
     _project_topic_qos_onto_edges(g)
+    if validate:
+        validate_well_formedness(g, strict=True)
 
     logger.info("Graph loaded via fallback: %d nodes, %d edges",
                 len(g.nodes), len(g.edges))

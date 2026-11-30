@@ -1513,6 +1513,7 @@ class MessageFlowSimulator:
         qos_semantics: str = "engine",
         dds_status: bool = False,
         liveliness_lease_s: float = 1.0,
+        rediscovery_delay_s: Optional[float] = None,
         calibration_load: str = "declared",
         overload_model: str = "none",
         overload_window_s: float = 5.0,
@@ -1555,6 +1556,12 @@ class MessageFlowSimulator:
         #: Status counting is pure observation; the DDS arm always reports it.
         self.dds_status = dds_status or qos_semantics == "dds"
         self.liveliness_lease_s = float(liveliness_lease_s)
+        _prof_redisc = getattr(telemetry_profile, "rediscovery_delay_s", None) if telemetry_profile is not None else None
+        self.rediscovery_delay_s = float(
+            rediscovery_delay_s if rediscovery_delay_s is not None else (_prof_redisc or 0.0)
+        )
+        if self.rediscovery_delay_s < 0:
+            raise ValueError(f"rediscovery_delay_s must be >= 0, got {self.rediscovery_delay_s!r}")
         from .runtime.faults import DEPLOYMENT_MODELS, FaultSpec
         from .runtime.workload import WORKLOAD_MODELS
         for name, value, allowed in (

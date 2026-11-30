@@ -132,7 +132,7 @@ Latency tolerances must therefore come from measured counterpart noise. We did n
 
 | Requirement | Status after revision |
 |---|---|
-| Abstract 150–250 words, no undefined abbreviations | 250 words, unstructured; DDS defined; no other abbreviations |
+| Abstract 150–250 words, no undefined abbreviations | 245 words, unstructured; DDS defined; no other abbreviations |
 | Numbered citations | `natbib` numbers, square brackets, `unsrtnat` |
 | Only published or accepted works in references | The JSS manuscript under review was removed from `refs.bib` and is mentioned in the text only |
 | Statements and Declarations | Funding and Competing interests enabled; prior work, data and code availability, ethics. **Placeholders remain** for the grant number, author contributions, generative-AI statement, release tag, archive URL and DOI |
@@ -144,9 +144,20 @@ Latency tolerances must therefore come from measured counterpart noise. We did n
 
 ---
 
-## What was not changed, and why
+## Update (Follow-Up Revision Pass: Code & Docker Experiments E1–E3)
 
-- **No new counterpart runs.** The structural reference could be compared with observations only on Study 1's eight scenarios, because Study 2 kept per-scenario medians only. Re-running Study 2's 247 infrastructure targets with archiving would take about 15–16 machine-hours. We report the limitation instead (Table 6, §6.3).
-- **No multi-host or independently written application.** This is acknowledged as the decisive next step (§7.3, §8).
-- **No threshold re-tuning for drift detection.** Doing so on the same runs would fit the evaluation set.
-- **The registered claim table (Online Resource 1, Table S5) is reproduced as registered.** A revision note explains the reclassification of H2.2 and H2.3.
+In a second revision pass addressing the remaining items originally listed under *"What was not changed"*, we implemented WF1 import enforcement and executed three targeted Docker follow-up evaluations (tagged **`[F]`** in the manuscript, Online Resource 1 Tables S13–S15) while leaving the frozen Study 1 and Study 2 results untouched:
+
+- **WF1 enforced at import (M1):** Added `validate_well_formedness` (`WF1` edge-typing + `WF2` identity) in `saag/core/graph_io.py`, verified by 9 new pytest checks (`tests/test_wf1_typing.py`) across all 49 committed scenario and network JSON files (40,164 structural edges), upgrading CI coverage from 103 to **116** executable checks (Table S6).
+- **Industrial ATM provenance removed (§3.1, M5):** Replaced the unverifiable confidential industrial ATM sentence with literature-grounded requirements R1–R7.
+- **Multi-scenario partition rediscovery & closed-loop `I_dyn` update (E1, M3, Table S13):** Executed 10 s `tc` partitions across 7 Docker topologies with archived traces (including a 10 s `SW0` switch crash on `atm_two_tier`, exercising Rule 7 and `NetworkDevice` gating), plus a 3 s / 10 s lease check. The experiment exposed *two* competing Cyclone DDS mechanisms omitted by `I_dyn`: multi-second peer rediscovery lag (`0.21–4.39 s` median; pushing effective outage to `11.78–12.73 s` on `edgex`/`autoware_ros2`) and RTPS reliable writer-cache retransmission on heal (shortening effective outage below 10 s on `atm`/`atm_two_tier`/`homeassistant`/`tiny_system`/`healthcare`). Extending `I_dyn` with a single calibrated scalar $\hat\tau_{\mathrm{redisc}} = 0.592\text{ s}$ (fitted strictly on `tiny_system` + `atm`) improved overall `I_dyn` error on 3/5 held-out topologies and cross-loss error on 2/5, establishing that full partition fidelity requires modelling both mechanisms jointly.
+- **Out-of-sample noise-calibrated R7 drift detection (E2, M7, Table S14):** Implemented `calibrate_tolerances` ($1.25 \times$ 85th percentile of nominal baseline error, floored at defaults) with delivery/latency family splits in `saag/validation/fidelity.py`. Evaluated strictly out of sample without refitting on the test set: held-out false positives dropped from **100% to 0% (0/28)**—0/16 on held-out Study 1 baselines (calibrated on reps 0–2, tested on reps 3–4) and 0/12 on fresh Docker baselines across 4 topologies—while preserving **100% recall (24/24)** across rate+service shifts (16/16) and latency-only $3\times$ slowdowns with zero rate shift (8/8, 100% latency-family TP).
+- **Independent non-stub Cyclone DDS pipeline (E3, M6, Table S15):** Authored a standalone 4-container Cyclone DDS robotics pipeline (`examples/independent_dds_pipeline/`: `sensor`, `perception`, `planner`, `monitor`; real IDL structs, SHA-256 CPU work, event-driven callbacks, zero `saag` imports). S2M calibration recovered all 4 rates exactly and cut p50 error `15.30 → 0.50` and p95 error `26.82 → 0.186` (within 35% tolerance); host crashes ranked identically ($\rho = 1.000$, median stall $J = 1.000$) while exposing a reactive-cascade gap on `H_perception` ($J = 0.50$); and a 10 s `tc` partition showed a `2.91 s` rediscovery lag (outage error cut `2.72 s → 2.12 s` with E1's out-of-sample $\hat\tau$).
+- **Table S10 & companion-doc synchronization:** Fixed the mislabeled Omission Err median row in `RESULTS_V2.md` and `SUPPLEMENT.md` Table S10 (`0.011 vs. 0.013` means $\to$ `0.009 vs. 0.011` medians) and synchronized `README.md`, `overview.md`, `outline.md`, `presentation.md`, `cover_letter.md`, and the Markdown mirror (`draft/`).
+
+## What remains future work
+
+- **Multi-host physical network & production-scale C++/ROS 2 or broker-based (Kafka/MQTT) deployment:** All containers still run on one host over a Linux bridge, and E3 is a small 4-container Python+Cyclone DDS pipeline.
+- **Joint SPDP-expiry + RTPS reliable-retransmission partition model:** E1 showed that a single scalar rediscovery delay captures only half of Cyclone DDS's post-partition behaviour.
+- **Study 2 per-target trace archiving:** Study 2 was left frozen rather than re-run (~18 h); all deviations remain disclosed in Table 6.
+- **Submission metadata placeholders:** Author affiliation, e-mail, ORCIDs, grant number, Zenodo DOI, release tag, CRediT, and generative-AI statement remain marked `[TBD]` for final author completion.

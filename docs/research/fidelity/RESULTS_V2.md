@@ -29,7 +29,7 @@ Results of Study 2 registered in [PREREGISTRATION_V2.md](PREREGISTRATION_V2.md) 
 | `realworld_homeassistant` | 1.00 | 41.9 | 9 | `0.319 → 0.259` | 0.206 | 0.967 | 1.000 | `0.327 → 0.047` | `0.005 vs. 0.004` |
 | `realworld_trainticket` | 1.00 | 41.7 | 9 | `0.325 → 0.212` | 0.299 | 0.992 | 1.000 | `0.334 → 0.004` | `0.003 vs. 0.0005` |
 | `realworld_cloud_microservices`\* | 0.74 | 55.8 | 9 | *(excluded, $\kappa < 1$)* | *(0.159)* | 0.950 | 1.000 | `0.332 → 0.003` | `0.001 vs. 0.006` |
-| **Median** | | **1,077 min (~18.0 h)** | **247 total** | **`0.376 → 0.258`** | **0.236** | **0.979** | **1.000** | **`0.082 → 0.018`** | **`0.011 vs. 0.013`** |
+| **Median** | | **1,077 min (~18.0 h)** | **247 total** | **`0.376 → 0.258`** | **0.236** | **0.979** | **1.000** | **`0.082 → 0.018`** | **`0.009 vs. 0.011`** |
 
 \* `realworld_cloud_microservices` ($\kappa = 0.744$) is excluded from H2.1 latency per the $\kappa = 1$ rule and included in H2.2–H2.4 ($n = 14$).
 

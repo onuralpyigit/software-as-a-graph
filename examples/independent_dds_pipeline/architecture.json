@@ -1,0 +1,63 @@
+{
+  "metadata": {
+    "name": "independent_dds_pipeline",
+    "description": "Hand-modeled architecture of the independently authored 4-container Cyclone DDS robotics pipeline (zero saag.testbed stub code)."
+  },
+  "nodes": [
+    {"id": "H_sensor", "name": "SensorHost"},
+    {"id": "H_perception", "name": "PerceptionHost"},
+    {"id": "H_planner", "name": "PlannerHost"},
+    {"id": "H_monitor", "name": "MonitorHost"}
+  ],
+  "brokers": [],
+  "applications": [
+    {"id": "sensor", "name": "SensorNode", "trigger_policy": "periodic"},
+    {"id": "perception", "name": "PerceptionNode", "trigger_policy": "all_of"},
+    {"id": "planner", "name": "PlannerNode", "trigger_policy": "all_of"},
+    {"id": "monitor", "name": "MonitorNode", "trigger_policy": "periodic"}
+  ],
+  "topics": [
+    {"id": "lidar_scan", "name": "lidar_scan", "frequency": 10.0, "size": 2048, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 200, "transport_priority": "HIGH"}},
+    {"id": "imu_data", "name": "imu_data", "frequency": 20.0, "size": 256, "qos": {"reliability": "BEST_EFFORT", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 150, "transport_priority": "MEDIUM"}},
+    {"id": "object_tracks", "name": "object_tracks", "frequency": 10.0, "size": 256, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "HIGH"}},
+    {"id": "control_cmd", "name": "control_cmd", "frequency": 10.0, "size": 128, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "CRITICAL"}}
+  ],
+  "libraries": [],
+  "network_devices": [],
+  "relationships": {
+    "runs_on": [
+      {"from": "sensor", "to": "H_sensor"},
+      {"from": "perception", "to": "H_perception"},
+      {"from": "planner", "to": "H_planner"},
+      {"from": "monitor", "to": "H_monitor"}
+    ],
+    "publishes_to": [
+      {"from": "sensor", "to": "lidar_scan"},
+      {"from": "sensor", "to": "imu_data"},
+      {"from": "perception", "to": "object_tracks"},
+      {"from": "planner", "to": "control_cmd"}
+    ],
+    "subscribes_to": [
+      {"from": "perception", "to": "lidar_scan"},
+      {"from": "perception", "to": "imu_data"},
+      {"from": "planner", "to": "object_tracks"},
+      {"from": "planner", "to": "imu_data"},
+      {"from": "monitor", "to": "object_tracks"},
+      {"from": "monitor", "to": "control_cmd"}
+    ],
+    "routes": [],
+    "uses": [],
+    "connects_to": [
+      {"from": "H_sensor", "to": "H_perception"},
+      {"from": "H_perception", "to": "H_sensor"},
+      {"from": "H_sensor", "to": "H_planner"},
+      {"from": "H_planner", "to": "H_sensor"},
+      {"from": "H_perception", "to": "H_planner"},
+      {"from": "H_planner", "to": "H_perception"},
+      {"from": "H_perception", "to": "H_monitor"},
+      {"from": "H_monitor", "to": "H_perception"},
+      {"from": "H_planner", "to": "H_monitor"},
+      {"from": "H_monitor", "to": "H_planner"}
+    ]
+  }
+}

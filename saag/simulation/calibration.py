@@ -448,6 +448,64 @@ def fit_workload_burstiness(
     return {"model": "poisson", "cv": cv, "fano": fano, "n": len(ts)}
 
 
+def estimate_rediscovery_lag(
+    trace: TelemetryTrace,
+    partition_start_s: float,
+    partition_end_s: float,
+    isolated_hosts: Iterable[str],
+    plan: Mapping[str, Any],
+    warmup_s: float = 0.0,
+) -> Dict[str, Any]:
+    """Estimate post-partition DDS peer rediscovery lag from cross-partition deliveries.
+
+    For every (reader, topic) pair that crosses between *isolated_hosts* and the
+    rest of the deployment and delivered at least once in ``[warmup_s, partition_start_s)``,
+    measures the elapsed seconds from *partition_end_s* to the first delivery after
+    *partition_end_s*. Returns ``rediscovery_delay_s = None`` when no cross-partition
+    stream resumes (abstaining rather than guessing).
+    """
+    iso = set(isolated_hosts)
+    hosts_of = {
+        app: set(spec.get("hosts") or ()) for app, spec in (plan.get("apps") or {}).items()
+    }
+    pre_streams: set = set()
+    first_after: Dict[Tuple[str, str], float] = {}
+    for e in trace.events:
+        if e["kind"] != "deliver":
+            continue
+        app, topic, pub = e.get("app"), e.get("topic"), e.get("publisher")
+        if not app or not topic or not pub:
+            continue
+        pub_h = hosts_of.get(pub, set())
+        sub_h = hosts_of.get(app, set())
+        if not pub_h or not sub_h:
+            continue
+        pub_iso = bool(pub_h & iso) and pub_h <= iso
+        sub_iso = bool(sub_h & iso) and sub_h <= iso
+        if pub_iso == sub_iso:
+            continue  # same side of the partition
+        key = (app, topic)
+        t = float(e["t"])
+        if warmup_s <= t < partition_start_s:
+            pre_streams.add(key)
+        elif t >= partition_end_s and key not in first_after:
+            first_after[key] = t
+
+    lags: Dict[str, float] = {}
+    for app, topic in sorted(pre_streams):
+        if (app, topic) in first_after:
+            lags[f"{app}|{topic}"] = max(0.0, first_after[(app, topic)] - partition_end_s)
+    vals = list(lags.values())
+    return {
+        "n_cross_streams_pre": len(pre_streams),
+        "n_resumed": len(vals),
+        "per_stream_lag_s": lags,
+        "rediscovery_delay_s": statistics.median(vals) if vals else None,
+        "min_lag_s": min(vals) if vals else None,
+        "max_lag_s": max(vals) if vals else None,
+    }
+
+
 class TelemetryCalibrator:
     """Map an observed `TelemetryTrace` onto a `RuntimeTelemetryProfile`."""
 
@@ -455,7 +513,14 @@ class TelemetryCalibrator:
         self.warmup_s = warmup_s
         self.infer_policies = infer_policies
 
-    def calibrate(self, trace: TelemetryTrace, source: str = "trace") -> RuntimeTelemetryProfile:
+    def calibrate(
+        self,
+        trace: TelemetryTrace,
+        source: str = "trace",
+        partition_window: Optional[Tuple[float, float]] = None,
+        isolated_hosts: Optional[Iterable[str]] = None,
+        plan: Optional[Mapping[str, Any]] = None,
+    ) -> RuntimeTelemetryProfile:
         tr = trace.window(trace.start_s + self.warmup_s, trace.end_s + 1e-9) if self.warmup_s else trace
         prof = RuntimeTelemetryProfile()
         dur = tr.duration_s
@@ -505,6 +570,17 @@ class TelemetryCalibrator:
             "source": source, "window_s": [tr.start_s, tr.end_s], "n_events": len(tr.events),
             "warmup_s": self.warmup_s,
         }
+        if partition_window is not None and isolated_hosts is not None and plan is not None:
+            est = estimate_rediscovery_lag(
+                trace, partition_window[0], partition_window[1], isolated_hosts, plan,
+                warmup_s=trace.start_s + self.warmup_s,
+            )
+            prof.rediscovery_delay_s = est["rediscovery_delay_s"]
+            prof.provenance["rediscovery"] = {
+                "n_cross_streams_pre": est["n_cross_streams_pre"],
+                "n_resumed": est["n_resumed"],
+                "partition_window_s": list(partition_window),
+            }
         return prof
 
     def update_profile(
@@ -529,6 +605,7 @@ class TelemetryCalibrator:
             trigger_policy=dict(prior.trigger_policy),
             trigger_evidence=dict(prior.trigger_evidence),
             workload_params=dict(prior.workload_params),
+            rediscovery_delay_s=prior.rediscovery_delay_s,
         )
         # Rates
         merged_rates = dict(prior.msg_rate_per_sec)

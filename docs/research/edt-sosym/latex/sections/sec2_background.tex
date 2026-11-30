@@ -42,6 +42,6 @@ Filibuster~\citep{meiklejohn2021filibuster} & Service-level fault injection in m
 \midrule
 \textbf{This work (\SaG)} & \textbf{Pre-deployment architectural DTP for pub--sub middleware} & $\bullet$ & $\bullet$ & $\circ^{b}$ & $\bullet$ & $\circ^{c}$ \\
 \bottomrule
-\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize $^{a}$Calibrates parametric performance models from live monitoring without stating identifiability limits. $^{b}$Some faults (buffer leaks, redelivery storms, host-level omissions) cannot be executed on the counterpart and are reported as caveats. $^{c}$Fidelity is established only against a generated single-host emulation, not a deployed system.}\\
+\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize $^{a}$Calibrates parametric performance models from live monitoring without stating identifiability limits. $^{b}$Some faults (buffer leaks, redelivery storms, host-level omissions) cannot be executed on the counterpart and are reported as caveats. $^{c}$Fidelity is established on a single host against a generated emulation and one small independently written DDS pipeline, not a multi-host production deployment.}\\
 \end{tabularx}
 \end{table}

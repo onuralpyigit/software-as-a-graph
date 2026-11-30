@@ -212,6 +212,13 @@ class RuntimeController:
         self.cut: Set[frozenset] = set()
         self._islands: Optional[Dict[str, int]] = None
         self._paths: Dict[Tuple[str, str], Optional[List[Tuple[str, str]]]] = {}
+        self._has_network_faults: bool = any(f.mode == RuntimeFaultMode.LINK_FLAP for f in self.faults)
+        self._gating_active: bool = bool(self.fabric is not None or self._has_network_faults)
+        self._all_hosts: List[str] = sorted(
+            set(self.residents.keys()) | {n for n, t in self.node_type.items() if t == "Node"}
+        )
+        self._sep_since: Dict[Tuple[str, str], float] = {}
+        self._rediscover_until: Dict[Tuple[str, str], float] = {}
         self.link_resources: Dict[frozenset, Any] = {}
         if self.network_queued:
             import simpy
@@ -373,7 +380,7 @@ class RuntimeController:
 
     def publish(self, fanout, msg) -> None:
         """Route *msg* through its broker (if any) and fan it out."""
-        gate = self._gate(msg.publisher_id) if self.fabric is not None else None
+        gate = self._gate(msg.publisher_id) if self._gating_active else None
         if not self.deployment or not self.routers_of.get(msg.topic_id):
             if self.network_queued:
                 self._fanout_queued(msg.publisher_id, fanout, msg)
@@ -441,7 +448,7 @@ class RuntimeController:
         if self.network_queued:
             self._fanout_queued(broker, fanout, msg)
         else:
-            gate = (lambda sub: self._reachable(broker, sub)) if self.fabric is not None else None
+            gate = (lambda sub: self._reachable(broker, sub)) if self._gating_active else None
             fanout.publish(msg, self.failed, gate=gate)
 
     def _shortest_path(self, ha: str, hb: str) -> Optional[List[Tuple[str, str]]]:
@@ -548,26 +555,67 @@ class RuntimeController:
     # ── Reachability over CONNECTS_TO ───────────────────────────────────────
 
     def _host(self, comp: str) -> Optional[str]:
-        if self.fabric is not None and comp in self.fabric.vertices:
+        if self.fabric is not None:
+            if comp in self.fabric.vertices:
+                return comp
+            hosts = [h for h in self.hosts_of.get(comp, ()) if h in self.fabric.vertices]
+            return place(hosts, self.failed) if hosts else None
+        if self.node_type.get(comp) == "Node":
             return comp
-        hosts = [h for h in self.hosts_of.get(comp, ()) if self.fabric and h in self.fabric.vertices]
+        hosts = list(self.hosts_of.get(comp, ()))
         return place(hosts, self.failed) if hosts else None
+
+    def _pair_physically_connected(self, ha: str, hb: str) -> bool:
+        if ha == hb:
+            return ha not in self.failed
+        if self.fabric is not None:
+            if self._islands is None:
+                self._islands = self.fabric.islands(self.failed, self.cut)
+            ia, ib = self._islands.get(ha), self._islands.get(hb)
+            return ia is not None and ia == ib
+        if ha in self.failed or hb in self.failed:
+            return False
+        return link_key(ha, hb) not in self.cut
 
     def _reachable(self, a: str, b: str) -> bool:
         ha, hb = self._host(a), self._host(b)
         if ha is None or hb is None:
             return True   # not on the modelled network: no network constraint
-        if self._islands is None:
-            self._islands = self.fabric.islands(self.failed, self.cut)
-        ia, ib = self._islands.get(ha), self._islands.get(hb)
-        return ia is not None and ia == ib
+        if ha == hb:
+            return ha not in self.failed
+        if not self._pair_physically_connected(ha, hb):
+            return False
+        if self._rediscover_until:
+            pair = (ha, hb) if ha < hb else (hb, ha)
+            if self.env.now < self._rediscover_until.get(pair, 0.0):
+                return False
+        return True
 
     def _gate(self, publisher: str) -> Callable[[str], bool]:
         return lambda sub: self._reachable(publisher, sub)
 
     def _network_changed(self) -> None:
-        self._islands = None
+        self._islands = (
+            self.fabric.islands(self.failed, self.cut) if self.fabric is not None else None
+        )
         self._paths.clear()
+        redisc_s = float(getattr(self.sim, "rediscovery_delay_s", 0.0) or 0.0)
+        if redisc_s <= 0.0 or not self._gating_active:
+            return
+        lease_s = float(getattr(self.sim, "liveliness_lease_s", 1.0))
+        now = float(self.env.now)
+        live = [h for h in self._all_hosts if h not in self.failed]
+        for i, ha in enumerate(live):
+            for hb in live[i + 1:]:
+                pair = (ha, hb)
+                if not self._pair_physically_connected(ha, hb):
+                    self._sep_since.setdefault(pair, now)
+                else:
+                    t_sep = self._sep_since.pop(pair, None)
+                    if t_sep is not None and (now - t_sep) >= lease_s:
+                        self._rediscover_until[pair] = max(
+                            self._rediscover_until.get(pair, 0.0), now + redisc_s
+                        )
 
     # ── Kill / revive ───────────────────────────────────────────────────────
 
@@ -774,6 +822,15 @@ class RuntimeController:
         if mode == RuntimeFaultMode.LINK_FLAP:
             a, b = spec.target.split("|", 1)
             key = link_key(a, b)
+            if p.get("deterministic"):
+                self.cut.add(key)
+                self._network_changed()
+                self._log("link_bad", spec.target, "")
+                yield from self._until_end(spec)
+                self.cut.discard(key)
+                self._network_changed()
+                self._log("link_good", spec.target, "")
+                return
             good, bad = float(p.get("mean_good_s", 2.0)), float(p.get("mean_bad_s", 0.5))
             end = spec.end_s
             while end is None or env.now < end:

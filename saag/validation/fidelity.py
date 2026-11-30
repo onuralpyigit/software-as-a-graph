@@ -309,6 +309,50 @@ def compare_dds_status(
 
 # ── Closed-loop drift detection & Tier-2 residual feedback ───────────────────
 
+DELIVERY_METRICS = frozenset({"topic_rate", "delivery_rate", "deadline_miss_share"})
+LATENCY_METRICS = frozenset({"latency_p50", "latency_p95"})
+
+
+def calibrate_tolerances(
+    simulated: TelemetryTrace,
+    baseline_traces: Iterable[TelemetryTrace],
+    margin: float = 1.25,
+    quantile: float = 0.85,
+    min_tolerances: Optional[Mapping[str, float]] = None,
+) -> Dict[str, float]:
+    """Derive noise-calibrated steady-state tolerances from nominal baseline traces.
+
+    For each metric, collects all per-entity relative errors (or absolute error
+    for ``deadline_miss_share``) across *baseline_traces* vs *simulated*, takes
+    the *quantile* of the observed error distribution multiplied by *margin*,
+    and floors it at ``min_tolerances`` (default ``DEFAULT_TOLERANCES``).
+    """
+    floors = {**DEFAULT_TOLERANCES, **(min_tolerances or {})}
+    s = summarize(simulated)
+    pooled: Dict[str, list] = {m: [] for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")}
+    dm_errs: list = []
+    for tr in baseline_traces:
+        o = summarize(tr)
+        for m in pooled:
+            pooled[m].extend(v for v in _rel_errors(s[m], o[m]).values() if math.isfinite(v))
+        ms, mo = s["deadline_miss_share"], o["deadline_miss_share"]
+        if ms is not None and mo is not None:
+            dm_errs.append(abs(ms - mo))
+
+    out = dict(floors)
+    q_pct = max(0.0, min(100.0, quantile * 100.0))
+    for m, vals in pooled.items():
+        if vals:
+            q_val = percentile(vals, q_pct)
+            if q_val is not None:
+                out[m] = max(floors[m], round(margin * float(q_val), 4))
+    if dm_errs:
+        q_dm = percentile(dm_errs, q_pct)
+        if q_dm is not None:
+            out["deadline_miss_share"] = max(floors["deadline_miss_share"], round(margin * float(q_dm), 4))
+    return out
+
+
 def detect_drift(
     simulated: TelemetryTrace,
     observed: TelemetryTrace,
@@ -348,9 +392,13 @@ def detect_drift(
     if dm.get("within_tolerance") is False:
         drifted_metrics.append("deadline_miss_share")
 
+    mset = set(drifted_metrics)
     return {
         "drifted": bool(drifted_metrics),
+        "delivery_drifted": bool(mset & DELIVERY_METRICS),
+        "latency_drifted": bool(mset & LATENCY_METRICS),
         "min_within_tolerance": min_within_tolerance,
+        "tolerances_used": tol,
         "drifted_metrics": drifted_metrics,
         "drifted_topics": sorted(drifted_topics),
         "drifted_components": sorted(drifted_components),

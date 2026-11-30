@@ -91,6 +91,9 @@ def _residents(plan: Dict[str, Any], host: str) -> List[str]:
 def _flap_periods(f: FaultSpec, i: int, seed: int, duration_s: float) -> List[Tuple[float, float]]:
     """The bad periods of a LINK_FLAP, drawn as the simulator draws them."""
     p = f.params
+    if p.get("deterministic"):
+        stop = f.end_s if f.end_s is not None else duration_s
+        return [(f.start_s, min(stop, duration_s))]
     rng = random.Random(derive_seed(seed, f"chaos|{i}|{f.target}"))
     good, bad = float(p.get("mean_good_s", 2.0)), float(p.get("mean_bad_s", 0.5))
     t, stop = f.start_s, f.end_s if f.end_s is not None else duration_s

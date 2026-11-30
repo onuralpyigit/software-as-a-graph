@@ -307,6 +307,9 @@ class RuntimeTelemetryProfile:
     #: app_id -> inferred trigger policy ("periodic" | "all_of" | "any_of" | "k_of_n:K"), with evidence
     trigger_policy: Dict[str, str] = field(default_factory=dict)
     trigger_evidence: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    #: Calibrated post-partition DDS peer rediscovery delay (seconds) when a partition
+    #: outlasts liveliness_lease_s; None when uncalibrated or unobserved.
+    rediscovery_delay_s: Optional[float] = None
     #: Where the numbers came from (source, window, sample counts).
     provenance: Dict[str, Any] = field(default_factory=dict)
 
