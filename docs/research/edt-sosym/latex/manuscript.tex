@@ -34,6 +34,9 @@
 \usepackage{hyperref}
 \usepackage{microtype}
 \usepackage[numbers,square,sort&compress]{natbib}
+\usepackage[labelfont=bf,labelsep=space]{caption}
+% Springer guidelines: bold "Fig. N" label followed by a space, no colon.
+\renewcommand{\figurename}{Fig.}
 \usepackage{tabularx}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \usepackage{multirow}
@@ -65,22 +68,19 @@
 \newcommand{\Gs}{G_{\mathrm{struct}}}
 \newcommand{\Ga}{G_{\mathrm{an}}}
 
-\title{\Large\bfseries Engineering an Architectural Digital Twin Prototype for Distributed Publish--Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart}
-
-\author{
-  Ibrahim Onuralp Yigit\thanks{Corresponding author. E-mail: \texttt{[CORRESPONDING-AUTHOR-EMAIL]}. ORCID: \texttt{[0000-0000-0000-0000]}.}
-  \and
-  Feza Buzluca\thanks{ORCID: \texttt{[0000-0000-0000-0000]}.}
-  \\[6pt]
-  \normalsize [DEPARTMENT], [INSTITUTION] \\
-  \normalsize [STREET ADDRESS], [CITY], [POSTAL CODE], [COUNTRY]
-}
-
-\date{}
-
 \begin{document}
 
-\maketitle
+% Title page (Springer guidelines: no reference symbols on title or authors)
+\begin{center}
+  {\Large\bfseries Engineering an Architectural Digital Twin Prototype for Distributed Publish--Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart\par}
+  \vspace{10pt}
+  {\large Ibrahim Onuralp Yigit \quad and \quad Feza Buzluca\par}
+  \vspace{6pt}
+  {\small [DEPARTMENT], [INSTITUTION], [CITY], [COUNTRY]\par}
+  {\small Corresponding author: Ibrahim Onuralp Yigit (\texttt{[CORRESPONDING-AUTHOR-EMAIL]})\par}
+  {\small ORCIDs: Ibrahim Onuralp Yigit (\texttt{[0000-0000-0000-0000]}); Feza Buzluca (\texttt{[0000-0000-0000-0000]})\par}
+\end{center}
+\vspace{4pt}
 
 \onehalfspacing
 
@@ -89,6 +89,8 @@
 \end{abstract}
 
 \noindent\textbf{Keywords:} Digital twin engineering; Model-driven engineering; Multi-view modelling; Publish--subscribe middleware; Simulation fidelity; Calibration
+
+\noindent\textbf{Acknowledgments.} Supported in part by the Scientific and Technological Research Council of T\"urkiye (T\"UB\.ITAK), grant number \tbd{grant number}.
 
 \linenumbers
 

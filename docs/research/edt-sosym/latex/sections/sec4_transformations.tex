@@ -11,7 +11,7 @@ To satisfy R4 before deployment, M2S compiles one model instance into a Docker +
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\small,
+\begin{tikzpicture}[font=\sffamily\small,
   box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt},
   ar/.style={-{Latex[length=2mm]}, thick}]
 \node[box, double, double distance=1.2pt] (g) {Model $\mathcal{G}$\\\scriptsize scenario JSON};
@@ -20,10 +20,10 @@ To satisfy R4 before deployment, M2S compiles one model instance into a Docker +
 \node[box, right=10mm of c, dashed, very thick] (r) {Running system\\\scriptsize one container per host};
 \node[box, below=8mm of p] (f) {Fault specifications};
 \node[box, below=8mm of c] (a) {Chaos plan\\\scriptsize timed actions};
-\draw[ar] (g) -- node[above,font=\scriptsize]{resolve} (p);
-\draw[ar] (p) -- node[above,font=\scriptsize]{emit} (c);
-\draw[ar] (c) -- node[above,font=\scriptsize]{up} (r);
-\draw[ar] (f) -- node[above,font=\scriptsize]{compile} (a);
+\draw[ar] (g) -- node[above,font=\sffamily\scriptsize]{resolve} (p);
+\draw[ar] (p) -- node[above,font=\sffamily\scriptsize]{emit} (c);
+\draw[ar] (c) -- node[above,font=\sffamily\scriptsize]{up} (r);
+\draw[ar] (f) -- node[above,font=\sffamily\scriptsize]{compile} (a);
 \draw[ar] (p) -- (a);
 \draw[ar] (a) -| (r);
 \end{tikzpicture}

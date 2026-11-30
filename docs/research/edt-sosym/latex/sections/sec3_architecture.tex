@@ -7,14 +7,14 @@ Figure~\ref{fig:architecture} shows the twin's artefacts and transformations aro
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  font=\small,
+  font=\sffamily\small,
   art/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt, fill=white},
   mdl/.style={art, double, double distance=1.2pt, very thick},
   phys/.style={art, dashed, very thick},
   svc/.style={art, very thick},
   trans/.style={-{Latex[length=2mm]}, thick},
   dtrans/.style={-{Latex[length=2mm]}, thick, dashed},
-  lbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt}
+  lbl/.style={font=\sffamily\scriptsize, align=center, fill=white, inner sep=1pt}
 ]
 \node[mdl] (m) at (0,0) {Architecture model instance $\mathcal{G}$\\ \scriptsize(scenario JSON, metamodel of \S\ref{sec:metamodel})};
 \node[phys] (plan) at (-8,-2) {Deployment plan\\ \scriptsize hosts, QoS, policies};

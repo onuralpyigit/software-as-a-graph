@@ -25,8 +25,8 @@ Two registered studies (2,738 and 853 counterpart runs) support these findings. 
 
 **Originality and prior work.** This manuscript is original and is not under consideration elsewhere.
 - *Published conference paper:* Yigit & Buzluca (IEEE RASSE 2025) introduced a reduced dependency-derivation subset, which §3.2 cites and extends. Verbatim 8-gram overlap with the pre-revision draft: 0.00%.
-- *Companion manuscript under review* (Journal of Systems and Software): it uses the four failure simulators as ranking oracles for learned criticality prediction. No results are reused. Overlap with the pre-revision draft: 0.04%.
-- *Tool paper in preparation:* it covers the framework's modelling language, quality diagnosis and refactoring and shares none of the twin method or results. Overlap with the pre-revision draft: 0.42%.
+- *Companion manuscript under review* (Journal of Systems and Software): it uses the four failure simulators as ranking oracles for learned criticality prediction. No results are reused. Overlap with the pre-revision draft: 0.03%.
+- *Tool paper in preparation:* it covers the framework's modelling language, quality diagnosis and refactoring and shares none of the twin method or results. Overlap with the pre-revision draft: 0.05%.
 
 The overlap figures were measured on the pre-revision draft and will be re-measured on the final text before submission.
 
