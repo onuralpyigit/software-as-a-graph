@@ -1,6 +1,6 @@
 ## 3. Requirements, Metamodel and Twin Architecture
 
-Figure 1 summarises the twin's artefacts and bidirectional transformations around a single architecture model instance, which is the central artefact of our approach. Below, we distil the engineering requirements (§3.1), formalise the multi-view metamodel (§3.2), outline the twin services and state the maturity level (§3.3).
+Fig. 1 summarises the twin's artefacts and bidirectional transformations around a single architecture model instance, which is the central artefact of our approach. Below, we distil the engineering requirements (§3.1), formalise the multi-view metamodel (§3.2), outline the twin services and state the maturity level (§3.3).
 
 ```mermaid
 flowchart TD
@@ -32,7 +32,7 @@ flowchart TD
     SIM -->|I_dyn| FID
 ```
 
-**Figure 1:** Artefacts and transformations of the architectural digital twin. The single model instance drives the executable counterpart (playing the physical role), the analysis and structural views, and the engineering services (including closed-batch hybrid verification). Calibration and fidelity comparison apply to $I_{\mathrm{dyn}}$; one fault vocabulary drives both simulation and the counterpart.
+**Fig. 1** Artefacts and transformations of the architectural digital twin. Heavy border: single model instance. Double border: executable counterpart playing the physical role. Dashed border: engineering services, including closed-batch hybrid verification. Calibration and fidelity comparison apply to $I_{\mathrm{dyn}}$; one fault vocabulary drives both simulation and the counterpart
 
 ### 3.1 Requirements and architectural tensions
 
@@ -55,7 +55,7 @@ R1 through R7 together create four architectural tensions that shape our design.
 > $$\tau_E(E_s) \subseteq \{\texttt{publishes\_to}, \texttt{subscribes\_to}, \texttt{routes}, \texttt{runs\_on}, \texttt{connects\_to}, \texttt{uses}\}.$$
 > Topics carry QoS contracts (reliability, durability, history depth, deadline, priority, payload size, rate); hosts carry capacities; undirected `connects_to` edges (modelled as symmetric pairs) carry link capacity and latency (full abstract-syntax table in [SUPPLEMENT.md](../../SUPPLEMENT.md) Table S1).
 
-Each instance gives rise to two views: the **structural view** $G_{\mathrm{struct}} = (V, E_s)$ and the **analysis view** $G_{\mathrm{an}}(\ell)$, which holds `depends_on` edges derived by seven rules (extending the reduced subset of Yigit and Buzluca, 2025) and projected by layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$. The rules are: (1) a subscriber depends on the publishers of the topics it subscribes to, including via library chains; (2) an application depends on the broker routing its topics; (3) a subscriber's host depends on the publisher's host (Rule 1 lifted); (4) an application's host depends on the routing broker's host (Rule 2 lifted); (5) an application depends on the libraries it uses; (6) brokers on the same host share fate; and (7) a host depends on the network devices separating it from a host it depends on.
+Each instance gives rise to two views: the **structural view** $G_{\mathrm{struct}} = (V, E_s)$ and the **analysis view** $G_{\mathrm{an}}(\ell)$, which holds `depends_on` edges derived by seven rules (extending the reduced subset of Yigit and Buzluca [16]) and projected by layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$. The rules are: (1) a subscriber depends on the publishers of the topics it subscribes to, including via library chains; (2) an application depends on the broker routing its topics; (3) a subscriber's host depends on the publisher's host (Rule 1 lifted); (4) an application's host depends on the routing broker's host (Rule 2 lifted); (5) an application depends on the libraries it uses; (6) brokers on the same host share fate; and (7) a host depends on the network devices separating it from a host it depends on.
 
 When multiple topics $T_{uv}$ mediate a dependency $(u,v)$ under Rules 1–2, weights are aggregated via probabilistic union. When application dependencies lift to hosting nodes $(h_1,h_2)$ under Rules 3–4, weights are aggregated via worst-case lift over resident pairs $R(h_1,h_2)$:
 $$w_E(u, v) = 1 - \prod_{t \in T_{uv}} \bigl(1 - w(t)\bigr), \qquad w_E(h_1, h_2) = \max_{(a,b) \in R(h_1, h_2)} w_E(a, b).$$
@@ -63,11 +63,11 @@ Crucially, *analysis consumes $G_{\mathrm{an}}$ while simulation consumes $G_{\m
 
 ### 3.3 Twin services and maturity positioning
 
-The twin offers four engineering services, each assessed independently of the proposal generator: (1) **what-if failure analysis** via four simulators on $G_{\mathrm{struct}}$ (Yigit and Buzluca, 2026b)—cascade reachability ($I^*$), multi-layer composite ($I_{\mathrm{comp}}$), discrete-event SimPy queue-flow delivery loss ($I_{\mathrm{dyn}}$, Team SimPy, 2023; opt-in link-queue, SLA-degradation and LHS/Sobol uncertainty extensions in Supplement §S1) and upstream change ripple ($I_M$); (2) **placement verification**, re-scoring exact-optimiser placements on held-out replica-aware failure simulation above a measured noise bar; (3) **change gating**, which blocks only on *newly introduced* structural defects while leaving impact rankings advisory; and (4) **hybrid two-tiered verification** (`saag-simulate hybrid-verify`), chaining baseline calibration (Step 0), calibrated Tier-1 $I_{\mathrm{dyn}}$ screening with order-$k$ references (Step 1), deterministic shortlisting of top-$K$ targets, disagreements and controls (Step 2), and targeted Tier-2 counterpart probing (Step 3) with machine-readable caveats and ISO/IEC 25019 health summaries.
+The twin offers four engineering services, each assessed independently of the proposal generator: (1) **what-if failure analysis** via four simulators on $G_{\mathrm{struct}}$ (developed in companion work under review)—cascade reachability ($I^*$), multi-layer composite ($I_{\mathrm{comp}}$), discrete-event SimPy queue-flow delivery loss ($I_{\mathrm{dyn}}$ [39]; opt-in link-queue, SLA-degradation and LHS/Sobol uncertainty extensions in Supplement §S1) and upstream change ripple ($I_M$); (2) **placement verification**, re-scoring exact-optimiser placements on held-out replica-aware failure simulation above a measured noise bar; (3) **change gating**, which blocks only on *newly introduced* structural defects while leaving impact rankings advisory; and (4) **hybrid two-tiered verification** (`saag-simulate hybrid-verify`), chaining baseline calibration (Step 0), calibrated Tier-1 $I_{\mathrm{dyn}}$ screening with order-$k$ references (Step 1), deterministic shortlisting of top-$K$ targets, disagreements and controls (Step 2), and targeted Tier-2 counterpart probing (Step 3) with machine-readable caveats and ISO/IEC 25019 health summaries.
 
-Table 2 adapts Kritzinger et al. (2018) with an additional rung for a *generated counterpart*. Present tense applies to built capabilities; designed live-twin capabilities appear in requirements voice in §7.2. M2S and S2M are automated, but an engineer still closes the loop on each run and the counterpart is an emulation, satisfying Wright and Davidson (2020) strictly for *middleware, timing and transport behaviour under declared application behaviour*.
+Table 2 adapts Kritzinger et al. [15] with an additional rung for a *generated counterpart*. Present tense applies to built capabilities; designed live-twin capabilities appear in requirements voice in §7.2. M2S and S2M are automated, but an engineer still closes the loop on each run and the counterpart is an emulation, satisfying Wright and Davidson [13] strictly for *middleware, timing and transport behaviour under declared application behaviour*.
 
-**Table 2:** Maturity of the architectural twin on the ladder of Kritzinger et al. (2018). "Counterpart" is the emulated system (§4.1) or, at the twin level, a deployed system.
+**Table 2:** Maturity of the architectural twin on the ladder of Kritzinger et al. [15]. "Counterpart" is the emulated system (§4.1) or, at the twin level, a deployed system.
 
 | Level | Model → counterpart | Counterpart → model | Status |
 |---|---|---|---|

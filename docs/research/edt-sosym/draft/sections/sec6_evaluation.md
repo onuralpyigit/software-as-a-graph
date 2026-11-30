@@ -1,6 +1,6 @@
 ## 6. Evaluation
 
-We assess four research questions in the order of §1: **RQ1** (semantic consistency), **RQ2** (calibration and batch drift), **RQ3** (fidelity and divergences) and **RQ4** (service and counterpart cost). Every number carries a provenance tag: **`[P]`** (prototype, regenerable from committed artefacts), **`[S1]`** (Study 1, `9f84aad9`) or **`[S2]`** (Study 2, `0bbe06af`). Subjects are drawn from our byte-reproducible corpus (Yigit and Buzluca, 2026a): the 74-component `atm` scenario, a five-member ATM scale family (29–444 components), eleven generated domain scenarios, two pilots excluded from the study populations (`tiny_system`: 4 hosts, 12 apps, 2 brokers; and an integration-hub pilot) and five real-world OSS topologies (`autoware_ros2`, `edgex`, `homeassistant`, `trainticket`, `cloud_microservices`). Detailed breakdown tables, per-scenario matrices and CLI commands are archived in [SUPPLEMENT.md](../../SUPPLEMENT.md) (Tables S6–S10).
+We assess four research questions in the order of §1: **RQ1** (semantic consistency), **RQ2** (calibration and batch drift), **RQ3** (fidelity and divergences) and **RQ4** (service and counterpart cost). Every number carries a provenance tag: **`[P]`** (prototype, regenerable from committed artefacts), **`[S1]`** (Study 1, `9f84aad9`) or **`[S2]`** (Study 2, `0bbe06af`). Subjects are drawn from our byte-reproducible corpus [14]: the 74-component `atm` scenario, a five-member ATM scale family (29–444 components), eleven generated domain scenarios, two pilots excluded from the study populations (`tiny_system`: 4 hosts, 12 apps, 2 brokers; and an integration-hub pilot) and five real-world OSS topologies (`autoware_ros2`, `edgex`, `homeassistant`, `trainticket`, `cloud_microservices`). Detailed breakdown tables, per-scenario matrices and CLI commands are archived in [SUPPLEMENT.md](../../SUPPLEMENT.md) (Tables S6–S10).
 
 ### 6.1 RQ1: Consistency across twin artefacts
 
@@ -32,7 +32,7 @@ Table 3 (§4.2) shows that on ATM, calibration recovers topic rates to within 3%
 | Quantity | Statistic | Value | Decision |
 |---|---|---|---|
 | *Study 1 `[S1]` (commit `9f84aad9`, $n = 8$, O-open publishers)* | | | |
-| H1: S2 vs. S0 (publishers) | HL [CI]; rank-biserial; $p_{\mathrm{sup}}$; $p_{\mathrm{TOST}}$ | $+0.014$ $[-0.002, 0.094]$; 0.56; 0.098; 0.098\* | **inconclusive** |
+| H1: S2 vs. S0 (publishers) | HL [CI]; rank-biserial; $p_{\mathrm{sup}}$; $p_{\mathrm{TOST}}$ | $+0.014$ $[-0.002, 0.094]$; 0.56; 0.098; 0.098<sup>a</sup> | **inconclusive** |
 | H2–H5 (secondary, Holm) | H2 S0 vs. 0.70 ($p = 0.016$); H3 S2 vs. R ($0.84$); H4 S0 vs. R ($0.078$); H5 cal ($0.50$) | all arms & R at ceiling ($\rho \approx 0.91$–$0.93$ vs. $C_s = 0.93$) | all n.s. (Holm) |
 | Instrument check (arm N) | median $\rho_s(\mathrm{N})$ | 0.001 | within $\pm 0.10$ |
 | *Study 2 `[S2]` (commit `0bbe06af`, $n = 13$–$14$, independent rows)* | | | |
@@ -42,7 +42,7 @@ Table 3 (§4.2) shows that on ATM, calibration recovers topic rates to within 3%
 | H2.3: Perturbed cal S2 $-$ S3 | $n = 14$; HL [CI]; Holm $p$ | $+0.096$ $[+0.034, +0.182]$; $p_{\mathrm{H}} = 0.00049$ | **significant** |
 | H2.4: Omission vs. crash ref | $n = 14$; HL [CI]; raw $p$ | $+0.0003$ $[-0.0006, +0.0021]$; $p = 0.542$ | n.s. (Holm) |
 
-*\*Both $p$-values equal 25/256; a tie-aware permutation test gives $p_{\mathrm{sup}} = 0.078$ (same decision).*
+*<sup>a</sup>Both $p$-values equal 25/256; a tie-aware permutation test gives $p_{\mathrm{sup}} = 0.078$ (same decision).*
 
 **Interpreting Study 1 and Study 2 together.** In Study 1, six scenarios differ by $|d_s| \le 0.02$; `logistics_fleet` favours S0 by 0.020, while noisy `hub_and_spoke` ($C_s = 0.66$) favours S2 by 0.177, leaving H1 **inconclusive**. All arms (S0–S3 and closed-form R) sit at the noise ceiling ($\rho \approx 0.91$–$0.93$ vs. $C_s = 0.93$): under O-open, a periodic publisher crash removes only direct-reader deliveries, which R computes directly from the shared plan (dependent rows of Table 4). H2 clears 0.70 in 7/8 scenarios, but one loss at $n = 8$ floors the two-sided $p$ at $0.016 > 0.0125$.
 

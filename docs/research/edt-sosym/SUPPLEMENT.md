@@ -1,6 +1,12 @@
 # Online Reproducibility Supplement: Engineering an Architectural Digital Twin for Distributed Publish–Subscribe Systems
 
-This document is the GitHub reproducibility companion to the *Software and Systems Modeling (SoSyM)* Theme Section manuscript ([manuscript.pdf](latex/manuscript.pdf), 11pt Times New Roman, 1.5 line spacing, PDF 1.5). To keep the paper concise and readable while maximising reproducibility, detailed metamodel/QoS/chaos mappings, trace schema thresholds, the pre-registered claim table, per-scenario matrices (Tables S1–S10), and exact CLI reproduction scripts are hosted here.
+- **Article Title:** Engineering an Architectural Digital Twin for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation, and an Executable Container Testbed
+- **Journal Name:** *Software and Systems Modeling* (SoSyM)
+- **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
+- **Affiliation:** `[DEPARTMENT]`, `[INSTITUTION]`, `[CITY]`, `[COUNTRY]`
+- **Corresponding Author E-mail:** `[CORRESPONDING-AUTHOR-EMAIL]`
+
+This document is the GitHub reproducibility companion (exportable as `ESM_1.pdf` / Online Resource 1) to the *Software and Systems Modeling (SoSyM)* Theme Section manuscript ([manuscript.pdf](latex/manuscript.pdf), Springer Nature Journal 10270 compliant; 11pt Times New Roman, 1.5 line spacing, PDF 1.5). To keep the paper concise and readable while maximising reproducibility, detailed metamodel/QoS/chaos mappings, trace schema thresholds, the pre-registered claim table, per-scenario matrices (Tables S1–S10) and exact CLI reproduction scripts are hosted here.
 
 ---
 

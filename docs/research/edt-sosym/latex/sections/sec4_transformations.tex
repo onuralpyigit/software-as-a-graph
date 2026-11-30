@@ -9,23 +9,23 @@ To satisfy R4 prior to deployment, the exogenous M2S transformation compiles one
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\small,
+\begin{tikzpicture}[font=\sffamily\small,
   box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt},
   ar/.style={-{Latex[length=2mm]}, thick}]
-\node[box, fill=blue!8] (g) {Model $\mathcal{G}$\\\scriptsize scenario JSON};
+\node[box, fill=blue!8, very thick] (g) {Model $\mathcal{G}$\\\scriptsize scenario JSON};
 \node[box, right=10mm of g] (p) {Deployment plan\\\scriptsize \texttt{deployment.json}};
 \node[box, right=10mm of p] (c) {Build context\\\scriptsize Dockerfile, compose file,\\\scriptsize pinned framework copy};
-\node[box, right=10mm of c, fill=orange!12] (r) {Running system\\\scriptsize one container per host};
+\node[box, right=10mm of c, fill=orange!12, double, double distance=1pt] (r) {Running system\\\scriptsize one container per host};
 \node[box, below=8mm of p] (f) {Fault specifications};
 \node[box, below=8mm of c] (a) {Chaos plan\\\scriptsize timed actions};
-\draw[ar] (g) -- node[above,font=\scriptsize]{resolve} (p);
-\draw[ar] (p) -- node[above,font=\scriptsize]{emit} (c);
-\draw[ar] (c) -- node[above,font=\scriptsize]{up} (r);
-\draw[ar] (f) -- node[above,font=\scriptsize]{compile} (a);
+\draw[ar] (g) -- node[above,font=\sffamily\scriptsize]{resolve} (p);
+\draw[ar] (p) -- node[above,font=\sffamily\scriptsize]{emit} (c);
+\draw[ar] (c) -- node[above,font=\sffamily\scriptsize]{up} (r);
+\draw[ar] (f) -- node[above,font=\sffamily\scriptsize]{compile} (a);
 \draw[ar] (p) -- (a);
 \draw[ar] (a) -| (r);
 \end{tikzpicture}
-\caption{The model-to-system transformation. All runtime semantics are resolved once into \texttt{deployment.json}; the chaos plan compiles from the same fault specifications that the simulators consume.}
+\caption{The model-to-system transformation. All runtime semantics are resolved once into \texttt{deployment.json}; the chaos plan compiles from the same fault specifications that the simulators consume}
 \label{fig:m2s}
 \end{figure}
 
@@ -39,7 +39,7 @@ To satisfy R4 prior to deployment, the exogenous M2S transformation compiles one
 \label{sec:s2m}
 \label{sec:identifiability}
 
-The S2M transformation maps observed traces into a \emph{calibrated profile} overriding declared values in $\Idyn$ (R5), recording provenance per fitted value and abstaining when telemetry cannot identify a parameter. Both $\Idyn$ and the counterpart emit the same OpenTelemetry-shaped JSON-lines schema (seven operational event types---\texttt{publish}, \texttt{deliver}, \texttt{deadline\_miss}, \texttt{drop}, \texttt{forward}, \texttt{state}, \texttt{status}---plus \texttt{health} for operational summaries; full specification and exact estimator thresholds in Supplement~\S S3~\citealp{sag-software}), thereby eliminating dual-parser drift.
+The S2M transformation maps observed traces into a \emph{calibrated profile} overriding declared values in $\Idyn$ (R5), recording provenance per fitted value and abstaining when telemetry cannot identify a parameter. Both $\Idyn$ and the counterpart emit the same OpenTelemetry-shaped JSON-lines schema (seven operational event types---\texttt{publish}, \texttt{deliver}, \texttt{deadline\_miss}, \texttt{drop}, \texttt{forward}, \texttt{state}, \texttt{status}---plus \texttt{health} for operational summaries; full specification and exact estimator thresholds in Supplement~\S S3~\citep{sag-software}), thereby eliminating dual-parser drift.
 
 In the post-warm-up window, the calibrator fits five parameter groups: (1)~\emph{outage-robust topic rates} (active duration minus crash silence gaps); (2)~\emph{application and broker service times} (exponential or lognormal derived from \texttt{deliver}+\texttt{deadline\_miss} and \texttt{forward} events respectively, with \texttt{deadline\_miss} included to avoid the 45\% survivor bias observed on ATM); (3)~\emph{workload burstiness} (periodic, Poisson or MMPP via inter-arrival CV and Fano-factor segmentation); (4)~\emph{trigger policies} (\emph{periodic}, \emph{any-of}, \emph{all-of} or \texttt{k\_of\_n:$K$}) derived from emission rates across input-freshness states when discriminating outages occur, abstaining otherwise; and (5)~\emph{incremental EMA updates} (\texttt{update\_profile}, $\alpha = 0.5$) for rolling re-calibration. Semantically mismatched slots used by other simulators (e.g.\ per-edge failure correlations) are intentionally left blank.
 

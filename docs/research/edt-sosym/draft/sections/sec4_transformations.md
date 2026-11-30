@@ -2,7 +2,7 @@
 
 ### 4.1 Model to system (M2S): generating the executable counterpart
 
-To satisfy R4 prior to deployment, the exogenous M2S transformation compiles one model instance into a Docker + Cyclone DDS deployment (one container per modelled host) in three stages (Figure 2). Every message traverses real Cyclone DDS 11.0.1 wire protocols, Linux bridge networking, OS scheduling and kernel-level `tc`/`docker` faults, with only application business logic replaced by timing stubs. Full QoS/chaos tables and harness notes (including opt-in CPU-bound service burn and payload carrying at $\approx 12$ ns/byte) are provided in [SUPPLEMENT.md](../../SUPPLEMENT.md) Tables S2–S3.
+To satisfy R4 prior to deployment, the exogenous M2S transformation compiles one model instance into a Docker + Cyclone DDS deployment (one container per modelled host) in three stages (Fig. 2). Every message traverses real Cyclone DDS 11.0.1 wire protocols, Linux bridge networking, OS scheduling and kernel-level `tc`/`docker` faults, with only application business logic replaced by timing stubs. Full QoS/chaos tables and harness notes (including opt-in CPU-bound service burn and payload carrying at $\approx 12$ ns/byte) are provided in [SUPPLEMENT.md](../../SUPPLEMENT.md) Tables S2–S3.
 
 ```mermaid
 flowchart LR
@@ -14,11 +14,11 @@ flowchart LR
     A --> R
 ```
 
-**Figure 2:** The model-to-system transformation. All runtime semantics are resolved once into `deployment.json`; the chaos plan compiles from the same fault specifications that the simulators consume.
+**Fig. 2** The model-to-system transformation. All runtime semantics are resolved once into `deployment.json`; the chaos plan compiles from the same fault specifications that the simulators consume
 
 1. **Deployment plan:** resolves topic rates, QoS contracts, broker routes, host residents, replicas, trigger policies and mean service times (sized to the 0.65 default utilisation) once into `deployment.json` using the same functions that configure the simulators. Any disagreements therefore stem from timing and transport rather than divergent model readings.
 2. **Middleware mapping and stub runtime:** maps topic QoS contracts (reliability, durability, history depth, deadline, priority, payload size, 1 s automatic liveliness lease) to Cyclone DDS policies as unit-testable plain data (Supplement Table S2). Two structural concepts are explicitly emulated: *brokers* compile to relay processes bridging ingress and egress partitions with 1 s active/standby lease failover (relay endpoints are excluded from application DDS status); *replicas* run one instance per host with the lowest ID active and warm standbys taking over after 1 s. Each stub runs publisher threads, a single shared worker thread servicing bounded queues, and a dedicated DDS *WaitSet poller thread* (avoiding the Python GIL stalls that listener callbacks on DDS receive threads would otherwise cause).
-3. **Pinned build context, unified faults and trace links:** emits a Dockerfile, Compose file (shared bridge with `NET_ADMIN`), pinned Cyclone DDS 11.0.1 and a framework code snapshot. One `FaultSpec` list drives both simulators and chaos compilation (Supplement Table S3): `docker kill`/`pause` for hosts, 0.1 s-polled control files for application/broker faults, and `tc` ingress drops over the shared `connects_to` reachability module for link/device partitions. Unsupported faults (e.g. buffer leaks, redelivery storms, host-level omissions) are logged in machine-readable `caveats` and are never silently skipped. Containers, DDS topics, control files and telemetry all carry modelled element IDs to provide auditable traceability (Bordeleau et al., 2020; Michael et al., 2025) by construction.
+3. **Pinned build context, unified faults and trace links:** emits a Dockerfile, Compose file (shared bridge with `NET_ADMIN`), pinned Cyclone DDS 11.0.1 and a framework code snapshot. One `FaultSpec` list drives both simulators and chaos compilation (Supplement Table S3): `docker kill`/`pause` for hosts, 0.1 s-polled control files for application/broker faults, and `tc` ingress drops over the shared `connects_to` reachability module for link/device partitions. Unsupported faults (e.g. buffer leaks, redelivery storms, host-level omissions) are logged in machine-readable `caveats` and are never silently skipped. Containers, DDS topics, control files and telemetry all carry modelled element IDs to provide auditable traceability [11, 12] by construction.
 
 ### 4.2 System to model (S2M): telemetry, calibration and identifiability
 

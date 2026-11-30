@@ -5,7 +5,7 @@
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
 - **Framework:** [Software-as-a-Graph (SaG)](../../../README.md): Study 1 protocol freeze commit `9f84aad9` (study code tag `fidelity-study-arms-code`); Study 2 protocol freeze commit `0bbe06af`; paper release tag TBD
-- **Status:** Streamlined, SoSyM-compliant full draft (**20 pages**, 11pt Times New Roman, 1.5 line spacing, PDF 1.5; 8 sections, 2 vector figures, 6 core tables, 42 references + GitHub reproducibility companion [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S10). Prototype evaluation (`[P]`), Study 1 (`[S1]`, `9f84aad9`, $n = 8$, 2,738 runs, [RESULTS.md](../fidelity/RESULTS.md)), and **Study 2 (`[S2]`, `0bbe06af`, $n = 14$ incl. 5 real-world OSS topologies, $\approx 853$ runs, $\approx 18.0$ h, [RESULTS_V2.md](../fidelity/RESULTS_V2.md))** are all complete. Verbatim 8-gram overlap: **0.00%** (RASSE 2025), **0.04%** (JSS under review), **0.42%** (SoSyM tool paper in prep).
+- **Status:** Streamlined, SoSyM & Springer Nature Journal 10270-compliant full draft (**20 pages**, 11pt Times New Roman, 1.5 line spacing, PDF 1.5; 227-word abstract, 8 sections, 2 vector figures, 6 core tables, 41 numbered `[1]` published/accepted references, full Statements and Declarations + GitHub reproducibility companion [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S10). Prototype evaluation (`[P]`), Study 1 (`[S1]`, `9f84aad9`, $n = 8$, 2,738 runs, [RESULTS.md](../fidelity/RESULTS.md)), and **Study 2 (`[S2]`, `0bbe06af`, $n = 14$ incl. 5 real-world OSS topologies, $\approx 853$ runs, $\approx 18.0$ h, [RESULTS_V2.md](../fidelity/RESULTS_V2.md))** are all complete. Verbatim 8-gram overlap: **0.00%** (RASSE 2025), **0.03%** (JSS under review), **0.05%** (SoSyM tool paper in prep).
 
 ---
 
@@ -51,16 +51,16 @@ A shared **OpenTelemetry-shaped trace schema** connects the counterpart back to 
 | [draft.md](draft.md) | Assembled single-file Markdown mirror of the streamlined 20-page SoSyM manuscript (regenerated from `draft/sections/` + `draft/references.md`, with Mermaid diagrams and KaTeX math) |
 | [draft/draft.md](draft/draft.md) | Modular Markdown index linking 1:1 to [draft/sections/](draft/sections/) and [draft/references.md](draft/references.md) |
 | [draft/sections/](draft/sections/) | Individual Markdown section files (`abstract.md`, `sec1_introduction.md`–`sec8_conclusion.md`, `declarations.md`) mirroring `latex/sections/` 1:1 |
-| [draft/references.md](draft/references.md) | Markdown bibliography (42 entries, mirroring `latex/refs.bib`) |
+| [draft/references.md](draft/references.md) | Numbered `[1]` Markdown bibliography (41 published/accepted entries, mirroring `latex/refs.bib`) |
 | [overview.md](overview.md) / [overview.pdf](overview.pdf) | Standalone 6-page executive research overview with embedded figures and core headline tables |
 | [figures/](figures/) | Exported high-resolution PNG renders of Figures 1–2 (`fig1_architecture.png`, `fig2_m2s.png`) |
 | [outline.md](outline.md) | Advisor-ready paper overview: abstract, 8-section structure, embedded figures, experimental design, quantitative results, and SoSyM checklist |
 | [presentation.md](presentation.md) | Concise advisor briefing covering problem, contributions, maturity bounds, headline results, and submission decisions |
-| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 20-page SoSyM review PDF (11pt Times New Roman, 1.5 spacing, PDF 1.5; 8 sections, 2 figures, 6 core tables, 42 references) |
-| [SUPPLEMENT.md](SUPPLEMENT.md) | GitHub reproducibility companion: metamodel/QoS/chaos mappings, trace schema, claim table, per-scenario matrices (Tables S1–S10), and CLI commands |
-| [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.5; notes for `sn-jnl`) |
-| [latex/sections/](latex/sections/) | Individual LaTeX source files for the abstract, §§1–8, and declarations |
-| [latex/refs.bib](latex/refs.bib) | Bibliography (42 entries, including *SoSyM* articles and journal extensions) |
+| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 20-page SoSyM & Springer 10270 review PDF (11pt Times New Roman, 1.5 spacing, PDF 1.5; 8 sections, 2 figures, 6 core tables, 41 numbered references) |
+| [SUPPLEMENT.md](SUPPLEMENT.md) | GitHub reproducibility companion (with Springer SI metadata header): metamodel/QoS/chaos mappings, trace schema, claim table, per-scenario matrices (Tables S1–S10), and CLI commands |
+| [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.5, numbered `unsrtnat`, `Fig.` captions) |
+| [latex/sections/](latex/sections/) | Individual LaTeX source files for the abstract, §§1–8, and Statements and Declarations |
+| [latex/refs.bib](latex/refs.bib) | Bibliography (41 published/accepted entries, including *SoSyM* articles and journal extensions) |
 | [cover_letter.md](cover_letter.md) | Submission cover letter for the SoSyM EDTConf Theme Section |
 | [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) | Frozen Study 1 protocol (`9f84aad9`; arms/analysis on tag `fidelity-study-arms-code`) |
 | [../fidelity/RESULTS.md](../fidelity/RESULTS.md) | Study 1 results (2,738 counterpart runs, 10,950 simulator runs across 8 scenarios) |

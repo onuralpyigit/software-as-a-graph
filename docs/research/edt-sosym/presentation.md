@@ -4,7 +4,7 @@
 
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
-- **Current Status:** Streamlined, SoSyM-compliant **20-page** draft ([manuscript.pdf](latex/manuscript.pdf): 11pt Times New Roman, 1.5 line spacing, PDF 1.5; 8 sections, 2 figures, 6 core tables, 42 references) + GitHub reproducibility companion ([SUPPLEMENT.md](SUPPLEMENT.md), Tables S1–S10); Study 1 (`9f84aad9`, $n = 8$, 2,738 runs, $\approx$56 h: H1 inconclusive) + **Study 2 (`0bbe06af`, $n = 14$ incl. 5 real-world OSS topologies, $\approx 853$ runs, $\approx 18.0$ h: H2.1 Better $p = 0.00061$, H2.2a/b & H2.3 Holm $p = 0.00049$)** + Docker `hybrid-verify` (`atm`, 107.4 min) all complete.
+- **Current Status:** Streamlined, SoSyM & Springer 10270-compliant **20-page** draft ([manuscript.pdf](latex/manuscript.pdf): 11pt Times New Roman, 1.5 line spacing, PDF 1.5; 227-word abstract, 8 sections, 2 figures, 6 core tables, 41 numbered references) + GitHub reproducibility companion ([SUPPLEMENT.md](SUPPLEMENT.md), Tables S1–S10); Study 1 (`9f84aad9`, $n = 8$, 2,738 runs, $\approx$56 h: H1 inconclusive) + **Study 2 (`0bbe06af`, $n = 14$ incl. 5 real-world OSS topologies, $\approx 853$ runs, $\approx 18.0$ h: H2.1 Better $p = 0.00061$, H2.2a/b & H2.3 Holm $p = 0.00049$)** + Docker `hybrid-verify` (`atm`, 107.4 min) all complete.
 
 ---
 
@@ -114,7 +114,7 @@ Each twin service matches what an engineering pipeline can afford:
   - **RASSE 2025 (published):** Cited; extended in §3.2 (**0.00%** verbatim 8-gram overlap).
   - **JSS (under review):** Cited for simulators as ranking oracles; **no results reused** (**0.04%** 8-gram overlap).
   - **SoSyM Tool Paper (in prep):** Disclosed; covers modelling language/diagnosis/refactoring (**0.42%** 8-gram overlap).
-  - **SoSyM format & readability ready:** Concise 20 pages (11pt Times New Roman, 1.5 spacing, PDF 1.5), 42 references (incl. *SoSyM* articles & journal extensions), 6 core tables in PDF + Tables S1–S10 & CLI scripts in GitHub `SUPPLEMENT.md`.
+  - **SoSyM & Springer 10270 ready:** Concise 20 pages (11pt Times New Roman, 1.5 spacing, PDF 1.5), 227-word abstract, 41 numbered `[1]` published/accepted references (incl. *SoSyM* articles & journal extensions), mandatory Statements and Declarations, 6 core tables in PDF + Tables S1–S10 & CLI scripts in GitHub `SUPPLEMENT.md`.
 
 ---
 

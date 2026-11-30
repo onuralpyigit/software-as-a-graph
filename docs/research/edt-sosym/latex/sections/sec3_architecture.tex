@@ -7,14 +7,14 @@ Figure~\ref{fig:architecture} summarises the twin's artefacts and bidirectional 
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  font=\small,
+  font=\sffamily\small,
   art/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt, fill=white},
   mdl/.style={art, fill=blue!8, very thick},
-  phys/.style={art, fill=orange!12},
-  svc/.style={art, fill=green!8},
+  phys/.style={art, fill=orange!12, double, double distance=1pt},
+  svc/.style={art, fill=green!8, densely dashed, thick},
   trans/.style={-{Latex[length=2mm]}, thick},
   dtrans/.style={-{Latex[length=2mm]}, thick, dashed},
-  lbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt}
+  lbl/.style={font=\sffamily\scriptsize, align=center, fill=white, inner sep=1pt}
 ]
 \node[mdl] (m) at (0,0) {Architecture model instance $\mathcal{G}$\\ \scriptsize(scenario JSON, metamodel of \S\ref{sec:metamodel})};
 \node[phys] (plan) at (-8,-2) {Deployment plan\\ \scriptsize hosts, QoS, policies};
@@ -43,7 +43,7 @@ Figure~\ref{fig:architecture} summarises the twin's artefacts and bidirectional 
 \draw[trans] (tel) -- (fid);
 \draw[trans] (sim) -- node[lbl, right]{$\Idyn$} (fid);
 \end{tikzpicture}}
-\caption{Artefacts and transformations of the architectural digital twin. Blue: single model instance. Orange: executable counterpart playing the physical role. Green: engineering services, including closed-batch hybrid verification. Calibration and fidelity comparison apply to $\Idyn$; one fault vocabulary drives both simulation and the counterpart.}
+\caption{Artefacts and transformations of the architectural digital twin. Heavy border: single model instance. Double border: executable counterpart playing the physical role. Dashed border: engineering services, including closed-batch hybrid verification. Calibration and fidelity comparison apply to $\Idyn$; one fault vocabulary drives both simulation and the counterpart}
 \label{fig:architecture}
 \end{figure}
 
@@ -71,10 +71,10 @@ An architecture model is a typed, weighted, directed multigraph $\mathcal{G} = (
 \[\tau_V : V \to \{\textsf{Application}, \textsf{Library}, \textsf{Topic}, \textsf{Broker}, \textsf{Node}, \textsf{NetworkDevice}\},\]
 and edges $E = E_s \cup E_d$ partitioned into derived edges $\tau_E(E_d) = \{\textsc{depends\_on}\}$ and structural relations
 \[\tau_E(E_s) \subseteq \{\textsc{publishes\_to}, \textsc{subscribes\_to}, \textsc{routes}, \textsc{runs\_on}, \textsc{connects\_to}, \textsc{uses}\}.\]
-Topics carry QoS contracts (reliability, durability, history depth, deadline, priority, payload size, rate); hosts carry capacities; undirected \textsc{connects\_to} edges (modelled as symmetric pairs) carry link capacity and latency (full abstract-syntax table in Supplement Table~S1~\citealp{sag-software}).
+Topics carry QoS contracts (reliability, durability, history depth, deadline, priority, payload size, rate); hosts carry capacities; undirected \textsc{connects\_to} edges (modelled as symmetric pairs) carry link capacity and latency (full abstract-syntax table in Supplement Table~S1~\citep{sag-software}).
 \end{definition}
 
-Each instance gives rise to two views: the \textbf{structural view} $\Gs = (V, E_s)$ and the \textbf{analysis view} $\Ga(\ell)$, which holds \textsc{depends\_on} edges derived by seven rules (extending the reduced subset of \citealp{yigit2025graph}) and projected by layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$. The rules are: (1)~a subscriber depends on the publishers of the topics it subscribes to, including via library chains; (2)~an application depends on the broker routing its topics; (3)~a subscriber's host depends on the publisher's host (Rule~1 lifted); (4)~an application's host depends on the routing broker's host (Rule~2 lifted); (5)~an application depends on the libraries it uses; (6)~brokers on the same host share fate; and (7)~a host depends on the network devices separating it from a host it depends on.
+Each instance gives rise to two views: the \textbf{structural view} $\Gs = (V, E_s)$ and the \textbf{analysis view} $\Ga(\ell)$, which holds \textsc{depends\_on} edges derived by seven rules (extending the reduced subset of \citet{yigit2025graph}) and projected by layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$. The rules are: (1)~a subscriber depends on the publishers of the topics it subscribes to, including via library chains; (2)~an application depends on the broker routing its topics; (3)~a subscriber's host depends on the publisher's host (Rule~1 lifted); (4)~an application's host depends on the routing broker's host (Rule~2 lifted); (5)~an application depends on the libraries it uses; (6)~brokers on the same host share fate; and (7)~a host depends on the network devices separating it from a host it depends on.
 
 When multiple topics $T_{uv}$ mediate a dependency $(u,v)$ under Rules~1--2, weights are aggregated via probabilistic union. When application dependencies lift to hosting nodes $(h_1,h_2)$ under Rules~3--4, weights are aggregated via worst-case lift over resident pairs $R(h_1,h_2)$:
 \begin{equation}
@@ -89,7 +89,7 @@ Crucially, \emph{analysis consumes $\Ga$ while simulation consumes $\Gs$ only} (
 \label{sec:services}
 \label{sec:maturity}
 
-The twin offers four engineering services, each assessed independently of the proposal generator: (1)~\textbf{what-if failure analysis} via four simulators on $\Gs$~\citep{yigit2026jss}---cascade reachability ($I^*$), multi-layer composite ($\Icomp$), discrete-event SimPy queue-flow delivery loss ($\Idyn$, \citealp{team2020simpy}; opt-in link-queue, SLA-degradation and LHS/Sobol uncertainty extensions in Supplement~\S S1~\citealp{sag-software}) and upstream change ripple ($I_M$); (2)~\textbf{placement verification}, re-scoring exact-optimiser placements on held-out replica-aware failure simulation above a measured noise bar; (3)~\textbf{change gating}, which blocks only on \emph{newly introduced} structural defects while leaving impact rankings advisory; and (4)~\textbf{hybrid two-tiered verification} (\texttt{saag-simulate hybrid-verify}), chaining baseline calibration (Step~0), calibrated Tier-1 $\Idyn$ screening with order-$k$ references (Step~1), deterministic shortlisting of top-$K$ targets, disagreements and controls (Step~2), and targeted Tier-2 counterpart probing (Step~3) with machine-readable caveats and ISO/IEC~25019 health summaries.
+The twin offers four engineering services, each assessed independently of the proposal generator: (1)~\textbf{what-if failure analysis} via four simulators on $\Gs$ (developed in companion work under review)---cascade reachability ($I^*$), multi-layer composite ($\Icomp$), discrete-event SimPy queue-flow delivery loss ($\Idyn$~\citep{team2020simpy}; opt-in link-queue, SLA-degradation and LHS/Sobol uncertainty extensions in Supplement~\S S1~\citep{sag-software}) and upstream change ripple ($I_M$); (2)~\textbf{placement verification}, re-scoring exact-optimiser placements on held-out replica-aware failure simulation above a measured noise bar; (3)~\textbf{change gating}, which blocks only on \emph{newly introduced} structural defects while leaving impact rankings advisory; and (4)~\textbf{hybrid two-tiered verification} (\texttt{saag-simulate hybrid-verify}), chaining baseline calibration (Step~0), calibrated Tier-1 $\Idyn$ screening with order-$k$ references (Step~1), deterministic shortlisting of top-$K$ targets, disagreements and controls (Step~2), and targeted Tier-2 counterpart probing (Step~3) with machine-readable caveats and ISO/IEC~25019 health summaries.
 
 Table~\ref{tab:maturity} adapts \citet{kritzinger2018digital} with an additional rung for a \emph{generated counterpart}. Present tense applies to built capabilities; designed live-twin capabilities appear in requirements voice in \S\ref{sec:livetwin}. M2S and S2M are automated, but an engineer still closes the loop on each run and the counterpart is an emulation, satisfying \citet{wright2020tell} strictly for \emph{middleware, timing and transport behaviour under declared application behaviour}.
 
