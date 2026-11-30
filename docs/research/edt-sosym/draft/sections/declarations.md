@@ -1,11 +1,19 @@
-## Declarations
+## Statements and Declarations
 
-**Originality, Related Work and Overlap Disclosure:** This manuscript is original work not under review elsewhere and complies with *Software and Systems Modeling*'s prior-work and self-plagiarism policies: (1) *Published:* Yigit and Buzluca (2025) (IEEE RASSE 2025, 0.00% 8-gram overlap) introduced a reduced dependency-derivation subset, extended here in §3.2 into a multi-view digital-twin metamodel with formal aggregation equations and 103 CI invariants. (2) *Under review:* Yigit and Buzluca (2026b) (JSS, 0.04% 8-gram overlap) studies graph-learning criticality prediction using the simulators as ranking oracles; this paper cites them purely as behavioural models and reuses zero results. (3) *In preparation:* A separate tool paper (0.42% 8-gram overlap) covers modelling language, quality diagnosis and refactoring, sharing none of the twin method or results. (4) *Novel here:* Multi-view consistency invariants, M2S Docker + DDS counterpart, unified fault compilation, S2M calibration and identifiability, independence-bounded fidelity, Study 1 and Study 2 pre-registered evaluations, perturbed-counterpart drift evaluation and maturity analysis appear here exclusively.
+**Funding.** This work was supported in part by the Scientific and Technological Research Council of Türkiye (TÜBİTAK) under grant number **[TBD: grant number; confirm funder]**.
 
-**Data Availability:** The open-source SaG framework, online reproducibility supplement (`docs/research/edt-sosym/SUPPLEMENT.md`, Tables S1–S10 and CLI scripts), frozen Study 1 protocol (commit `9f84aad9`, tag `fidelity-study-arms-code`), frozen Study 2 protocol (commit `0bbe06af`, `PREREGISTRATION_V2.md`, `RESULTS_V2.md`), and release **[TBD: paper-release tag]** are available at (Yigit and Buzluca, 2026a). Scenarios, traces and result artefacts will be archived at `[REPOSITORY-URL]`, persistent identifier **[TBD: mint Zenodo DOI for the fidelity-study archive]**.
+**Competing interests.** The authors have no competing interests to declare that are relevant to the content of this article.
 
-**Author Contributions:** `[To be completed via the submission interface.]` **Ethics Approval:** Not applicable.
+**Prior and concurrent work.** The dependency derivation extends a reduced rule subset published in Yigit and Buzluca [17]. A companion manuscript under review at the Journal of Systems and Software uses the four failure simulators as ranking oracles for learned criticality prediction; this article reuses none of its results. A separate tool paper in preparation describes the framework’s modelling language, quality diagnosis and refactoring and shares none of the twin method or results reported here.
+
+**Data and code availability.** The SaG framework, Online Resource 1 (`docs/ research/ edt-sosym/ SUPPLEMENT.md`), both frozen study protocols (Study 1: commit `9f84aad9`, tag `fidelity- study- arms- code`; Study 2: commit `0bbe06af`), their results, and the post-hoc analysis script (`reproduce/ edt_revision_ analyses.py`) are available at [15], release **[TBD: paper-release tag]**. Scenarios, traces and result artefacts will be archived at **[TBD: repository URL]** with persistent identifier **[TBD: Zenodo DOI]**.
+
+**Author contributions.** **[TBD: CRediT statement, also entered in the submission system]**.
+
+**Use of generative AI.** **[TBD: Declare any generative-AI assistance beyond copy editing, as required by Springer Nature policy]**.
+
+**Ethics approval.** Not applicable.
 
 ---
 
-← [§8 Conclusion](sec8_conclusion.md) | [Index](../draft.md) | [References (42)](../references.md) →
+← [sec8_conclusion](sec8_conclusion.md) | [Index](../draft.md) | [References](../references.md) →

@@ -1,75 +1,96 @@
 \section{Evaluation}
 \label{sec:evaluation}
 
-We assess four research questions in the order of \S\ref{sec:intro}: \textbf{RQ1} (semantic consistency), \textbf{RQ2} (calibration and batch drift), \textbf{RQ3} (fidelity and divergences) and \textbf{RQ4} (service and counterpart cost). Every number carries a provenance tag: \textbf{[P]} (prototype, regenerable from committed artefacts), \textbf{[S1]} (Study~1, \texttt{9f84aad9}) or \textbf{[S2]} (Study~2, \texttt{0bbe06af}). Subjects are drawn from our byte-reproducible corpus~\citep{sag-software}: the 74-component \texttt{atm} scenario, a five-member ATM scale family (29--444 components), eleven generated domain scenarios, two pilots excluded from the study populations (\texttt{tiny\_system}: 4 hosts, 12 apps, 2 brokers; and an integration-hub pilot) and five real-world OSS topologies (\texttt{autoware\_ros2}, \texttt{edgex}, \texttt{homeassistant}, \texttt{trainticket}, \texttt{cloud\_microservices}). Detailed breakdown tables, per-scenario matrices and CLI commands are archived in the GitHub supplement (Tables~S6--S10~\citealp{sag-software}).
+We answer RQ1--RQ4 of \S\ref{sec:intro}. Each number carries a provenance tag: \textbf{[P]} (prototype runs, regenerable from committed artefacts), \textbf{[S1]} or \textbf{[S2]} (the registered studies), or \textbf{[PH]} (post-hoc analyses added for this revision, not part of either registration; Online Resource~1, Tables~S11--S12).
+
+\paragraph{Subjects.} All subjects are architecture models in our byte-reproducible corpus~\citep{sag-software}: a synthetic 74-component ATM scenario and a five-member ATM scale family (29--444 components), all generated from an ATM domain template; eleven scenarios generated from other domain templates; two pilots excluded from the studies (\texttt{tiny\_system}: 4 hosts, 12 applications, 2 brokers; and an integration-hub pilot); and five hand-curated topologies inspired by open-source systems (Autoware.universe, EdgeX Foundry, Home Assistant, Train-Ticket and a cloud microservices benchmark; 22--41 applications, 6--8 hosts). For the latter, component and topic names follow the projects' documentation, while rates, QoS, placement and brokers were chosen by us and request--response interactions were mapped to topics; they are not extracted from the running systems.
 
 \subsection{RQ1: Consistency across twin artefacts}
 \label{sec:consistency}
 
-Consistency is enforced mechanically in CI by \textbf{103 automated pytest invariants} [P]. They cover Rules~1--7 \textsc{depends\_on} parity (15 checks), in-memory vs.\ graph-database repository parity (3), substrate-import isolation (1), oracle-role separation (8), byte-identical scenario regeneration (21), M2S/chaos/in-process parity (34) and \texttt{hybrid-verify} contracts (21; full breakdown in Supplement Table~S6).
+Consistency is \emph{tested}, not verified: 103 executable tests run in continuous integration [P]. They cover rule-by-rule \textsc{depends\_on} parity between the simulator's re-derivation and the repository (15 tests, at least one per rule), in-memory vs.\ graph-database repository parity (3), the absence of derived-edge reads in simulation code (1), separation of the labelling and validation simulators (8), byte-identical scenario regeneration (21), the M2S properties P1--P4 (34) and \texttt{hybrid-verify} contracts (21; Online Resource~1, Table~S6). On \texttt{atm}, \texttt{microservices}, \texttt{hub\_and\_spoke}, \texttt{av} and a network variant of ATM, the simulator's derivation agrees with the repository's arc for arc and weight for weight; Rule~7 is exercised only by the network variant and unit tests.
 
-These invariants exposed a genuine bug: the original simulator re-derivation implemented only 1 of the 7 rules and silently set $I_M$ to zero for all scored components. The fix enforced full re-derivation and distinguished \emph{not measured} from zero. One residual divergence remains visible as documented consistency debt: when a topic is reachable both directly and via a library, the in-memory repository double-counts its Rule~1 weight, whereas the graph-database repository and simulator do not (0 pairs on \texttt{atm}, 64 on \texttt{microservices} with $\Delta w \le 0.248$, 139 on \texttt{av} with $\Delta w \le 0.374$ [P]).
+The tests found two real defects. The simulator's original re-derivation implemented one rule of seven and silently set $I_M$ to zero for every scored component; and the in-memory repository counted a topic twice under Rule~1 when it was reachable both directly and through a library (up to $\Delta w = 0.374$ on \texttt{av}). Both are fixed, and the parity tests above now pin the corrected behaviour [P].
 
-\textbf{Answer to RQ1.} Automated CI invariants enforce rule-by-rule semantic agreement across artefacts, surfaced a silent re-derivation bug, and keep residual edge-weight debt measured and visible.
+\textbf{Answer to RQ1.} Executable parity tests keep the derivation rules consistent across the simulator, the two repositories and the generated counterpart's plan; they found and now guard against two silent defects. They give evidence of consistency on the tested scenarios, not a proof.
 
-\subsection{RQ2: Calibration identifiability and perturbed-counterpart recovery}
+\subsection{RQ2: Calibration identifiability, recovery and drift}
+\label{sec:rq2}
 
-Table~\ref{tab:identifiability} (\S\ref{sec:identifiability}) shows that on ATM, calibration recovers topic rates to within 3\%, application service means and CVs to within 1\%, and observable trigger policies with 100\% accuracy. Staleness windows and periodic burstiness remain non-identifiable, while broker service times, \texttt{k\_of\_n:$K$} and bursty MMPP workloads are recovered in unit round trips [P]. On the unperturbed Study~1 counterpart, H5 is undecidable because uncalibrated S2 already achieves 0.000 delivery error in 7/8 scenarios (0.018 in the eighth; HL 0.000, Holm n.s.) [S1].
+\paragraph{Identifiability.} Table~\ref{tab:identifiability} shows that on the synthetic ATM scenario calibration recovers topic rates to within 3\%, application service means and CVs to within 1\%, and observable trigger policies with 100\% accuracy, while staleness windows and periodic burstiness are not identifiable [P]. On Study~1's unperturbed counterparts, S2 already had zero delivery error in 7 of 8 scenarios, so calibration had nothing to correct (H5 not significant) [S1].
 
-\paragraph{Perturbed-counterpart calibration and drift (Docker) [P].} We inject controlled shifts ($+50\%/-35\%$ on 40\% of topic rates + $2\times$ service time on the busiest host; 40\,s runs, 5\,s warm-up, 3 repetitions, disjoint calibration trace; Supplement Table~S8) across \texttt{tiny\_system} (4 containers), \texttt{atm} (8 containers) and \texttt{realworld\_\allowbreak autoware\_\allowbreak ros2} (6 containers), yielding:
-\begin{itemize}[leftmargin=*,nosep]
-  \item \emph{Batch calibration (S2 $\to$ S3):} cuts median delivery error by 77\% on \texttt{tiny\_system} ($0.277 \to 0.064$), 96\% on \texttt{atm} ($0.053 \to 0.002$) and 87\% on \texttt{autoware\_ros2} ($0.284 \to 0.036$), and lowers p50/p95 latency error by 10--63\% across all three topologies.
-  \item \emph{Incremental EMA (\texttt{update\_profile}, $\alpha = 0.5$):} converges monotonically across three rolling windows on every topology (\texttt{tiny\_system}: $0.161 \to 0.091 \to 0.087$; \texttt{atm}: $0.059 \to 0.040 \to 0.029$; \texttt{autoware\_ros2}: $0.118 \to 0.062 \to 0.038$).
-  \item \emph{Drift and residual diagnostics:} \texttt{detect\_drift} achieves 1.00 TP (shifted-topic recall 0.73--1.00), but also flags unperturbed baselines ($\text{FP} = 1.00$) despite 0.28\% median baseline delivery error (0.28--2.86\%). This happens because single-machine p50 latency exceeds 25\% on $>20\%$ of topics, showing that delivery and latency drift require separate thresholds. Under a behavioural shift (\emph{periodic} $\to$ \emph{all-of}), \texttt{diagnose\_\allowbreak fault\_\allowbreak residuals} correctly infers \emph{all-of} on \texttt{tiny\_system} (\texttt{A11}) and \texttt{autoware\_ros2} (\texttt{A10}), and \emph{any-of} on \texttt{atm} (\texttt{A1}).
-\end{itemize}
+\paragraph{Recovery under misspecification.} We perturbed the counterpart's plan ($+50\%/-35\%$ on 40\% of topic rates and $2\times$ service time on the busiest host), calibrated $\Idyn$ on one run and evaluated on a disjoint run. On three Docker counterparts [P], batch calibration cut median delivery error by 77\% on \texttt{tiny\_system} ($0.277 \to 0.064$), 96\% on \texttt{atm} ($0.053 \to 0.002$) and 87\% on \texttt{autoware\_ros2} ($0.284 \to 0.036$), and p50/p95 latency error by 10--63\%; three rolling EMA windows lowered delivery error monotonically on all three (Online Resource~1, Table~S8). In Study~2 [S2], S3 had lower delivery error than S2 on all 14 topologies (median $0.082 \to 0.018$; H2.3). Because the perturbation acts on rates and service times---rows of Table~\ref{tab:independence} that the counterpart reproduces by construction---these results show that the calibrator recovers known parameter shifts through real middleware, with DDS and scheduling jitter as the only independent ingredient. They are evidence that S2M works as a parameter-recovery round trip, not independent fidelity evidence.
 
-\textbf{Answer to RQ2.} Telemetry recovers rates, service times and observable trigger policies; under misspecification, Docker batch/EMA calibration cuts delivery error by 77--96\% [P] and Study~2 confirmatorily validates improvement on all 14/14 topologies (H2.3: median $0.082 \to 0.018$, Holm $p = 0.00049$) [S2], whereas unperturbed Study~1 H5 has zero baseline error to reduce [S1]. Staleness windows and periodic burstiness remain unidentifiable.
+\paragraph{Drift detection.} At the declared tolerances, \texttt{detect\_drift} (i.e.\ $\neg\mathrm{Cons}$) flagged every perturbed run but also every unperturbed baseline (FP rate 1.00 on three scenarios) [P], so as configured it does not discriminate. A post-hoc split by metric family over 43 unperturbed and 17 perturbed runs [PH] shows why: the delivery-family conditions (topic rate, delivery rate, deadline misses) flag 12\% of unperturbed runs (all five in one scenario, \texttt{iot\_smart\_city}) and 100\% of perturbed runs, while the latency conditions flag 100\% of both. On a single-machine counterpart, p50 latency error routinely exceeds the 25\% tolerance even without drift (7 of 13 Study~2 topologies under S2), so latency tolerances must be derived from measured counterpart noise before drift detection can be used. Under a behavioural shift (\emph{periodic} $\to$ \emph{all-of}), the residual diagnostic correctly inferred \emph{all-of} on two of three topologies and \emph{any-of} on \texttt{atm} [P].
 
-\subsection{RQ3: Fidelity of the simulators to the counterpart}
+\textbf{Answer to RQ2.} Rates, service times and observable trigger policies are recoverable; staleness windows and periodic burstiness are not. Calibration recovers injected parameter shifts on every topology tested, which validates the S2M round trip rather than the simulator's fidelity. Drift detection does not work at the declared latency tolerances.
+
+\subsection{RQ3: Agreement and divergence on independent behaviour}
 \label{sec:rq3}
 
-\paragraph{Smoke test and a real middleware fidelity gap [P].} On \texttt{tiny\_system} in Docker (4 containers, 1\,Hz; Supplement Table~S7), fault-free, host-crash (\texttt{docker kill}) and broker-failover runs agree exactly on stalled readers ($J = 1.0$), exact DDS \texttt{liveliness\_alive\_count} across all 15 readers, and per-reader delivery within 5.9\% (p95 latency error 11--18\%, within 35\% tolerance; p50 14\% fault-free, 34--40\% under faults). Next, a 10\,s switch-crash partition on a two-host chain (with network gating and CPU-bound service matching 21.3\,ms vs.\ 22.5\,ms exponential median) halted deliveries within 0.2\,s as simulated, but deliveries resumed \textbf{$\approx 6$\,s after the partition healed} whereas $\Idyn$ reconnects instantaneously: during partitions exceeding the 1\,s lease, Cyclone DDS expires remote participants and must rediscover them. That is an independent-row result (Table~\ref{tab:independence}), invisible to any self-consistent simulator.
+\paragraph{Smoke test and a middleware divergence [P].} On \texttt{tiny\_system} in Docker (4 containers, 1\,Hz; Online Resource~1, Table~S7), fault-free, host-crash and broker-failover runs agreed on stalled readers ($J = 1.0$) and on DDS \texttt{liveliness\_alive\_count} for all 15 readers, with per-reader delivery within 5.9\%. In a 10\,s switch-crash partition on a two-host chain, deliveries stopped within 0.2\,s as simulated, but resumed about 6\,s after the partition healed, whereas $\Idyn$ reconnects instantly: with partitions longer than the 1\,s liveliness lease we configured, Cyclone DDS expires the remote participants and must rediscover them. This is documented DDS discovery behaviour that $\Idyn$ omits, observed once on one topology and one lease setting; the multi-scenario measurement registered for Study~2 was not executed (Table~\ref{tab:deviations}), and $\Idyn$ has not yet been extended to model it.
 
-\paragraph{Pre-registered studies [S1] and [S2].} In Study~1 [S1], all 2,738 counterpart runs ($n = 8$, $\kappa = 1$) passed validity on the first attempt (0.000 pre-fault rate error; peak CPU p95 38--62\%), simulator arms ran 10,950 times, and arm~N passed ($\rho = 0.001$). In Study~2 [S2], all 14 topologies completed cleanly ($\approx 18.0$\,h, $\approx 853$ Docker runs). Table~\ref{tab:study} summarises both studies (per-scenario matrices and Study~1 descriptive checks in Supplement Tables~S9--S10~\citealp{sag-software}).
+\paragraph{Steady-state latency [S1, S2].} Modelling per-host processing stations (S2) lowered p50 latency error relative to S0 on 11 of 13 full-rate topologies in Study~2 (median $0.376 \to 0.258$; HL $+0.135$ [$+0.071$, $+0.225$]; H2.1), consistent with Study~1's descriptive $0.41 \to 0.25$. This is the clearest independent result, but it is an improvement, not attainment: under S2, 7 of 13 topologies remain above the 25\% p50 tolerance and two (\texttt{iot\_smart\_city}, \texttt{healthcare}) became slightly worse; p95 error is within the 35\% tolerance on all 13.
+
+\paragraph{Publisher crashes [S1].} Study~1's primary contrast was inconclusive (HL $+0.014$ [$-0.002$, $+0.094$]; 25/256 for both superiority and equivalence): all arms and the closed-form reference R sat at the counterpart's noise ceiling (median $\rho \approx 0.92$ vs.\ a leave-one-repetition-out ceiling of 0.93). Under open-loop behaviour a publisher crash removes only its direct readers' deliveries, which R computes from the shared plan; the contrast therefore exercised shared construction, not independent behaviour.
+
+\paragraph{Infrastructure crashes against a structural reference [S1, S2, PH].} In Study~2, S2 ranked broker and host crash impact at median $\rho = 0.979$ (range 0.916--1.000) and matched observed stall sets exactly ($J = 1.000$) on all 14 topologies (H2.2a/b). To test whether this agreement needs the simulator, we compare it with a closed-form reference R$_{\mathrm{infra}}$ computed from the deployment plan alone: a crash stalls exactly the publishing components it removes (a host's single-hosted residents) and loses their deliveries plus those of topics routed only by failed brokers. Study~2 did not store per-target observations, so the observed comparison uses Study~1's eight scenarios (Table~\ref{tab:infra}). There, R$_{\mathrm{infra}}$ ranks infrastructure impact as well as S2 (median $\rho$ 0.993 vs.\ 0.984; at least as high in 6 of 8) and matches observed stall sets at least as well (median $J$ 1.000 vs.\ 0.939). No broker crash stalled any reader in any scenario (42 broker targets), so broker stall agreement is agreement on the empty set. On Study~2's 14 topologies, S2 and R$_{\mathrm{infra}}$ agree with each other at median $\rho$ 0.993 and $J$ 0.964 on the simulated side [PH]. We therefore read H2.2 as evidence that the simulator and the counterpart implement the same crash semantics, i.e.\ consistency of shared construction, not as independent fidelity evidence.
 
 \begin{table}[t]
 \centering
-\caption{Pre-registered fidelity study results: Study~1 [S1] ($n = 8$, $\kappa = 1$, $\delta = 0.05$) and Study~2 [S2] ($n = 13$--$14$, independent rows). HL: Hodges--Lehmann median [95\% CI]. Holm-corrected secondary tests are two-sided.}
+\caption{Infrastructure (broker and host) crashes on Study~1's eight scenarios [S1, PH]: S2 vs.\ the closed-form structural reference R$_{\mathrm{infra}}$, both scored against the observed counterpart. $J$ uses the current stall rule on both sides; values in parentheses use the rule in force during Study~1}
+\label{tab:infra}
+\small
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+Scenario & Targets & Brokers stalling none & $\rho$ S2 & $\rho$ R$_{\mathrm{infra}}$ & $J$ S2 & $J$ R$_{\mathrm{infra}}$ \\
+\midrule
+\texttt{iot\_smart\_city} & 37 & 6/6 & 0.993 & 0.994 & 0.898 & 0.965 \\
+\texttt{healthcare} & 12 & 3/3 & 0.972 & 0.993 & 0.905 (0.282) & 0.988 \\
+\texttt{hub\_and\_spoke} & 15 & 2/2 & 0.904 & 0.921 & 0.933 & 1.000 \\
+\texttt{microservices} & 22 & 6/6 & 0.995 & 0.997 & 0.955 & 1.000 \\
+\texttt{telecom\_ran} & 29 & 8/8 & 0.953 & 0.989 & 0.920 & 0.982 \\
+\texttt{realtime\_gaming} & 18 & 5/5 & 0.989 & 0.993 & 0.944 & 1.000 \\
+\texttt{logistics\_fleet} & 26 & 7/7 & 0.997 & 0.994 & 0.962 & 1.000 \\
+\texttt{atm} & 13 & 5/5 & 0.978 & 0.901 & 1.000 & 1.000 \\
+\midrule
+Median & & 42/42 & 0.984 & 0.993 & 0.939 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Effect of the stall-rule change [PH].} Recomputing Study~1's observed and simulated stall sets with the rule changed before Study~2's freeze raises S2's stall agreement on \texttt{healthcare} from 0.28 to 0.90 and leaves the other seven scenarios unchanged (Table~\ref{tab:infra}); the change removed a false stall and did not otherwise alter Study~1's infrastructure results. Study~2's $J = 1.000$ also uses a different aggregation: the union of observed stall sets over three repetitions, where Study~1 used the first repetition.
+
+\paragraph{Grey failure [S2].} For probabilistic omissions ($p = 0.5$ over 10\,s) at the three highest fan-out publishers, both S2 and an unscaled crash reference stayed within 0.001--0.028 of the observed impact, and neither was better (HL $+0.0003$ [$-0.0006$, $+0.0021$]; H2.4 not significant): the impacts were too small to discriminate.
+
+\begin{table}[t]
+\centering
+\caption{Registered hypotheses and outcomes [S1, S2]. ``Wins'': topologies where the hypothesis direction held. With $n$ of $n$ wins, the exact Wilcoxon test returns its minimum attainable $p$ ($2^{-14}$ one-sided at $n = 14$), so $p$ adds no information beyond the sign count. ``Evidence type'' follows Table~\ref{tab:independence} and \S\ref{sec:rq3}}
 \label{tab:study}
 \small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}Y >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth} c >{\raggedright\arraybackslash}Y l >{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
 \toprule
-Quantity & Statistic & Value & Decision \\
+Hypothesis & Wins & Effect: HL [95\% CI] & Decision & Evidence type \\
 \midrule
-\multicolumn{4}{@{}l}{\emph{Study~1 [S1] (commit \texttt{9f84aad9}, $n = 8$, O-open publishers)}} \\
-H1: S2 vs.\ S0 (publishers) & HL [CI]; rank-biserial; $p_{\text{sup}}$; $p_{\text{TOST}}$ & $+0.014$ [$-0.002$, $0.094$]; 0.56; 0.098; 0.098$^{a}$ & \textbf{inconclusive} \\
-H2--H5 (secondary, Holm) & H2 S0 vs.\ 0.70 ($p = 0.016$); H3 S2 vs.\ R ($0.84$); H4 S0 vs.\ R ($0.078$); H5 cal ($0.50$) & all arms \& R at ceiling ($\rho \approx 0.91$--$0.93$ vs.\ $C_s = 0.93$) & all n.s.\ (Holm) \\
-Instrument check (arm N) & median $\rho_s(\mathrm{N})$ & 0.001 & within $\pm 0.10$ \\
-\midrule
-\multicolumn{4}{@{}l}{\emph{Study~2 [S2] (commit \texttt{0bbe06af}, $n = 13$--$14$, independent rows)}} \\
-H2.1: p50 latency S0 $-$ S2 & $n = 13$ ($\kappa = 1$); HL [CI]; 1-sided $p$ & $+0.135$ [$+0.071$, $+0.225$]; $p = 0.00061$ & \textbf{better} \\
-H2.2a: Infra $\rho - 0.85$ & $n = 14$; median $\rho$ (range); Holm $p$ & $0.979$ ($0.916$--$1.000$); $p_{\text{H}} = 0.00049$ & \textbf{significant} \\
-H2.2b: Infra stall $J - 0.85$ & $n = 14$; median $J$; Holm $p$ & $1.000$ (all 14/14); $p_{\text{H}} = 0.00049$ & \textbf{significant} \\
-H2.3: Perturbed cal S2 $-$ S3 & $n = 14$; HL [CI]; Holm $p$ & $+0.096$ [$+0.034$, $+0.182$]; $p_{\text{H}} = 0.00049$ & \textbf{significant} \\
-H2.4: Omission vs.\ crash ref & $n = 14$; HL [CI]; raw $p$ & $+0.0003$ [$-0.0006$, $+0.0021$]; $p = 0.542$ & n.s.\ (Holm) \\
+H1: S2 vs.\ S0, publisher ranking [S1] & 6/8 & $+0.014$ [$-0.002$, $+0.094$] & inconclusive & shared construction \\
+H2.1: p50 latency error S0 $-$ S2 [S2] & 11/13 & $+0.135$ [$+0.071$, $+0.225$] & better & independent \\
+H2.2a: infrastructure $\rho - 0.85$ [S2] & 14/14 & $+0.124$ [$+0.108$, $+0.139$] & significant & consistency \\
+H2.2b: infrastructure $J - 0.85$ [S2] & 14/14 & $+0.150$ [$+0.150$, $+0.150$] & significant & consistency \\
+H2.3: delivery error S2 $-$ S3, perturbed [S2] & 14/14 & $+0.096$ [$+0.034$, $+0.182$] & significant & parameter recovery \\
+H2.4: omission error vs.\ crash reference [S2] & -- & $+0.0003$ [$-0.0006$, $+0.0021$] & not significant & independent \\
 \bottomrule
-\multicolumn{4}{@{}p{\textwidth}@{}}{\footnotesize $^{a}$Both $p$-values equal 25/256; a tie-aware permutation test gives $p_{\text{sup}} = 0.078$ (same decision).}\\
 \end{tabularx}
 \end{table}
 
-\paragraph{Interpreting Study~1 and Study~2 together.} In Study~1, six scenarios differ by $|d_s| \le 0.02$; \texttt{logistics\_fleet} favours S0 by 0.020, while noisy \texttt{hub\_and\_spoke} ($C_s = 0.66$) favours S2 by 0.177, leaving H1 \textbf{inconclusive}. All arms (S0--S3 and closed-form R) sit at the noise ceiling ($\rho \approx 0.91$--$0.93$ vs.\ $C_s = 0.93$): under O-open, a periodic publisher crash removes only direct-reader deliveries, which R computes directly from the shared plan (dependent rows of Table~\ref{tab:independence}). H2 clears 0.70 in 7/8 scenarios, but one loss at $n = 8$ floors the two-sided $p$ at $0.016 > 0.0125$.
-
-Study~2 confirmatorily validates the independent rows across 14 topologies, including five real-world OSS architectures: (1)~host stations (S2) reduce steady-state p50 latency error from median 0.376 (S0) to 0.258 (11/13 wins; p95 $\le 0.30$ everywhere); (2)~on broker and host crashes (247 targets), S2 ranks impact at median $\rho = 0.979$ (\texttt{autoware\_ros2} $= 1.000$) and achieves exact stall sets ($J = 1.000$) on all 14/14 scenarios (after correcting Study~1's \texttt{healthcare} \texttt{A4} 59\,s silence-window artefact on \texttt{main}, while Study~1's frozen 0.28 stands); (3)~under parameter misspecification, S3 reduces delivery error on all 14/14 topologies (median $0.082 \to 0.018$, and $0.161$--$0.334 \to 0.003$--$0.047$ on the five OSS topologies); and (4)~for top-3 publisher omissions ($p = 0.5$ over 10\,s, H2.4), small impact magnitudes leave both S2 and the crash reference within 0.001--0.028 ($p = 0.542$). Study~1's descriptive DDS-status checks (40 faults: \texttt{liveliness\_alive\_count} and \texttt{offered\_deadline\_missed} $J = 0.98$; \texttt{requested\_deadline\_missed} 0.71; cache-replaced samples 0.50), sink controls ($\Iobs \in [0.002, 0.038]$) and O-react sensitivity ($\le 0.06$) are archived in Supplement~\S S5.
-
-\textbf{Answer to RQ3.} The counterpart confirms smoke-test stall sets/liveliness and exposes a $\approx 6$\,s DDS post-partition rediscovery gap [P]. Study~1 shows open-loop publisher ranking saturates at the noise ceiling alongside closed-form R [S1]. Study~2 confirmatorily demonstrates that increased model detail reduces steady-state p50 latency error (H2.1), reproduces infrastructure crash rankings and exact stall sets (H2.2a/b), and makes S2M calibration effective under misspecification (H2.3), while grey-failure omission error vs.\ a crash reference is n.s.\ (H2.4) [S2]. All counterpart evidence concerns $\Idyn$ alone.
+\textbf{Answer to RQ3.} Against behaviour that is independent of the model, $\Idyn$ improves with host-contention modelling but misses its declared p50 latency tolerance on most topologies, omits DDS participant rediscovery after partitions, and cannot be distinguished from a crash reference on small grey failures. Its agreement on infrastructure crashes and on publisher crashes is matched by closed-form references and reflects shared construction. All counterpart evidence concerns $\Idyn$ only.
 
 \subsection{RQ4: Cost of the twin's services and counterpart}
 
-Table~\ref{tab:cost} shows a five-order-of-magnitude cost ladder fitting CI/CD stages: sub-second graph gates and graph simulators per commit; seconds-per-fault $\Idyn$ for screening; shortlisted \texttt{hybrid-verify} in 54.2\,s in-process (\texttt{tiny\_system}) and \textbf{107.4\,min measured} in Docker + DDS on \texttt{atm} ($\approx 48$--54\,min/probe, a 4--6$\times$ speedup over exhaustive sweeps, achieving 1.000 baseline health agreement across all 66 entities, Spearman $\rho = 1.000$ across the 5 primary \texttt{crash} targets [top-$K$ Jaccard 1.0], and exact rank agreement across the 3 non-host \texttt{omission} targets [\texttt{i\_flow} MAE 0.0008, $J = 1.0$; primary-only $\rho$ omitted at $n = 2$] while logging 5 unsupported host omissions in \texttt{caveats}); and exhaustive counterpart sweeps ($\approx 18.0$\,h Study~2; $\approx 56$\,h Study~1; 10,950 simulator runs took 69\,min on 16 cores) for periodic twin validation.
+Table~\ref{tab:cost} spans sub-second graph checks to machine-hours of counterpart sweeps. Change gating and the graph simulators fit every commit; $\Idyn$ takes seconds per fault and suits screening. \texttt{hybrid-verify} probed 8 of 39 screened candidate faults on \texttt{atm} in Docker in 107.4\,min (two probe types, three repetitions), about five times fewer counterpart runs than probing all 39; its shortlisted crash ranking agreed with the counterpart ($\rho = 1.000$ over the 5 primary targets) and 5 host-level omissions it could not execute were logged as caveats. Exhaustive counterpart sweeps (Study~2: 17.95\,h; Study~1: about 56\,h) suit periodic validation only.
 
 \begin{table}[t]
 \centering
-\caption{Cost ladder of twin services and counterpart: [P] except the last row [S1]/[S2]. Treat timings as orders of magnitude.}
+\caption{Measured cost of twin services and counterpart: [P] except the last row [S1, S2]. Timings are single-machine and indicative of order of magnitude only}
 \label{tab:cost}
 \small
 \begin{tabularx}{\textwidth}{@{}l Y l@{}}
@@ -79,11 +100,11 @@ Artefact & Workload & Cost \\
 Change gate (analysis + checks) & ATM scale family, 29 / 74 / 148 / 296 / 444 components & 0.01--1.01\,s \\
 Graph simulators ($I^*, \Icomp$) & 5-seed / exhaustive sweep, \texttt{atm} (74) / \texttt{av} (152) & 0.06--0.45\,s \\
 Queue-flow simulator ($\Idyn$) & per fault (\texttt{atm}/\texttt{av}); 5-seed whole corpus & 1.5--4.3\,s (12.7\,CPU-h) \\
-Hybrid verification (in-process) & \texttt{tiny\_system}: baseline + 17 Tier-1 $\times$ 2 seeds + 2 probes & 54.2\,s \\
-Hybrid verification (Docker + DDS) & \texttt{atm}: baseline + 39 Tier-1 $\times$ 3 seeds + 8 targets $\times$ 3 reps $\times$ 2 probes & 107.4\,min ($\approx$48--54\,min/probe) \\
-Counterpart (Docker + DDS) & single run; Study~2 (14 scenarios, $\approx 853$ runs) [S2]; Study~1 (8 scenarios, 2,738 runs) [S1] & $\approx$71\,s; $\approx$18.0\,h; $\approx$56\,h \\
+Hybrid verification (in process) & \texttt{tiny\_system}: baseline + 17 screened $\times$ 2 seeds + 2 probes & 54.2\,s \\
+Hybrid verification (Docker + DDS) & \texttt{atm}: baseline + 39 screened $\times$ 3 seeds + 8 targets $\times$ 3 reps $\times$ 2 probes & 107.4\,min \\
+Counterpart (Docker + DDS) & single run; Study~2 (14 scenarios, 853 runs) [S2]; Study~1 (8 scenarios, 2,738 runs) [S1] & $\approx$71\,s; 17.95\,h; $\approx$56\,h \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Answer to RQ4.} Matching each service to its rung on the five-order-of-magnitude cost ladder makes continuous architectural verification practical without exhaustive container sweeps per change.
+\textbf{Answer to RQ4.} Matching each service to a delivery stage keeps routine verification cheap: graph checks per commit, $\Idyn$ screening per change set, shortlisted counterpart probes at milestones, and exhaustive sweeps only for periodic validation.

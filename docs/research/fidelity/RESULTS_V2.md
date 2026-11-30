@@ -51,3 +51,27 @@ Results of Study 2 registered in [PREREGISTRATION_V2.md](PREREGISTRATION_V2.md) 
 
 - **Allowed:** Across 13–14 emulated DDS systems (including 5 real-world OSS topologies), modeling host stations (`S2`) significantly reduces steady-state p50 latency error over `S0` (median `0.376 → 0.258`, p95 within 35% on all 13 full-rate scenarios); `S2` reproduces broker and host crash rankings (median $\rho = 0.979$) and stall sets ($J = 1.000$ on all 14 scenarios); and when pre-deployment rates/service times are misspecified, S2M calibration (`S3`) significantly reduces per-reader delivery error on every topology (`14/14`, median `0.082 → 0.018`).
 - **Not allowed:** Study 1's inconclusive open-loop publisher-ranking result stands unmodified; Study 2 does not show superiority on gray-failure omission error over a crash reference (H2.4 n.s.), nor does it prove fidelity to production C++ application logic.
+
+---
+
+## 4. Deviations from the Registered Protocol (added 2026-11-30)
+
+Recorded after the review of the SoSyM manuscript; the decisions above are unchanged. Counts are from `summary.json` (`reproduce/edt_revision_analyses.py --only a5`).
+
+| Item | Registered ([PREREGISTRATION_V2.md](PREREGISTRATION_V2.md)) | Executed |
+|---|---|---|
+| Counterpart runs | ~300–360 | **853** = 42 latency (14 × 3) + 741 infrastructure (247 broker/host targets × 3) + 28 calibration (14 × 2) + 42 omission (14 × 3) |
+| Machine time | ~5–7 h | **17.95 h** (summed `wall_s`) |
+| Cause of overrun | — | Every broker and host was a fault target (247 in total); the budget assumed far fewer |
+| Descriptive: multi-scenario partition rediscovery lag | planned | **not executed** |
+| Descriptive: R7 drift TP/FP on the H2.3 runs | planned | **not executed** during the study; computed post hoc from the surviving perturbed traces ([REVISION_ANALYSES.md](REVISION_ANALYSES.md)) |
+| Descriptive: S0 p95 attainment / share within tolerance | planned | **not executed** (only S2 p95 stored) |
+| Instrument check (arm N) on infrastructure targets | planned | **not executed** |
+| Seeded random run order | 3 repetitions in seeded random order | **not implemented**: the runner executes scenarios, targets and repetitions in fixed order |
+| Validity checks with up to 2 reruns | Study 1 §10 rules + Amendment 1 | **not implemented** in the runner; no run was checked or rerun |
+| Blinding | no comparison until the sweep completes | **not kept**: the runner computes each scenario's comparisons as soon as that scenario finishes |
+| Trace archiving | as Study 1 | **not done**: the runner overwrites each testbed's telemetry, so only per-scenario medians survive and per-target post-hoc analysis is impossible |
+
+The stall-rule change (`stalled_in_trace`, 1.5 × the pre-fault maximum inter-emission gap) was disclosed in the protocol itself and made before the freeze. It was motivated by Study 1's `healthcare` result, so it was outcome-informed. Its effect on Study 1's data is in [REVISION_ANALYSES.md](REVISION_ANALYSES.md).
+
+**Reading H2.2 and H2.3 after the revision.** A closed-form structural reference computed from the deployment plan matches the infrastructure results (H2.2) on Study 1's eight scenarios and on Study 2's simulated side ([REVISION_ANALYSES.md](REVISION_ANALYSES.md)). H2.2 is therefore reported in the manuscript as consistency of shared construction, and H2.3 (perturbed rates and service times) as a parameter-recovery round trip. Neither is reported as independent fidelity evidence.

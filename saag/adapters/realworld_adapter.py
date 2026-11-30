@@ -4,6 +4,11 @@ Real-World Software Architecture Adapters for Software-as-a-Graph (SaG)
 Provides adapters and parsers for converting real-world open-source software topologies
 (e.g., ROS 2 Autoware.universe autonomous driving architecture, Cloud-Native Pub-Sub microservice stacks)
 into canonical SaG typed multigraphs.
+
+These topologies are hand-curated: component and topic names follow the projects'
+documentation, while rates, QoS, placement, brokers and code metrics are chosen by
+the authors, and request-response interactions are modelled as topics. They are not
+extracted from running systems.
 """
 
 import json
@@ -50,7 +55,7 @@ class RealWorldAdapter:
     @staticmethod
     def create_autoware_ros2_topology() -> Dict[str, Any]:
         """
-        Creates an authentic ROS 2 pub-sub architecture graph for Autoware.universe,
+        Creates a hand-curated ROS 2 pub-sub architecture graph for Autoware.universe,
         the open-source autonomous driving software platform.
 
         Topology overview:
@@ -59,7 +64,7 @@ class RealWorldAdapter:
         - 3 Brokers (DDS Middleware instances: Eclipse CycloneDDS, eProsima FastDDS, Zenoh Router)
         - 6 Deployment Nodes (ECU-Main-Brain, ECU-Perception-GPU, ECU-Sensing-FPGA, ECU-Vehicle-Actuation, ECU-Teleop, ECU-Gateway)
         - 10 Shared C++/ROS 2 Libraries (autoware_universe_utils, tier4_autoware_utils, motion_utils, rclcpp, etc.)
-        - Realistic SonarQube code quality metrics (cm_*) for applications and libraries
+        - Hand-assigned, SonarQube-style code quality metrics (cm_*) for applications and libraries
         """
         nodes = [
             {"id": "N0", "name": "ECU-Main-Brain", "type": "Node", "spec": "AMD EPYC / 64 Core"},
@@ -381,8 +386,8 @@ class RealWorldAdapter:
     @staticmethod
     def create_cloud_microservices_topology() -> Dict[str, Any]:
         """
-        Creates an authentic Cloud-Native Pub-Sub Microservices mesh topology graph,
-        based on production-grade microservice benchmark architectures (e.g. Google Online Boutique / E-Commerce Stack).
+        Creates a hand-curated Cloud-Native Pub-Sub Microservices mesh topology graph,
+        modelled on published microservice benchmark architectures (e.g. Google Online Boutique / E-Commerce Stack).
 
         Topology overview:
         - 22 Applications across Frontend, Order Processing, Payment, Inventory, Recommendations, Analytics, Notifications, and Search
@@ -642,7 +647,7 @@ class RealWorldAdapter:
     @staticmethod
     def create_trainticket_microservices_topology() -> Dict[str, Any]:
         """
-        Creates an authentic Train-Ticket Microservices Benchmark topology graph,
+        Creates a hand-curated Train-Ticket Microservices Benchmark topology graph,
         based on the de facto academic microservice benchmark (Fudan University Train-Ticket).
 
         Topology overview:
@@ -651,7 +656,7 @@ class RealWorldAdapter:
         - 3 Brokers (RabbitMQ Cluster, Redis PubSub EventBus, Spring Cloud Eureka Discovery Server)
         - 8 Deployment Nodes (k8s-control-plane, 3 k8s workers, MySQL cluster, MongoDB cluster, Redis cluster, Edge Ingress)
         - 8 Shared Libraries (spring-boot-starter-web, eureka-client, ts-common-dto, mybatis, etc.)
-        - Realistic SonarQube code quality metrics for applications
+        - Hand-assigned, SonarQube-style code quality metrics for applications
         """
         nodes = [
             {"id": "N0", "name": "k8s-control-plane", "type": "Node", "spec": "AWS c6i.4xlarge"},
@@ -980,7 +985,7 @@ class RealWorldAdapter:
     @staticmethod
     def create_homeassistant_topology() -> Dict[str, Any]:
         """
-        Creates an authentic Home Assistant smart home automation topology graph,
+        Creates a hand-curated Home Assistant smart home automation topology graph,
         based on the open-source Home Assistant ecosystem (AsyncIO EventBus, MQTT, WebSockets).
 
         Topology overview:
@@ -989,7 +994,7 @@ class RealWorldAdapter:
         - 3 Brokers (AsyncIO in-memory event bus, Mosquitto MQTT broker, WebSocket stream router)
         - 6 Deployment Nodes (Appliance host, Zigbee radio, Z-Wave hub, TrueNAS storage, ESPHome bridge, Wall tablet)
         - 8 Shared Libraries (aiohttp, voluptuous, sqlalchemy, paho-mqtt, zeroconf, webrtc, etc.)
-        - Realistic SonarQube code quality metrics for applications
+        - Hand-assigned, SonarQube-style code quality metrics for applications
         """
         nodes = [
             {"id": "N0", "name": "ha-host-appliance", "type": "Node", "spec": "ODROID-N2+ ARM64 / Home Assistant Green"},
@@ -1252,7 +1257,7 @@ class RealWorldAdapter:
     @staticmethod
     def create_edgex_foundry_topology() -> Dict[str, Any]:
         """
-        Creates an authentic EdgeX Foundry industrial IoT (IIoT) edge computing topology graph,
+        Creates a hand-curated EdgeX Foundry industrial IoT (IIoT) edge computing topology graph,
         based on the Linux Foundation LF Edge reference architecture.
 
         Topology overview:
@@ -1261,7 +1266,7 @@ class RealWorldAdapter:
         - 3 Brokers (Redis Streams message bus, Mosquitto OT field broker, eKuiper stream bus)
         - 6 Deployment Nodes (Main edge gateway, Cell A PLC, Cell B PLC, SCADA historian, DMZ connector, Vision accelerator)
         - 8 Shared Go Libraries (go-mod-core-contracts, go-mod-messaging, go-mod-bootstrap, etc.)
-        - Realistic SonarQube code quality metrics for applications
+        - Hand-assigned, SonarQube-style code quality metrics for applications
         """
         nodes = [
             {"id": "N0", "name": "industrial-edge-gateway-main", "type": "Node", "spec": "Advantech UNO Xeon x86_64 / 32GB RAM"},

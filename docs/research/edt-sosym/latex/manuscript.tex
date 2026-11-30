@@ -5,12 +5,12 @@
 % ---------------------------------------------------------------------------
 % SUBMISSION FORMAT NOTE (SoSyM Guidelines Compliant)
 % ---------------------------------------------------------------------------
-% Prepared per SoSyM Author Information: 11pt font, 1.5 line spacing,
-% preferred Times New Roman typography (newtxtext/newtxmath), one-column
-% review layout with line numbers, and PDF 1.5 compatibility (\pdfminorversion=5).
-% To switch to the Springer Nature production template, replace the preamble
-% with \documentclass[sn-mathphys-ay]{sn-jnl} and move title/author metadata
-% to \title / \author / \affil; the section files need no change.
+% Review layout: 11pt, 1.5 line spacing, Times (newtxtext/newtxmath), one column
+% with line numbers, PDF 1.5. Citations are numbered in square brackets as the
+% SoSyM guidelines require. For production, replace the preamble with
+% \documentclass[iicol,sn-mathphys-num]{sn-jnl} (the guidelines' recommended
+% option) and move title/author metadata to \title / \author / \affil; the
+% section files need no change.
 % ---------------------------------------------------------------------------
 
 \pdfminorversion=5
@@ -33,7 +33,7 @@
 \usepackage{xurl}
 \usepackage{hyperref}
 \usepackage{microtype}
-\usepackage[round,authoryear]{natbib}
+\usepackage[numbers,square,sort&compress]{natbib}
 \usepackage{tabularx}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \usepackage{multirow}
@@ -65,7 +65,7 @@
 \newcommand{\Gs}{G_{\mathrm{struct}}}
 \newcommand{\Ga}{G_{\mathrm{an}}}
 
-\title{\Large\bfseries Engineering an Architectural Digital Twin for Distributed Publish--Subscribe Systems: One Graph Model for Analysis, Simulation, and an Executable Container Testbed}
+\title{\Large\bfseries Engineering an Architectural Digital Twin Prototype for Distributed Publish--Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart}
 
 \author{
   Ibrahim Onuralp Yigit\thanks{Corresponding author. E-mail: \texttt{[CORRESPONDING-AUTHOR-EMAIL]}. ORCID: \texttt{[0000-0000-0000-0000]}.}
@@ -76,7 +76,7 @@
   \normalsize [STREET ADDRESS], [CITY], [POSTAL CODE], [COUNTRY]
 }
 
-\date{\today}
+\date{}
 
 \begin{document}
 
@@ -88,7 +88,7 @@
 \input{sections/abstract.tex}
 \end{abstract}
 
-\noindent\textbf{Keywords:} Digital twin engineering; Architectural models; Model-driven engineering; Multi-view modelling; Model transformations; Publish--subscribe middleware; DDS; Simulation fidelity; Calibration; Container-based testbed.
+\noindent\textbf{Keywords:} Digital twin engineering; Model-driven engineering; Multi-view modelling; Publish--subscribe middleware; Simulation fidelity; Calibration
 
 \linenumbers
 
@@ -105,7 +105,8 @@
 
 \begingroup
 \singlespacing
-\bibliographystyle{plainnat}
+\small
+\bibliographystyle{unsrtnat}
 \bibliography{refs}
 \endgroup
 
