@@ -135,7 +135,7 @@ Latency tolerances must therefore come from measured counterpart noise. We did n
 | Abstract 150–250 words, no undefined abbreviations | 245 words, unstructured; DDS defined; no other abbreviations |
 | Numbered citations | `natbib` numbers, square brackets, `unsrtnat` |
 | Only published or accepted works in references | The JSS manuscript under review was removed from `refs.bib` and is mentioned in the text only |
-| Statements and Declarations | Funding and Competing interests enabled; prior work, data and code availability, ethics. **Placeholders remain** for the grant number, author contributions, generative-AI statement, release tag, archive URL and DOI |
+| Statements and Declarations | Funding (no funding received) and Competing interests enabled; prior work, data and code availability, ethics. **Placeholders remain** for author contributions, generative-AI statement, release tag, archive URL and DOI |
 | Title page | **Placeholders remain** for affiliation, e-mail and ORCIDs |
 | Springer Nature template | Not used for review; the preamble documents the switch to `\documentclass[iicol,sn-mathphys-num]{sn-jnl}` for production. The template is not installed on our build machine |
 | Figures not relying on colour | Figs. 1 and 3 use border styles (double, dashed, thick), Fig. 2 is a grey-scale class diagram, and Figs. 4–5 distinguish series by marker shape (open/filled circle, diamond). Captions describe styles, not colours, and carry no final period. All five fit the text width at about 8 pt sans-serif lettering |
@@ -160,4 +160,4 @@ In a second revision pass addressing the remaining items originally listed under
 - **Multi-host physical network & production-scale C++/ROS 2 or broker-based (Kafka/MQTT) deployment:** All containers still run on one host over a Linux bridge, and E3 is a small 4-container Python+Cyclone DDS pipeline.
 - **Joint SPDP-expiry + RTPS reliable-retransmission partition model:** E1 showed that a single scalar rediscovery delay captures only half of Cyclone DDS's post-partition behaviour.
 - **Study 2 per-target trace archiving:** Study 2 was left frozen rather than re-run (~18 h); all deviations remain disclosed in Table 6.
-- **Submission metadata placeholders:** Author affiliation, e-mail, ORCIDs, grant number, Zenodo DOI, release tag, CRediT, and generative-AI statement remain marked `[TBD]` for final author completion.
+- **Submission metadata placeholders:** Author affiliation, e-mail, ORCIDs, Zenodo DOI, release tag, CRediT, and generative-AI statement remain marked `[TBD]` for final author completion.

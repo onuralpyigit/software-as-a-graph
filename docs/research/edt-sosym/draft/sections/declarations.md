@@ -2,7 +2,7 @@
 
 #### Funding.
 
-This work was supported in part by the Scientific and Technological Research Council of Türkiye (TÜBİTAK) under grant number \*\*\[TBD: grant number; confirm funder\]\*\*.
+No funds, grants, or other support was received.
 
 #### Competing interests.
 

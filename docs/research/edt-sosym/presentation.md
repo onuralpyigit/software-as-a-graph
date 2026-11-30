@@ -49,4 +49,4 @@ Framed honestly as a **pre-deployment architectural digital twin prototype (DTP)
 ## 3. Cost Ladder (RQ4) & Remaining Pre-Submission Items
 
 - **Cost ladder (Table 8):** Change gate `0.01–1.01 s` → graph simulators `0.06–0.45 s` → $I_{\mathrm{dyn}}$ `1.5–4.3 s/fault` → Docker `hybrid-verify` `107.4 min` (`atm`) → exhaustive sweeps `17.95–56 h`.
-- **Remaining author-only `[TBD]` metadata before submission:** Affiliation, e-mail, ORCIDs, TÜBİTAK grant number, release tag, Zenodo DOI, CRediT author contributions, and Springer generative-AI disclosure in `manuscript.tex` and `declarations.tex`.
+- **Remaining author-only `[TBD]` metadata before submission:** Affiliation, e-mail, ORCIDs, release tag, Zenodo DOI, CRediT author contributions, and Springer generative-AI disclosure in `manuscript.tex` and `declarations.tex`.
