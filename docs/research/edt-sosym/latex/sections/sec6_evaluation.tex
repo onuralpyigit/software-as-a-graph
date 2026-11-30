@@ -30,36 +30,86 @@ The tests found two real defects. The simulator's original re-derivation impleme
 
 \paragraph{Smoke test and a middleware divergence [P].} On \texttt{tiny\_system} in Docker (4 containers, 1\,Hz; Online Resource~1, Table~S7), fault-free, host-crash and broker-failover runs agreed on stalled readers ($J = 1.0$) and on DDS \texttt{liveliness\_alive\_count} for all 15 readers, with per-reader delivery within 5.9\%. In a 10\,s switch-crash partition on a two-host chain, deliveries stopped within 0.2\,s as simulated, but resumed about 6\,s after the partition healed, whereas $\Idyn$ reconnects instantly: with partitions longer than the 1\,s liveliness lease we configured, Cyclone DDS expires the remote participants and must rediscover them. This is documented DDS discovery behaviour that $\Idyn$ omits, observed once on one topology and one lease setting; the multi-scenario measurement registered for Study~2 was not executed (Table~\ref{tab:deviations}), and $\Idyn$ has not yet been extended to model it.
 
-\paragraph{Steady-state latency [S1, S2].} Modelling per-host processing stations (S2) lowered p50 latency error relative to S0 on 11 of 13 full-rate topologies in Study~2 (median $0.376 \to 0.258$; HL $+0.135$ [$+0.071$, $+0.225$]; H2.1), consistent with Study~1's descriptive $0.41 \to 0.25$. This is the clearest independent result, but it is an improvement, not attainment: under S2, 7 of 13 topologies remain above the 25\% p50 tolerance and two (\texttt{iot\_smart\_city}, \texttt{healthcare}) became slightly worse; p95 error is within the 35\% tolerance on all 13.
+\paragraph{Steady-state latency [S1, S2].} Modelling per-host processing stations (S2) lowered p50 latency error relative to S0 on 11 of 13 full-rate topologies in Study~2 (median $0.376 \to 0.258$; HL $+0.135$ [$+0.071$, $+0.225$]; H2.1), consistent with Study~1's descriptive $0.41 \to 0.25$. This is the clearest independent result, but it is an improvement, not attainment: under S2, 7 of 13 topologies remain above the 25\% p50 tolerance and two (\texttt{iot\_smart\_city}, \texttt{healthcare}) became slightly worse; p95 error is within the 35\% tolerance on all 13. Figure~\ref{fig:latency} shows the change per topology.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[clip=false, width=0.62\textwidth, height=6.4cm, font=\sffamily\scriptsize, tick label style={font=\sffamily\scriptsize},
+  label style={font=\sffamily\scriptsize}, axis line style={thin}, tick style={thin},
+  xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
+  y dir=reverse, enlarge y limits={abs=0.6},
+  xmin=0.15, xmax=0.6, xtick={0.2,0.3,0.4,0.5,0.6},
+  xticklabel={\pgfmathparse{100*\tick}\pgfmathprintnumber{\pgfmathresult}\%},
+  xlabel={median relative p50 latency error},
+  ytick={0,...,12}, yticklabels={Hub and spoke,Healthcare,IoT smart city,Logistics fleet,Industrial SCADA,Home Assistant$^{\dagger}$,Microservices,Autoware$^{\dagger}$,EdgeX$^{\dagger}$,Real-time gaming,Train-Ticket$^{\dagger}$,Telecom RAN,ATM},
+  legend style={font=\sffamily\scriptsize, at={(1.03,0.5)}, anchor=west, draw=gray!60},
+  legend cell align=left]
+\draw[densely dashed] (axis cs:0.25,-0.6) -- (axis cs:0.25,12.6);
+\node[font=\sffamily\scriptsize, anchor=south, inner sep=1pt] at (axis cs:0.25,-0.6) {25\% tolerance};
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4166,0) -- (axis cs:0.3806,0);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3513,1) -- (axis cs:0.3539,1);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3024,2) -- (axis cs:0.3070,2);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4683,3) -- (axis cs:0.2702,3);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3759,4) -- (axis cs:0.2627,4);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3188,5) -- (axis cs:0.2593,5);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4686,6) -- (axis cs:0.2579,6);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3445,7) -- (axis cs:0.2241,7);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.5573,8) -- (axis cs:0.2208,8);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3583,9) -- (axis cs:0.2140,9);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3248,10) -- (axis cs:0.2115,10);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4348,11) -- (axis cs:0.2048,11);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.5447,12) -- (axis cs:0.2033,12);
+\addplot[only marks, mark=o, mark size=1.9pt] coordinates {(0.4166,0) (0.3513,1) (0.3024,2) (0.4683,3) (0.3759,4) (0.3188,5) (0.4686,6) (0.3445,7) (0.5573,8) (0.3583,9) (0.3248,10) (0.4348,11) (0.5447,12)};
+\addlegendentry{S0 (published engine)}
+\addplot[only marks, mark=*, mark size=1.9pt] coordinates {(0.3806,0) (0.3539,1) (0.3070,2) (0.2702,3) (0.2627,4) (0.2593,5) (0.2579,6) (0.2241,7) (0.2208,8) (0.2140,9) (0.2115,10) (0.2048,11) (0.2033,12)};
+\addlegendentry{S2 (host stations)}
+\end{axis}
+\end{tikzpicture}
+\caption{Steady-state p50 latency error per topology in Study~2 [S2], from the published engine S0 (open circle) to S2 with per-host processing stations (filled circle). Dashed line: the declared 25\% tolerance; seven of 13 topologies remain above it under S2. $^{\dagger}$Hand-curated topologies inspired by open-source systems. \texttt{cloud\_microservices} runs at $\kappa = 0.74$ and is excluded from latency}
+\label{fig:latency}
+\end{figure}
 
 \paragraph{Publisher crashes [S1].} Study~1's primary contrast was inconclusive (HL $+0.014$ [$-0.002$, $+0.094$]; 25/256 for both superiority and equivalence): all arms and the closed-form reference R sat at the counterpart's noise ceiling (median $\rho \approx 0.92$ vs.\ a leave-one-repetition-out ceiling of 0.93). Under open-loop behaviour a publisher crash removes only its direct readers' deliveries, which R computes from the shared plan; the contrast therefore exercised shared construction, not independent behaviour.
 
-\paragraph{Infrastructure crashes against a structural reference [S1, S2, PH].} In Study~2, S2 ranked broker and host crash impact at median $\rho = 0.979$ (range 0.916--1.000) and matched observed stall sets exactly ($J = 1.000$) on all 14 topologies (H2.2a/b). To test whether this agreement needs the simulator, we compare it with a closed-form reference R$_{\mathrm{infra}}$ computed from the deployment plan alone: a crash stalls exactly the publishing components it removes (a host's single-hosted residents) and loses their deliveries plus those of topics routed only by failed brokers. Study~2 did not store per-target observations, so the observed comparison uses Study~1's eight scenarios (Table~\ref{tab:infra}). There, R$_{\mathrm{infra}}$ ranks infrastructure impact as well as S2 (median $\rho$ 0.993 vs.\ 0.984; at least as high in 6 of 8) and matches observed stall sets at least as well (median $J$ 1.000 vs.\ 0.939). No broker crash stalled any reader in any scenario (42 broker targets), so broker stall agreement is agreement on the empty set. On Study~2's 14 topologies, S2 and R$_{\mathrm{infra}}$ agree with each other at median $\rho$ 0.993 and $J$ 0.964 on the simulated side [PH]. We therefore read H2.2 as evidence that the simulator and the counterpart implement the same crash semantics, i.e.\ consistency of shared construction, not as independent fidelity evidence.
+\paragraph{Infrastructure crashes against a structural reference [S1, S2, PH].} In Study~2, S2 ranked broker and host crash impact at median $\rho = 0.979$ (range 0.916--1.000) and matched observed stall sets exactly ($J = 1.000$) on all 14 topologies (H2.2a/b). To test whether this agreement needs the simulator, we compare it with a closed-form reference R$_{\mathrm{infra}}$ computed from the deployment plan alone: a crash stalls exactly the publishing components it removes (a host's single-hosted residents) and loses their deliveries plus those of topics routed only by failed brokers. Study~2 did not store per-target observations, so the observed comparison uses Study~1's eight scenarios (Figure~\ref{fig:infra}; values in Online Resource~1, Table~S11). There, R$_{\mathrm{infra}}$ ranks infrastructure impact as well as S2 (median $\rho$ 0.993 vs.\ 0.984; at least as high in 6 of 8) and matches observed stall sets at least as well (median $J$ 1.000 vs.\ 0.939). No broker crash stalled any reader in any scenario (42 broker targets), so broker stall agreement is agreement on the empty set. On Study~2's 14 topologies, S2 and R$_{\mathrm{infra}}$ agree with each other at median $\rho$ 0.993 and $J$ 0.964 on the simulated side [PH]. We therefore read H2.2 as evidence that the simulator and the counterpart implement the same crash semantics, i.e.\ consistency of shared construction, not as independent fidelity evidence.
 
-\begin{table}[t]
+\begin{figure}[t]
 \centering
-\caption{Infrastructure (broker and host) crashes on Study~1's eight scenarios [S1, PH]: S2 vs.\ the closed-form structural reference R$_{\mathrm{infra}}$, both scored against the observed counterpart. $J$ uses the current stall rule on both sides; values in parentheses use the rule in force during Study~1}
-\label{tab:infra}
-\small
-\begin{tabular}{@{}l r r r r r r@{}}
-\toprule
-Scenario & Targets & Brokers stalling none & $\rho$ S2 & $\rho$ R$_{\mathrm{infra}}$ & $J$ S2 & $J$ R$_{\mathrm{infra}}$ \\
-\midrule
-\texttt{iot\_smart\_city} & 37 & 6/6 & 0.993 & 0.994 & 0.898 & 0.965 \\
-\texttt{healthcare} & 12 & 3/3 & 0.972 & 0.993 & 0.905 (0.282) & 0.988 \\
-\texttt{hub\_and\_spoke} & 15 & 2/2 & 0.904 & 0.921 & 0.933 & 1.000 \\
-\texttt{microservices} & 22 & 6/6 & 0.995 & 0.997 & 0.955 & 1.000 \\
-\texttt{telecom\_ran} & 29 & 8/8 & 0.953 & 0.989 & 0.920 & 0.982 \\
-\texttt{realtime\_gaming} & 18 & 5/5 & 0.989 & 0.993 & 0.944 & 1.000 \\
-\texttt{logistics\_fleet} & 26 & 7/7 & 0.997 & 0.994 & 0.962 & 1.000 \\
-\texttt{atm} & 13 & 5/5 & 0.978 & 0.901 & 1.000 & 1.000 \\
-\midrule
-Median & & 42/42 & 0.984 & 0.993 & 0.939 & 1.000 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{tikzpicture}
+\begin{axis}[name=p0, 
+  width=0.47\textwidth, height=5.0cm, font=\sffamily\scriptsize, tick label style={font=\sffamily\scriptsize},
+  label style={font=\sffamily\scriptsize}, axis line style={thin}, tick style={thin},
+  xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
+  y dir=reverse, enlarge y limits={abs=0.6}, 
+  xmin=0.88, xmax=1.005, xtick={0.9,0.95,1.0},
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+  xlabel={Spearman $\rho$ vs.\ observed impact}, ytick={0,...,7}, yticklabels={Hub and spoke,Telecom RAN,Healthcare,ATM,Real-time gaming,IoT smart city,Microservices,Logistics fleet}]
+\addplot[only marks, mark=*, mark size=1.9pt] coordinates {(0.9036,-0.13) (0.9527,0.87) (0.9720,1.87) (0.9780,2.87) (0.9892,3.87) (0.9929,4.87) (0.9955,5.87) (0.9973,6.87)};
 
-\paragraph{Effect of the stall-rule change [PH].} Recomputing Study~1's observed and simulated stall sets with the rule changed before Study~2's freeze raises S2's stall agreement on \texttt{healthcare} from 0.28 to 0.90 and leaves the other seven scenarios unchanged (Table~\ref{tab:infra}); the change removed a false stall and did not otherwise alter Study~1's infrastructure results. Study~2's $J = 1.000$ also uses a different aggregation: the union of observed stall sets over three repetitions, where Study~1 used the first repetition.
+\addplot[only marks, mark=diamond, mark size=2.4pt, thick] coordinates {(0.9214,0.13) (0.9890,1.13) (0.9930,2.13) (0.9011,3.13) (0.9933,4.13) (0.9938,5.13) (0.9966,6.13) (0.9938,7.13)};
+
+\end{axis}
+\begin{axis}[name=p1, at={(p0.east)}, anchor=west, xshift=4mm,
+  width=0.47\textwidth, height=5.0cm, font=\sffamily\scriptsize, tick label style={font=\sffamily\scriptsize},
+  label style={font=\sffamily\scriptsize}, axis line style={thin}, tick style={thin},
+  xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
+  y dir=reverse, enlarge y limits={abs=0.6}, legend style={font=\sffamily\scriptsize, at={(0.5,1.03)}, anchor=south, draw=gray!60, legend columns=2, /tikz/every even column/.append style={column sep=8pt}},
+  legend cell align=left,
+  xmin=0.88, xmax=1.005, xtick={0.9,0.95,1.0},
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+  xlabel={stall-set Jaccard $J$ vs.\ observed}, ytick={0,...,7}, yticklabels={}]
+\addplot[only marks, mark=*, mark size=1.9pt] coordinates {(0.9333,-0.13) (0.9195,0.87) (0.9048,1.87) (1.0000,2.87) (0.9444,3.87) (0.8982,4.87) (0.9545,5.87) (0.9615,6.87)};
+\addlegendentry{S2}
+\addplot[only marks, mark=diamond, mark size=2.4pt, thick] coordinates {(1.0000,0.13) (0.9816,1.13) (0.9881,2.13) (1.0000,3.13) (1.0000,4.13) (0.9651,5.13) (1.0000,6.13) (1.0000,7.13)};
+\addlegendentry{structural reference}
+\end{axis}
+\end{tikzpicture}
+\caption{Infrastructure (broker and host) crashes on Study~1's eight scenarios [S1, PH]: the simulator S2 (filled circle) and the closed-form structural reference R$_{\mathrm{infra}}$ computed from the deployment plan alone (open diamond), both scored against the observed counterpart. Left: rank correlation of crash impact; right: stall-set agreement under the current stall rule. The reference matches or exceeds S2 on stall sets in every scenario and on impact ranking in six of eight}
+\label{fig:infra}
+\end{figure}
+
+\paragraph{Effect of the stall-rule change [PH].} Recomputing Study~1's observed and simulated stall sets with the rule changed before Study~2's freeze raises S2's stall agreement on \texttt{healthcare} from 0.28 to 0.90 and leaves the other seven scenarios unchanged (Online Resource~1, Table~S11); the change removed a false stall and did not otherwise alter Study~1's infrastructure results. Study~2's $J = 1.000$ also uses a different aggregation: the union of observed stall sets over three repetitions, where Study~1 used the first repetition.
 
 \paragraph{Grey failure [S2].} For probabilistic omissions ($p = 0.5$ over 10\,s) at the three highest fan-out publishers, both S2 and an unscaled crash reference stayed within 0.001--0.028 of the observed impact, and neither was better (HL $+0.0003$ [$-0.0006$, $+0.0021$]; H2.4 not significant): the impacts were too small to discriminate.
 

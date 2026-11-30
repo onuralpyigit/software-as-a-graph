@@ -1,6 +1,6 @@
 # Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems
 
-> **Revision status (2026-11-30).** The manuscript was revised in response to [PEER_REVIEW.md](PEER_REVIEW.md); see [RESPONSE_TO_REVIEWERS.md](RESPONSE_TO_REVIEWERS.md). It is now framed as a pre-deployment *digital twin prototype*. The five `realworld_*` topologies are described as hand-curated, OSS-inspired models. A post-hoc structural reference matches the infrastructure-crash results, so Study 2's H2.2 is reported as consistency of shared construction and H2.3 as a parameter-recovery round trip, not as fidelity evidence. Study 2's protocol deviations (no blinding or validity checks in the runner, budget overrun, unexecuted descriptive analyses) are disclosed. Latency error stays above the 25% p50 tolerance on 7 of 13 topologies. Where text below conflicts with this, the revised [manuscript](latex/manuscript.pdf) (22 pages, 46 references, Online Resource 1 Tables S1–S12) governs.
+> **Revision status (2026-11-30).** The manuscript was revised in response to [PEER_REVIEW.md](PEER_REVIEW.md); see [RESPONSE_TO_REVIEWERS.md](RESPONSE_TO_REVIEWERS.md). It is now framed as a pre-deployment *digital twin prototype*. The five `realworld_*` topologies are described as hand-curated, OSS-inspired models. A post-hoc structural reference matches the infrastructure-crash results, so Study 2's H2.2 is reported as consistency of shared construction and H2.3 as a parameter-recovery round trip, not as fidelity evidence. Study 2's protocol deviations (no blinding or validity checks in the runner, budget overrun, unexecuted descriptive analyses) are disclosed. Latency error stays above the 25% p50 tolerance on 7 of 13 topologies. Where text below conflicts with this, the revised [manuscript](latex/manuscript.pdf) (23 pages, 5 figures, 8 tables, 46 references, Online Resource 1 Tables S1–S12) governs.
 
 **Working Title:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart*  
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
@@ -78,7 +78,7 @@ A natural reviewer question is why the twin is validated against a generated con
 
 **Figure 1 (§3):** *Artefacts and transformations of the architectural digital twin. Blue: single model instance. Orange: executable counterpart playing the physical role. Green: engineering services, including closed-batch hybrid verification. Calibration and fidelity comparison apply to $I_{\mathrm{dyn}}$; one fault vocabulary drives both simulation and the counterpart.*
 
-![Figure 2: The model-to-system transformation pipeline](figures/fig2_m2s.png)
+![Figure 2: The model-to-system transformation pipeline](figures/fig3_m2s.png)
 
 **Figure 2 (§4.1):** *The model-to-system transformation. All runtime semantics are resolved once into `deployment.json`; the chaos plan compiles from the same fault specifications consumed by the simulators.*
 
