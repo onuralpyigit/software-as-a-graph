@@ -6,11 +6,11 @@ The two directions of the twin are deliberately asymmetric. M2S is a one-way gen
 
 <span id="sec:tracelinks" label="sec:tracelinks">[sec:tracelinks]</span>
 
-To satisfy R4 before deployment, M2S compiles one model instance into a Docker + Cyclone DDS deployment (one container per modelled host) in three stages (Figure 2). Messages traverse real Cyclone DDS 11.0.1 wire protocols, Linux bridge networking, OS scheduling and kernel-level `tc`/`docker` faults; application business logic is replaced by timing stubs. QoS and chaos mapping tables are given in Online Resource 1 (Tables S2–S3).
+To satisfy R4 before deployment, M2S compiles one model instance into a Docker + Cyclone DDS deployment (one container per modelled host) in three stages (Figure 3). Messages traverse real Cyclone DDS 11.0.1 wire protocols, Linux bridge networking, OS scheduling and kernel-level `tc`/`docker` faults; application business logic is replaced by timing stubs. QoS and chaos mapping tables are given in Online Resource 1 (Tables S2–S3).
 
-![figure](../../figures/fig2_m2s.png)
+![figure](../../figures/fig3_m2s.png)
 
-**Fig. 2** The model-to-system transformation. All runtime semantics are resolved once into `deployment.json`; the chaos plan compiles from the same fault specifications that the simulators consume. Double border: model; dashed border: running counterpart
+**Fig. 3** The model-to-system (M2S) transformation in its three stages (§4.1) and where each correctness property P1–P4 is checked. Stage 1 resolves all runtime semantics once into `deployment.json`, using the functions that also configure the simulators (dotted arrow); this sharing is the source of the dependent rows of Table 5. Stage 2 maps the plan onto DDS: QoS policies, relay processes for brokers (DDS itself has no brokers), standby instances for replicas and timing stubs for application logic. Stage 3 emits the build context, compiles fault specifications into timed chaos actions and carries modelled element identifiers into telemetry. Double border: model; dashed border: running counterpart
 
 1.  **Deployment plan:** resolves topic rates, QoS contracts, broker routes, host residents, replicas, trigger policies and mean service times (sized to a 0.65 target utilisation) once into `deployment.json`, using the same functions that configure the simulators. Disagreements between simulator and counterpart therefore cannot come from divergent readings of the model.
 
@@ -31,9 +31,9 @@ In the post-warm-up window, the calibrator fits five parameter groups: (1) *outa
 **Consistency relation.** Let $\theta$ be a parameter profile, $\sigma(\mathcal{G}, \theta)$ the trace $I_{\mathrm{dyn}}$ produces under it, and $\tau$ an observed trace in the shared schema. For each steady-state metric $m$ (topic rate, delivery rate, p50 and p95 latency) with tolerance $\varepsilon_m$ (Online Resource 1, Table S4), let $s_m(\sigma, \tau)$ be the share of entities whose relative error is within $\varepsilon_m$. We define $$\mathrm{Cons}(\theta, \tau) \iff \forall m:\ s_m\bigl(\sigma(\mathcal{G}, \theta), \tau\bigr) \ge 0.8 \ \wedge\ |\mathrm{miss}_\sigma - \mathrm{miss}_\tau| \le 0.05,
   \label{eq:cons}$$ where $\mathrm{miss}$ is the deadline-miss share. Calibration seeks a profile $\hat\theta$ with $\mathrm{Cons}(\hat\theta, \tau_{\mathrm{cal}})$ on a calibration trace and is evaluated on a disjoint trace $\tau_{\mathrm{eval}}$; batch drift detection (R7) reports $\neg\mathrm{Cons}(\hat\theta, \tau_{\mathrm{new}})$ on new data. Eq. (1) is a test, not an estimator objective: the estimators below fit each parameter group separately.
 
-We verify parameter recovery as automated tests (Table 5) on the synthetic 74-component ATM scenario, generated from an ATM domain template (60 s fault-free and 200 s staggered-outage traces) plus small synthetic unit round trips (2–5 apps, one seed). The negative rows are a modelling result in their own right: periodic traces cannot narrow staleness windows or latent burstiness, so twin conclusions that depend on them must keep that uncertainty.
+We verify parameter recovery as automated tests (Table 4) on the synthetic 74-component ATM scenario, generated from an ATM domain template (60 s fault-free and 200 s staggered-outage traces) plus small synthetic unit round trips (2–5 apps, one seed). The negative rows are a modelling result in their own right: periodic traces cannot narrow staleness windows or latent burstiness, so twin conclusions that depend on them must keep that uncertainty.
 
-**Table 5** Parameter recovery: simulate with known parameters, calibrate the trace and compare [P]. (a) ATM identifiability experiment. (b) Unit round trips on small synthetic systems (one seed)
+**Table 4** Parameter recovery: simulate with known parameters, calibrate the trace and compare [P]. (a) ATM identifiability experiment. (b) Unit round trips on small synthetic systems (one seed)
 
 <div class="tabular">
 

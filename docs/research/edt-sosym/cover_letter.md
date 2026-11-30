@@ -30,7 +30,7 @@ Two registered studies (2,738 and 853 counterpart runs) support these findings. 
 
 The overlap figures were measured on the pre-revision draft and will be re-measured on the final text before submission.
 
-**Formatting and reproducibility.** One-column review PDF (22 pages; 10 tables, 2 figures, 46 numbered references) with line numbers. Online Resource 1 (Tables S1–S12) gives the mappings, thresholds, per-scenario matrices, post-hoc analyses and reproduction commands. Code, protocols and results are in the public repository.
+**Formatting and reproducibility.** One-column review PDF (23 pages; 8 tables, 5 figures, 46 numbered references) with line numbers. Online Resource 1 (Tables S1–S12) gives the mappings, thresholds, per-scenario matrices, post-hoc analyses and reproduction commands. Code, protocols and results are in the public repository.
 
 Sincerely,
 Ibrahim Onuralp Yigit and Feza Buzluca
