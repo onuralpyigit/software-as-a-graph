@@ -1,7 +1,7 @@
 \section{Requirements, Metamodel and Twin Architecture}
 \label{sec:architecture}
 
-Figure~\ref{fig:architecture} summarises the twin's artefacts and bidirectional transformations around a single architecture model instance, which is the central artefact of our approach. Below, we distil the engineering requirements (\S\ref{sec:requirements}), formalise the multi-view metamodel (\S\ref{sec:metamodel}), outline the twin services (\S\ref{sec:services}) and state the maturity level (\S\ref{sec:maturity}).
+Figure~\ref{fig:architecture} shows the twin's artefacts and transformations around a single architecture model instance. We state the engineering requirements (\S\ref{sec:requirements}), define the multi-view metamodel and its derivation rules (\S\ref{sec:metamodel}), and outline the services and maturity level (\S\ref{sec:services}).
 
 \begin{figure}[t]
 \centering
@@ -9,9 +9,9 @@ Figure~\ref{fig:architecture} summarises the twin's artefacts and bidirectional 
 \begin{tikzpicture}[
   font=\sffamily\small,
   art/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt, fill=white},
-  mdl/.style={art, fill=blue!8, very thick},
-  phys/.style={art, fill=orange!12, double, double distance=1pt},
-  svc/.style={art, fill=green!8, densely dashed, thick},
+  mdl/.style={art, double, double distance=1.2pt, very thick},
+  phys/.style={art, dashed, very thick},
+  svc/.style={art, very thick},
   trans/.style={-{Latex[length=2mm]}, thick},
   dtrans/.style={-{Latex[length=2mm]}, thick, dashed},
   lbl/.style={font=\sffamily\scriptsize, align=center, fill=white, inner sep=1pt}
@@ -22,7 +22,7 @@ Figure~\ref{fig:architecture} summarises the twin's artefacts and bidirectional 
 \node[art]  (gs) at (0,-2) {Structural view $\Gs$\\ \scriptsize raw relations};
 \node[art]  (ga) at (5,-2) {Analysis view $\Ga(\ell)$\\ \scriptsize derived \textsc{depends\_on}};
 \node[phys] (tb) at (-8,-4) {Executable counterpart\\ \scriptsize Docker + Cyclone DDS};
-\node[art]  (cal) at (-4.2,-4) {Calibrated\\ \scriptsize profile};
+\node[art]  (cal) at (-4.2,-4) {Calibrated\\ \scriptsize profile $\hat\theta$};
 \node[art]  (sim) at (0,-4) {Simulators\\ \scriptsize $I^*$, $\Icomp$, $\Idyn$, $I_M$};
 \node[svc]  (svc) at (5,-4) {Twin services\\ \scriptsize what-if, placement, gating, hybrid verification};
 \node[art]  (tel) at (-8,-6) {Telemetry\\ \scriptsize OTel-shaped traces};
@@ -39,73 +39,105 @@ Figure~\ref{fig:architecture} summarises the twin's artefacts and bidirectional 
 \draw[trans] (sim) -- (svc);
 \draw[trans] (tb) -- (tel);
 \draw[trans] (tel) -- node[lbl]{S2M} (cal);
-\draw[dtrans] (cal) -- node[lbl, above]{$\Idyn$} (sim);
+\draw[dtrans] (cal) -- node[lbl, above]{$\hat\theta$} (sim);
 \draw[trans] (tel) -- (fid);
-\draw[trans] (sim) -- node[lbl, right]{$\Idyn$} (fid);
+\draw[trans] (sim) -- node[lbl, right]{$\Idyn$ trace} (fid);
 \end{tikzpicture}}
-\caption{Artefacts and transformations of the architectural digital twin. Heavy border: single model instance. Double border: executable counterpart playing the physical role. Dashed border: engineering services, including closed-batch hybrid verification. Calibration and fidelity comparison apply to $\Idyn$; one fault vocabulary drives both simulation and the counterpart}
+\caption{Artefacts and transformations of the architectural digital twin prototype. Double border: the single model instance. Dashed border: artefacts of the executable counterpart, which plays the physical role. Thick solid border: engineering services. Dashed arrow: the calibrated profile $\hat\theta$, whose parameters override the declared ones in $\Idyn$. Calibration and fidelity comparison apply to $\Idyn$ only; one fault vocabulary drives both the simulators and the counterpart}
 \label{fig:architecture}
 \end{figure}
 
 \subsection{Requirements and architectural tensions}
 \label{sec:requirements}
 
-This work arose from an industrial ATM publish--subscribe programme whose 112-requirement baseline for pre-deployment verification covered model extraction, scenario generation, field telemetry, analytical preparation, the node--relationship core model and verification. We distilled that baseline into seven domain-independent MDE requirements:
+The requirements were distilled from the pre-deployment verification requirements of an industrial ATM publish--subscribe programme (not publicly available) into seven domain-independent ones:
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{R1 (Single source of truth):} every twin artefact is derived from a single model instance via defined transformations (\S\ref{sec:metamodel}, \S\ref{sec:m2s}).
-  \item \textbf{R2 (Semantic consistency):} all dependency consumers apply identical rules, verified mechanically in CI (\S\ref{sec:consistency}).
-  \item \textbf{R3 (Substrate separation):} simulators read raw structural relations only---never derived analysis edges---so tautological scoring is avoided (\S\ref{sec:metamodel}).
-  \item \textbf{R4 (Executable counterpart):} when the real system is unavailable, the model compiles down to a runnable middleware deployment under the same faults (\S\ref{sec:m2s}).
-  \item \textbf{R5 (Calibration from telemetry):} pre-deployment guesses are re-estimated from traces while disclosing non-identifiable parameters (\S\ref{sec:s2m}).
-  \item \textbf{R6 (Measured fidelity):} simulator--counterpart agreement is measured against declared tolerances and reported without gating builds (\S\ref{sec:fidelity}).
-  \item \textbf{R7 (Drift detection):} model--system divergence triggers batch re-calibration or engineer-reviewed model repair (\S\ref{sec:livetwin}; topology drift designed).
+  \item \textbf{R1 (Single source of truth):} every twin artefact is derived from one model instance by defined transformations (\S\ref{sec:metamodel}, \S\ref{sec:m2s}).
+  \item \textbf{R2 (Semantic consistency):} all consumers of derived dependencies apply the same rules, checked by executable tests (\S\ref{sec:consistency}).
+  \item \textbf{R3 (Substrate separation):} simulators read raw structural relations only, never derived analysis edges, so simulation cannot restate analysis inputs (\S\ref{sec:metamodel}).
+  \item \textbf{R4 (Executable counterpart):} when the real system is unavailable, the model compiles to a runnable middleware deployment under the same faults (\S\ref{sec:m2s}).
+  \item \textbf{R5 (Calibration from telemetry):} pre-deployment guesses are re-estimated from traces, and non-identifiable parameters are disclosed (\S\ref{sec:s2m}).
+  \item \textbf{R6 (Measured fidelity):} simulator--counterpart agreement is measured against declared tolerances and reported as advisory information; it never decides whether a build passes (\S\ref{sec:fidelity}).
+  \item \textbf{R7 (Drift detection):} model--system divergence triggers batch re-calibration or an engineer-reviewed model repair (\S\ref{sec:livetwin}; topology drift designed only).
 \end{itemize}
-
-R1 through R7 together create four architectural tensions that shape our design. \textbf{R1 vs.\ R3} requires a strict view boundary within a single model instance. \textbf{R4 vs.\ R6} means that a model-generated counterpart guarantees partial agreement by construction, requiring an explicit independence analysis (\S\ref{sec:independence}). \textbf{R5 vs.\ R6} requires calibration and evaluation traces to be strictly disjoint (\S\ref{sec:protocol}). \textbf{R7 depends on R5 and R6}, as drift is a fidelity breach on new data against a calibrated baseline with known noise.
+These requirements create four tensions. \textbf{R1 vs.\ R3} requires a strict view boundary within one model instance. \textbf{R4 vs.\ R6}: a model-generated counterpart agrees with the model partly by construction, which requires an independence analysis (\S\ref{sec:independence}). \textbf{R5 vs.\ R6} requires calibration and evaluation traces to be disjoint (\S\ref{sec:protocol}). \textbf{R7 depends on R5 and R6}, because drift is a fidelity breach on new data against a calibrated baseline with known noise.
 
 \subsection{Multi-view metamodel: one instance, two views}
 \label{sec:metamodel}
 
 \begin{definition}[Architecture model]
-An architecture model is a typed, weighted, directed multigraph $\mathcal{G} = (V, E, \tau_V, \tau_E, w_V, w_E)$ with weights $w_V, w_E \in [0.01, 1]$, vertex types
-\[\tau_V : V \to \{\textsf{Application}, \textsf{Library}, \textsf{Topic}, \textsf{Broker}, \textsf{Node}, \textsf{NetworkDevice}\},\]
-and edges $E = E_s \cup E_d$ partitioned into derived edges $\tau_E(E_d) = \{\textsc{depends\_on}\}$ and structural relations
-\[\tau_E(E_s) \subseteq \{\textsc{publishes\_to}, \textsc{subscribes\_to}, \textsc{routes}, \textsc{runs\_on}, \textsc{connects\_to}, \textsc{uses}\}.\]
-Topics carry QoS contracts (reliability, durability, history depth, deadline, priority, payload size, rate); hosts carry capacities; undirected \textsc{connects\_to} edges (modelled as symmetric pairs) carry link capacity and latency (full abstract-syntax table in Supplement Table~S1~\citep{sag-software}).
+An architecture model is a tuple $\mathcal{G} = (V, E, \tau_V, \tau_E, w_V, w_E)$ where $\tau_V : V \to \mathcal{T}_V = \{\textsf{Application}, \textsf{Library}, \textsf{Topic}, \textsf{Broker}, \textsf{Node}, \textsf{NetworkDevice}\}$ types the vertices and $E \subseteq V \times V \times \mathcal{T}_E$ is a set of typed edges, with $\mathcal{T}_E = \mathcal{T}_s \cup \{\textsc{depends\_on}\}$ and $\mathcal{T}_s = \{\textsc{publishes\_to}, \textsc{subscribes\_to}, \textsc{routes}, \textsc{runs\_on}, \textsc{connects\_to}, \textsc{uses}\}$. Parallel edges between two vertices therefore differ in type (derived edges additionally carry a rule label), and $\tau_E(u,v,k) = k$. $E$ is partitioned into structural edges $E_s = \{e : \tau_E(e) \in \mathcal{T}_s\}$ and derived edges $E_d = \{e : \tau_E(e) = \textsc{depends\_on}\}$. Weights $w_V : V \to [w_{\min}, 1]$ and $w_E : E \to [w_{\min}, 1]$ use a floor $w_{\min} = 0.01$, which keeps every weight positive so that the products and harmonic means below are always defined.
 \end{definition}
 
-Each instance gives rise to two views: the \textbf{structural view} $\Gs = (V, E_s)$ and the \textbf{analysis view} $\Ga(\ell)$, which holds \textsc{depends\_on} edges derived by seven rules (extending the reduced subset of \citet{yigit2025graph}) and projected by layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$. The rules are: (1)~a subscriber depends on the publishers of the topics it subscribes to, including via library chains; (2)~an application depends on the broker routing its topics; (3)~a subscriber's host depends on the publisher's host (Rule~1 lifted); (4)~an application's host depends on the routing broker's host (Rule~2 lifted); (5)~an application depends on the libraries it uses; (6)~brokers on the same host share fate; and (7)~a host depends on the network devices separating it from a host it depends on.
-
-When multiple topics $T_{uv}$ mediate a dependency $(u,v)$ under Rules~1--2, weights are aggregated via probabilistic union. When application dependencies lift to hosting nodes $(h_1,h_2)$ under Rules~3--4, weights are aggregated via worst-case lift over resident pairs $R(h_1,h_2)$:
-\begin{equation}
-  w_E(u, v) = 1 - \prod_{t \in T_{uv}} \bigl(1 - w(t)\bigr),
-  \qquad
-  w_E(h_1, h_2) = \max_{(a,b) \in R(h_1, h_2)} w_E(a, b).
-  \label{eq:agg}
-\end{equation}
-Crucially, \emph{analysis consumes $\Ga$ while simulation consumes $\Gs$ only} (R3). Simulators requiring dependency arcs ($I_M$ and library-chain fault injection) re-derive them independently from $\Gs$, protected against drift by CI invariants (\S\ref{sec:consistency}).
-
-\subsection{Twin services and maturity positioning}
-\label{sec:services}
-\label{sec:maturity}
-
-The twin offers four engineering services, each assessed independently of the proposal generator: (1)~\textbf{what-if failure analysis} via four simulators on $\Gs$ (developed in companion work under review)---cascade reachability ($I^*$), multi-layer composite ($\Icomp$), discrete-event SimPy queue-flow delivery loss ($\Idyn$~\citep{team2020simpy}; opt-in link-queue, SLA-degradation and LHS/Sobol uncertainty extensions in Supplement~\S S1~\citep{sag-software}) and upstream change ripple ($I_M$); (2)~\textbf{placement verification}, re-scoring exact-optimiser placements on held-out replica-aware failure simulation above a measured noise bar; (3)~\textbf{change gating}, which blocks only on \emph{newly introduced} structural defects while leaving impact rankings advisory; and (4)~\textbf{hybrid two-tiered verification} (\texttt{saag-simulate hybrid-verify}), chaining baseline calibration (Step~0), calibrated Tier-1 $\Idyn$ screening with order-$k$ references (Step~1), deterministic shortlisting of top-$K$ targets, disagreements and controls (Step~2), and targeted Tier-2 counterpart probing (Step~3) with machine-readable caveats and ISO/IEC~25019 health summaries.
-
-Table~\ref{tab:maturity} adapts \citet{kritzinger2018digital} with an additional rung for a \emph{generated counterpart}. Present tense applies to built capabilities; designed live-twin capabilities appear in requirements voice in \S\ref{sec:livetwin}. M2S and S2M are automated, but an engineer still closes the loop on each run and the counterpart is an emulation, satisfying \citet{wright2020tell} strictly for \emph{middleware, timing and transport behaviour under declared application behaviour}.
+Table~\ref{tab:metamodel} gives the attributes and the well-formedness constraints. Only identifier presence and edge endpoints are checked at import; the typing signature (WF1) holds for all 20,741 structural edges of the scenarios in our corpus but is not yet enforced by a validator, so we state it as an assumption of the derivation rules.
 
 \begin{table}[t]
 \centering
-\caption{Maturity of the architectural twin on the ladder of \citet{kritzinger2018digital}. ``Counterpart'' is the emulated system (\S\ref{sec:m2s}) or, at the twin level, a deployed system.}
+\caption{Abstract syntax and well-formedness of the metamodel (full attribute list in Online Resource~1, Table~S1). WF1 is assumed by the rules of Table~\ref{tab:rules}; WF2 is enforced at import}
+\label{tab:metamodel}
+\small
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Element & Attributes / constraint \\
+\midrule
+\textsf{Topic} & QoS contract: reliability, durability, history depth, deadline, transport priority; payload size; publication rate \\
+\textsf{Node}, \textsf{Broker} & capacity; brokers route topics and run on nodes \\
+\textsf{Application}, \textsf{Library} & code-quality metrics; replicas run one instance per host \\
+\textsc{connects\_to} & undirected (stored as symmetric pairs); capacity, latency, optional interfaces \\
+\midrule
+WF1 (typing) & \textsc{publishes\_to}, \textsc{subscribes\_to}: $\{\textsf{Application}, \textsf{Library}\} \to \textsf{Topic}$; \textsc{routes}: $\textsf{Broker} \to \textsf{Topic}$; \textsc{runs\_on}: $\{\textsf{Application}, \textsf{Broker}\} \to \textsf{Node}$; \textsc{uses}: $\{\textsf{Application}, \textsf{Library}\} \to \textsf{Library}$; \textsc{connects\_to}: between $\{\textsf{Node}, \textsf{NetworkDevice}\}$ \\
+WF2 (identity) & every vertex has a non-empty identifier; every edge names both endpoints \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Each instance gives rise to two views: the \textbf{structural view} $\Gs = (V, E_s)$ and the \textbf{analysis view} $\Ga(\ell)$, the derived edges $E_d$ projected onto a layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$. Table~\ref{tab:rules} states the seven derivation rules as graph patterns; each match of a premise yields one \textsc{depends\_on} edge from the dependent to its dependency, against the direction of data flow. Rules~1--5 extend the reduced subset of \citet{yigit2025graph}. Rule~7 fires only when the model declares \textsf{NetworkDevice}s; none of the scenarios in our studies does, so Rule~7 is covered by unit tests but not by the evaluation.
+
+\begin{table}[t]
+\centering
+\caption{The seven \textsc{depends\_on} derivation rules as graph patterns. $\xrightarrow{U^{\le 3}}$ is a possibly empty chain of at most three \textsc{uses} edges; $T_{uv}$ is the set of topics mediating $(u,v)$; $D_{xy}$ is the set of lower-level dependencies carried by a lifted edge}
+\label{tab:rules}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y l l@{}}
+\toprule
+Rule & Premise & Derived edge & Weight \\
+\midrule
+1 & $s \xrightarrow{U^{\le 3}} s' \xrightarrow{\textsc{sub}} t \xleftarrow{\textsc{pub}} p' \xleftarrow{U^{\le 3}} p$, $s \ne p$ & $s \to p$ & $1 - \prod_{t \in T_{sp}} (1 - w(t))$ \\
+2 & $a \xrightarrow{\textsc{pub} \mid \textsc{sub}} t \xleftarrow{\textsc{routes}} b$ & $a \to b$ & $1 - \prod_{t \in T_{ab}} (1 - w(t))$ \\
+3 & $h_1 \xleftarrow{\textsc{runs\_on}} a \to x \xrightarrow{\textsc{runs\_on}} h_2$ (by Rule 1 or 2), $h_1 \ne h_2$ & $h_1 \to h_2$ & $\max_{d \in D_{h_1 h_2}} w_E(d)$ \\
+4 & $h \xleftarrow{\textsc{runs\_on}} a \to b$ (by Rule 2) & $h \to b$ & $\max_{d \in D_{hb}} w_E(d)$ \\
+5 & $c \xrightarrow{\textsc{uses}} l$ & $c \to l$ & $2 w(c) w(l) / (w(c) + w(l))$ \\
+6 & $b_1 \xrightarrow{\textsc{runs\_on}} h \xleftarrow{\textsc{runs\_on}} b_2$, $b_1 \ne b_2$ & $b_1 \to b_2$, $b_2 \to b_1$ & $\max_h w(h)$ \\
+7 & $h_1 \to h_2$ (by Rule 3), and every \textsc{connects\_to} path from $h_1$ to $h_2$ crosses device $d$ & $h_1 \to d$ & $\max_{h_2} w_E(h_1, h_2)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Aggregation semantics.} Rules~1--2 combine the topics mediating a dependency by probabilistic union, which treats a failure of each topic as an independent event; adding a mediating topic can then only increase coupling. Rules~3, 4 and 7 lift application-level dependencies to hosts. There the independence assumption fails, because the lifted dependencies share hosted applications and topics, and the union saturates (91--100\% of host--host edges reach $\ge 0.95$ on our corpus). We therefore use the worst case: a host is exposed to the most critical dependency it carries. Rule~6 makes co-hosted brokers share the fate of their host; the two opposite edges form a 2-cycle in $\Ga$.
+
+Crucially, \emph{analysis consumes $\Ga$ while simulation consumes $\Gs$ only} (R3). Simulators that need dependency arcs ($I_M$ and library-chain fault injection) re-derive them from $\Gs$; tests check that the re-derivation agrees with the analysis view arc for arc and weight for weight (\S\ref{sec:consistency}).
+
+\subsection{Twin services and maturity}
+\label{sec:services}
+\label{sec:maturity}
+
+The twin offers four engineering services: (1)~\textbf{what-if failure analysis} through four simulators on $\Gs$---cascade reachability ($I^*$), multi-layer composite ($\Icomp$), discrete-event SimPy~\citep{simpy2023} queue-flow delivery loss ($\Idyn$; opt-in extensions in Online Resource~1, \S S1) and upstream change ripple ($I_M$); (2)~\textbf{placement verification}, which re-scores optimiser placements by replica-aware failure simulation; (3)~\textbf{change gating}, which blocks a build only on newly introduced structural defects and reports impact rankings as advisory information (fidelity results never gate, R6); and (4)~\textbf{hybrid two-tier verification} (\texttt{saag-simulate hybrid-verify}): baseline calibration, calibrated $\Idyn$ screening of all candidate faults, a deterministic shortlist of top-$K$ targets, disagreements and controls, and targeted counterpart probing of the shortlist, with machine-readable caveats.
+
+Table~\ref{tab:maturity} grades the data flow between the model and its counterpart on \citet{kritzinger2018digital}'s ladder. Before deployment the counterpart is the generated emulation, so the implemented system is a DTP in \citet{grieves2017digital}'s sense; the digital-twin rung refers to a deployed instance (a DTI) and is designed only. M2S and S2M are automated, but an engineer starts each run and acts on its report.
+
+\begin{table}[t]
+\centering
+\caption{Maturity on the ladder of \citet{kritzinger2018digital}. Up to the shadow level the counterpart is the generated emulation of \S\ref{sec:m2s}; the twin level requires a deployed system}
 \label{tab:maturity}
 \small
-\begin{tabularx}{\textwidth}{@{}l Y Y l@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth} Y Y l@{}}
 \toprule
 Level & Model $\to$ counterpart & Counterpart $\to$ model & Status \\
 \midrule
-Digital model & Model authored/extracted; analysis and simulation run on it. & None. & built \\
-Generated counterpart & Model compiled automatically into Docker + DDS deployment and chaos plan (\S\ref{sec:m2s}). & None. & built \\
-Digital shadow (batch) & As above. & Automated trace calibration and fidelity reports (\S\ref{sec:s2m}--\S\ref{sec:fidelity}) via standalone or \texttt{hybrid-verify} runs; batch drift detection, EMA re-calibration and residual feedback assessed on perturbed Docker counterparts (\S\ref{sec:evaluation}). Invoked per run by an engineer. & built \\
-Digital twin & Engineer-approved decisions pushed to the deployed system. & Continuous ingestion; topology-drift graph diffing and repair proposals (\S\ref{sec:livetwin}). & designed \\
+Digital model & Model authored or generated; analysis and simulation run on it & None & built \\
+Generated counterpart (DTP) & Model compiled automatically into a Docker + DDS deployment and chaos plan (\S\ref{sec:m2s}) & None & built \\
+Digital shadow (batch, emulated counterpart) & As above & Automated trace calibration and fidelity reports, invoked per run (\S\ref{sec:s2m}--\S\ref{sec:fidelity}); batch drift detection implemented but not usable at its declared latency tolerances (\S\ref{sec:rq2}) & built, partly \\
+Digital twin (deployed instance) & Engineer-approved decisions pushed to the deployed system & Continuous ingestion; topology-drift diffing and repair proposals (\S\ref{sec:livetwin}) & designed \\
 \bottomrule
 \end{tabularx}
 \end{table}

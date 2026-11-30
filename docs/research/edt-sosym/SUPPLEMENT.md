@@ -1,12 +1,11 @@
-# Online Reproducibility Supplement: Engineering an Architectural Digital Twin for Distributed Publish–Subscribe Systems
+# Online Resource 1
 
-- **Article Title:** Engineering an Architectural Digital Twin for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation, and an Executable Container Testbed
-- **Journal Name:** *Software and Systems Modeling* (SoSyM)
-- **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
-- **Affiliation:** `[DEPARTMENT]`, `[INSTITUTION]`, `[CITY]`, `[COUNTRY]`
-- **Corresponding Author E-mail:** `[CORRESPONDING-AUTHOR-EMAIL]`
+**Article:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart*  
+**Journal:** Software and Systems Modeling (Theme Section on Engineering Digital Twins)  
+**Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
+**Corresponding author:** Ibrahim Onuralp Yigit, `[AFFILIATION]`, `[E-MAIL]`
 
-This document is the GitHub reproducibility companion (exportable as `ESM_1.pdf` / Online Resource 1) to the *Software and Systems Modeling (SoSyM)* Theme Section manuscript ([manuscript.pdf](latex/manuscript.pdf), Springer Nature Journal 10270 compliant; 11pt Times New Roman, 1.5 line spacing, PDF 1.5). To keep the paper concise and readable while maximising reproducibility, detailed metamodel/QoS/chaos mappings, trace schema thresholds, the pre-registered claim table, per-scenario matrices (Tables S1–S10) and exact CLI reproduction scripts are hosted here.
+This resource accompanies the manuscript ([manuscript.pdf](latex/manuscript.pdf)). It holds the metamodel, QoS and chaos mappings, trace-schema thresholds, the registered claim table, per-scenario matrices, the post-hoc revision analyses (Tables S1–S12), and the commands that reproduce them.
 
 ---
 
@@ -99,7 +98,7 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 
 ---
 
-## S4. Fidelity Tolerances & Pre-Registered Claim Table (§5)
+## S4. Fidelity Tolerances, Registered Claim Table and Study Arms (§5)
 
 ### Table S4: Default Steady-State Tolerances
 
@@ -110,17 +109,33 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 | Latency p50 / p95 | 25% / 35% | Relative error |
 | Deadline-miss share | 0.05 | Absolute difference |
 
-### Table S5: Pre-Registered Claim Table Governing Study 1 & Study 2 Outcomes
+### Table S5: Registered Claim Table Governing Study 1 & Study 2 Outcomes
 
 | Outcome | Licensed Claim | Disallowed Claim |
 |---|---|---|
 | Study 1 H1 inconclusive; H3 n.s. | On 8 emulated DDS systems under periodic open-loop behaviour, S2 and S0 are indistinguishable on publisher ranking and add no ranking value over closed-form R. | That S2 and S0 are equal; that added model detail is useless; that $I_{\mathrm{dyn}}$ is validated for production apps. |
 | Study 2 H2.1 better | Modelling host stations (S2) significantly lowers steady-state p50 latency error on full-rate ($\kappa = 1$) emulated DDS topologies. | That simulated latencies match production C++ application logic. |
-| Study 2 H2.2a/b significant | S2 reproduces broker and host crash rankings ($\rho > 0.85$) and stall sets ($J > 0.85$) across synthetic and OSS-derived topologies. | That open-loop publisher ranking beats R (Study 1 stands unmodified). |
+| Study 2 H2.2a/b significant | S2 reproduces broker and host crash rankings ($\rho > 0.85$) and stall sets ($J > 0.85$) across synthetic and OSS-inspired topologies. | That open-loop publisher ranking beats R (Study 1 stands unmodified). |
 | Study 2 H2.3 significant | Under parameter misspecification, S2M calibration (S3) significantly cuts per-reader delivery error on emulated DDS systems. | That non-identifiable parameters (staleness window, periodic burstiness) are recovered. |
 | Study 2 H2.4 n.s. | S2 does not significantly outperform an unscaled crash reference on 10 s $p = 0.5$ top-3 publisher omissions. | That gray-failure modelling is superior on all fault modes or that unsupported modes work. |
 
-### Pre-Registered Protocols & Amendments Summary
+*Revision note.* The claim table above is reproduced as registered. The post-hoc structural reference of Table S11 shows that the H2.2 outcome is matched by a closed-form reference computed from the deployment plan, so the manuscript (§6.3) reports H2.2 as consistency of shared construction rather than as fidelity evidence, and H2.3 as a parameter-recovery round trip.
+
+### Study Arms (Study 1 and Study 2)
+
+| Arm | Configuration |
+|---|---|
+| S0 | Published $I_{\mathrm{dyn}}$ engine |
+| S1 | S0 + DDS deadline semantics |
+| S2 | S1 + per-host processing stations (CPU contention), per-process random streams, replica awareness |
+| S3 | S2 calibrated from a disjoint counterpart run |
+| S4 | S2 with reactive (trigger-policy) behaviour; Study 1 `O-react` only, descriptive |
+| R | Closed-form reference: topic rate × readership of the failed publisher (Study 1) |
+| N | Shuffled-label instrument check; its median $\rho$ must lie within $\pm 0.10$ (Study 1) |
+
+Study 1 hypotheses: **H1** S2 vs. S0 on publisher ranking (primary; one-sided exact Wilcoxon, HL + 95% CI, TOST against $\delta = 0.05$); Holm-corrected secondary **H2** $\rho(\mathrm{S0}) > 0.70$, **H3** S2 vs. R, **H4** S0 vs. R, **H5** S2 vs. S3 delivery error. Noise ceilings $C_s$ are leave-one-repetition-out Spearman correlations of the observed impacts.
+
+### Registered Protocols & Amendments Summary
 Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (commit `9f84aad9`, 16 Nov 2026) and [../fidelity/PREREGISTRATION_V2.md](../fidelity/PREREGISTRATION_V2.md) (commit `0bbe06af`, 24 Nov 2026). Full results: [../fidelity/RESULTS.md](../fidelity/RESULTS.md) and [../fidelity/RESULTS_V2.md](../fidelity/RESULTS_V2.md).
 - **Capacity gate:** Pilot ramps set $B_h = 3{,}033$ msg/s (CPU binding limit). Nine of 12 candidates passed at $\kappa = 1$ (excluded: `av` CPU gate 108%, `enterprise` peer discovery/rate gate, `financial_trading` $\kappa = 0.165 < 0.2$).
 - **Amendment 1 (2026-11-21):** Standby-only hosts (`industrial_scada` `N4`) judged by `docker stats` container liveness instead of log recency (31/80 early attempts rejected under original check).
@@ -134,12 +149,12 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 
 | Req. | Invariant | Checks |
 |---|---|---:|
-| R2 | Simulator re-derivation of `depends_on` from raw relations matches repository arc set rule by rule (Rules 1–7); ignores failed edges, no double-counting shared topics | 15 |
+| R2 | Simulator re-derivation of `depends_on` from raw relations matches the repository arc for arc and weight for weight, rule by rule (Rules 1–7); ignores failed edges; a topic reachable directly and via a library is counted once (the former Rule 1 double count, now fixed) | 15 |
 | R2 | In-memory and graph-database repositories agree on derived edges for all rules | 3 |
 | R3 | Simulation code never imports analysis/prediction packages and never reads derived edges | 1 |
 | R3 | Labelling simulator and validation simulator are never substituted within a pipeline stage | 8 |
 | R1 | Every committed scenario regenerates byte-identically from its configuration and matches manifest | 21 |
-| R4 | Plan, QoS mapping, compose file, chaos compilation (with network gating), and in-process counterpart cascade & DDS-status parity against simulator | 34 |
+| R4 | M2S properties P1–P4: plan preservation, QoS mapping, compose file and chaos compilation (with network gating), in-process counterpart cascade and DDS-status parity against the simulator | 34 |
 | R4/R6 | Hybrid two-tiered verification contracts: calibrated Tier-1 sweeps, deterministic shortlisting, pre-flight fault parity & caveats, in-process runs, health schema | 21 |
 | **Total** | | **103** |
 
@@ -155,7 +170,7 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 
 In the host-crash run with DDS semantics: `liveliness_alive_count` matched exactly across all 15 readers; `requested_deadline_missed` identified the same single reader (9 observed vs. 7 simulated); `offered_deadline_missed` matched the same 3 writers (~7% error); lost/rejected/not-alive counters were zero on both sides.
 
-### Table S8: Perturbed-Counterpart Calibration & R7 Batch Drift (Docker + Cyclone DDS, `[P]`)
+### Table S8: Perturbed-Counterpart Calibration (Docker + Cyclone DDS, `[P]`)
 
 40 s runs, 5 s warm-up, 3 repetitions, $+50\% / -35\%$ rate shifts on 40% of topics + $2\times$ service time on busiest host (`results/calibration_drift_eval/results.json`).
 
@@ -165,7 +180,7 @@ In the host-crash run with DDS semantics: `liveliness_alive_count` matched exact
 | `atm` | 517 s | 0.73 | `0.053 → 0.002` (−96%) | `0.392 → 0.305` (−22%) | `0.471 → 0.426` (−10%) | `0.059 → 0.040 → 0.029` |
 | `realworld_autoware_ros2` | 488 s | 0.80 | `0.284 → 0.036` (−87%) | `0.524 → 0.392` (−25%) | `0.620 → 0.228` (−63%) | `0.118 → 0.062 → 0.038` |
 
-### Table S9: Pre-Registered Study 1 Per-Scenario Spearman $\rho$ (O-open Publishers, `[S1]`)
+### Table S9: Registered Study 1 Per-Scenario Spearman $\rho$ (O-open Publishers, `[S1]`)
 
 $C_s$ is the leave-one-repetition-out noise ceiling; $d_s = \rho(\mathrm{S2}) - \rho(\mathrm{S0})$.
 
@@ -183,12 +198,12 @@ $C_s$ is the leave-one-repetition-out noise ceiling; $d_s = \rho(\mathrm{S2}) - 
 
 #### Study 1 Descriptive Analyses (`[S1]`, Archived from `RESULTS.md`)
 - **Fault-free steady state (median over 8 scenarios, $\kappa = 1$):** Delivery error `0.001` (`S0`), `0.000` (`S1`–`S3`); p50 latency error `0.41` (`S0`) $\to$ `0.38` (`S1`) $\to$ `0.25` (`S2`) / `0.26` (`S3`); p95 latency error `0.31` (`S0`) $\to$ `0.23` (`S1`) / `0.24` (`S2`) / `0.23` (`S3`, within 35% tolerance for `S1`–`S3` in all 8 scenarios).
-- **Broker and host crashes (`S2`, `S3`):** Median $\rho = 0.98$ (`0.90`–`0.997`); median stall-set Jaccard $J = 0.94$ (seven scenarios `0.90`–`1.00`; `healthcare` `0.28` caused by one hot-standby replica `A4` whose sub-1 Hz integer-second topic schedule produced a 2.0 s gap across prime second $t = 59$ s; fixed on `main` before Study 2 while Study 1's frozen `0.28` stands).
+- **Broker and host crashes (`S2`, `S3`):** Median $\rho = 0.98$ (`0.90`–`0.997`); median stall-set Jaccard $J = 0.94$ (seven scenarios `0.90`–`1.00`; `healthcare` `0.28` caused by one hot-standby replica `A4` whose sub-1 Hz integer-second topic schedule produced a 2.0 s gap across prime second $t = 59$ s; the stall rule was changed before Study 2, and under the changed rule `healthcare` is `0.90` — Table S11 — while Study 1's frozen `0.28` stands). A closed-form structural reference matches these results (Table S11).
 - **DDS status counters (`S2`, 40 sampled faults = 5 per scenario):** Entity-set median Jaccard for non-zero counters: `liveliness_alive_count` `0.98`, `offered_deadline_missed` `0.98`, `requested_deadline_missed` `0.71`, `cache_replaced_dropped_samples` `0.50`; `sample_lost`, `sample_rejected`, `requested_incompatible_qos`, and `liveliness_not_alive_count` are zero on both sides (`cache_samples_peak` was reported only by the simulator in Study 1).
 - **Negative-control sinks:** Observed sink impact $I_{\mathrm{obs}} \in [0.002, 0.038]$ (at the level of the lowest-impact publishers).
 - **Reactive condition `O-react` (descriptive only; $\rho$ vs. $I_{\mathrm{obs}}$, `S0 / S4`):** `iot_smart_city` `0.841 / 0.905`, `healthcare` `0.959 / 0.981`, `hub_and_spoke` `0.386 / 0.442`, `microservices` `0.911 / 0.876`, `telecom_ran` `0.909 / 0.902`, `realtime_gaming` `0.938 / 0.948`, `logistics_fleet` `0.964 / 0.949`, `atm` `0.990 / 0.999` (open-loop assumption cost $\le 0.06$ on `iot_smart_city` and `hub_and_spoke`; not evidence that reactive modelling is more accurate due to shared trigger-policy construction).
 
-### Table S10: Pre-Registered Study 2 Per-Scenario Results ($n = 14$, `[S2]`, Commit `0bbe06af`, $\approx 853$ Runs, $\approx 18.0$ h)
+### Table S10: Registered Study 2 Per-Scenario Results ($n = 14$, `[S2]`, Commit `0bbe06af`, $\approx 853$ Runs, $\approx 18.0$ h)
 
 Full protocol: [../fidelity/PREREGISTRATION_V2.md](../fidelity/PREREGISTRATION_V2.md); full results: [../fidelity/RESULTS_V2.md](../fidelity/RESULTS_V2.md).
 
@@ -210,7 +225,64 @@ Full protocol: [../fidelity/PREREGISTRATION_V2.md](../fidelity/PREREGISTRATION_V
 | `realworld_cloud_microservices`\* | 0.74 | 9 | *(excluded, $\kappa < 1$)* | *(0.159)* | 0.950 | 1.000 | `0.332 → 0.003` | `0.001 vs. 0.006` |
 | **Median** | | **247 total** | **`0.376 → 0.258`** | **0.236** | **0.979** | **1.000** | **`0.082 → 0.018`** | **`0.011 vs. 0.013`** |
 
-\* Excluded from H2.1 latency ($\kappa < 1$), included in H2.2–H2.4 ($n = 14$).
+\* Excluded from H2.1 latency ($\kappa < 1$), included in H2.2–H2.4 ($n = 14$). The five `realworld_*` topologies are hand-curated models inspired by open-source systems (names from project documentation; rates, QoS, placement and brokers chosen by the authors; request–response interactions mapped to topics), not extractions from running systems. Study 2's infrastructure stall $J$ compares the simulated stall set with the union of observed stall sets over three repetitions.
+
+### Table S11: Post-Hoc Structural Reference for Infrastructure Crashes (`[PH]`)
+
+R_infra is computed from the deployment plan alone: a crash stalls the publishing components it removes (a host's single-hosted residents; nothing for a broker) and loses their deliveries plus those of topics routed only by failed brokers, as a share of declared deliveries to surviving readers. **(a)** Study 1 observed counterpart (rep 0), both scorers vs. $I_{\mathrm{obs}}$; stall $J$ under the current stall rule on both sides, old (Study 1) rule in parentheses where it differs.
+
+| Scenario | Targets | Brokers stalling none | $\rho$ S2 | $\rho$ R_infra | $J$ S2 | $J$ R_infra |
+|---|---:|---:|---:|---:|---:|---:|
+| `iot_smart_city` | 37 | 6/6 | 0.993 | 0.994 | 0.898 | 0.965 |
+| `healthcare` | 12 | 3/3 | 0.972 | 0.993 | 0.905 (0.282) | 0.988 |
+| `hub_and_spoke` | 15 | 2/2 | 0.904 | 0.921 | 0.933 | 1.000 |
+| `microservices` | 22 | 6/6 | 0.995 | 0.997 | 0.955 | 1.000 |
+| `telecom_ran` | 29 | 8/8 | 0.953 | 0.989 | 0.920 | 0.982 |
+| `realtime_gaming` | 18 | 5/5 | 0.989 | 0.993 | 0.944 | 1.000 |
+| `logistics_fleet` | 26 | 7/7 | 0.997 | 0.994 | 0.962 | 1.000 |
+| `atm` | 13 | 5/5 | 0.978 | 0.901 | 1.000 | 1.000 |
+| **Median** | | **42/42** | **0.984** | **0.993** | **0.939** | **1.000** |
+
+**(b)** Study 2 simulated side only (no per-target observations were stored): agreement of S2 with R_infra, seed 42.
+
+| Scenario | Targets | Brokers with empty S2 stall set | $\rho$(S2, R_infra) | $J$(S2, R_infra) |
+|---|---:|---:|---:|---:|
+| `atm` | 13 | 5/5 | 0.912 | 1.000 |
+| `healthcare` | 12 | 3/3 | 0.972 | 0.917 |
+| `hub_and_spoke` | 15 | 2/2 | 0.961 | 0.933 |
+| `industrial_scada` | 30 | 4/4 | 0.994 | 0.967 |
+| `iot_smart_city` | 37 | 6/6 | 0.995 | 0.897 |
+| `logistics_fleet` | 26 | 7/7 | 0.997 | 0.962 |
+| `microservices` | 22 | 6/6 | 0.994 | 0.955 |
+| `realtime_gaming` | 18 | 5/5 | 0.992 | 0.944 |
+| `realworld_autoware_ros2` | 9 | 3/3 | 0.996 | 0.978 |
+| `realworld_cloud_microservices` | 9 | 4/4 | 0.881 | 1.000 |
+| `realworld_edgex` | 9 | 3/3 | 0.996 | 1.000 |
+| `realworld_homeassistant` | 9 | 3/3 | 0.979 | 1.000 |
+| `realworld_trainticket` | 9 | 3/3 | 1.000 | 1.000 |
+| `telecom_ran` | 29 | 8/8 | 0.948 | 0.924 |
+| **Median** | | | **0.993** | **0.964** |
+
+**(c)** Drift detection at the declared tolerances, split by metric family. Unperturbed pool: Study 1 fault-free baselines (5 per scenario) and the last nominal run of the drift evaluation; perturbed pool: the surviving perturbed evaluation runs of the drift evaluation and of Study 2. No thresholds were tuned.
+
+| Conditions | Flag rate, unperturbed (FP) | Flag rate, perturbed (TP) |
+|---|---:|---:|
+| Any (as deployed) | 100% | 100% |
+| Delivery family (topic rate, delivery rate, deadline misses) | 12% | 100% |
+| Latency family (p50, p95) | 100% | 100% |
+| Runs | 43 | 17 |
+
+### Table S12: Study 2 Registered Plan vs. Execution
+
+| Item | Registered | Executed |
+|---|---|---|
+| Counterpart runs | 300–360 | 853 (42 latency, 741 infrastructure, 28 calibration, 42 omission) |
+| Machine time | 5–7 h | 17.95 h |
+| Descriptive analyses | partition rediscovery lag; drift TP/FP on H2.3 runs; S0 p95 attainment | not executed (drift TP/FP computed post hoc, Table S11c) |
+| Trace archiving | as Study 1 | not done; per-scenario medians only |
+| Run order, validity checks, blinding | seeded random order; ≤ 2 reruns; no comparison before sweep end | fixed order; no validity checks; comparisons computed per scenario as it finished |
+
+Full record: [../fidelity/RESULTS_V2.md §4](../fidelity/RESULTS_V2.md) and [../fidelity/REVISION_ANALYSES.md](../fidelity/REVISION_ANALYSES.md).
 
 ---
 
@@ -243,6 +315,9 @@ $S hybrid-verify --input data/scenarios/atm_system.json --output results/hybrid_
 python3 reproduce/calibration_drift_eval.py --mode docker \
     --scenarios tiny_system,atm,realworld_autoware_ros2 --duration 40 --warmup 5 --reps 3
 
-# Pre-registered Study 2 across 14 scenarios (~18.0 h, commit 0bbe06af)
+# Registered Study 2 across 14 scenarios (~18.0 h, commit 0bbe06af)
 python3 reproduce/fidelity_study_v2.py --mode docker --duration 60 --warmup 5 --reps 3
+
+# Post-hoc revision analyses (Tables S11-S12; no Docker; reads saved study artefacts)
+python3 reproduce/edt_revision_analyses.py
 ```

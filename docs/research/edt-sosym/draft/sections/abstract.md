@@ -1,17 +1,9 @@
 ## Abstract
 
-**Context.** Distributed publish–subscribe systems fail through cascades, broker or host outages and partitions that emerge only when deployed. Architectural digital twins can answer pre-deployment what-if questions and check models against observed behaviour, yet rarely offer formalised transformations or measured fidelity.
+Distributed publish–subscribe systems, such as those built on the Data Distribution Service (DDS), fail through cascades and outages that appear only in the assembled deployment. We present a model-driven method that builds a pre-deployment architectural digital twin prototype around one typed graph metamodel. A single model instance yields a structural view for four failure simulators, a dependency view derived by seven formalised rules, and, via a model-to-system generator, an executable counterpart that runs Cyclone DDS middleware in Docker containers. A system-to-model calibrator maps a shared trace schema back to the parameters of a discrete-event queue-flow simulator and abstains on parameters the traces cannot identify. Because the counterpart is generated from the same model, we classify each of its behaviours as independent of or shared with the model, and count only independent agreement as fidelity evidence. On 14 synthetic and open-source-inspired topologies emulated on one machine, modelling host contention lowered the simulator’s median-latency error on 11 of 13 topologies (median 0.38 to 0.26), but the error stayed above the declared 25% tolerance on 7 of 13. The counterpart also exposed a six-second DDS rediscovery delay after network partitions that the simulator omits. Infrastructure crash rankings and stall sets agreed, but a closed-form structural reference agrees as well, so these results show consistency of shared construction rather than fidelity. Calibration reduced delivery error under injected parameter shifts on all 14 topologies. The prototype reaches a batch digital-shadow level against its generated counterpart; a live twin of a deployed system is designed only.
 
-**Objective.** We present a model-driven method centred on one typed multi-view graph metamodel. One instance generates derived analysis views, structural inputs for four failure simulators, and a containerised Data Distribution Service (DDS) counterpart. Calibration and fidelity evaluation target the queue-flow simulator. The built system is a *batch digital shadow*, bounding claims to middleware, timing and transport behaviour under declared application behaviour.
-
-**Method.** We contribute enforced view separation (103 automated invariants), an exogenous model-to-system transformation generating a Cyclone DDS deployment with trace links and unified faults, a system-to-model calibrator with identifiability limits, and independence-bounded validation across two pre-registered studies.
-
-**Results.** Calibration recovers rates within 3%, service times within 1% and observable trigger policies at 100% accuracy, discloses unidentifiable parameters, and cuts perturbed delivery error by 77–96%. Partition testing reveals a 6 s peer-rediscovery delay absent from simulation. Study 1 ($n = 8$) saturates at the noise ceiling; Study 2 ($n = 14$) confirmatorily improves median latency ($p = 0.00061$), infrastructure crash rankings ($\rho = 0.979$), stall sets ($J = 1.000$) and perturbed calibration ($p = 0.00049$).
-
-**Conclusion.** Architectural digital twins can be engineered as auditable bidirectional transformations with measured, bounded fidelity.
-
-**Keywords:** Digital twin engineering; Architectural models; Model-driven engineering; Multi-view modelling; Model transformations; Publish–subscribe middleware; DDS; Simulation fidelity; Calibration; Container-based testbed.
+**Keywords:** Digital twin engineering; Model-driven engineering; Multi-view modelling; Publish–subscribe middleware; Simulation fidelity; Calibration
 
 ---
 
-[Index](../draft.md) | [§1 Introduction](sec1_introduction.md) →
+[Index](../draft.md) | [sec1_introduction](sec1_introduction.md) →

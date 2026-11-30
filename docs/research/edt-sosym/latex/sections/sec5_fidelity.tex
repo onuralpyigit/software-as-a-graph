@@ -1,47 +1,67 @@
-\section{Fidelity Assessment and Pre-Registered Studies}
+\section{Fidelity Assessment and Registered Studies}
 \label{sec:fidelity}
 
-Fidelity is among the least operationalised characteristics of digital twins~\citep{jones2020characterising,lehner2025mde}. We operationalise it across three comparison dimensions (\S\ref{sec:dimensions}), separate independent runtime evidence from shared construction (\S\ref{sec:independence}), and freeze our confirmatory analyses in two pre-registered studies (\S\ref{sec:protocol}).
+Fidelity is among the least operationalised characteristics of digital twins~\citep{jones2020characterising,lehner2025mde}. We operationalise it in three comparison dimensions (\S\ref{sec:dimensions}), separate independent runtime evidence from shared construction (\S\ref{sec:independence}), and fix the confirmatory analyses in two registered studies (\S\ref{sec:protocol}).
 
-\subsection{Fidelity dimensions and feedback diagnostics}
+\subsection{Fidelity dimensions}
 \label{sec:dimensions}
 
-Every fidelity report compares one simulated trace ($\Idyn$) with one observed trace within the shared schema of \S\ref{sec:s2m}, never gating builds (R6):
+Every fidelity report compares one simulated trace ($\Idyn$) with one observed trace in the shared schema of \S\ref{sec:s2m}; reports are advisory and never gate a build (R6):
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Steady state:} per-element errors against default tolerances (5\% topic publication rate, 10\% reader delivery rate, 25\%/35\% p50/p95 latency, 0.05 absolute deadline-miss share; Supplement Table~S4~\citep{sag-software}).
-  \item \textbf{Fault response:} observed impact $\Iobs(v)$ mirrors $\Idyn$'s delivery-loss definition over surviving readers (matching engine $\Idyn$ within 0.0002 on ATM), assessed via Spearman's $\rho$ and per-fault stall-set Jaccard $J$.
-  \item \textbf{Middleware status:} compares entities with non-zero DDS counters (liveliness alive/not-alive, offered/requested deadline misses, lost/rejected/cache-replaced samples), excluding broker-relay endpoints.
+  \item \textbf{Steady state:} per-element relative errors against declared tolerances (5\% topic publication rate, 10\% reader delivery rate, 25\% p50 and 35\% p95 latency, 0.05 absolute deadline-miss share; Online Resource~1, Table~S4).
+  \item \textbf{Fault response:} the observed impact $\Iobs(v)$ applies $\Idyn$'s delivery-loss definition (lost deliveries over surviving readers) to an observed trace. Applied to a simulated trace, the estimator reproduces the engine's own $\Idyn$ to within 0.0002 on ATM, so it adds no error of its own. Rankings are compared by Spearman's $\rho$ and per-fault stall sets by Jaccard similarity $J$; a component \emph{stalls} when it published before the fault and stays silent until the end of the run.
+  \item \textbf{Middleware status:} compares the entities with non-zero DDS status counters (liveliness, offered and requested deadline misses, lost, rejected and cache-replaced samples), excluding broker-relay endpoints.
 \end{itemize}
-A health evaluator compiles entity states into ISO/IEC~25019 quality-in-use indices~\citep{iso25019}, and two advisory diagnostics (\texttt{detect\_\allowbreak drift}, \texttt{diagnose\_\allowbreak fault\_\allowbreak residuals}) feed breaches back to calibration (\S\ref{sec:evaluation}).
 
 \subsection{Independence analysis: what the counterpart can show}
 \label{sec:independence}
 
-Because the counterpart is generated from the same model as the simulators, reporting shared-construction agreement as fidelity would be circular~\citep{sargent2013verification}. Table~\ref{tab:independence} classifies every counterpart element prior to comparison. It is scientifically defensible to compare against a generated counterpart prior to deployment for three reasons: (1)~\emph{pre-deployment necessity} ($\approx 3{,}600$ destructive runs across 14 topologies are infeasible in a live safety-critical system); (2)~\emph{genuine runtime independence} (real Cyclone DDS, real Linux kernel networking and OS scheduling rather than a second simulator); and (3)~\emph{empirical falsifiability}, demonstrated by the counterpart contradicting $\Idyn$ on post-partition DDS rediscovery ($\approx 6$\,s gap), baseline latency, the noise-ceiling tie in Study~1 and the non-significant H2.4 in Study~2. \emph{The strongest conclusion we can draw is therefore limited to timing, middleware and transport fidelity on an emulated system under declared behaviour---never real production application logic.} Every \texttt{hybrid-verify} report emits machine-readable \texttt{caveats} flagging these boundaries.
+Because the counterpart is generated from the same model as the simulators, reporting agreement that holds by construction as fidelity would be circular~\citep{sargent2013verification}. Table~\ref{tab:independence} classifies the parts of the counterpart before any comparison and, in its last column, the hypotheses of \S\ref{sec:protocol} that each part bears on. A generated counterpart remains useful before deployment because it runs software the simulator does not model---Cyclone DDS discovery and delivery, kernel networking and OS scheduling---and can therefore contradict it, as the post-partition rediscovery delay of \S\ref{sec:rq3} shows. The strongest conclusion it can support concerns timing, middleware and transport behaviour of an emulated system under declared application behaviour; every \texttt{hybrid-verify} report repeats this bound as a machine-readable caveat.
 
 \begin{table}[t]
 \centering
-\caption{Independence analysis of the generated counterpart. Only agreement on the independent row counts as fidelity evidence.}
+\caption{Independence analysis of the generated counterpart. Only agreement on the independent row counts as fidelity evidence; the last column names the hypotheses whose outcome each part determines}
 \label{tab:independence}
 \small
-\begin{tabularx}{\textwidth}{@{}Y l Y@{}}
+\begin{tabularx}{\textwidth}{@{}Y l Y l@{}}
 \toprule
-Counterpart part & Independent? & Consequence \\
+Counterpart part & Independent? & Consequence & Hypotheses \\
 \midrule
-DDS delivery, discovery and liveliness; OS scheduling; real elapsed time; container kills and network partitions & yes & what fidelity results can speak to \\
-Topic rates, mean service times, queue bounds, failover rule, placement & no (same plan) & agreement is not evidence \\
-Trigger policies (reactive behaviour) & no (shared function) & reactive simulator vs.\ reactive counterpart is circular \\
-Late-sample handling & no (configured rule) & engine late-drop mode is never treated as truth \\
-Application logic & no (stubs) & no result covers real application behaviour \\
+DDS delivery, discovery and liveliness; OS scheduling; elapsed time; container kills and network partitions & yes & what fidelity results can speak to & H2.1; jitter in H2.3 \\
+Topic rates, mean service times, queue bounds, failover rule, placement & no (same plan) & agreement is not evidence & H2.2a/b, H2.3, H1 \\
+Trigger policies (reactive behaviour) & no (shared function) & reactive simulator vs.\ reactive counterpart is circular & O-react \\
+Late-sample handling & no (configured rule) & engine late-drop mode is never treated as truth & -- \\
+Application logic & no (stubs) & no result covers real application behaviour & all \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Two frozen pre-registered fidelity studies}
+\subsection{Two registered fidelity studies}
 \label{sec:protocol}
 
-To prevent post-hoc metric or scenario selection, we froze two protocols before running any simulator--counterpart comparisons (full exclusion, rerun, amendment rules and pre-registered claim tables in Supplement Table~S5~\citep{sag-software}). In both studies, the unit of analysis is the \emph{scenario} (avoiding pseudo-replication across components or seeds), and every statistical decision maps via a pre-fixed claim table onto licensed versus disallowed conclusions.
+For each study we committed a protocol to the public repository before running any simulator--counterpart comparison (exclusion, rerun and amendment rules and the claim tables are in Online Resource~1, Table~S5). The registrations are git commits in our own repository, not entries in an external registry; the frozen protocol files will be archived with a persistent identifier on release. In both studies the unit of analysis is the \emph{scenario} (avoiding pseudo-replication across components or seeds), and a fixed claim table maps each statistical decision to the conclusions it licenses.
 
-\paragraph{Study~1 (frozen 16 November 2026, commit \texttt{9f84aad9}; code tag \texttt{fidelity-study-arms-code}).} Twelve candidates (11 generated domains + ATM) ran through a fault-free capacity gate (rate error $\le 5\%$, CPU p95 $\le 80\%$, rate-scaling $\kappa \ge 0.2$ from pilot limit $B_h = 3{,}033$\,msg/s). Nine passed at $\kappa = 1$ (\texttt{av}, \texttt{enterprise} and \texttt{financial\_trading} excluded). Two blinded pre-comparison amendments judged standby-only hosts (\texttt{industrial\_scada} \texttt{N4}) by container liveness and withdrew \texttt{industrial\_scada} for compute cost, giving $n = 8$. Under confirmatory periodic open-loop behaviour (\textbf{O-open}; \textbf{O-react} descriptive only), seven arms are scored against $\Iobs$ (3 repetitions): \textbf{S0} (published engine), \textbf{S1} (S0 + DDS deadlines), \textbf{S2} (S1 + host stations, per-process RNG, replica awareness), \textbf{S3} (S2 calibrated from a disjoint run), \textbf{S4} (reactive S2), \textbf{R} (closed-form first-order rate $\times$ readership reference) and \textbf{N} (shuffled-label instrument check, must lie in $\pm 0.10$). Primary \textbf{H1} tests S2 vs.\ S0 on publishers (one-sided exact Wilcoxon~\citep{wilcoxon1945individual}, $\alpha = 0.05$, HL + 95\% CI, TOST against $\delta = 0.05$ from the noise pilot), paired with leave-one-repetition-out noise ceilings $C_s$; Holm-corrected secondary tests cover \textbf{H2} ($\rho(\mathrm{S0}) > 0.70$), \textbf{H3} (S2 vs.\ R), \textbf{H4} (S0 vs.\ R) and \textbf{H5} (S2 vs.\ S3 delivery error).
+Scenarios run at a rate scale $\kappa \le 1$: every topic rate is multiplied by $\kappa$ so that the busiest host stays within the pilot capacity of $B_h = 3{,}033$ messages/s, and latency is compared only at $\kappa = 1$. The simulator configurations ("arms") are \textbf{S0}, the published $\Idyn$ engine; \textbf{S2}, S0 plus DDS deadline semantics, per-host processing stations (CPU contention), per-process random streams and replica awareness; and \textbf{S3}, S2 calibrated from a disjoint counterpart run. Study~1 also scored an intermediate arm, a reactive arm, a closed-form reference \textbf{R} (topic rate $\times$ readership of the failed publisher) and a shuffled-label instrument check (Online Resource~1, \S S4).
 
-\paragraph{Study~2 (frozen 24 November 2026, commit \texttt{0bbe06af}; Study~1 left unmodified).} Because Study~1's O-open publisher contrast exercised mainly dependent rows of Table~\ref{tab:independence} and had limited Holm power at $n = 8$, Study~2 focuses directly on the independent rows across $n = 14$ topologies ($\approx 853$ Docker runs): the 8 Study~1 scenarios, restored \texttt{industrial\_scada}, four full-rate real-world OSS topologies (\texttt{autoware\_ros2}, \texttt{edgex}, \texttt{homeassistant}, \texttt{trainticket}, $\kappa = 1$) and \texttt{cloud\_microservices} ($\kappa = 0.74$, excluded from latency per the $\kappa = 1$ rule). Primary \textbf{H2.1} tests steady-state p50 latency error S0 $-$ S2 ($n = 13$, one-sided exact Wilcoxon); Holm-corrected secondary tests assess \textbf{H2.2a/b} (broker/host crash $\rho > 0.85$ and stall-set $J > 0.85$, $n = 14$), \textbf{H2.3} (perturbed-counterpart calibration delivery error S2 $-$ S3, $n = 14$) and \textbf{H2.4} (grey-failure \texttt{omission} $p = 0.5$ error on top-3 publishers versus an unscaled crash reference, $n = 14$).
+\paragraph{Study~1 (frozen 16 November 2026; $n = 8$).} Of twelve candidate scenarios (eleven generated domains and ATM), nine passed a fault-free capacity gate at $\kappa = 1$; one more was withdrawn for compute cost by a blinded amendment, leaving $n = 8$. Under periodic open-loop behaviour, the primary hypothesis \textbf{H1} tested whether S2 ranks publisher-crash impact better than S0 (one-sided exact Wilcoxon signed-rank test~\citep{wilcoxon1945individual}, $\alpha = 0.05$, Hodges--Lehmann (HL) estimate with 95\% CI, equivalence by two one-sided tests against $\delta = 0.05$), with Holm-corrected secondary tests H2--H5.
+
+\paragraph{Study~2 (frozen 24 November 2026; $n = 14$).} Study~2 was designed after Study~1's results were known, to test the parts that Study~1 had not isolated. It reuses Study~1's eight scenarios, restores the withdrawn one, and adds five hand-curated topologies inspired by open-source systems (\S\ref{sec:evaluation}); one of these runs at $\kappa = 0.74$ and is excluded from latency. The primary hypothesis \textbf{H2.1} tests whether S2 has lower steady-state p50 latency error than S0 ($n = 13$, one-sided exact Wilcoxon). Four Holm-corrected secondary hypotheses use two-sided tests, as in Study~1's protocol, so that an effect in the unexpected direction would also be detected: \textbf{H2.2a/b}, broker and host crash ranking $\rho$ and stall-set $J$ against a fixed threshold of 0.85; \textbf{H2.3}, delivery error of S2 vs.\ S3 on a counterpart whose rates and service times were deliberately misspecified; and \textbf{H2.4}, error on probabilistic message omission ($p = 0.5$) at the top three publishers vs.\ an unscaled crash reference. As Table~\ref{tab:independence} shows, only H2.1 targets an independent row; H2.2 and H2.3 are determined mainly by shared construction, which \S\ref{sec:rq3} tests against closed-form references.
+
+\paragraph{Deviations.} Study~2 departed from its protocol in four ways (Table~\ref{tab:deviations}). Most seriously, its runner implemented neither the registered validity checks with reruns nor the registered blinding: it computed each scenario's simulator--counterpart comparison as soon as that scenario finished, although analysis code and hypotheses were frozen beforehand. Separately, its protocol discloses that the stall rule was changed before the freeze, after Study~1's \texttt{healthcare} result had shown a false stall (a slow publisher whose normal gap exceeded the silence window): the silence window now also covers $1.5\times$ each publisher's largest pre-fault gap. The change was informed by an outcome, so \S\ref{sec:rq3} reports its effect on Study~1's data. The study ran all brokers and hosts as fault targets, which raised the cost well above the budget. Three pre-registered descriptive analyses were not executed, and per-run traces were not archived, which limits post-hoc analysis to Study~1's data and Study~2's simulated side.
+
+\begin{table}[t]
+\centering
+\caption{Study~2: registered plan vs.\ execution}
+\label{tab:deviations}
+\small
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Item & Registered & Executed \\
+\midrule
+Counterpart runs; machine time & 300--360 runs; 5--7\,h & 853 runs (42 latency, 741 infrastructure = 247 targets $\times$ 3, 28 calibration, 42 omission); 17.95\,h \\
+Descriptive analyses & multi-scenario partition rediscovery lag; drift TP/FP on H2.3 runs; S0 p95 attainment & not executed (drift TP/FP computed post hoc, \S\ref{sec:rq2}) \\
+Trace archiving & as in Study~1 & not done; only per-scenario medians were stored \\
+Run order, validity, blinding & seeded random order; validity checks with up to 2 reruns; no comparison before the sweep ends & fixed order; no validity checks; comparisons computed per scenario as it finished \\
+\bottomrule
+\end{tabularx}
+\end{table}
