@@ -1,14 +1,14 @@
 \section{Evaluation}
 \label{sec:evaluation}
 
-We answer RQ1--RQ4 of \S\ref{sec:intro}. Each number carries a provenance tag: \textbf{[P]} (prototype runs, regenerable from committed artefacts), \textbf{[S1]} or \textbf{[S2]} (the registered studies), \textbf{[PH]} (post-hoc analyses of saved study artefacts; Online Resource~1, Tables~S11--S12), or \textbf{[F]} (post-Study-2 follow-up Docker evaluations added during revision to close specific review gaps; Tables~S13--S15).
+We answer RQ1--RQ4 of \S\ref{sec:intro}. Each number carries a provenance tag: \textbf{[P]} (prototype runs, regenerable from committed artefacts), \textbf{[S1]} (registered Study~1), \textbf{[S2]} (Study~2, registered but executed with protocol deviations; Table~\ref{tab:deviations}), \textbf{[S2-rep]} (faithful blinded, randomised, validity-checked, trace-archived replication of H2.1; Online Resource~1, Table~S16), \textbf{[PH]} (post-hoc analyses of saved study artefacts; Tables~S11--S12), or \textbf{[F]} (post-Study-2 follow-up Docker evaluations added during revision to close specific review gaps; Tables~S13--S15).
 
 \paragraph{Subjects.} All subjects are architecture models in our byte-reproducible corpus~\citep{sag-software}: a synthetic 74-component ATM scenario, a two-tier network variant with four \textsf{NetworkDevice} switches/routers (\texttt{atm\_two\_tier}), and a five-member ATM scale family (29--444 components), all generated from ATM templates; eleven scenarios generated from other domain templates; two pilots excluded from the studies (\texttt{tiny\_system}: 4 hosts, 12 applications, 2 brokers; and an integration-hub pilot); five hand-curated topologies inspired by open-source systems (Autoware.universe, EdgeX Foundry, Home Assistant, Train-Ticket and a cloud microservices benchmark; 22--41 applications, 6--8 hosts); and one independently authored four-container Cyclone DDS robotics pipeline (\S\ref{sec:rq3}) that imports no \SaG\ code. For the five open-source-inspired topologies, component and topic names follow the projects' documentation, while rates, QoS, placement and brokers were chosen by us and request--response interactions were mapped to topics; they are not extracted from the running systems.
 
 \subsection{RQ1: Consistency across twin artefacts}
 \label{sec:consistency}
 
-Consistency is \emph{tested}, not verified: 116 executable tests run in continuous integration [P]. They cover WF1 edge-typing and WF2 identity enforcement across all 49 committed scenario and network JSON files (40,164 structural edges) plus negative malformed-graph checks (9 tests), rule-by-rule \textsc{depends\_on} parity between the simulator's re-derivation and the repository (15 tests, at least one per rule), in-memory vs.\ graph-database repository parity (3), the absence of derived-edge reads in simulation code (1), separation of the labelling and validation simulators (8), byte-identical scenario regeneration (21), the M2S properties P1--P4 (34), \texttt{hybrid-verify} contracts (21), and the post-Study-2 rediscovery-lag and noise-calibrated drift contracts (4; Online Resource~1, Table~S6). On \texttt{atm}, \texttt{microservices}, \texttt{hub\_and\_spoke}, \texttt{av} and \texttt{atm\_two\_tier}, the simulator's derivation agrees with the repository's arc for arc and weight for weight; Rule~7 is exercised by unit tests and by the \texttt{atm\_two\_tier} switch-crash evaluation (\S\ref{sec:rq3}).
+Consistency is \emph{tested}, not verified: 122 executable tests run in continuous integration [P]. They cover WF1 edge-typing and WF2 identity enforcement across all 49 committed scenario and network JSON files (40,164 structural edges) plus negative malformed-graph checks (9 tests), rule-by-rule \textsc{depends\_on} parity between the simulator's re-derivation and the repository (15 tests, at least one per rule), in-memory vs.\ graph-database repository parity (3), the absence of derived-edge reads in simulation code (1), separation of the labelling and validation simulators (8), byte-identical scenario regeneration (21), the M2S properties P1--P4 (34), \texttt{hybrid-verify} contracts (21), the post-Study-2 rediscovery-lag and noise-calibrated drift contracts (4), and the faithful H2.1 replication blinding, freeze and validity-audit guards (6; Online Resource~1, Table~S6). On \texttt{atm}, \texttt{microservices}, \texttt{hub\_and\_spoke}, \texttt{av} and \texttt{atm\_two\_tier}, the simulator's derivation agrees with the repository's arc for arc and weight for weight; Rule~7 is exercised by unit tests and by the \texttt{atm\_two\_tier} switch-crash evaluation (\S\ref{sec:rq3}).
 
 The tests found two real defects. The simulator's original re-derivation implemented one rule of seven and silently set $I_M$ to zero for every scored component; and the in-memory repository counted a topic twice under Rule~1 when it was reachable both directly and through a library (up to $\Delta w = 0.374$ on \texttt{av}). Both are fixed, and the parity tests above now pin the corrected behaviour [P].
 
@@ -34,7 +34,7 @@ To test whether baseline-calibrated tolerances fix the detector without overfitt
 
 To generalise that single observation and close the loop in $\Idyn$, we ran a multi-scenario partition evaluation across seven Docker topologies with archived traces [F] (10\,s \texttt{tc} partition isolating the busiest host, plus a 10\,s \texttt{SW0} switch crash on \texttt{atm\_two\_tier} exercising Rule~7 and \textsf{NetworkDevice} gating; Online Resource~1, Table~S13). The data revealed \emph{two} competing Cyclone DDS mechanisms omitted by $\Idyn$: (1)~\emph{multi-second peer rediscovery lag} (per-scenario medians 0.21--4.39\,s, overall median 0.98\,s, per-stream maxima up to 6.63\,s on \texttt{atm\_two\_tier} and 5.27--5.67\,s on \texttt{autoware\_ros2}/\texttt{edgex}), which extends effective outage past the 10\,s cut on high-rate, \texttt{BEST\_EFFORT}-heavy topologies (12.73\,s on \texttt{autoware\_ros2}, 11.78\,s on \texttt{edgex}); and (2)~\emph{RTPS reliable writer-cache retransmission on heal}, which replays samples buffered during the cut and shortens effective outage below 10\,s on \texttt{RELIABLE}-dominated topologies (8.90--9.07\,s on \texttt{homeassistant}/\texttt{atm}/\texttt{atm\_two\_tier}, 5.74\,s on \texttt{tiny\_system}, 1.00\,s on \texttt{healthcare}, and zero net loss on \texttt{tiny\_system}'s 3\,s cut under a 10\,s lease). Extending $\Idyn$ with a single calibrated scalar $\hat\tau_{\mathrm{redisc}} = 0.59$\,s (fitted strictly on \texttt{tiny\_system} and \texttt{atm}) improved overall $\Idyn$ impact error on 3 of 5 held-out topologies (\texttt{atm\_two\_tier} $0.015 \to 0.002$, \texttt{autoware\_ros2} $0.019 \to 0.011$, \texttt{edgex} $0.062 \to 0.054$) and cross-partition loss error on 2 of 5 (median $0.051 \to 0.049$), while slightly increasing error on retransmission-dominated topologies (\texttt{healthcare}, \texttt{homeassistant}). Full partition fidelity therefore requires modelling both SPDP participant expiry and RTPS reliable writer retransmission.
 
-\paragraph{Steady-state latency [S1, S2].} Modelling per-host processing stations (S2) lowered p50 latency error relative to S0 on 11 of 13 full-rate topologies in Study~2 (median $0.376 \to 0.258$; HL $+0.135$ [$+0.071$, $+0.225$]; H2.1), consistent with Study~1's descriptive $0.41 \to 0.25$. This is the clearest independent result, but it is an improvement, not attainment: under S2, 7 of 13 topologies remain above the 25\% p50 tolerance and two (\texttt{iot\_smart\_city}, \texttt{healthcare}) became slightly worse; p95 error is within the 35\% tolerance on all 13. Figure~\ref{fig:latency} shows the change per topology.
+\paragraph{Steady-state latency [S1, S2, S2-rep].} In Study~2's deviated execution [S2], modelling per-host processing stations (S2) lowered p50 latency error relative to S0 on 11 of 13 full-rate topologies (median $0.376 \to 0.258$; HL $+0.135$ [$+0.071$, $+0.225$]; H2.1), consistent with Study~1's descriptive $0.41 \to 0.25$. Because Study~2 lacked run-order randomisation, validity checks, blinding and trace archiving (Table~\ref{tab:deviations}), we re-executed H2.1 under full protocol fidelity (\textbf{H2.1-rep} [S2-rep]; 39/39 valid Docker runs, 0 reruns, all traces archived with SHA-256 checksums, Online Resource~1, Table~S16). The faithful replication confirms the outcome: S2 lowered p50 latency error on the exact same \textbf{11 of 13} topologies (5-seed median $0.358 \to 0.226$; HL $+0.150$ [$+0.071$, $+0.228$], exact one-sided Wilcoxon $p = 0.00122$, rank-biserial $r = +0.890$; single-seed \texttt{seed=42} sensitivity check identical in decision at $11/13$, $0.371 \to 0.229$, HL $+0.156$ [$+0.081$, $+0.227$]). This is the clearest independent result, yet it remains an improvement rather than universal attainment: under S2, \textbf{4 of 13} topologies remain above the 25\% p50 tolerance in H2.1-rep (7 of 13 in Study~2) and the same two (\texttt{iot\_smart\_city}, \texttt{healthcare}) became slightly worse; on the open-source-inspired topologies \texttt{autoware\_ros2}, \texttt{edgex} and \texttt{homeassistant}, 1\,Hz CPU logging also recorded peak single-container CPU p95 near 101--102\% of one core while median topic rate error remained 0.000. On p95 latency (closing Study~2's skipped S0 p95 descriptive analysis), S0 attained the 35\% tolerance on 11 of 13 topologies (median 0.291, missing \texttt{autoware\_ros2} and \texttt{edgex}), whereas S2 attained it on all \textbf{13 of 13} (median 0.241, improving on 11 of 13). Figure~\ref{fig:latency} shows the faithful replication per topology.
 
 \begin{figure}[t]
 \centering
@@ -43,34 +43,34 @@ To generalise that single observation and close the loop in $\Idyn$, we ran a mu
   label style={font=\sffamily\scriptsize}, axis line style={thin}, tick style={thin},
   xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
   y dir=reverse, enlarge y limits={abs=0.6},
-  xmin=0.15, xmax=0.6, xtick={0.2,0.3,0.4,0.5,0.6},
+  xmin=0.10, xmax=0.62, xtick={0.1,0.2,0.3,0.4,0.5,0.6},
   xticklabel={\pgfmathparse{100*\tick}\pgfmathprintnumber{\pgfmathresult}\%},
   xlabel={median relative p50 latency error},
-  ytick={0,...,12}, yticklabels={Hub and spoke,Healthcare,IoT smart city,Logistics fleet,Industrial SCADA,Home Assistant$^{\dagger}$,Microservices,Autoware$^{\dagger}$,EdgeX$^{\dagger}$,Real-time gaming,Train-Ticket$^{\dagger}$,Telecom RAN,ATM},
+  ytick={0,...,12}, yticklabels={Healthcare,Hub and spoke,IoT smart city,Logistics fleet,Microservices,Industrial SCADA,Autoware$^{\dagger}$,ATM,Telecom RAN,Real-time gaming,Train-Ticket$^{\dagger}$,EdgeX$^{\dagger}$,Home Assistant$^{\dagger}$},
   legend style={font=\sffamily\scriptsize, at={(1.03,0.5)}, anchor=west, draw=gray!60},
   legend cell align=left]
 \draw[densely dashed] (axis cs:0.25,-0.6) -- (axis cs:0.25,12.6);
 \node[font=\sffamily\scriptsize, anchor=south, inner sep=1pt] at (axis cs:0.25,-0.6) {25\% tolerance};
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4166,0) -- (axis cs:0.3806,0);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3513,1) -- (axis cs:0.3539,1);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3024,2) -- (axis cs:0.3070,2);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4683,3) -- (axis cs:0.2702,3);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3759,4) -- (axis cs:0.2627,4);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3188,5) -- (axis cs:0.2593,5);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4686,6) -- (axis cs:0.2579,6);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3445,7) -- (axis cs:0.2241,7);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.5573,8) -- (axis cs:0.2208,8);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3583,9) -- (axis cs:0.2140,9);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3248,10) -- (axis cs:0.2115,10);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4348,11) -- (axis cs:0.2048,11);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.5447,12) -- (axis cs:0.2033,12);
-\addplot[only marks, mark=o, mark size=1.9pt] coordinates {(0.4166,0) (0.3513,1) (0.3024,2) (0.4683,3) (0.3759,4) (0.3188,5) (0.4686,6) (0.3445,7) (0.5573,8) (0.3583,9) (0.3248,10) (0.4348,11) (0.5447,12)};
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3274,0) -- (axis cs:0.3972,0);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4003,1) -- (axis cs:0.3356,1);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.2745,2) -- (axis cs:0.2952,2);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4744,3) -- (axis cs:0.2625,3);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4802,4) -- (axis cs:0.2439,4);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3238,5) -- (axis cs:0.2300,5);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.2945,6) -- (axis cs:0.2265,6);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.5776,7) -- (axis cs:0.2155,7);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4321,8) -- (axis cs:0.2139,8);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3579,9) -- (axis cs:0.2081,9);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.2986,10) -- (axis cs:0.1982,10);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.5561,11) -- (axis cs:0.1947,11);
+\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3307,12) -- (axis cs:0.1376,12);
+\addplot[only marks, mark=o, mark size=1.9pt] coordinates {(0.3274,0) (0.4003,1) (0.2745,2) (0.4744,3) (0.4802,4) (0.3238,5) (0.2945,6) (0.5776,7) (0.4321,8) (0.3579,9) (0.2986,10) (0.5561,11) (0.3307,12)};
 \addlegendentry{S0 (published engine)}
-\addplot[only marks, mark=*, mark size=1.9pt] coordinates {(0.3806,0) (0.3539,1) (0.3070,2) (0.2702,3) (0.2627,4) (0.2593,5) (0.2579,6) (0.2241,7) (0.2208,8) (0.2140,9) (0.2115,10) (0.2048,11) (0.2033,12)};
+\addplot[only marks, mark=*, mark size=1.9pt] coordinates {(0.3972,0) (0.3356,1) (0.2952,2) (0.2625,3) (0.2439,4) (0.2300,5) (0.2265,6) (0.2155,7) (0.2139,8) (0.2081,9) (0.1982,10) (0.1947,11) (0.1376,12)};
 \addlegendentry{S2 (host stations)}
 \end{axis}
 \end{tikzpicture}
-\caption{Steady-state p50 latency error per topology in Study~2 [S2], from the published engine S0 (open circle) to S2 with per-host processing stations (filled circle). Dashed line: the declared 25\% tolerance; seven of 13 topologies remain above it under S2. $^{\dagger}$Hand-curated topologies inspired by open-source systems. \texttt{cloud\_microservices} runs at $\kappa = 0.74$ and is excluded from latency}
+\caption{Steady-state p50 latency error per topology in the faithful blinded replication H2.1-rep [S2-rep] (39/39 valid archived runs, 5-seed median), from the published engine S0 (open circle) to S2 with per-host processing stations (filled circle). Dashed line: the declared 25\% tolerance; four of 13 topologies remain above it under S2 (compared with 7 of 13 in Study~2's deviated execution, Table~S10). $^{\dagger}$Hand-curated topologies inspired by open-source systems. \texttt{cloud\_microservices} runs at $\kappa = 0.74$ and is excluded from latency}
 \label{fig:latency}
 \end{figure}
 
@@ -121,24 +121,27 @@ To generalise that single observation and close the loop in $\Idyn$, we ran a mu
 
 \begin{table}[t]
 \centering
-\caption{Registered hypotheses and outcomes [S1, S2]. ``Wins'': topologies where the hypothesis direction held. With $n$ of $n$ wins, the exact Wilcoxon test returns its minimum attainable $p$ ($2^{-14}$ one-sided at $n = 14$), so $p$ adds no information beyond the sign count. ``Evidence type'' follows Table~\ref{tab:independence} and \S\ref{sec:rq3}}
+\caption{Registered hypotheses and outcomes [S1, S2, S2-rep]. ``Wins'': topologies where the hypothesis direction held. With $n$ of $n$ wins, the exact Wilcoxon test returns its minimum attainable $p$ ($2^{-14}$ one-sided at $n = 14$), so $p$ adds no information beyond the sign count. ``Evidence type'' follows Table~\ref{tab:independence} and \S\ref{sec:rq3}}
 \label{tab:study}
 \small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth} c >{\raggedright\arraybackslash}Y l >{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth} c >{\raggedright\arraybackslash}Y >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
 \toprule
 Hypothesis & Wins & Effect: HL [95\% CI] & Decision & Evidence type \\
 \midrule
 H1: S2 vs.\ S0, publisher ranking [S1] & 6/8 & $+0.014$ [$-0.002$, $+0.094$] & inconclusive & shared construction \\
-H2.1: p50 latency error S0 $-$ S2 [S2] & 11/13 & $+0.135$ [$+0.071$, $+0.225$] & better & independent \\
-H2.2a: infrastructure $\rho - 0.85$ [S2] & 14/14 & $+0.124$ [$+0.108$, $+0.139$] & significant & consistency \\
-H2.2b: infrastructure $J - 0.85$ [S2] & 14/14 & $+0.150$ [$+0.150$, $+0.150$] & significant & consistency \\
-H2.3: delivery error S2 $-$ S3, perturbed [S2] & 14/14 & $+0.096$ [$+0.034$, $+0.182$] & significant & parameter recovery \\
+H2.1: p50 latency error S0 $-$ S2 [S2] & 11/13 & $+0.135$ [$+0.071$, $+0.225$] & favourable (deviated execution)$^{\ast}$ & independent \\
+\textbf{H2.1-rep}: p50 latency error S0 $-$ S2 [S2-rep] & 11/13 & $+0.150$ [$+0.071$, $+0.228$] & \textbf{better} & independent \\
+H2.2a: infrastructure $\rho - 0.85$ [S2] & 14/14 & $+0.124$ [$+0.108$, $+0.139$] & favourable (deviated execution)$^{\ast}$ & consistency \\
+H2.2b: infrastructure $J - 0.85$ [S2] & 14/14 & $+0.150$ [$+0.150$, $+0.150$] & favourable (deviated execution)$^{\ast}$ & consistency \\
+H2.3: delivery error S2 $-$ S3, perturbed [S2] & 14/14 & $+0.096$ [$+0.034$, $+0.182$] & favourable (deviated execution)$^{\ast}$ & parameter recovery \\
 H2.4: omission error vs.\ crash reference [S2] & -- & $+0.0003$ [$-0.0006$, $+0.0021$] & not significant & independent \\
 \bottomrule
 \end{tabularx}
+\vspace{2pt}
+\parbox{\textwidth}{\footnotesize $^{\ast}$Study~2 was executed with protocol deviations---fixed run order, omitted validity checks with reruns, per-scenario unblinded comparisons and no trace archiving (Table~\ref{tab:deviations}); its positive outcomes are therefore qualified rather than reported as full registered decisions. H2.1-rep re-executes H2.1 under all registered safeguards (commit \texttt{b8143b02}, 39/39 valid archived runs, 0 reruns).}
 \end{table}
 
-\textbf{Answer to RQ3.} Against behaviour that is independent of the model, $\Idyn$ improves with host-contention modelling (11/13) but misses its declared p50 latency tolerance on 7/13 topologies and cannot be distinguished from a crash reference on small grey failures. Across seven topologies, network partitions expose two omitted Cyclone DDS mechanisms---multi-second rediscovery lag and reliable writer retransmission---which a calibrated scalar delay only partially closes. Against an independently written four-container DDS pipeline, S2M calibration reduces p95 latency error within tolerance (0.186) and ranks crashes accurately ($\rho = 1.000$), while exposing a reactive-cascade discrepancy ($J = 0.50$) and a 2.91\,s partition lag. Agreement on Study~1--2 infrastructure and publisher crashes is matched by closed-form references and reflects shared construction. All counterpart evidence concerns $\Idyn$ only.
+\textbf{Answer to RQ3.} Against behaviour that is independent of the model, $\Idyn$ improves with host-contention modelling (confirmed in the faithful blinded replication H2.1-rep on 11/13 topologies, median $0.358 \to 0.226$, and 13/13 within the 35\% p95 tolerance) but still misses its declared 25\% p50 tolerance on 4/13 topologies (7/13 in Study~2) and cannot be distinguished from a crash reference on small grey failures. Across seven topologies, network partitions expose two omitted Cyclone DDS mechanisms---multi-second rediscovery lag and reliable writer retransmission---which a calibrated scalar delay only partially closes. Against an independently written four-container DDS pipeline, S2M calibration reduces p95 latency error within tolerance (0.186) and ranks crashes accurately ($\rho = 1.000$), while exposing a reactive-cascade discrepancy ($J = 0.50$) and a 2.91\,s partition lag. Agreement on Study~1--2 infrastructure and publisher crashes is matched by closed-form references and reflects shared construction. All counterpart evidence concerns $\Idyn$ only.
 
 \subsection{RQ4: Cost of the twin's services and counterpart}
 
@@ -146,7 +149,7 @@ Table~\ref{tab:cost} spans sub-second graph checks to machine-hours of counterpa
 
 \begin{table}[t]
 \centering
-\caption{Measured cost of twin services and counterpart: [P] except the last row [S1, S2]. Timings are single-machine and indicative of order of magnitude only}
+\caption{Measured cost of twin services and counterpart: [P] except the last row [S1, S2, S2-rep]. Timings are single-machine and indicative of order of magnitude only}
 \label{tab:cost}
 \small
 \begin{tabularx}{\textwidth}{@{}l Y l@{}}
@@ -158,7 +161,7 @@ Graph simulators ($I^*, \Icomp$) & 5-seed / exhaustive sweep, \texttt{atm} (74) 
 Queue-flow simulator ($\Idyn$) & per fault (\texttt{atm}/\texttt{av}); 5-seed whole corpus & 1.5--4.3\,s (12.7\,CPU-h) \\
 Hybrid verification (in process) & \texttt{tiny\_system}: baseline + 17 screened $\times$ 2 seeds + 2 probes & 54.2\,s \\
 Hybrid verification (Docker + DDS) & \texttt{atm}: baseline + 39 screened $\times$ 3 seeds + 8 targets $\times$ 3 reps $\times$ 2 probes & 107.4\,min \\
-Counterpart (Docker + DDS) & single run; Study~2 (14 scenarios, 853 runs) [S2]; Study~1 (8 scenarios, 2,738 runs) [S1] & $\approx$71\,s; 17.95\,h; $\approx$56\,h \\
+Counterpart (Docker + DDS) & single run; H2.1-rep (13 scenarios, 39 runs) [S2-rep]; Study~2 (14 scenarios, 853 runs) [S2]; Study~1 (8 scenarios, 2,738 runs) [S1] & $\approx$71\,s; 47.4\,min; 17.95\,h; $\approx$56\,h \\
 \bottomrule
 \end{tabularx}
 \end{table}

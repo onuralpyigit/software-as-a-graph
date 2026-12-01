@@ -4,7 +4,7 @@
 
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
-- **Status:** Revised **25-page** SoSyM review PDF ([manuscript.pdf](latex/manuscript.pdf): 11pt Times New Roman, 1.5 spacing, PDF 1.5; 8 sections, 5 vector figures, 8 tables, 46 numbered references) + Online Resource 1 ([SUPPLEMENT.md](SUPPLEMENT.md), Tables S1–S15). All peer-review concerns in [PEER_REVIEW.md](PEER_REVIEW.md) (including WF1 enforcement, redrawn/new figures Figs. 1–5, and three targeted Docker follow-up evaluations E1–E3) have been addressed.
+- **Status:** Revised **26-page** SoSyM review PDF ([manuscript.pdf](latex/manuscript.pdf): 11pt Times New Roman, 1.5 spacing, PDF 1.5; 8 sections, 5 vector figures, 8 tables, 46 numbered references) + Online Resource 1 ([SUPPLEMENT.md](SUPPLEMENT.md), Tables S1–S16). All peer-review concerns in [PEER_REVIEW.md](PEER_REVIEW.md) and advisor feedback on Study 2 framing, Table 7 decision qualifiers, and faithful blinded H2.1 replication (`b8143b02`) have been addressed.
 
 ---
 
@@ -14,17 +14,17 @@ Framed honestly as a **pre-deployment architectural digital twin prototype (DTP)
 
 | # | Contribution | Key Evidence |
 |---|---|---|
-| **C1** | **Multi-view metamodel + 7 formalised rules** | Fig. 2 class diagram; WF1 edge typing & WF2 identity enforced at import across 49 JSON files (40,164 structural edges); 116 CI checks; 2 historical derivation bugs caught & fixed. |
+| **C1** | **Multi-view metamodel + 7 formalised rules** | Fig. 2 class diagram; WF1 edge typing & WF2 identity enforced at import across 49 JSON files (40,164 structural edges); 122 CI checks; 2 historical derivation bugs caught & fixed. |
 | **C2** | **Model-to-System (M2S) generator** | Fig. 3 compiles $\mathcal{G}$ to `deployment.json` + Docker/Cyclone DDS 11.0.1 with stated properties P1–P4 (34 tests), trace links, and unsupported-fault caveats. |
 | **C3** | **System-to-Model (S2M) calibration & drift** | Shared OTel-shaped schema, explicit consistency relation $\mathrm{Cons}(\theta, \tau)$, abstention on unidentifiable parameters, and noise-calibrated drift tolerances. |
-| **C4** | **Independence-bounded validation** | Separates independent evidence, consistency of shared construction (via closed-form references), and parameter recovery across Studies 1–2 and follow-ups E1–E3. |
+| **C4** | **Independence-bounded validation** | Separates independent evidence, consistency of shared construction (via closed-form references), and parameter recovery across Study 1, Study 2 (deviated execution), faithful H2.1 replication (`H2.1-rep`), and follow-ups E1–E3. |
 
 ---
 
 ## 2. Separated Empirical Findings
 
-### A. Independent Middleware & Runtime Evidence (`[S2]`, `[F]`)
-- **Steady-state p50 latency (`[S2]` H2.1, Fig. 4):** Modelling host stations (`S2` vs. `S0`) lowered p50 error on **11 of 13** full-rate topologies (median `0.376 → 0.258`, HL `+0.135`), yet **7 of 13 stay above the 25% p50 tolerance** (all 13 meet the 35% p95 tolerance).
+### A. Independent Middleware & Runtime Evidence (`[S2]`, `[S2-rep]`, `[F]`)
+- **Steady-state p50 latency (`[S2]` H2.1, `[S2-rep]` H2.1-rep, Fig. 4):** Study 2's deviated execution lowered p50 error on 11/13 full-rate topologies (`0.376 → 0.258`, HL `+0.135`, 7/13 > 25%). A **faithful blinded, randomised, validity-checked, trace-archived replication (`H2.1-rep`, commit `b8143b02`, 39/39 valid runs, 0 reruns, Table S16)** confirmed the outcome (**Decision: Better**, exact same **11/13** wins, 5-seed median `0.358 → 0.226`, HL `+0.150` `[+0.071, +0.228]`, $p = 0.00122$), yet **4 of 13 stay above the 25% p50 tolerance**; on p95 latency, S0 attained the 35% tolerance on 11/13 and S2 on **13/13** (`0.291 → 0.241`).
 - **Multi-scenario partition rediscovery & closed-loop update (`[F]` E1, Table S13):** Across 7 Docker topologies (including `atm_two_tier` switch `SW0` exercising Rule 7), 10 s partitions exposed **two** omitted Cyclone DDS mechanisms:
   1. Multi-second peer rediscovery lag (`0.21–4.39 s` median; pushing effective outage to `12.73 s` on `autoware_ros2` and `11.78 s` on `edgex`); and
   2. RTPS reliable writer-cache retransmission on heal (shortening effective outage below 10 s on `atm`, `atm_two_tier`, `homeassistant`, `tiny_system`, and `healthcare`).

@@ -31,11 +31,7 @@ AADL EMV2  & Architecture-level fault & error modelling & ∘ & – & ∘ & –
 ROSDiscover / HAROS  & Static recovery and checking of ROS architectures & ∘ & – & – & – & –  
 Containernet  & Container-based network emulation testbed & – & • & – & – & –  
 Filibuster  & Service-level fault injection in microservices & – & – & ∘ & – & –  
-**This work (SaG)** & **Pre-deployment architectural DTP for pub–sub middleware** & • & • & ∘<sup>*b*</sup> & • & ∘<sup>*c*</sup>  
+**This work ()** & **Pre-deployment architectural DTP for pub–sub middleware** & • & • & ∘<sup>*b*</sup> & • & ∘<sup>*c*</sup>  
   
 
 </div>
-
----
-
-← [sec1_introduction](sec1_introduction.md) | [Index](../draft.md) | [sec3_architecture](sec3_architecture.md) →

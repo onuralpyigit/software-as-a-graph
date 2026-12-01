@@ -6,10 +6,10 @@ Digital twins couple a virtual representation with a physical system . Mapping 
 
 #### Problem and contributions.
 
-We address the model-driven engineering of a *pre-deployment architectural digital twin prototype* for distributed publish–subscribe systems, implemented in the open-source Software-as-a-Graph (SaG) framework . Following , a digital twin *prototype* (DTP) is the virtual counterpart that exists before any physical instance; our physical stand-in is therefore an executable emulation generated from the architecture model, not a deployed system. The contributions are:
+We address the model-driven engineering of a *pre-deployment architectural digital twin prototype* for distributed publish–subscribe systems, implemented in the open-source Software-as-a-Graph () framework . Following , a digital twin *prototype* (DTP) is the virtual counterpart that exists before any physical instance; our physical stand-in is therefore an executable emulation generated from the architecture model, not a deployed system. The contributions are:
 
 C1: A multi-view graph metamodel with formalised view derivation (§<a href="#sec:architecture" data-reference-type="ref" data-reference="sec:architecture">[sec:architecture]</a>).  
-One typed graph yields a structural view (*G*<sub>*s**t**r**u**c**t*</sub>, consumed by four failure simulators) and a dependency view (*G*<sub>*a**n*</sub>) derived by seven rules stated as graph patterns; executable parity tests check that every consumer applies the same rules.
+One typed graph yields a structural view ($\\Gs$, consumed by four failure simulators) and a dependency view ($\\Ga$) derived by seven rules stated as graph patterns; executable parity tests check that every consumer applies the same rules.
 
 C2: A model-to-system (M2S) generator with stated correctness properties (§<a href="#sec:m2s" data-reference-type="ref" data-reference="sec:m2s">[sec:m2s]</a>).  
 It compiles the architecture, its QoS contracts and a unified fault specification into a runnable Docker + Cyclone DDS deployment with trace links.
@@ -18,7 +18,7 @@ C3: System-to-model (S2M) calibration with an explicit consistency relation and 
 A shared OpenTelemetry-shaped trace schema is mapped into calibrated simulator parameters; the calibrator abstains on parameters the traces cannot identify.
 
 C4: An independence-bounded validation method (§<a href="#sec:fidelity" data-reference-type="ref" data-reference="sec:fidelity">[sec:fidelity]</a>).  
-Every behaviour of the generated counterpart is classified as independent of, or shared with, the model, and only independent agreement is counted as fidelity evidence; the method is applied in two author-registered studies and checked against closed-form structural references.
+Every behaviour of the generated counterpart is classified as independent of, or shared with, the model, and only independent agreement is counted as fidelity evidence; the method is applied in a registered study, a follow-on registered study executed with protocol deviations, and a faithful blinded replication of its primary latency hypothesis, checked against closed-form structural references.
 
 #### Research questions.
 
@@ -30,8 +30,4 @@ In safety-critical domains the target deployment often does not exist at design 
 
 #### Maturity, prior work and supplementary material.
 
-On ’s ladder, the implemented system reaches a batch digital-shadow level *with respect to the generated counterpart* (§<a href="#sec:maturity" data-reference-type="ref" data-reference="sec:maturity">[sec:maturity]</a>); a digital twin of a deployed instance (continuous ingestion, topology-drift repair and engineer-in-the-loop actuation) is designed but not built (§<a href="#sec:livetwin" data-reference-type="ref" data-reference="sec:livetwin">[sec:livetwin]</a>). The dependency derivation extends a reduced rule subset published in . The four failure simulators are also used, as ranking oracles, in a companion manuscript on graph-learning criticality prediction that is currently under review; no results from it are reused here. Mapping tables, estimator thresholds, per-scenario matrices and reproduction commands are provided in Online Resource 1 (cited as Tables S1–S15).
-
----
-
-← [abstract](abstract.md) | [Index](../draft.md) | [sec2_background](sec2_background.md) →
+On ’s ladder, the implemented system reaches a batch digital-shadow level *with respect to the generated counterpart* (§<a href="#sec:maturity" data-reference-type="ref" data-reference="sec:maturity">[sec:maturity]</a>); a digital twin of a deployed instance (continuous ingestion, topology-drift repair and engineer-in-the-loop actuation) is designed but not built (§<a href="#sec:livetwin" data-reference-type="ref" data-reference="sec:livetwin">[sec:livetwin]</a>). The dependency derivation extends a reduced rule subset published in . The four failure simulators are also used, as ranking oracles, in a companion manuscript on graph-learning criticality prediction that is currently under review; no results from it are reused here. Mapping tables, estimator thresholds, per-scenario matrices and reproduction commands are provided in Online Resource 1 (cited as Tables S1–S16).
