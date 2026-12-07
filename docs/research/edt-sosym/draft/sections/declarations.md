@@ -14,7 +14,7 @@ The dependency derivation extends a reduced rule subset published in . A compan
 
 #### Data and code availability.
 
-The  framework, Online Resource 1 (), all frozen study protocols (Study 1: commit `9f84aad9`, tag ; Study 2: commit `0bbe06af`; faithful H2.1 replication: commit `b8143b02`), their results and archived traces, the post-hoc analysis script (), the faithful replication runner (), and the post-Study-2 follow-up scripts (, , , and ) are available at , release . Scenarios, traces and result artefacts will be archived at with persistent identifier .
+The  framework, Online Resource 1 (), all frozen study protocols (Study 1: commit `9f84aad9`, tag ; Study 2: commit `0bbe06af`; faithful H2.1 replication: commit `b8143b02`), their results and archived traces, the post-hoc analysis script (), the faithful replication runner (), the post-Study-2 follow-up and fidelity-control scripts (, , , , and ) are available at , release . Scenarios, traces and result artefacts will be archived at with persistent identifier .
 
 #### Author contributions.
 

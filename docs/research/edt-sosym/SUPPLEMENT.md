@@ -145,7 +145,7 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 
 ## S5. Detailed Evaluation Tables (§6)
 
-### Table S6: Executable Consistency Invariants (122 pytest Checks, `[P]`)
+### Table S6: Executable Consistency Invariants (125 pytest Checks, `[P]`)
 
 | Req. | Invariant | Checks |
 |---|---|---:|
@@ -159,7 +159,8 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 | R4/R6 | Hybrid two-tiered verification contracts: calibrated Tier-1 sweeps, deterministic shortlisting, pre-flight fault parity & caveats, in-process runs, health schema | 21 |
 | R5/R7 | Post-partition rediscovery lag model & S2M estimator abstention (`tests/test_partition_rediscovery.py`) and noise-calibrated family-split drift detection (`tests/test_calibrated_drift.py`) | 4 |
 | R6 | Faithful blinded H2.1 replication safeguards: protocol freeze guard, AST top-level blinding check, seeded interleaving schedule, validity/rerun audit, and sealed-manifest analysis (`tests/test_h2_1_faithful_replication.py`) | 6 |
-| **Total** | | **122** |
+| R6/R7 | Fidelity-control and audit helpers: Clopper–Pearson exact CIs, pre-specified CPU-saturation exclusion decision rule, and dedicated P-core `cpuset` pinning (`tests/test_fidelity_controls_and_audits.py`) | 3 |
+| **Total** | | **125** |
 
 ### Table S7: Docker Smoke Test on `tiny_system` (Single Runs, `[P]`)
 
@@ -304,18 +305,18 @@ Full record: [../fidelity/RESULTS_V2.md §4](../fidelity/RESULTS_V2.md), [../fid
 
 Lease check (3 s cut under 10 s liveliness lease, 2 reps): `tiny_system` median lag `0.603 s`, effective outage `-0.70 s` (zero net loss due to Cyclone DDS RTPS Reliable writer retransmission); `atm` median lag `0.210 s`, effective outage `2.55 s`.
 
-### Table S14: Out-of-Sample Noise-Calibrated R7 Drift Detection (`[F]`, `results/drift_calibrated_eval/results.json`)
+### Table S14: Out-of-Sample Noise-Calibrated R7 Drift Detection (`[F]`, `results/fidelity_controls_and_audits/drift_audit.json` & `results/drift_calibrated_eval/results.json`)
 
-Per-metric tolerances calibrated via `calibrate_tolerances` ($1.25 \times$ 85th percentile of nominal baseline error, floored at Table S4 defaults) and evaluated strictly on disjoint held-out runs.
+Per-metric tolerances calibrated via `calibrate_tolerances` ($1.25 \times q_{0.85}$, floored at Table S4 defaults) from 3 nominal baseline runs and evaluated strictly on disjoint held-out runs. For `topic_rate`, `delivery_rate`, `latency_p50`, and `latency_p95`, $q_{0.85}$ is the linear-interpolated 85th percentile (at index $0.85(N - 1)$) over all per-entity relative errors **pooled across the 3 runs** ($N = 3 \times |E|$ entity-run observations: 60–237 for rates/latencies and 177–852 for per-reader delivery across Study 1's 8 topologies); only run-level scalar `deadline_miss_share` has $N = 3$ ($0.30\,s_{(1)} + 0.70\,s_{(2)}$). Because original Study 2 did not archive per-run traces (Table S12), the 8 perturbed Study-1-topology runs below were re-executed and gzip-archived in Docker under Study 2's exact H2.3 misspecification settings (`[F]`, SHA-256 checksums recorded in `drift_audit.json`). Exact two-sided 95% confidence intervals are Clopper–Pearson.
 
-| Evaluation Pool | Runs | Default Tolerances (FP / TP) | Noise-Calibrated (FP / TP) | Delivery-Family Rate | Latency-Family Rate |
-|---|---:|---:|---:|---:|---:|
-| Study 1 CV — held-out unperturbed (8 scenarios, reps 3–4) | 16 | 100% (16/16) | **0% (0/16)** | 0% | 0% |
-| Study 1 CV — Study 2 perturbed traces (8 scenarios) | 8 | 100% (8/8) | **100% (8/8)** | 100% | 50% |
-| Fresh Docker — held-out unperturbed (4 topologies $\times$ 3) | 12 | 100% (12/12) | **0% (0/12)** | 0% | 0% |
-| Fresh Docker — rate + $2\times$ service shift (4 topologies $\times$ 2) | 8 | 100% (8/8) | **100% (8/8)** | 100% | 75% |
-| Fresh Docker — latency-only $3\times$ slowdown, zero rate shift (4 $\times$ 2) | 8 | 100% (8/8) | **100% (8/8)** | 100% | **100%** |
-| **Combined Held-Out Totals** | **28 nom. / 24 drift** | **100% FP / 100% TP** | **0% FP (0/28) / 100% TP (24/24)** | — | — |
+| Evaluation Pool | Runs | Default Tolerances (FP / TP) | Noise-Calibrated (FP / TP) | Clopper–Pearson 95% CI | Delivery-Family | Latency-Family |
+|---|---:|---:|---:|---:|---:|---:|
+| Study 1 CV — held-out unperturbed (8 scenarios, archived reps 3–4) | 16 | 100% (16/16) | **0% (0/16)** | `[0.0%, 20.6%]` | 0% | 0% |
+| Study 1 CV — re-executed & archived H2.3 Docker runs `[F]` (8 scenarios) | 8 | 100% (8/8) | **100% (8/8)** | `[63.1%, 100.0%]` | 100% | 62.5% |
+| Fresh Docker — held-out unperturbed (4 topologies $\times$ 3) | 12 | 100% (12/12) | **0% (0/12)** | `[0.0%, 26.5%]` | 0% | 0% |
+| Fresh Docker — rate + $2\times$ service shift (4 topologies $\times$ 2) | 8 | 100% (8/8) | **100% (8/8)** | `[63.1%, 100.0%]` | 100% | 75% |
+| Fresh Docker — latency-only $3\times$ slowdown, zero rate shift (4 $\times$ 2) | 8 | 100% (8/8) | **100% (8/8)** | `[63.1%, 100.0%]` | 100% | **100%** |
+| **Combined Held-Out Totals** | **28 nom. / 24 drift** | **100% FP / 100% TP** | **0% FP (0/28) / 100% TP (24/24)** | **FP `[0.0%, 12.3%]`; TP `[85.8%, 100.0%]`** | — | — |
 
 ### Table S15: Independent Non-Stub Cyclone DDS Pipeline Validation (`[F]`, `results/independent_dds_eval/results.json`)
 
@@ -349,9 +350,45 @@ Protocol: [../fidelity/PREREGISTRATION_H2_1.md](../fidelity/PREREGISTRATION_H2_1
 | `realworld_edgex` | 3 (0) | 0.0000 | 101.5 | 0.5561 | 0.1947 | +0.3613 | 0.4788 | 0.1920 |
 | `realworld_homeassistant` | 3 (0) | 0.0000 | 102.3 | 0.3307 | 0.1376 | +0.1931 | 0.2909 | 0.2635 |
 | `realworld_trainticket` | 3 (0) | 0.0000 | 47.3 | 0.2986 | 0.1982 | +0.1004 | 0.2275 | 0.1737 |
-| **Summary** | **39/39 (0)** | **0.0000** | **med 36.7** | **med 0.3579 (0/13 ≤ 25%)** | **med 0.2265 (9/13 ≤ 25%)** | **HL +0.150 [+0.071, +0.228], 11/13 wins, $p=0.00122$ (`Better`)** | **med 0.2909 (11/13 ≤ 35%)** | **med 0.2410 (13/13 ≤ 35%)** |
+| **Summary (all $n = 13$)** | **39/39 (0)** | **0.0000** | **med 36.7** | **med 0.3579 (0/13 ≤ 25%)** | **med 0.2265 (9/13 ≤ 25%)** | **HL +0.150 [+0.071, +0.228], 11/13 wins, $p=0.00122$ (`Better`)** | **med 0.2909 (11/13 ≤ 35%)** | **med 0.2410 (13/13 ≤ 35%)** |
+| **Unsaturated subset ($n = 10$, Peak CPU p95 ≤ 80%)** | **30/30 (0)** | **0.0000** | **max 58.8** | **med 0.3791 (0/10 ≤ 25%)** | **med 0.2369 (6/10 ≤ 25%)** | **HL +0.141 [+0.040, +0.227], 8/10 wins, $p=0.00684$ (Retain)** | **med 0.2753 (10/10 ≤ 35%)** | **med 0.2422 (10/10 ≤ 35%)** |
 
-Full results and audit: [../fidelity/RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md) and `results/h2_1_faithful_replication/analysis.json`.
+*Hardware & Peak CPU p95 definition:* 13th Gen Intel Core i7-1370P (14 physical cores: 6 P-cores with SMT + 8 E-cores; 20 logical CPUs), 30 GiB RAM, Ubuntu Linux kernel `7.0.0-44-generic` (`x86_64`), Docker `29.1.3`, no container CPU pinning or CPU caps, `service_work="sleep"`. Peak CPU p95 polls `docker stats --no-stream` at 1 Hz over `[5 s, 60 s]` (`100%` = 1 logical core), computes linear-interpolated 95th percentile per container, and takes the max across containers and across the 3 valid repetitions. Pre-specified exclusion narrowing rule (`results/fidelity_controls_and_audits/h21_exclusion.json`): narrow to CPU-saturated emulation if $p_{\mathrm{sup}} \ge 0.05$, wins $< 8/10$, or $\text{HL} < 0.05$ on $n = 10$ (verdict: **retain**; `seed=42` sensitivity on $n=10$: 8/10 wins, HL `+0.149` `[+0.061, +0.222]`, $p = 0.00488$). Full results: [../fidelity/RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md).
+
+### Table S17: Code Diff & Numerical Invariance Audit Between Study 2 (`0bbe06af`) and `H2.1-rep` (`b8143b02`)
+
+Programmatic audit via `python3 reproduce/fidelity_controls_and_audits.py code-diff-audit` (`results/fidelity_controls_and_audits/code_diff_audit.json`). Core testbed execution files (`agent.py`, `runtime.py`, `deployment.py`, `compose.py`, `orchestrate.py`, `collect.py`, `study.py`, `dds.py`) had **0 bytes changed**.
+
+| File (`saag/`) | Diff (`+ / −`) | Category | Impact on S0 / S2 Steady-State Latency |
+|---|---:|---|---|
+| `saag/adapters/realworld_adapter.py` | `+15 / −10` | Documentation | None (docstrings/comments only) |
+| `saag/core/graph_io.py` | `+45 / −2` | Follow-up (WF1) | None (import-time typing check; graph attributes unchanged) |
+| `saag/simulation/calibration.py` | `+78 / −1` | Follow-up (E1) | None (`estimate_rediscovery_lag` unused by S0/S2) |
+| `saag/simulation/message_flow_simulator.py` | `+7 / −0` | Follow-up (E1, inert) | None (optional `rediscovery_delay_s` defaults to `0.0`) |
+| `saag/simulation/models.py` | `+3 / −0` | Follow-up (E1) | None (optional `RuntimeTelemetryProfile.rediscovery_delay_s = None`) |
+| `saag/simulation/runtime/faults.py` | `+66 / −9` | Follow-up (E1, inert) | None (`deterministic` `LINK_FLAP` & `_rediscover_until` inert when `faults=[]`, `fabric=None`, `rediscovery_delay_s=0.0`) |
+| `saag/testbed/chaos.py` | `+3 / −0` | Follow-up (E1) | None (deterministic flap helper unused in fault-free runs) |
+| `saag/validation/fidelity.py` | `+48 / −0` | Follow-up (E2) | None (`calibrate_tolerances` & family flags; `compare_steady_state` untouched) |
+
+*Bit-exact `git worktree` numerical regression (`0bbe06af` vs. `b8143b02`, `seed=42`, `60 s`, `warmup=5 s`):* `atm` S0 (161,972 events) & S2 (202,609 events) and `microservices` S0 (78,436 events) & S2 (92,968 events) all produced **`0.000000 ms` maximum absolute p50/p95 latency difference** (`bit_exact = true`).
+
+### Table S18: CPU-Pinned P-Core Control & Middleware-Only Near-Zero Service-Time Control (`[F]`, `results/fidelity_controls_and_audits/`)
+
+**(a) Dedicated Physical P-Core Pinning (`pinned_cores.json`, 3 reps $\times$ 60 s = 9 Docker runs; 6 containers pinned 1:1 to P-cores `0, 2, 4, 6, 8, 10`, zero SMT sharing):**
+
+| Topology | Valid Reps | Peak CPU p95 (%) | Unpinned `H2.1-rep` p50 (`S0 → S2`) | Pinned P-Core p50 (`S0 → S2`) | Pinned Diff (`S0 − S2`) | Pinned p95 (`S0 → S2`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `realworld_autoware_ros2` | 3/3 | 101.2 (`saag-N5`) | `0.295 → 0.227` (`+0.068`) | `0.351 → 0.256` | `+0.095` | `0.429 → 0.197` |
+| `realworld_edgex` | 3/3 | 101.2 (`saag-N5`) | `0.556 → 0.195` (`+0.361`) | `0.540 → 0.199` | `+0.341` | `0.463 → 0.130` |
+| `realworld_homeassistant` | 3/3 | 101.1 (`saag-N1,N2,N4`) | `0.331 → 0.138` (`+0.193`) | `0.358 → 0.279` | `+0.079` | `0.247 → 0.237` |
+
+**(b) Middleware-Only Near-Zero Service-Time Control (`middleware_only.json`, `target_utilization = 10^{-6}`, 3 reps $\times$ 35 s = 9 Docker runs):**
+
+| Topology | Obs. MW-Only p50 (ms) | Obs. MW-Only p95 (ms) | Sim Zero S0 / S2 p50 (ms) | Nominal S2 p50 (ms) | MW Floor Share of Nominal (%) | Peak CPU p95 (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| `tiny_system` | 3.36 | 34.11 | `< 0.001` / `< 0.001` | 484.92 | 0.69% | 4.5 |
+| `atm` | 1.43 | 2.64 | `< 0.001` / `< 0.001` | 9.39 | 15.22% | 62.1 |
+| `realworld_autoware_ros2` | 0.65 | 1.11 | `< 0.001` / `< 0.001` | 19.63 | 3.30% | 101.3 |
 
 ---
 
@@ -398,4 +435,11 @@ python3 reproduce/edt_revision_analyses.py
 python3 reproduce/partition_rediscovery_eval.py --mode docker
 python3 reproduce/drift_calibrated_eval.py --mode docker
 python3 reproduce/independent_dds_eval.py
+
+# Fidelity control experiments & protocol-invariance audits (Tables S14, S16-S18)
+python3 reproduce/fidelity_controls_and_audits.py code-diff-audit
+python3 reproduce/fidelity_controls_and_audits.py h21-exclusion
+python3 reproduce/fidelity_controls_and_audits.py drift-audit --mode docker
+python3 reproduce/fidelity_controls_and_audits.py pinned-cores --mode docker
+python3 reproduce/fidelity_controls_and_audits.py middleware-only --mode docker
 ```

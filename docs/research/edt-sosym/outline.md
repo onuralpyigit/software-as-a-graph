@@ -3,13 +3,13 @@
 - **Full Title:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart*
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track; Theme Section Paper)
-- **Manuscript Files:** 8 sections + Declarations, **26 pages** (11pt Times New Roman, 1.5 spacing, PDF 1.5; 5 vector figures, 8 tables, 46 numbered references + Online Resource 1 Tables S1–S16): [manuscript.pdf](latex/manuscript.pdf) | [manuscript.tex](latex/manuscript.tex) | [SUPPLEMENT.md](SUPPLEMENT.md) | [cover_letter.md](cover_letter.md) | [RESULTS.md](../fidelity/RESULTS.md) | [RESULTS_V2.md](../fidelity/RESULTS_V2.md) | [RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md) | [REVISION_ANALYSES.md](../fidelity/REVISION_ANALYSES.md)
+- **Manuscript Files:** 8 sections + Declarations, **28 pages** (11pt Times New Roman, 1.5 spacing, PDF 1.5; 5 vector figures, 8 tables, 46 numbered references + Online Resource 1 Tables S1–S18): [manuscript.pdf](latex/manuscript.pdf) | [manuscript.tex](latex/manuscript.tex) | [SUPPLEMENT.md](SUPPLEMENT.md) | [cover_letter.md](cover_letter.md) | [RESULTS.md](../fidelity/RESULTS.md) | [RESULTS_V2.md](../fidelity/RESULTS_V2.md) | [RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md) | [REVISION_ANALYSES.md](../fidelity/REVISION_ANALYSES.md)
 
 ---
 
 ## 1. Core Contributions & Research Questions
 
-- **C1 — Multi-view graph metamodel with enforced well-formedness & formalised derivation (§3):** Definition 1, Fig. 2 (metamodel class diagram with WF1 edge typing and WF2 identity enforced at import across 49 JSON files / 40,164 structural edges), Table 2 (7 `depends_on` graph-pattern rules + aggregation semantics), and 122 CI consistency checks.
+- **C1 — Multi-view graph metamodel with enforced well-formedness & formalised derivation (§3):** Definition 1, Fig. 2 (metamodel class diagram with WF1 edge typing and WF2 identity enforced at import across 49 JSON files / 40,164 structural edges), Table 2 (7 `depends_on` graph-pattern rules + aggregation semantics), and 125 CI consistency checks.
 - **C2 — Model-to-system (M2S) generator with stated correctness properties (§4.1):** Fig. 3 compiles $\mathcal{G}$ into `deployment.json`, pinned Docker + Cyclone DDS 11.0.1 containers, unified `FaultSpec` chaos actions (explicit caveats for unsupported modes), trace links, and properties P1–P4 (34 tests).
 - **C3 — System-to-model (S2M) calibration, identifiability & noise-calibrated drift (§4.2):** Shared OpenTelemetry-shaped trace schema, explicit consistency relation $\mathrm{Cons}(\theta, \tau)$ (Eq. 1), baseline noise-calibrated tolerances (`calibrate_tolerances`), and abstention on unidentifiable parameters (staleness windows, periodic burstiness, rediscovery lag without partition traces).
 - **C4 — Independence-bounded validation (§5):** Table 5 classifies counterpart behaviours as independent vs. shared construction and maps each to study hypotheses; closed-form structural references check shared construction; Study 1 (registered study), Study 2 (registered study executed with protocol deviations), the faithful blinded H2.1 replication (`H2.1-rep`), and post-Study-2 follow-ups E1–E3 separate independent evidence, consistency, and parameter recovery.
@@ -41,8 +41,10 @@
 
 - **Tables S1–S3:** Metamodel abstract syntax, QoS → Cyclone DDS mapping, `FaultSpec` → chaos mapping.
 - **Tables S4–S5:** Declared steady-state tolerances, frozen registered claim table (with revision note).
-- **Tables S6–S8:** 122 CI consistency checks, `tiny_system` smoke test, perturbed Docker EMA calibration.
+- **Tables S6–S8:** 125 CI consistency checks, `tiny_system` smoke test, perturbed Docker EMA calibration.
 - **Tables S9–S10:** Study 1 per-scenario Spearman $\rho$ ($n = 8$) and Study 2 deviated-execution per-scenario metrics ($n = 14$, corrected omission median `0.009 vs. 0.011`).
 - **Tables S11–S12:** Post-hoc $R_{\mathrm{infra}}$ reference, drift family split, Study 2 plan-vs-execution deviations & closures.
-- **Tables S13–S15:** Post-Study-2 follow-up Docker evaluations — E1 partition rediscovery & closed-loop update (`atm_two_tier` Rule 7), E2 out-of-sample noise-calibrated drift detection, and E3 independent non-stub Cyclone DDS pipeline.
-- **Table S16:** Faithful blinded H2.1 replication (`[S2-rep]`, commit `b8143b02`, 39/39 valid archived runs, 0 reruns, S0/S2 p50 & p95 latency, `seed=42` check, peak CPU p95).
+- **Tables S13–S15:** Post-Study-2 follow-up Docker evaluations — E1 partition rediscovery & closed-loop update (`atm_two_tier` Rule 7), E2 out-of-sample noise-calibrated drift detection (re-executed & archived H2.3 Docker runs + Clopper–Pearson 95% CIs + `q0.85` pooling), and E3 independent non-stub Cyclone DDS pipeline.
+- **Table S16:** Faithful blinded H2.1 replication (`[S2-rep]`, commit `b8143b02`, 39/39 valid archived runs, 0 reruns, S0/S2 p50 & p95 latency, hardware spec, Peak CPU p95 definition, and pre-specified $n=10$ unsaturated exclusion analysis).
+- **Table S17:** Automated code diff & bit-exact `git worktree` numerical invariance audit (`0bbe06af → b8143b02`).
+- **Table S18:** Dedicated physical P-core pinning control (`cpuset` 0,2,4,6,8,10) and near-zero service-time middleware-only control (`[F]`).
