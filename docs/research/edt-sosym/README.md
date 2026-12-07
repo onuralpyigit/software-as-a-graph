@@ -5,7 +5,7 @@
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
 - **Framework:** [Software-as-a-Graph (SaG)](../../../README.md): Study 1 protocol freeze commit `9f84aad9` (tag `fidelity-study-arms-code`); Study 2 protocol freeze commit `0bbe06af` (executed with protocol deviations); faithful H2.1 replication freeze commit `b8143b02`; post-Study-2 follow-ups E1–E3 on `main`.
-- **Status:** Revised SoSyM manuscript ([latex/manuscript.pdf](latex/manuscript.pdf), 28 pages, 11pt Times New Roman, 1.5 line spacing, PDF 1.5; 8 sections, 5 vector figures, 8 tables, 46 numbered references + Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S18). All companion docs (`README.md`, `overview.md`, `outline.md`, `presentation.md`, `cover_letter.md`) are synchronized with the revised manuscript.
+- **Status:** Revised & tightened SoSyM manuscript ([latex/manuscript.pdf](latex/manuscript.pdf), 21 pages, 11pt Times New Roman, 1.5 line spacing, PDF 1.5; 8 sections, 5 vector figures, 8 tables, 46 numbered references + Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S18). All companion docs (`README.md`, `overview.md`, `outline.md`, `presentation.md`, `cover_letter.md`) are synchronized with the revised manuscript.
 
 ---
 
@@ -59,7 +59,7 @@ A system-to-model (S2M) calibrator maps a shared **OpenTelemetry-shaped trace sc
 | [figures/](figures/) | Exported high-resolution PNG renders of Figures 1–5 (`fig1_architecture.png`, `fig2_metamodel.png`, `fig3_m2s.png`, `fig4_latency.png`, `fig5_infra.png`) |
 | [outline.md](outline.md) | Advisor-ready paper overview synchronized with the revised manuscript |
 | [presentation.md](presentation.md) | Concise advisor briefing synchronized with the revised manuscript |
-| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 28-page SoSyM review PDF (11pt Times New Roman, 1.5 spacing, PDF 1.5; 8 sections, 5 vector figures, 8 tables, 46 numbered references) |
+| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 21-page SoSyM review PDF (11pt Times New Roman, 1.5 spacing, PDF 1.5; 8 sections, 5 vector figures, 8 tables, 46 numbered references) |
 | [SUPPLEMENT.md](SUPPLEMENT.md) | Online Resource 1: metamodel/QoS/chaos mappings, trace schema, claim table, per-scenario matrices, post-hoc analyses, E1–E3 follow-ups, faithful H2.1 replication, code-invariance audit & controls (Tables S1–S18) |
 | [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.5; notes for `sn-jnl`) |
 | [latex/sections/](latex/sections/) | Individual LaTeX source files for the abstract, §§1–8, and declarations |

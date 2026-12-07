@@ -4,7 +4,7 @@
 
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
-- **Status:** Revised **28-page** SoSyM review PDF ([manuscript.pdf](latex/manuscript.pdf): 11pt Times New Roman, 1.5 spacing, PDF 1.5; 8 sections, 5 vector figures, 8 tables, 46 numbered references) + Online Resource 1 ([SUPPLEMENT.md](SUPPLEMENT.md), Tables S1–S18). All peer-review concerns in [PEER_REVIEW.md](PEER_REVIEW.md) and both rounds of advisor feedback (Study 2 framing, Table 7 qualifiers, faithful blinded H2.1 replication `b8143b02`, drift H2.3 re-execution + Clopper–Pearson CIs, $n=10$ CPU exclusion & P-core pinning, middleware-only control, `0bbe06af..b8143b02` code-invariance audit, and $I_{\mathrm{dyn}}$ scope beyond closed-form references) have been addressed.
+- **Status:** Revised & tightened **21-page** SoSyM review PDF ([manuscript.pdf](latex/manuscript.pdf): 11pt Times New Roman, 1.5 spacing, PDF 1.5; 8 sections, 5 vector figures, 8 tables, 46 numbered references) + Online Resource 1 ([SUPPLEMENT.md](SUPPLEMENT.md), Tables S1–S18). All peer-review concerns in [PEER_REVIEW.md](PEER_REVIEW.md) and both rounds of advisor feedback (Study 2 framing, Table 7 qualifiers, faithful blinded H2.1 replication `b8143b02`, drift H2.3 re-execution + Clopper–Pearson CIs, $n=10$ CPU exclusion & P-core pinning, middleware-only control, `0bbe06af..b8143b02` code-invariance audit, and $I_{\mathrm{dyn}}$ scope beyond closed-form references) have been addressed.
 
 ---
 

@@ -26,7 +26,7 @@ We submit the manuscript *"Engineering an Architectural Digital Twin Prototype f
 - *Companion manuscript under review* (Journal of Systems and Software): uses the four failure simulators as ranking oracles for learned criticality prediction. No results are reused. Overlap: **0.00%**.
 - *Tool paper in preparation:* covers the framework's modelling language, quality diagnosis and refactoring and shares none of the twin method or results. Overlap: **0.09%**.
 
-**Formatting and reproducibility.** One-column review PDF (28 pages; 8 tables, 5 vector figures, 46 numbered references) with line numbers. Online Resource 1 (Tables S1–S18) gives the mappings, thresholds, per-scenario matrices, post-hoc analyses, post-Study-2 follow-ups, faithful H2.1 replication, code-invariance audit, CPU/middleware controls, and reproduction commands. Code, protocols, independent pipeline, and results are in the public repository.
+**Formatting and reproducibility.** One-column review PDF (21 pages; 8 tables, 5 vector figures, 46 numbered references) with line numbers. Online Resource 1 (Tables S1–S18) gives the mappings, thresholds, per-scenario matrices, post-hoc analyses, post-Study-2 follow-ups, faithful H2.1 replication, code-invariance audit, CPU/middleware controls, and reproduction commands. Code, protocols, independent pipeline, and results are in the public repository.
 
 Sincerely,  
 Ibrahim Onuralp Yigit and Feza Buzluca  

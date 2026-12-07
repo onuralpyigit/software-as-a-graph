@@ -1,29 +1,15 @@
-# Statements and Declarations
+## Statements and Declarations
 
-#### Funding.
+**Funding.** No funds, grants, or other support was received.
 
-No funds, grants, or other support was received.
+**Competing interests.** The authors have no competing interests to declare.
 
-#### Competing interests.
+**Prior and concurrent work.** Dependency derivation extends a reduced subset in Yigit & Buzluca [17]. A companion manuscript under review at the Journal of Systems and Software uses the failure simulators as ranking oracles for learned criticality prediction (no results reused). A separate tool paper in preparation covers modelling, quality diagnosis and refactoring without sharing the twin method or results here.
 
-The authors have no competing interests to declare that are relevant to the content of this article.
+**Data and code availability.** The SaG framework, Online Resource 1 (`docs/research/edt-sosym/SUPPLEMENT.md`, Tables S1–S18), all frozen protocols (Study 1: `9f84aad9`; Study 2: `0bbe06af`; H2.1-rep: `b8143b02`), archived traces, independent DDS pipeline (`examples/independent_dds_pipeline/`) and reproduction scripts (`reproduce/`) are available at [15], release **[TBD: paper-release tag]**, and will be archived at **[TBD: repository URL]** with persistent identifier **[TBD: Zenodo DOI]**.
 
-#### Prior and concurrent work.
+**Author contributions.** **[TBD: CRediT statement, also entered in the submission system]**.
 
-The dependency derivation extends a reduced rule subset published in . A companion manuscript under review at the Journal of Systems and Software uses the four failure simulators as ranking oracles for learned criticality prediction; this article reuses none of its results. A separate tool paper in preparation describes the framework’s modelling language, quality diagnosis and refactoring and shares none of the twin method or results reported here.
+**Use of generative AI.** **[TBD: Declare any generative-AI assistance beyond copy editing, as required by Springer Nature policy]**.
 
-#### Data and code availability.
-
-The  framework, Online Resource 1 (), all frozen study protocols (Study 1: commit `9f84aad9`, tag ; Study 2: commit `0bbe06af`; faithful H2.1 replication: commit `b8143b02`), their results and archived traces, the post-hoc analysis script (), the faithful replication runner (), the post-Study-2 follow-up and fidelity-control scripts (, , , , and ) are available at , release . Scenarios, traces and result artefacts will be archived at with persistent identifier .
-
-#### Author contributions.
-
-.
-
-#### Use of generative AI.
-
-.
-
-#### Ethics approval.
-
-Not applicable.
+**Ethics approval.** Not applicable.

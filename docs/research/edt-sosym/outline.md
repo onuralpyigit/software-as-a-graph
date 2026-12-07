@@ -3,7 +3,7 @@
 - **Full Title:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart*
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track; Theme Section Paper)
-- **Manuscript Files:** 8 sections + Declarations, **28 pages** (11pt Times New Roman, 1.5 spacing, PDF 1.5; 5 vector figures, 8 tables, 46 numbered references + Online Resource 1 Tables S1–S18): [manuscript.pdf](latex/manuscript.pdf) | [manuscript.tex](latex/manuscript.tex) | [SUPPLEMENT.md](SUPPLEMENT.md) | [cover_letter.md](cover_letter.md) | [RESULTS.md](../fidelity/RESULTS.md) | [RESULTS_V2.md](../fidelity/RESULTS_V2.md) | [RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md) | [REVISION_ANALYSES.md](../fidelity/REVISION_ANALYSES.md)
+- **Manuscript Files:** 8 sections + Declarations, **21 pages** (11pt Times New Roman, 1.5 spacing, PDF 1.5; 5 vector figures, 8 tables, 46 numbered references + Online Resource 1 Tables S1–S18): [manuscript.pdf](latex/manuscript.pdf) | [manuscript.tex](latex/manuscript.tex) | [SUPPLEMENT.md](SUPPLEMENT.md) | [cover_letter.md](cover_letter.md) | [RESULTS.md](../fidelity/RESULTS.md) | [RESULTS_V2.md](../fidelity/RESULTS_V2.md) | [RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md) | [REVISION_ANALYSES.md](../fidelity/REVISION_ANALYSES.md)
 
 ---
 
