@@ -10,7 +10,6 @@ Reads:
 Writes:
   - docs/research/edt-sosym/draft/sections/*.md   (clean per-section GFM + KaTeX)
   - docs/research/edt-sosym/draft/references.md   (clean UTF-8 numbered references)
-  - docs/research/edt-sosym/draft/draft.md        (modular index linking 1:1 to sections)
   - docs/research/edt-sosym/draft.md              (complete single-file GFM + KaTeX mirror)
 """
 
@@ -531,22 +530,7 @@ def main() -> None:
     # Write complete single-file draft.md
     (ROOT_DIR / "draft.md").write_text("\n\n---\n\n".join(full_parts[:2]) + "\n\n" + "\n\n".join(full_parts[2:]) + "\n", encoding="utf-8")
 
-    # Write clean modular index draft/draft.md
-    index_lines = [
-        "# Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems",
-        "",
-        "*Modular Markdown index linking 1:1 to `draft/sections/` and `draft/references.md` (single-file mirror: [`../draft.md`](../draft.md); compiled 21-page PDF: [`../latex/manuscript.pdf`](../latex/manuscript.pdf)).*",
-        "",
-        "## Manuscript Sections",
-        "",
-    ]
-    for sec_id, title in SECTION_ORDER:
-        index_lines.append(f"- [{title}](sections/{sec_id}.md)")
-    index_lines.append("- [References](references.md) (46 numbered entries)")
-    index_lines.append("")
-    (DRAFT_DIR / "draft.md").write_text("\n".join(index_lines), encoding="utf-8")
-
-    print("Exported KaTeX-safe draft.md, draft/draft.md, draft/sections/*.md, and cleaned draft/references.md.")
+    print("Exported KaTeX-safe draft.md, draft/sections/*.md, and cleaned draft/references.md.")
 
 
 if __name__ == "__main__":

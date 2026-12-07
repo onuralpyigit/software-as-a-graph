@@ -51,8 +51,7 @@ A system-to-model (S2M) calibrator maps a shared **OpenTelemetry-shaped trace sc
 
 | File | Description |
 |---|---|
-| [draft.md](draft.md) | Assembled single-file Markdown mirror of the revised SoSyM manuscript (regenerated from `latex/sections/` + `draft/references.md`) |
-| [draft/draft.md](draft/draft.md) | Modular Markdown index linking 1:1 to [draft/sections/](draft/sections/) and [draft/references.md](draft/references.md) |
+| [draft.md](draft.md) | Complete KaTeX-safe single-file Markdown mirror of the revised SoSyM manuscript (generated from `latex/sections/` + `draft/references.md`) |
 | [draft/sections/](draft/sections/) | Individual Markdown section files (`abstract.md`, `sec1_introduction.md`–`sec8_conclusion.md`, `declarations.md`) mirroring `latex/sections/` 1:1 |
 | [draft/references.md](draft/references.md) | Markdown bibliography (46 entries, mirroring `latex/refs.bib`) |
 | [overview.md](overview.md) / [overview.pdf](overview.pdf) | Standalone executive research overview synchronized with the revised manuscript |
