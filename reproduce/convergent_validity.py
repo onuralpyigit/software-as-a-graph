@@ -82,7 +82,7 @@ def _fault_injector_labels(
     """I*(v) — the labels that back the published tables."""
     from saag.core.graph_io import build_graph_from_json as _build_graph_from_json
     from saag.simulation.fault_injector import FaultInjector
-    from reproduce.ahp_sensitivity import _load_topology
+    from reproduce._corpus import load_topology as _load_topology
 
     graph = _build_graph_from_json(_load_topology(scenario))
     injector = FaultInjector(
@@ -127,7 +127,7 @@ def _failure_simulator_labels(
     from saag.simulation.failure_simulator import FailureSimulator
     from saag.simulation.graph import SimulationGraph
     from saag.simulation.service import SimulationService
-    from reproduce.ahp_sensitivity import _load_topology
+    from reproduce._corpus import load_topology as _load_topology
 
     repo = MemoryRepository()
     repo.save_graph(_load_topology(scenario), clear=True)
@@ -180,7 +180,7 @@ def _message_flow_labels(
     """
     from saag.core.graph_io import build_graph_from_json as _build_graph_from_json
     from saag.simulation.message_flow_simulator import MessageFlowSimulator
-    from reproduce.ahp_sensitivity import _load_topology
+    from reproduce._corpus import load_topology as _load_topology
 
     graph = _build_graph_from_json(_load_topology(scenario))
 
@@ -232,7 +232,7 @@ def _restrict(
     if population == "labeled":
         return oracles
     from saag.core.graph_io import build_graph_from_json as _build_graph_from_json
-    from reproduce.ahp_sensitivity import _load_topology
+    from reproduce._corpus import load_topology as _load_topology
 
     graph = _build_graph_from_json(_load_topology(scenario))
     out: Dict[str, Dict[str, float]] = {}
@@ -551,7 +551,7 @@ def parse_args():
 def main():
     args = parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.ERROR)
-    from reproduce.main_table import ALL_SCENARIOS
+    from saag.evaluation.harness_data import ALL_SCENARIOS
 
     scenarios = args.scenarios or ALL_SCENARIOS
     engines = "I*(v) [FaultInjector], I_comp(v) [FailureSimulator]"

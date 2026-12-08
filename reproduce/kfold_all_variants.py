@@ -144,52 +144,11 @@ _VARIANT_LABELS = {
 }
 
 
-def _confidence_interval(values: List[float], confidence: float = 0.95):
-    """t-distribution CI, appropriate for the small (scenario-count-sized)
-    samples this table works with — a normal-approximation CI understates
-    width at n < ~10. Degenerates gracefully: n=0 -> (None, None), n=1 ->
-    (value, value) since a single observation has no dispersion to bound.
-    """
-    n = len(values)
-    if n == 0:
-        return (None, None)
-    if n == 1:
-        return (round(float(values[0]), 4), round(float(values[0]), 4))
-
-    import numpy as np
-    from scipy.stats import t as t_dist
-
-    mean = float(np.mean(values))
-    sem = float(np.std(values, ddof=1)) / (n ** 0.5)
-    if sem < 1e-12:
-        return (round(mean, 4), round(mean, 4))
-    half_width = t_dist.ppf((1 + confidence) / 2, df=n - 1) * sem
-    return (round(mean - half_width, 4), round(mean + half_width, 4))
-
-
-def _paired_deltas(
-    a_by_scenario: Dict[str, float], b_by_scenario: Dict[str, float]
-) -> Optional[Dict]:
-    """Per-scenario (a - b) deltas, matched by scenario id, plus their mean and CI.
-
-    Comparing two variants' pooled means treats each variant's scenario
-    spread as independent, when in practice a scenario that is hard for one
-    variant tends to be hard for all of them — the pooled comparison can
-    show overlapping spreads even when the SAME-scenario delta is
-    consistently one-directional. Pairing by scenario removes that
-    confound. Only scenarios present in both are compared.
-    """
-    common = sorted(set(a_by_scenario) & set(b_by_scenario))
-    if not common:
-        return None
-    deltas = [a_by_scenario[s] - b_by_scenario[s] for s in common]
-    lo, hi = _confidence_interval(deltas)
-    return {
-        "n_paired_scenarios": len(common),
-        "mean_delta": round(sum(deltas) / len(deltas), 4),
-        "ci_95": [lo, hi],
-        "per_scenario_delta": {s: round(d, 4) for s, d in zip(common, deltas)},
-    }
+from reproduce._sweep_runner import (
+    paired_scenario_deltas as _paired_deltas,
+    print_variant_comparison_table,
+    t_confidence_interval as _confidence_interval,
+)
 
 
 def _build_comparison_table(
@@ -274,24 +233,13 @@ def _build_comparison_table(
 
 
 def _print_comparison_table(table: Dict):
-    print("\n  ═══════════════════════════════════════════════════════════════")
-    print(f"  Table: Per-Domain K-Fold In-Domain Evaluation — 5 Variants")
-    print(f"  {'Variant':<25} {'Mean ρ':<10} {'Std ρ':<10} {'F1@K':<8} "
-          f"{'Δρ vs ' + PREREGISTERED_BASELINE}")
-    print("  " + "─" * 65)
-    order = [v for v in ALL_VARIANTS if v in table]
-    for variant in order:
-        if variant not in table:
-            continue
-        r = table[variant]
-        rho  = f"{r.get('mean_rho', 0):.4f}" if r.get('mean_rho') is not None else "—"
-        std  = f"{r.get('std_rho', 0):.4f}" if r.get('std_rho') is not None else "—"
-        f1   = f"{r.get('mean_f1', 0):.4f}" if r.get('mean_f1') is not None else "—"
-        delta = r.get("delta_vs_baseline")
-        delta_s = f"{delta:+.4f}" if delta is not None else "—"
-        label = r.get("label", variant)
-        print(f"  {label:<25} {rho:<10} {std:<10} {f1:<8} {delta_s}")
-    print("  ═══════════════════════════════════════════════════════════════")
+    print_variant_comparison_table(
+        "Table: Per-Domain K-Fold In-Domain Evaluation — 5 Variants",
+        table,
+        [v for v in ALL_VARIANTS if v in table],
+        PREREGISTERED_BASELINE,
+        plus_on_zero=True,
+    )
 
 
 # ── CLI ───────────────────────────────────────────────────────────────────────

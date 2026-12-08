@@ -36,8 +36,11 @@ if __name__ == "__main__" and __package__ is None:
 
 from cli.loso_evaluate import compute_inductive_metrics, load_scenario_bundle  # noqa: E402
 from reproduce._provenance import stamp  # noqa: E402
-from reproduce.main_table import _compute_topo_baseline_scores, _load_scenario_data  # noqa: E402
-from reproduce.main_table import with_ap as _with_ap  # noqa: E402
+from saag.evaluation.harness_data import load_scenario_data as _load_scenario_data  # noqa: E402
+from saag.evaluation.priors import (  # noqa: E402
+    compute_topo_baseline_scores as _compute_topo_baseline_scores,
+    with_ap as _with_ap,
+)
 
 
 def main() -> int:

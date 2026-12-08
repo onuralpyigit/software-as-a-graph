@@ -204,39 +204,15 @@ def _run_variant(
     return json.loads(results_path.read_text())
 
 
+from reproduce._sweep_runner import (
+    check_staleness,
+    print_variant_comparison_table,
+)
+
+
 def _staleness(results_path: Path, cache_dir: Path) -> Optional[str]:
-    """Why ``results_path`` cannot be reused, or None when it is safe to reuse.
-
-    ``--resume`` used to skip any variant with a ``results.json`` on disk,
-    regardless of age. On this repository that is not a convenience, it is a
-    correctness hazard: `make table4` passes ``--resume``, so a table could be
-    assembled from variants trained weeks apart against different caches, and
-    nothing would say so. The one artifact that was checked this way —
-    results/loso_all_variants.json — turned out not to reproduce from any commit.
-
-    A result is reusable only when it is newer than every input that feeds it.
-    """
-    if not results_path.exists():
-        return "no results.json"
-    result_mtime = results_path.stat().st_mtime
-
-    newest_input, newest_name = 0.0, ""
-    for artefact in cache_dir.rglob("*.json"):
-        m = artefact.stat().st_mtime
-        if m > newest_input:
-            newest_input, newest_name = m, str(artefact)
-    if newest_input > result_mtime:
-        return (f"cache artefact {newest_name} is newer "
-                f"({_ago(newest_input)} vs result {_ago(result_mtime)})")
-
-    age_days = (time.time() - result_mtime) / 86400
-    if age_days > _RESUME_MAX_AGE_DAYS:
-        return f"result is {age_days:.1f} days old (limit {_RESUME_MAX_AGE_DAYS})"
-    return None
-
-
-def _ago(ts: float) -> str:
-    return time.strftime("%Y-%m-%d %H:%M", time.localtime(ts))
+    """Why ``results_path`` cannot be reused, or None when it is safe to reuse."""
+    return check_staleness(results_path, cache_dir, _RESUME_MAX_AGE_DAYS)
 
 
 def _extra_args(args) -> List[str]:
@@ -359,24 +335,13 @@ def _build_comparison_table(
 
 
 def _print_comparison_table(table: Dict):
-    print("\n  ═══════════════════════════════════════════════════════════════")
-    print("  Table 4: LOSO Inductive Evaluation")
-    print(f"  {'Variant':<25} {'Mean ρ':<10} {'Std ρ':<10} {'F1@K':<8} "
-          f"{'Δρ vs ' + PREREGISTERED_BASELINE}")
-    print("  " + "─" * 65)
-    order = [v for v in ALL_VARIANTS if v in table]
-    for variant in order:
-        if variant not in table:
-            continue
-        r = table[variant]
-        rho  = f"{r.get('mean_rho', 0):.4f}" if r.get('mean_rho') is not None else "—"
-        std  = f"{r.get('std_rho', 0):.4f}" if r.get('std_rho') is not None else "—"
-        f1   = f"{r.get('mean_f1', 0):.4f}" if r.get('mean_f1') is not None else "—"
-        delta = r.get("delta_vs_baseline")
-        delta_s = (f"+{delta:.4f}" if delta > 0 else f"{delta:.4f}") if delta is not None else "—"
-        label = r.get("label", variant)
-        print(f"  {label:<25} {rho:<10} {std:<10} {f1:<8} {delta_s}")
-    print("  ═══════════════════════════════════════════════════════════════")
+    print_variant_comparison_table(
+        "Table 4: LOSO Inductive Evaluation",
+        table,
+        [v for v in ALL_VARIANTS if v in table],
+        PREREGISTERED_BASELINE,
+        plus_on_zero=False,
+    )
 
 
 # ── CLI ───────────────────────────────────────────────────────────────────────

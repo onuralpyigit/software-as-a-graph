@@ -19,69 +19,33 @@ Usage:
 
 from __future__ import annotations
 
-import argparse
 import json
-import logging
 import os
-import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
-import networkx as nx
-import numpy as np
 from scipy.stats import spearmanr, wilcoxon
 
-ROOT = Path(__file__).resolve().parent.parent
-SCENARIOS_DIR = ROOT / "data" / "scenarios"
-DATA_BENCHMARKS = ROOT / "data" / "benchmarks"
-RESULTS_DIR = ROOT / "results"
-IDYN_CACHE = RESULTS_DIR / "idyn_scenario_cache_jss12.json"
-ICOMP_CACHE = DATA_BENCHMARKS / "icomp_failure_simulator_cache_jss12.json"
-OUTPUT_FILE = DATA_BENCHMARKS / "independent_oracle_evaluation.json"
-OUTPUT_FILE_LEGACY = RESULTS_DIR / "independent_oracle_evaluation.json"
-
-from reproduce.training_free_suite import (
+from reproduce._corpus import (
+    DATA_BENCHMARKS,
     FOLDS,
-    SYSTEMS,
-    SEEDS,
-    _flow,
+    ICOMP_CACHE,
+    RESULTS_DIR,
+    SCENARIOS_DIR,
+    compute_analytic_first_order as _compute_analytic_first_order,
+    flow_projection as _flow,
     indeg,
+    labels_for,
     reach,
     topo_qos,
-    labels_for,
-    mean_ci,
-    _mean,
-    paired,
 )
-from reproduce.convergent_validity import _message_flow_labels, _failure_simulator_labels
+from reproduce._stats import mean_ci, mean_opt as _mean
+from reproduce.convergent_validity import _failure_simulator_labels, _message_flow_labels
 
-
-def _compute_analytic_first_order(topo: Dict[str, Any]) -> Dict[str, float]:
-    """Publisher-share-weighted subscriber count:
-    For an Application v, sum_{t in pub(v)} |sub(t)| / |pub(t)|
-    """
-    topic_pubs: Dict[str, set] = {}
-    topic_subs: Dict[str, set] = {}
-    for r in topo.get("relationships", {}).get("publishes_to", []):
-        p, t = str(r.get("from") or r.get("source")), str(r.get("to") or r.get("target"))
-        topic_pubs.setdefault(t, set()).add(p)
-    for r in topo.get("relationships", {}).get("subscribes_to", []):
-        s, t = str(r.get("from") or r.get("source")), str(r.get("to") or r.get("target"))
-        topic_subs.setdefault(t, set()).add(s)
-
-    apps = [str(a["id"]) for a in topo.get("applications", [])]
-    pred: Dict[str, float] = {}
-    for a in apps:
-        val = 0.0
-        for t, pubs in topic_pubs.items():
-            if a in pubs:
-                subs = topic_subs.get(t, set())
-                val += len(subs) / len(pubs)
-        pred[a] = val
-    return pred
+IDYN_CACHE = RESULTS_DIR / "idyn_scenario_cache_jss12.json"
+OUTPUT_FILE = DATA_BENCHMARKS / "independent_oracle_evaluation.json"
+OUTPUT_FILE_LEGACY = RESULTS_DIR / "independent_oracle_evaluation.json"
 
 
 def _get_idyn_for_scenario(scenario: str) -> Tuple[str, Dict[str, float]]:

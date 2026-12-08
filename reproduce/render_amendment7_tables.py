@@ -20,7 +20,6 @@ Usage:
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -39,22 +38,8 @@ LABEL = {
 }
 
 
-def _load(name: str) -> Dict[str, Any]:
-    p = RESULTS / name
-    if not p.exists():
-        p = ROOT / "data" / "benchmarks" / name
-    return json.loads(p.read_text())
-
-
-def _f(x: Optional[float], nd: int = 3, sign: bool = False) -> str:
-    if x is None:
-        return "---"
-    s = f"{x:+.{nd}f}" if sign else f"{x:.{nd}f}"
-    return s.replace("-", "$-$") if s.startswith("-") else s
-
-
-def _esc(s: str) -> str:
-    return s.replace("&", r"\&")
+from reproduce._latex import fmt_num as _f, latex_escape as _esc
+from reproduce._provenance import require_artifact as _load
 
 
 def per_fold_table(tf: Dict[str, Any]) -> str:

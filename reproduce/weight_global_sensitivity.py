@@ -447,8 +447,8 @@ def run_dirichlet(n: int, topologies, truths, graphs, seed: int = 43) -> Dict[st
 
 def _load_data(scenarios: List[str]):
     from saag.core.graph_io import build_graph_from_json as _build_graph_from_json
-    from reproduce.ahp_sensitivity import _load_topology
-    from reproduce.main_table import _load_scenario_data
+    from reproduce._corpus import load_topology as _load_topology
+    from saag.evaluation.harness_data import load_scenario_data as _load_scenario_data
 
     topologies, truths, graphs = {}, {}, {}
     for scenario in scenarios:

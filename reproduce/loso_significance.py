@@ -41,6 +41,7 @@ if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from reproduce._provenance import stamp
+from reproduce._stats import holm_in_place as holm
 from saag.evaluation import variant_registry as _registry
 
 BASELINE = _registry.PREREGISTERED_BASELINE
@@ -308,12 +309,11 @@ def stratified_qos_ablation(
 ) -> Optional[Dict[str, Any]]:
     """QoS ablation (HGT-QoS - HGT) split by whether the holdout's QoS varies.
 
-    EXPLORATORY. This split was not pre-registered: it was motivated by
-    ``reproduce/qos_corpus_diagnostic.py``, which found that 7 of the 12
-    scenarios declare an identical QoS triple on every topic, so the 7 QoS
-    edge-feature dimensions are a constant offset on those graphs and cannot
-    discriminate between their components. Pooling them with the graphs where
-    QoS does vary averages a treatment over folds where it is inert.
+    EXPLORATORY. This split was not pre-registered: historically 7 of the 12
+    scenarios declared an identical QoS triple on every topic before the scenario
+    generator's ``qos_stats`` pools were wired directly, so the 7 QoS edge-feature
+    dimensions were a constant offset on those graphs. Pooling them with the graphs
+    where QoS varied averaged a treatment over folds where it was inert.
 
     No significance test is reported per stratum, and deliberately so: at n = 4
     the attainable two-sided signed-rank floor is already above 0.05, so no
@@ -360,17 +360,6 @@ def stratified_qos_ablation(
             diag.get("dimensions_dead_in_every_scenario", []),
         "strata": strata,
     }
-
-
-def holm(results: List[Dict[str, Any]]) -> None:
-    """Holm-Bonferroni over the pre-registered family, in place."""
-    ordered = sorted(range(len(results)), key=lambda i: results[i]["p"])
-    m = len(results)
-    running = 0.0
-    for rank, idx in enumerate(ordered):
-        adj = min(1.0, (m - rank) * results[idx]["p"])
-        running = max(running, adj)      # monotone by construction
-        results[idx]["p_holm"] = running
 
 
 def main() -> int:

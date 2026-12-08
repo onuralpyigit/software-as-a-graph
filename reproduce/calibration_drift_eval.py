@@ -31,9 +31,14 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from reproduce._fidelity import (  # noqa: E402
+    perturb_plan,
+    resolve_scenario_path,
+    run_idyn_sim as _run_sim,
+    trim_trace as _trim,
+)
 from saag.core.graph_io import load_graph  # noqa: E402
 from saag.simulation.calibration import TelemetryCalibrator, TelemetryTrace  # noqa: E402
-from saag.simulation.message_flow_simulator import MessageFlowSimulator  # noqa: E402
 from saag.simulation.runtime.faults import FaultSpec  # noqa: E402
 from saag.testbed import orchestrate, study  # noqa: E402
 from saag.testbed.collect import load_run  # noqa: E402
@@ -53,68 +58,6 @@ logging.disable(logging.WARNING)
 BASE_SEED = 20261123
 
 
-def resolve_scenario_path(name: str) -> Path:
-    """Resolve short scenario name (e.g. 'atm', 'tiny_system', 'realworld_autoware_ros2')."""
-    cand = [
-        ROOT / "data" / "scenarios" / f"{name}.json",
-        ROOT / "data" / "scenarios" / f"{name}_system.json",
-    ]
-    for p in cand:
-        if p.exists():
-            return p
-    matches = sorted((ROOT / "data" / "scenarios").glob(f"*{name}*.json"))
-    if matches:
-        return matches[0]
-    raise FileNotFoundError(f"Scenario not found: {name}")
-
-
-def perturb_plan(plan: Mapping[str, Any], rate_frac: float = 0.4,
-                 service_mult: float = 2.0) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    """Return a perturbed copy of *plan* and metadata describing the injected shifts.
-
-    Deterministically shifts ~rate_frac of topics (+50% / -35% alternating) and scales
-    service_mean_s by *service_mult* for all subscribing apps on the busiest host.
-    """
-    out = copy.deepcopy(dict(plan))
-    topics = sorted(out["topics"].keys())
-    n_shift = max(1, int(round(len(topics) * rate_frac)))
-    shifted_topics: Dict[str, float] = {}
-    for idx, t in enumerate(topics[:n_shift]):
-        mult = 1.50 if idx % 2 == 0 else 0.65
-        out["topics"][t]["rate_hz"] = float(out["topics"][t]["rate_hz"]) * mult
-        shifted_topics[t] = mult
-
-    # Update per_publisher_rate consistently for shifted topics
-    for a, spec in out["apps"].items():
-        for t, mult in shifted_topics.items():
-            if t in spec.get("per_publisher_rate", {}):
-                spec["per_publisher_rate"][t] = float(spec["per_publisher_rate"][t]) * mult
-
-    # Scale service_mean_s on the busiest host (with at least one subscribing app)
-    loads = study.host_loads(plan)
-    ranked_hosts = sorted(loads.keys(), key=lambda h: (-loads[h], h))
-    shifted_apps: List[str] = []
-    target_host = None
-    for h in ranked_hosts:
-        subs = [a for a in out["hosts"][h]["apps"] if out["apps"][a].get("subscribes")]
-        if subs:
-            target_host = h
-            for a in sorted(subs):
-                cur = float(out["apps"][a].get("service_mean_s", 0.0))
-                if cur > 0:
-                    out["apps"][a]["service_mean_s"] = cur * service_mult
-                    shifted_apps.append(a)
-            break
-
-    meta = {
-        "shifted_topics": shifted_topics,
-        "target_host": target_host,
-        "shifted_apps": shifted_apps,
-        "service_mult": service_mult,
-    }
-    return out, meta
-
-
 def pick_behavioral_target(plan: Mapping[str, Any]) -> Optional[Tuple[str, str]]:
     """Find (publisher_P, subscriber_M) where M has >=2 inputs and publishes at least 1 topic."""
     for app_id in sorted(plan["apps"]):
@@ -125,30 +68,6 @@ def pick_behavioral_target(plan: Mapping[str, Any]) -> Optional[Tuple[str, str]]
                 if len(pubs) == 1:
                     return pubs[0], app_id
     return None
-
-
-def _run_sim(graph: Any, plan: Mapping[str, Any], duration_s: float, seed: int,
-             profile: Any = None, behavior_model: str = "open_loop",
-             faults: Optional[List[FaultSpec]] = None) -> TelemetryTrace:
-    kw: Dict[str, Any] = {
-        "behavior_model": behavior_model,
-        "deployment_model": "stations",
-        "qos_semantics": "dds",
-        "rng_streams": "per_process",
-        "replica_aware": True,
-        "target_utilization": plan["target_utilization"],
-    }
-    if profile is not None:
-        kw["telemetry_profile"] = profile
-    if faults:
-        kw["faults"] = faults
-    res = MessageFlowSimulator(graph, duration=duration_s, seed=seed, record_events=True, **kw).run()
-    return TelemetryTrace.from_records(res.events, start_s=0.0, end_s=duration_s)
-
-
-def _trim(trace: TelemetryTrace, warmup_s: float) -> TelemetryTrace:
-    events = [e for e in trace.events if e["t"] >= warmup_s]
-    return TelemetryTrace(events=events, start_s=warmup_s, end_s=trace.end_s)
 
 
 def _metric_medians(comp: Mapping[str, Any]) -> Dict[str, Optional[float]]:

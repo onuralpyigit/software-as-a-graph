@@ -283,6 +283,11 @@ CATALOG: Dict[str, PatternSpec] = {
     ),
 }
 
+#: Patterns held out of the default batch/prescription gate run. ``DEEP_PIPELINE``
+#: enumerates every simple source-to-sink path via ``nx.all_simple_paths`` and
+#: emits one path-keyed finding per path rather than a component-keyed finding.
+DEFAULT_EXCLUDED_PATTERNS: List[str] = ["DEEP_PIPELINE"]
+
 
 def _fence_ratio(value: float, fence: float) -> Optional[float]:
     """Metric over the threshold it crossed; the delta gate's margin reads it.

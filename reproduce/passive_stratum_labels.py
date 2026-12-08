@@ -101,7 +101,7 @@ def _stratum(records, node_type: str, index: _PubSubIndex) -> Dict[str, Any]:
 
 def run(scenarios: List[str], seeds: List[int]) -> Dict[str, Any]:
     from saag.core.graph_io import build_graph_from_json as _build_graph_from_json
-    from reproduce.ahp_sensitivity import _load_topology
+    from reproduce._corpus import load_topology as _load_topology
 
     per_scenario: Dict[str, Any] = {}
     for scenario in scenarios:
@@ -139,7 +139,7 @@ def run(scenarios: List[str], seeds: List[int]) -> Dict[str, Any]:
 
 
 def main() -> None:
-    from reproduce.main_table import ALL_SCENARIOS
+    from saag.evaluation.harness_data import ALL_SCENARIOS
 
     seeds = list(RECOMMENDED_SEEDS)
     print(f"Passive-stratum labels ({', '.join(NODE_TYPES)}) over "

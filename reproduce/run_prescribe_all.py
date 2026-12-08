@@ -13,11 +13,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from saag import Client
-from saag.analysis.antipattern_detector import CATALOG
+from saag.analysis.antipattern_detector import CATALOG, DEFAULT_EXCLUDED_PATTERNS
 from saag.infrastructure.memory_repo import MemoryRepository
 from saag.prescription.verifier import DEFAULT_SEEDS, DEFAULT_THRESHOLDS
 from reproduce._provenance import stamp
-from reproduce.detection_validation import DEFAULT_EXCLUDED_PATTERNS
 
 SCENARIOS = {
     "av_system.json": "Scenario 01 (Autonomous Vehicle)",

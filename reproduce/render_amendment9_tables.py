@@ -17,27 +17,18 @@ Usage:
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
-from reproduce.render_amendment7_tables import _esc, _f
-from reproduce.training_free_suite import SYSTEMS
+from reproduce._corpus import FOLDS, SYSTEMS
+from reproduce._latex import booktabs_table as _table, fmt_num as _f, latex_escape as _esc
+from reproduce._provenance import require_artifact as _load
 from saag.evaluation.variant_registry import label, relabel
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 OUT = ROOT / "docs" / "research" / "jss" / "latex" / "supp_amendment9.tex"
 
-FOLDS = {
-    "atm_system": "ATM", "av_system": "AV System", "enterprise_system": "Enterprise",
-    "financial_trading_system": "Financial Trading", "healthcare_system": "Healthcare",
-    "hub_and_spoke_system": "Enterprise Integration (ESB)",
-    "industrial_scada_system": "Industrial SCADA", "iot_smart_city_system": "IoT Smart City",
-    "logistics_fleet_system": "Logistics Fleet", "microservices_system": "Microservices",
-    "realtime_gaming_system": "Real-Time Gaming", "telecom_ran_system": "Telecom RAN",
-}
-#: (per_fold key, printed label), raw-multigraph counterpart beside each projection arm.
 A9_COLUMNS = [
     ("InDeg", "InDeg"), ("Reach", "Reach"),
     ("gl_full_cap@published", "GAT"), ("gl_proj_cap", "GAT-P"),
@@ -46,23 +37,6 @@ A9_COLUMNS = [
     ("hgl_qos@published", "HGT-QoS"), ("hgl_proj_qos", "HGT-P-QoS"),
 ]
 A10_ARMS = ["InDeg", "Degree-raw", "Pubs-raw", "Reach", "Reach-R1"]
-
-
-def _load(name: str) -> Dict[str, Any]:
-    p = RESULTS / name
-    if not p.exists():
-        p = ROOT / "data" / "benchmarks" / name
-    return json.loads(p.read_text())
-
-
-def _table(caption: str, label: str, cols: str, head: List[str], rows: List[str]) -> str:
-    return "\n".join([
-        r"\begin{table}[htbp]", r"\centering", r"\small",
-        rf"\caption{{{caption}}}", rf"\label{{{label}}}",
-        r"\resizebox{\linewidth}{!}{%", rf"\begin{{tabular}}{{{cols}}}", r"\toprule",
-        " & ".join(rf"\textbf{{{h}}}" for h in head) + r" \\", r"\midrule",
-        *rows, r"\bottomrule", r"\end{tabular}%", "}", r"\end{table}",
-    ])
 
 
 def a9_folds(d: Dict[str, Any]) -> str:

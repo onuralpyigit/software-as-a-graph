@@ -597,12 +597,7 @@ figure5:
 #   3  engines + evaluation design   reproduce/render_jss_diagrams.py
 #   4  explanation layer             reproduce/render_jss_diagrams.py
 #   5  results at a glance           reproduce/render_headline_figure.py (reads results/)
-#
-# Retired generators are kept, not deleted, but are not part of `jss-figures`:
-#   reproduce/render_pooled_vs_pertype_figure.py  (was Figure_4)
-#   reproduce/render_threshold_figure.py          (was Figure_6)
-#   reproduce/render_results_figure.py            (was Figure_3; its panel D showed
-#       the unmatched typing x QoS interaction, superseded by the matched control)
+#   6  recall of top-20%             reproduce/render_recall_figure.py
 # ─────────────────────────────────────────────────────────────────────────────
 
 jss-fig1:

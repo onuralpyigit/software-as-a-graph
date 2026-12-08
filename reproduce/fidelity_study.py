@@ -17,7 +17,6 @@ resume, keyed by a fingerprint of the run's definition.
 from __future__ import annotations
 
 import argparse
-import gzip
 import hashlib
 import json
 import logging
@@ -34,6 +33,7 @@ from scipy.stats import spearmanr
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from reproduce._fidelity import archive_telemetry, require_frozen as _require_frozen  # noqa: E402
 from saag.core.graph_io import load_graph  # noqa: E402
 from saag.simulation.runtime.faults import FaultSpec  # noqa: E402
 from saag.testbed import orchestrate, study  # noqa: E402
@@ -62,8 +62,7 @@ def scenario_path(name: str) -> Path:
 
 
 def require_frozen() -> None:
-    if not any(l.startswith("**Status: FROZEN") for l in PREREG.read_text().splitlines()):
-        raise SystemExit(f"{PREREG.name} is not frozen; only the pilot may run (§8).")
+    _require_frozen(PREREG)
 
 
 def prepare(name: str, kappa: float, tag: str, open_loop: bool, duration: float) -> Path:
@@ -85,11 +84,7 @@ def measured_run(tb: Path, duration: float, faults, seed: int) -> dict:
 
 
 def archive(tb: Path, dest: Path) -> None:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(dest, "wb") as out:
-        for f in sorted((tb / "telemetry").glob("*.jsonl")):
-            with open(f, "rb") as fh:
-                shutil.copyfileobj(fh, out)
+    archive_telemetry(tb, dest)
 
 
 def passes(att: dict, cpu: dict) -> bool:

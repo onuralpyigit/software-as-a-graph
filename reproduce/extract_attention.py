@@ -182,7 +182,11 @@ def _extract_via_return_attention_weights(
 def _load_scenario(scenario: str, cache_dir: Optional[Path] = None) -> Tuple[Any, Dict, Dict, Dict]:
     """Load graph + metrics from cache or raw scenario JSON."""
     from saag.core.graph_io import build_graph_from_json as _build_graph_from_json
-    from reproduce.main_table import _parse_failure_impact, _parse_quality_scores, _remap_node_ids
+    from saag.evaluation.harness_data import (
+        parse_failure_impact as _parse_failure_impact,
+        parse_quality_scores as _parse_quality_scores,
+        remap_node_ids as _remap_node_ids,
+    )
     from saag.prediction.data_preparation import extract_structural_metrics_dict
 
     json_path = _SCENARIOS / f"{scenario}.json"

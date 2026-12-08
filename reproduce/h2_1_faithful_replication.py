@@ -25,14 +25,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import gzip
-import hashlib
 import json
 import logging
 import random
-import shutil
 import statistics
-import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -46,8 +42,17 @@ if str(ROOT) not in sys.path:
 # IMPORTANT (Blinding): Module-level imports MUST NOT include simulators,
 # compare_steady_state, or statistical tests. Those are imported strictly inside
 # cmd_analyze() after verifying manifest sealing.
+from reproduce._fidelity import (  # noqa: E402
+    archive_telemetry,
+    git_provenance,
+    measured_run,
+    require_frozen as _require_frozen,
+    resolve_scenario_path,
+    sha256_file,
+    trim_trace,
+)
 from saag.simulation.calibration import TelemetryTrace  # noqa: E402
-from saag.testbed import orchestrate, study  # noqa: E402
+from saag.testbed import study  # noqa: E402
 from saag.testbed.collect import load_run  # noqa: E402
 from saag.testbed.compose import write_testbed  # noqa: E402
 from saag.testbed.deployment import build_deployment  # noqa: E402
@@ -82,44 +87,9 @@ H21_SCENARIOS: Tuple[str, ...] = (
 )
 
 
-def resolve_scenario_path(name: str) -> Path:
-    """Resolve short scenario name under data/scenarios/."""
-    candidates = (
-        ROOT / "data" / "scenarios" / f"{name}.json",
-        ROOT / "data" / "scenarios" / f"{name}_system.json",
-    )
-    for path in candidates:
-        if path.exists():
-            return path
-    raise FileNotFoundError(f"Scenario not found: {name} (checked {candidates})")
-
-
 def require_frozen(prereg_path: Path = PREREG_PATH, allow_unfrozen: bool = False) -> None:
     """Refuse execution unless the protocol file carries '**Status: FROZEN'."""
-    if allow_unfrozen:
-        return
-    if not prereg_path.exists():
-        raise SystemExit(f"Protocol file missing: {prereg_path}")
-    lines = prereg_path.read_text(encoding="utf-8").splitlines()
-    if not any(line.startswith("**Status: FROZEN") for line in lines):
-        raise SystemExit(
-            f"{prereg_path.name} is not frozen; freeze and commit it before running "
-            "(or pass --allow-unfrozen for local dry-runs)."
-        )
-
-
-def git_provenance() -> Dict[str, Any]:
-    """Capture current git HEAD commit and dirty flag."""
-    try:
-        commit = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-        ).strip()
-        status = subprocess.check_output(
-            ["git", "status", "--porcelain"], cwd=ROOT, text=True
-        ).strip()
-        return {"commit": commit, "dirty": bool(status)}
-    except Exception:
-        return {"commit": "unknown", "dirty": True}
+    _require_frozen(prereg_path, allow_unfrozen=allow_unfrozen)
 
 
 def build_schedule(
@@ -146,55 +116,6 @@ def build_schedule(
             }
         )
     return schedule
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def archive_telemetry(tb_dir: Path, dest_gz: Path) -> str:
-    """Concatenate sorted *.jsonl telemetry files into one gzipped archive and return SHA-256."""
-    dest_gz.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(dest_gz, "wb") as out:
-        for f in sorted((tb_dir / "telemetry").glob("*.jsonl")):
-            with open(f, "rb") as fh:
-                shutil.copyfileobj(fh, out)
-    return sha256_file(dest_gz)
-
-
-def trim_trace(trace: TelemetryTrace, warmup_s: float) -> TelemetryTrace:
-    """Drop events strictly before warmup_s, keeping absolute run-relative timestamps."""
-    kept = [e for e in trace.events if e["t"] >= warmup_s]
-    return TelemetryTrace(
-        start_s=warmup_s,
-        end_s=trace.end_s,
-        events=kept,
-    )
-
-
-def measured_run(
-    tb_dir: Path,
-    duration_s: float,
-    warmup_s: float,
-    seed: int,
-    mode: str,
-) -> Dict[str, Any]:
-    """Execute one fault-free counterpart run, sampling 1 Hz Docker container CPU."""
-    if mode == "local":
-        meta = orchestrate.run(tb_dir, duration_s, [], mode="local", seed=seed)
-        return {"meta": meta, "cpu_p95": {}, "last_seen": None}
-    with study.CpuSampler(period_s=1.0) as cpu:
-        meta = orchestrate.run(tb_dir, duration_s, [], mode="docker", seed=seed)
-    start_unix = float(meta["start_unix"])
-    return {
-        "meta": meta,
-        "cpu_p95": cpu.p95_by_container(start_unix + warmup_s, start_unix + duration_s),
-        "last_seen": cpu.last_seen(),
-    }
 
 
 def _append_jsonl(path: Path, record: Mapping[str, Any]) -> None:
@@ -419,11 +340,11 @@ def _classify_h21(
     delta: float = 0.05,
 ) -> Dict[str, Any]:
     """Run the pre-registered H2.1 statistical suite (reusing Study 2 primitives)."""
-    from reproduce.fidelity_significance_v2 import (
+    from reproduce._stats import (
         exact_wilcoxon,
         hodges_lehmann_ci,
         rank_biserial,
-        tost_wilcoxon,
+        tost_wilcoxon_exact as tost_wilcoxon,
     )
 
     xs = [float(x) for x in diffs]

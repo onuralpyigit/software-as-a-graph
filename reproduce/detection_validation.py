@@ -117,7 +117,7 @@ FLAGGING_SEVERITIES = ("CRITICAL", "HIGH")
 #: It is excluded so the remaining eighteen detectors can be measured at all. The
 #: exclusion is a measured defect, not a methodological choice, and belongs in the
 #: manuscript as such.
-DEFAULT_EXCLUDED_PATTERNS = ["DEEP_PIPELINE"]
+from saag.analysis.antipattern_detector import DEFAULT_EXCLUDED_PATTERNS
 
 
 # =============================================================================
@@ -139,7 +139,7 @@ def _analyze(
     from saag.analysis.service import AnalysisService
     from saag.infrastructure.memory_repo import MemoryRepository
     from saag.prediction.service import PredictionService
-    from reproduce.ahp_sensitivity import _load_topology
+    from reproduce._corpus import load_topology as _load_topology
 
     topology = _load_topology(scenario)
     active = [pid for pid in CATALOG if pid not in excluded]
@@ -184,7 +184,7 @@ def _oracle(scenario: str, layer: str, seed: int, threshold: float) -> Dict[str,
     """
     from saag.infrastructure.memory_repo import MemoryRepository
     from saag.simulation.service import SimulationService
-    from reproduce.ahp_sensitivity import _load_topology
+    from reproduce._corpus import load_topology as _load_topology
 
     repo = MemoryRepository()
     repo.save_graph(_load_topology(scenario), clear=True)

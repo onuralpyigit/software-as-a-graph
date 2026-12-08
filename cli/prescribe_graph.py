@@ -16,8 +16,7 @@ if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from saag import Client
-from saag.analysis.antipattern_detector import CATALOG
-from reproduce.detection_validation import DEFAULT_EXCLUDED_PATTERNS
+from saag.analysis.antipattern_detector import CATALOG, DEFAULT_EXCLUDED_PATTERNS
 from cli.common.arguments import add_neo4j_arguments, add_common_arguments, setup_logging
 from cli.common.console import ConsoleDisplay
 

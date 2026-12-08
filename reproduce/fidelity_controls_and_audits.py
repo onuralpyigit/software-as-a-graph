@@ -40,11 +40,8 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import gzip
-import hashlib
 import json
 import logging
-import shutil
 import statistics
 import subprocess
 import sys
@@ -54,22 +51,27 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from scipy.stats import beta as beta_dist
-
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from reproduce.calibration_drift_eval import _run_sim, _trim, perturb_plan, resolve_scenario_path  # noqa: E402
-from reproduce.fidelity_significance_v2 import (  # noqa: E402
+from reproduce._fidelity import (  # noqa: E402
+    archive_telemetry,
+    measured_run,
+    perturb_plan,
+    resolve_scenario_path,
+    run_idyn_sim as _run_sim,
+    trim_trace as _trim,
+)
+from reproduce._stats import (  # noqa: E402
+    clopper_pearson_ci,
     exact_wilcoxon,
     hodges_lehmann_ci,
     rank_biserial,
-    tost_wilcoxon,
+    tost_wilcoxon_exact as tost_wilcoxon,
 )
-from reproduce.h2_1_faithful_replication import archive_telemetry, measured_run, sha256_file  # noqa: E402
 from saag.core.graph_io import load_graph  # noqa: E402
-from saag.testbed import orchestrate, study  # noqa: E402
+from saag.testbed import study  # noqa: E402
 from saag.testbed.collect import load_run  # noqa: E402
 from saag.testbed.compose import container_name, write_testbed  # noqa: E402
 from saag.testbed.deployment import build_deployment  # noqa: E402
@@ -115,17 +117,6 @@ CPU_EXCLUSION_THRESHOLD_PCT = 80.0
 EXCLUSION_MIN_WINS = 8
 EXCLUSION_MIN_HL = 0.05
 EXCLUSION_ALPHA = 0.05
-
-
-def clopper_pearson_ci(k: int, n: int, alpha: float = 0.05) -> Tuple[float, float]:
-    """Exact two-sided (1 - alpha) Clopper-Pearson confidence interval for k/n."""
-    if n <= 0:
-        return (0.0, 1.0)
-    if k < 0 or k > n:
-        raise ValueError(f"k must satisfy 0 <= k <= n, got k={k}, n={n}")
-    lo = 0.0 if k == 0 else float(beta_dist.ppf(alpha / 2.0, k, n - k + 1))
-    hi = 1.0 if k == n else float(beta_dist.ppf(1.0 - alpha / 2.0, k + 1, n - k))
-    return (round(lo, 4), round(hi, 4))
 
 
 def evaluate_exclusion_rule(

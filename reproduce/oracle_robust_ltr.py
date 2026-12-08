@@ -41,40 +41,40 @@ from scipy.stats import rankdata
 if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from reproduce._provenance import corpus_digest, stamp  # noqa: E402
-from reproduce.independent_oracle_evaluation import (  # noqa: E402
-    ICOMP_CACHE,
-    _compute_analytic_first_order,
-)
-from reproduce.training_free_suite import (  # noqa: E402
+from reproduce._corpus import (  # noqa: E402
+    DATA_BENCHMARKS,
     FOLDS,
+    ICOMP_CACHE,
+    ICOMP_SYSTEMS_CACHE,
+    IDYN_N30 as IDYN_N30_CACHE,
+    RESULTS_DIR as RESULTS,
+    ROOT,
+    SCENARIOS_DIR,
     SEEDS,
     SYSTEMS,
-    _flow,
-    _mean,
-    holm,
+    compute_analytic_first_order as _compute_analytic_first_order,
+    flow_projection as _flow,
     indeg,
     labels_for,
-    mean_ci,
-    paired,
     reach,
     reach_qos,
-    score,
+    score_application_ranking as score,
     topo_qos,
     topo_unweighted,
 )
+from reproduce._provenance import corpus_digest, stamp  # noqa: E402
+from reproduce._stats import (  # noqa: E402
+    holm_map as holm,
+    mean_ci,
+    mean_opt as _mean,
+    paired_summary as paired,
+)
 from saag.prediction.models.tabular import _build_regressor  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
-SCENARIOS_DIR = ROOT / "data" / "scenarios"
-DATA_BENCHMARKS = ROOT / "data" / "benchmarks"
-RESULTS = ROOT / "results"
-IDYN_N30_CACHE = RESULTS / "idyn_scenario_cache_jss12.json"
 IDYN_FULL_CACHE = RESULTS / "idyn_full_labels_cache.json"
 IDYN_PARTIAL_CACHE = RESULTS / "idyn_full_labels_partial.json"
 IDYN_SIZE_CACHE = RESULTS / "idyn_size_labels_cache.json"
 IDYN_SIZE_PARTIAL_CACHE = RESULTS / "idyn_size_labels_partial.json"
-ICOMP_SYSTEMS_CACHE = RESULTS / "icomp_systems_labels_cache.json"
 PUBLISHED_ORACLE_EVAL = DATA_BENCHMARKS / "independent_oracle_evaluation.json"
 
 #: Published I_dyn settings (reproduce/independent_oracle_evaluation.py).

@@ -67,118 +67,35 @@ DEFAULT_LAMBDAS = [0.0, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 1.0]
 RESULTS_DIR = Path("results")
 
 
-_STRUCTURAL_CACHE: Dict[Any, Any] = {}
-
-
-def full_pipeline_structural(topology: Dict[str, Any], layer: str = "system"):
-    """StructuralAnalysisResult for *topology*, over the whole typed graph.
-
-    Memoised per (topology identity, layer, topic-weight constants). The RM
-    sweeps vary only the *scoring* weights, which cannot change the structural
-    analysis, so recomputing it per grid point is pure waste — the threshold
-    sweep in particular recomputed an identical result once per threshold. The
-    topic-weight triple is part of the key because ``reproduce/topic_weight_
-    sensitivity.py`` *does* move it, and it propagates into every derived edge
-    weight and therefore into the structural analysis itself; keying on the
-    topology alone would silently serve that sweep one graph for every grid point.
-    """
-    from saag.core import models as _models
-
-    key = (
-        id(topology), layer,
-        _models.TOPIC_QOS_WEIGHT_BETA,
-        _models.TOPIC_SIZE_WEIGHT_ALPHA,
-        _models.TOPIC_FREQ_WEIGHT_PSI,
-    )
-    if key not in _STRUCTURAL_CACHE:
-        from saag.analysis.service import AnalysisService
-        from saag.infrastructure.memory_repo import MemoryRepository
-
-        repo = MemoryRepository()
-        repo.save_graph(topology, clear=True)
-        _STRUCTURAL_CACHE[key] = AnalysisService(repo).analyze_layer(layer).structural
-    return _STRUCTURAL_CACHE[key]
-
-
-def score_with_analyzer(
-    topology: Dict[str, Any], analyzer: Any, layer: str = "system"
-) -> Dict[str, float]:
-    """Composite Q(v) for every component, scored by *analyzer* over the full graph.
-
-    The shared entry point for every RM parameter sweep in ``reproduce/``. Using
-    it rather than ``reproduce.main_table._compute_rm_from_structural`` matters:
-    that helper scores features restricted to the Application+Library
-    ``DEPENDS_ON`` projection, on which no Application is an articulation point
-    and no incident edge is a bridge, so four of Availability's five terms vanish
-    and A(v) — carrying w_R*(1-r_alpha) ~ 0.51 of the composite — is constant
-    across Applications in six of the eight cached scenarios. A sweep run against
-    that variant characterises a degenerate score rather than Q(v).
-    """
-    result = analyzer.analyze(full_pipeline_structural(topology, layer))
-    return {
-        str(getattr(c, "id", getattr(c, "component_id", ""))): float(c.scores.overall)
-        for c in result.components
-    }
-
-
-def _score_components(topology: Dict[str, Any], lam: float, layer: str = "system") -> Dict[str, float]:
-    """Composite Q(v) for every component under shrinkage factor *lam*.
-
-    Runs the **full analysis pipeline** — MemoryRepository import, DEPENDS_ON
-    derivation, StructuralAnalyzer over the whole typed graph, then RM scoring at
-    *lam*. This is the RM baseline the manuscript defines in its Composite Quality
-    Score section, and the same path that produced the cached
-    ``quality_scores.json`` the LOSO harness consumes, so the sweep characterises
-    the object it claims to.
-
-    It deliberately does **not** use ``_compute_rm_from_structural``: that helper
-    recomputes RM from features restricted to the Application+Library
-    ``DEPENDS_ON`` projection, which exists to give the GNN a feature/label-aligned
-    substrate. On that projection no Application is an articulation point and no
-    incident edge is a bridge, so four of Availability's five terms vanish and
-    A(v) collapses to 0.05*w(v) — a constant across Applications in six of the
-    eight cached scenarios. Availability carries w_R*(1-r_alpha) ~ 0.51 of the
-    composite, so sweeping lambda over that variant measures a degenerate score
-    rather than Q(v). See :func:`_score_components_projection`.
-    """
-    from saag.analysis.analyzer import QualityAnalyzer
-
-    return score_with_analyzer(
-        topology, QualityAnalyzer(use_ahp=True, ahp_shrinkage=lam), layer)
+from reproduce._corpus import (
+    full_pipeline_structural,
+    load_topology as _load_topology,
+    score_components_ahp as _score_components,
+    score_with_analyzer,
+)
+from saag.evaluation.harness_data import (
+    ALL_SCENARIOS,
+    compute_rm_from_structural as _compute_rm_from_structural,
+    load_scenario_data as _load_scenario_data,
+)
 
 
 def _score_components_projection(
     topology: Dict[str, Any], structural: Dict[str, Any], lam: float
 ) -> Dict[str, float]:
-    """Q(v) recomputed on the Application+Library DEPENDS_ON projection.
-
-    Reported as a secondary series only. See :func:`_score_components` for why
-    this variant's Availability channel is degenerate; it is retained so the
-    difference between the two substrates stays visible in the artifact instead
-    of being silently dropped.
-    """
-    from reproduce.main_table import _compute_rm_from_structural
+    """Q(v) recomputed on the Application+Library DEPENDS_ON projection."""
     from saag.analysis.analyzer import QualityAnalyzer
 
     scored = _compute_rm_from_structural(
-        topology, structural,
+        topology,
+        structural,
         analyzer=QualityAnalyzer(use_ahp=True, ahp_shrinkage=lam),
     )
     return {nid: float(v.get("composite", 0.0)) for nid, v in scored.items()}
 
 
 def _weights_snapshot(lam: float) -> Dict[str, Any]:
-    """The weights actually shipped at this lambda, for both dimension levels.
-
-    Recorded because the docs print pre-shrinkage AHP weights while the code
-    ships post-shrinkage ones — shrinkage is applied to the intra-dimension
-    vectors too, not only the composite.
-
-    ``composite`` (q_reliability, q_maintainability) is NOT AHP-derived — it is
-    a DECLARED constant (see ``QualityWeights`` docstring) and is therefore
-    identical at every lambda. It is still recorded here so that invariance is
-    visible in the artifact rather than merely asserted.
-    """
+    """The weights actually shipped at this lambda, for both dimension levels."""
     from saag.analysis.weight_calculator import AHPProcessor
 
     w = AHPProcessor(shrinkage_factor=lam).compute_weights()
@@ -195,18 +112,7 @@ def _weights_snapshot(lam: float) -> Dict[str, Any]:
     }
 
 
-def _load_topology(scenario: str) -> Dict[str, Any]:
-    """Cache topology if present, else the scenario definition — same order as main_table."""
-    from reproduce.main_table import _find_cache_dir, SCENARIOS_DIR
-
-    cache_topo = _find_cache_dir(scenario) / "topology.json"
-    path = cache_topo if cache_topo.exists() else SCENARIOS_DIR / f"{scenario}.json"
-    return json.loads(path.read_text())
-
-
 def run_sweep(scenarios: List[str], lambdas: List[float]) -> Dict[str, Any]:
-    from reproduce.main_table import _load_scenario_data
-
     # Load features once; only the weighting changes across lambdas.
     loaded: Dict[str, Any] = {}
     for scenario in scenarios:
@@ -373,7 +279,6 @@ def parse_args():
 def main():
     args = parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.ERROR)
-    from reproduce.main_table import ALL_SCENARIOS
 
     scenarios = args.scenarios or ALL_SCENARIOS
     print(f"AHP shrinkage sweep: {len(scenarios)} scenarios x {len(args.lambdas)} lambdas")

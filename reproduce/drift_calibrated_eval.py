@@ -35,11 +35,11 @@ from typing import Any, Dict, List, Mapping, Tuple
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from reproduce.calibration_drift_eval import (  # noqa: E402
-    _run_sim,
-    _trim,
+from reproduce._fidelity import (  # noqa: E402
     perturb_plan,
     resolve_scenario_path,
+    run_idyn_sim as _run_sim,
+    trim_trace as _trim,
 )
 from saag.core.graph_io import load_graph  # noqa: E402
 from saag.testbed import orchestrate, study  # noqa: E402

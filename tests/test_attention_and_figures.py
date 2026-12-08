@@ -4,16 +4,16 @@ tests/test_attention_and_figures.py
 Tests for:
 - reproduce/extract_attention.py: scenario loading, data preparation, attention extraction
 - reproduce/render_attention_subgraph.py: attention subgraph rendering
-- reproduce/render_results_figure.py: default LOSO path discovery
+- reproduce/_corpus.py: default LOSO path discovery
 """
 
 from pathlib import Path
 import json
 import pytest
 
+from reproduce._corpus import find_default_loso_path as _find_default_loso_path
 from reproduce.extract_attention import _load_scenario, run_extraction
 from reproduce.render_attention_subgraph import _load_attention
-from reproduce.render_results_figure import _find_default_loso_path
 from saag.prediction.data_preparation import networkx_to_hetero_data
 
 

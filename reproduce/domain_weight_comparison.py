@@ -108,7 +108,10 @@ def _load_synthetic(scenario: str) -> Tuple[Dict[str, Any], Dict[str, Any], Dict
     """Topology, structural features, and I*(v)-backed truth via the LOSO
     cache — identical path to reproduce/ahp_sensitivity.py, so this cannot
     drift from the pipeline it is compared against."""
-    from reproduce.main_table import _load_scenario_data, _find_cache_dir
+    from saag.evaluation.harness_data import (
+        find_cache_dir as _find_cache_dir,
+        load_scenario_data as _load_scenario_data,
+    )
 
     cache_topo = _find_cache_dir(scenario) / "topology.json"
     path = cache_topo if cache_topo.exists() else SCENARIOS_DIR / f"{scenario}.json"
@@ -165,7 +168,7 @@ def _load_realworld(scenario: str) -> Tuple[Dict[str, Any], Dict[str, Any], Dict
     these graphs — Broker I(v) is degenerate here (the cascade cannot express
     RUNS_ON/CONNECTS_TO failure) and Library is never fault-injected at all.
     """
-    from reproduce.main_table import _saag_structural_features
+    from saag.evaluation.harness_data import saag_structural_features as _saag_structural_features
     from saag.simulation.fault_injector import FaultInjector
 
     topology = json.loads((SCENARIOS_DIR / f"{scenario}.json").read_text())
@@ -220,7 +223,7 @@ def _score(topology: Dict[str, Any], structural: Dict[str, Any], weights) -> Dic
     a composite whose Reliability half is largely constant would measure the
     degeneracy rather than the reweighting.
     """
-    from reproduce.ahp_sensitivity import score_with_analyzer
+    from reproduce._corpus import score_with_analyzer
     from saag.analysis.analyzer import QualityAnalyzer
 
     return score_with_analyzer(topology, QualityAnalyzer(weights=weights))

@@ -46,11 +46,8 @@ if __name__ == "__main__" and __package__ is None:
 
 import numpy as np
 
-from reproduce.detection_validation import (
-    DEFAULT_EXCLUDED_PATTERNS,
-    DETECTION_SCENARIOS,
-    evaluate,
-)
+from reproduce.detection_validation import DETECTION_SCENARIOS, evaluate
+from saag.analysis.antipattern_detector import DEFAULT_EXCLUDED_PATTERNS
 
 logger = logging.getLogger("detection_seed_sweep")
 

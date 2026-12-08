@@ -32,7 +32,6 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -76,7 +75,7 @@ def _spearman_rho(x: Sequence[float], y: Sequence[float]) -> float:
 
 def extract_scenario_data(scenario: str) -> Dict[str, Any]:
     """Extract Q(v) scores and raw simulation impact components for one scenario."""
-    from reproduce.ahp_sensitivity import _load_topology
+    from reproduce._corpus import load_topology as _load_topology
     from saag.analysis.service import AnalysisService
     from saag.infrastructure.memory_repo import MemoryRepository
     from saag.prediction.service import PredictionService

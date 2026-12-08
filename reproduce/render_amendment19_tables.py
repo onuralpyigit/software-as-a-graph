@@ -59,8 +59,7 @@ def _label(name: str) -> str:
     return name.replace("-dyn", r"$\to$dyn")
 
 
-def _f(x: float) -> str:
-    return f"{x:.3f}" if x >= 0 else f"$-${abs(x):.3f}"
+from reproduce._latex import fmt_num as _f
 
 
 def _p(p: float) -> str:

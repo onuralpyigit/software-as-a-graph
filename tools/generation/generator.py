@@ -882,7 +882,7 @@ class StatisticalGraphGenerator:
             # a domain -- true of every scenario -- which made these pools dead
             # config and collapsed seven of the twelve LOSO scenarios onto a
             # single QoS triple, zeroing the entropy of the edge-feature
-            # dimensions that carry it. See reproduce/qos_corpus_diagnostic.py.
+            # dimensions that carry it (verified by tests/test_qos_pipeline_audit.py).
             durability = self._pick_categorical(durability_pool, DURABILITY_OPTIONS, i, name_rng)
             reliability = self._pick_categorical(reliability_pool, RELIABILITY_OPTIONS, i, name_rng)
             transport_priority = self._pick_categorical(priority_pool, PRIORITY_OPTIONS, i, name_rng)

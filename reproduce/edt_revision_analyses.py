@@ -32,7 +32,7 @@ from typing import Any, Dict, List, Mapping, Optional, Set
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from reproduce.calibration_drift_eval import _run_sim, _trim  # noqa: E402
+from reproduce._fidelity import run_idyn_sim as _run_sim, trim_trace as _trim  # noqa: E402
 from reproduce.fidelity_significance import _rho, load_arms, load_observed  # noqa: E402
 from saag.core.graph_io import load_graph  # noqa: E402
 from saag.testbed import study  # noqa: E402

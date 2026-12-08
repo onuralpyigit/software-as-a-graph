@@ -34,7 +34,8 @@ if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from reproduce._provenance import stamp
-from reproduce.loso_significance import compare, holm
+from reproduce._stats import holm_in_place as holm
+from reproduce.loso_significance import compare
 
 CONTRASTS = (
     ("gl_full_qos16_cap", "gl_full_qos16_nfmask", "QoS node columns, edge channel held"),

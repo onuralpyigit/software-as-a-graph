@@ -37,41 +37,41 @@ from scipy.stats import spearmanr
 if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from reproduce._provenance import stamp  # noqa: E402
-from reproduce.idyn_rate_expansion import _design, closed_forms  # noqa: E402
+from reproduce._corpus import (  # noqa: E402
+    DATA_BENCHMARKS,
+    FOLDS,
+    RESULTS_DIR as RESULTS,
+    ROOT,
+    SEEDS,
+    flow_projection as _flow,
+    indeg,
+    load_idyn_full,
+    load_oracles,
+    per_seed_preds as _per_seed_preds,
+    per_seed_rho,
+    read_scenario_topology as _topology,
+    score_application_ranking as score,
+    seed_mean,
+    topo_qos,
+)
+from reproduce._provenance import stamp, write_stamped_json  # noqa: E402
+from reproduce._stats import (  # noqa: E402
+    holm_map as holm,
+    mean_ci,
+    mean_opt as _mean,
+    paired_summary as paired,
+    partial_spearman_dict as _partial,
+)
+from reproduce.idyn_rate_expansion import _design  # noqa: E402
 from reproduce.oracle_robust_ltr import (  # noqa: E402
     IDYN_FULL_CACHE,
     _build_regressor,
     _cache_key,
-    _topology,
     app_ids,
     pct,
 )
-from reproduce.referee_round7 import load_oracles  # noqa: E402
-from reproduce.referee_round8 import (  # noqa: E402
-    _partial,
-    _per_seed_preds,
-    load_idyn_full,
-    per_seed_rho,
-    seed_mean,
-)
-from reproduce.training_free_suite import (  # noqa: E402
-    FOLDS,
-    SEEDS,
-    _flow,
-    _mean,
-    holm,
-    indeg,
-    mean_ci,
-    paired,
-    score,
-    topo_qos,
-)
 from saag.core.graph_io import build_graph_from_json  # noqa: E402
-
-ROOT = Path(__file__).resolve().parent.parent
-DATA_BENCHMARKS = ROOT / "data" / "benchmarks"
-RESULTS = ROOT / "results"
+from saag.evaluation.priors import closed_forms  # noqa: E402
 
 A17_ARTIFACT = "loso_amendment17_cpu.json"
 A17_OUTPUT = "output/loso_cpu_amendment17"

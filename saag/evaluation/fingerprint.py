@@ -44,9 +44,10 @@ CODE_FILES = (
     "saag/prediction/models/baselines.py",
     "saag/evaluation/metrics.py",
     "saag/evaluation/variant_registry.py",
+    "saag/evaluation/harness_data.py",
+    "saag/evaluation/priors.py",
     "cli/loso_evaluate.py",
-    # Produces the Topo/Topo-QoS scores and, through topo_qos_prior, the
-    # SaG-Hybrid input column.
+    # Produces the in-distribution matrix and re-exports evaluation helpers.
     "reproduce/main_table.py",
 )
 

@@ -22,18 +22,19 @@ import statistics
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping
 
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from reproduce.calibration_drift_eval import (  # noqa: E402
-    _run_sim,
-    _trim,
+from reproduce._fidelity import (  # noqa: E402
     perturb_plan,
+    require_frozen as _require_frozen,
     resolve_scenario_path,
+    run_idyn_sim as _run_sim,
+    trim_trace as _trim,
 )
 from reproduce.fidelity_significance_v2 import analyze_study2  # noqa: E402
 from saag.core.graph_io import load_graph  # noqa: E402
@@ -74,13 +75,7 @@ STUDY2_SCENARIOS: Dict[str, float] = {
 
 
 def require_frozen(allow_unfrozen: bool = False) -> None:
-    if allow_unfrozen:
-        return
-    if not any(l.startswith("**Status: FROZEN") for l in PREREG_V2.read_text().splitlines()):
-        raise SystemExit(
-            f"{PREREG_V2.name} is not frozen; freeze it before running Study 2 "
-            "(or pass --allow-unfrozen for local dry-runs)."
-        )
+    _require_frozen(PREREG_V2, allow_unfrozen=allow_unfrozen)
 
 
 def top_fanout_publishers(plan: Mapping[str, Any], k: int = 3) -> List[str]:

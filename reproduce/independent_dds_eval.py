@@ -38,7 +38,7 @@ from scipy.stats import spearmanr
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from reproduce.calibration_drift_eval import _trim  # noqa: E402
+from reproduce._fidelity import trim_trace as _trim  # noqa: E402
 from reproduce.partition_rediscovery_eval import _post_partition_delivery_loss  # noqa: E402
 from saag.core.graph_io import load_graph  # noqa: E402
 from saag.simulation.calibration import (  # noqa: E402

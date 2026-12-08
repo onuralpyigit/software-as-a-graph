@@ -94,7 +94,7 @@ def _labels_at_threshold(scenario: str, threshold: float, seeds: List[int]) -> D
     """Re-label the scenario with FaultInjector at a given propagation threshold."""
     from saag.core.graph_io import build_graph_from_json as _build_graph_from_json
     from saag.simulation.fault_injector import FaultInjector
-    from reproduce.ahp_sensitivity import _load_topology
+    from reproduce._corpus import load_topology as _load_topology
 
     graph = _build_graph_from_json(_load_topology(scenario))
     injector = FaultInjector(
@@ -114,7 +114,7 @@ def _rm_scores(scenario: str, norm: str) -> Dict[str, float]:
     structural analysis behind it is memoised, so sweeping a parameter that
     cannot move it costs one analysis per scenario rather than one per grid point.
     """
-    from reproduce.ahp_sensitivity import _load_topology, score_with_analyzer
+    from reproduce._corpus import score_with_analyzer
     from saag.analysis.analyzer import QualityAnalyzer
 
     return score_with_analyzer(
@@ -126,7 +126,7 @@ def _rm_scores(scenario: str, norm: str) -> Dict[str, float]:
 @lru_cache(maxsize=None)
 def _topology(scenario: str) -> Dict[str, Any]:
     """Cached topology, so the memoised structural analysis keys stay stable."""
-    from reproduce.ahp_sensitivity import _load_topology
+    from reproduce._corpus import load_topology as _load_topology
 
     return _load_topology(scenario)
 
@@ -195,7 +195,7 @@ def sweep_thresholds(
 
 
 def sweep_norms(scenarios: List[str], norms: List[str]) -> List[Dict]:
-    from reproduce.main_table import _load_scenario_data
+    from saag.evaluation.harness_data import load_scenario_data as _load_scenario_data
 
     truths: Dict[str, Dict[str, float]] = {}
     for scenario in scenarios:
@@ -249,7 +249,7 @@ def parse_args():
 def main():
     args = parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.ERROR)
-    from reproduce.main_table import ALL_SCENARIOS
+    from saag.evaluation.harness_data import ALL_SCENARIOS
 
     scenarios = args.scenarios or ALL_SCENARIOS
 

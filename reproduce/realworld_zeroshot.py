@@ -505,9 +505,9 @@ def score_references(bundle: ScenarioBundle, *, population: str) -> Dict[str, An
     # QoS weights are present -- in which case Topo-QoS would equal Topo, so we
     # record whether the weights were actually there rather than leaving a
     # silently duplicated column.
-    from reproduce.main_table import (
-        _compute_topo_baseline_scores,
-        _qos_weighted_betweenness,
+    from saag.evaluation.priors import (
+        compute_topo_baseline_scores as _compute_topo_baseline_scores,
+        qos_weighted_betweenness as _qos_weighted_betweenness,
     )
     n_weighted = sum(
         1 for _, _, d in bundle.graph.edges(data=True)

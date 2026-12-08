@@ -41,7 +41,6 @@ Usage
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -56,6 +55,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
+from reproduce._provenance import require_artifact as _load  # noqa: E402
 from reproduce.loso_significance import _bootstrap_delta_ci  # noqa: E402
 from saag.evaluation.variant_registry import label  # noqa: E402
 
@@ -99,13 +99,6 @@ plt.rcParams.update({
     "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
     "pdf.fonttype": 42,
 })
-
-
-def _load(name: str) -> dict:
-    p = RESULTS / name
-    if not p.exists():
-        p = ROOT / "data" / "benchmarks" / name
-    return json.loads(p.read_text())
 
 
 def _folds(table: dict, variant: str) -> dict:

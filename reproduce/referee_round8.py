@@ -29,156 +29,75 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional
 
 import numpy as np
-from scipy.stats import rankdata, spearmanr, t as t_dist, wilcoxon
+from scipy.stats import spearmanr
 
 if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from reproduce._provenance import stamp  # noqa: E402
-from reproduce.referee_round7 import (  # noqa: E402
+from reproduce._corpus import (  # noqa: E402
+    DATA_BENCHMARKS,
+    FOLDS,
+    IDYN_FULL,
     IDYN_N30,
     LEARNED,
-    _apps,
-    _learned_preds,
-    _topology,
+    PER_SEED,
+    RESULTS_DIR as RESULTS,
+    ROOT,
+    graph_apps as _apps,
+    learned_preds as _learned_preds,
+    load_idyn_full,
     load_oracles,
-    partial_spearman,
+    per_seed_preds as _per_seed_preds,
+    per_seed_rho,
     raw_rankers,
+    read_scenario_topology as _topology,
+    score_application_ranking as score,
+    seed_mean,
 )
-from reproduce.training_free_suite import (  # noqa: E402
-    FOLDS,
-    SYSTEMS,
-    _mean,
-    holm,
+from reproduce._provenance import stamp, write_stamped_json  # noqa: E402
+from reproduce._stats import (  # noqa: E402
+    holm_map as holm,
     mean_ci,
-    paired,
-    score,
+    mean_opt as _mean,
+    nb_corrected_t,
+    paired_summary as paired,
+    partial_spearman_dict as _partial,
+    tost_t,
+    tost_wilcoxon_dict as tost_wilcoxon,
+    weighted_signflip,
 )
 from saag.core.graph_io import build_graph_from_json  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA_BENCHMARKS = ROOT / "data" / "benchmarks"
-RESULTS = ROOT / "results"
-IDYN_FULL = DATA_BENCHMARKS / "idyn_full_labels_jss12.json"
-
-#: Registered in Amendment 14 before any Amendment 14 result existed; see its note on
-#: the TOST preview, which makes this margin not blind.
 MARGIN = 0.05
 B_HIER = 10_000
-
-#: Per-fold, per-seed rho of every published learned row: (artifact, variant id).
-PER_SEED = {
-    "HGT-QoS": ("loso_hybrid_cpu.json", "hgl_qos"),
-    "Hybrid-HGT": ("loso_hybrid_cpu.json", "hgl_qos_prior"),
-    "GAT-QoS": ("loso_hybrid_gat_cpu.json", "gl_full_qos16_cap"),
-    "Hybrid-GAT": ("loso_hybrid_gat_cpu.json", "gl_qos16_prior"),
-    "GAT-P-QoS": ("loso_dependency_graph_cpu.json", "gl_proj_qos16_cap"),
-    "HGT-P-QoS": ("loso_dependency_graph_cpu.json", "hgl_proj_qos"),
-    "GAT-P+InDeg": ("loso_dependency_graph_cpu.json", "gl_proj_qos16_indeg_prior"),
-    "Topo-QoS": ("loso_hybrid_cpu.json", "topo_qos"),
-    "HGT": ("loso_rq2_matched.json", "hgl"),
-    "GAT": ("loso_rq2_matched.json", "gl_full_cap"),
-}
 PUBLISHED_I_STAR = {"HGT-QoS": 0.622, "GAT-QoS": 0.635, "Hybrid-HGT": 0.657, "Hybrid-GAT": 0.683,
                     "GAT-P-QoS": 0.748, "HGT-P-QoS": 0.514, "GAT-P+InDeg": 0.758}
 
-#: Taken once, at process start (see referee_round7._PROV).
 _PROV = stamp(script="reproduce/referee_round8.py", amendment=14)
 
 
-# ── shared ────────────────────────────────────────────────────────────────────
-
 def _write(name: str, payload: Dict[str, Any], **config: Any) -> Path:
-    payload["provenance"] = {**_PROV, "config": {**_PROV["config"], **config}}
-    text = json.dumps(payload, indent=2)
-    for d in (DATA_BENCHMARKS, RESULTS):
-        d.mkdir(parents=True, exist_ok=True)
-        (d / name).write_text(text)
-    print(f"wrote {DATA_BENCHMARKS / name}")
-    return DATA_BENCHMARKS / name
-
-
-def per_seed_rho(artifact: str, variant: str) -> Dict[str, List[float]]:
-    """``{fold: [rho per seed, in seed order]}`` from a LOSO sweep artifact."""
-    d = json.loads((RESULTS / artifact).read_text())["per_variant_results"][variant]
-    return {f["holdout_id"]: [float(s["spearman_rho"]) for s in
-                              sorted(f["seed_metrics"], key=lambda s: s["seed"])]
-            for f in d["folds"]}
-
-
-def seed_mean(per_seed: Dict[str, List[float]]) -> Dict[str, float]:
-    return {f: float(np.mean(v)) for f, v in per_seed.items()}
+    path = write_stamped_json(
+        DATA_BENCHMARKS / name,
+        payload,
+        base_provenance=_PROV,
+        mirror_dirs=(RESULTS,),
+        **config,
+    )
+    print(f"wrote {path}")
+    return path
 
 
 def n_apps() -> Dict[str, int]:
     ioe = json.loads((RESULTS / "independent_oracle_evaluation.json").read_text())["per_fold"]
     return {f: int(ioe[f]["i_star"]["InDeg"]["n"]) for f in FOLDS}
-
-
-def load_idyn_full() -> Dict[str, Dict[str, float]]:
-    data = json.loads(IDYN_FULL.read_text())
-    return {sid: {str(k): float(v) for k, v in lab["mean"].items()}
-            for sid, lab in data["labels"].items()}
-
-
-def tost_t(d: Sequence[float], margin: float, var_factor: Optional[float] = None) -> Dict[str, Any]:
-    """Two one-sided t tests of |mean(d)| < margin; ``var_factor`` defaults to 1/n.
-
-    With ``var_factor = 1/n + n_test/n_train`` this is the Nadeau-Bengio corrected
-    version for overlapping training sets.
-    """
-    d = np.asarray(d, dtype=float)
-    n = len(d)
-    vf = 1.0 / n if var_factor is None else var_factor
-    se = float(np.sqrt(vf * np.var(d, ddof=1)))
-    m = float(d.mean())
-    df = n - 1
-    p_lower = float(1 - t_dist.cdf((m + margin) / se, df))
-    p_upper = float(t_dist.cdf((m - margin) / se, df))
-    half = float(t_dist.ppf(0.95, df) * se)
-    ci90 = [m - half, m + half]
-    return {"mean": m, "se": se, "df": df, "margin": margin, "p": max(p_lower, p_upper),
-            "ci90": ci90, "equivalence_bound": max(abs(ci90[0]), abs(ci90[1]))}
-
-
-def tost_wilcoxon(d: Sequence[float], margin: float) -> Dict[str, Any]:
-    d = np.asarray(d, dtype=float)
-    p1 = float(wilcoxon(d + margin, alternative="greater").pvalue)
-    p2 = float(wilcoxon(d - margin, alternative="less").pvalue)
-    return {"margin": margin, "p": max(p1, p2)}
-
-
-def nb_corrected_t(d: Sequence[float], test_train_ratio: float) -> Dict[str, Any]:
-    """Nadeau-Bengio corrected resampled t for a mean paired difference."""
-    d = np.asarray(d, dtype=float)
-    n = len(d)
-    se = float(np.sqrt((1.0 / n + test_train_ratio) * np.var(d, ddof=1)))
-    tt = float(d.mean() / se) if se > 0 else float("inf")
-    return {"mean": float(d.mean()), "t": tt, "df": n - 1, "ratio": test_train_ratio,
-            "p": float(2 * (1 - t_dist.cdf(abs(tt), n - 1)))}
-
-
-def weighted_signflip(d: Sequence[float], w: Sequence[float]) -> Dict[str, Any]:
-    """|V_app|-weighted mean difference with an exact two-sided sign-flip p."""
-    d, w = np.asarray(d, dtype=float), np.asarray(w, dtype=float)
-    obs = float((w * d).sum() / w.sum())
-    flips = np.array(list(itertools.product((-1.0, 1.0), repeat=len(d))))
-    null = (flips * (w * d)).sum(axis=1) / w.sum()
-    rng = np.random.default_rng(0)
-    boots = []
-    for _ in range(2000):
-        i = rng.integers(0, len(d), len(d))
-        boots.append(float((w[i] * d[i]).sum() / w[i].sum()))
-    return {"delta_weighted": obs, "p_signflip": float(np.mean(np.abs(null) >= abs(obs) - 1e-12)),
-            "ci95": [float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))]}
 
 
 def _ratios() -> Dict[str, float]:
@@ -305,25 +224,6 @@ def cmd_tost(_: argparse.Namespace) -> int:
 
 TABLE7_TF = ("Analytic-I*", "InDeg", "Reach", "Pubs-raw", "Topo-QoS", "Degree-raw")
 TABLE7_LEARNED = ("GAT-P-QoS", "Hybrid-GAT", "Hybrid-HGT", "HGT-QoS", "GAT-QoS", "HGT-P-QoS")
-
-
-def _per_seed_preds(path: str) -> Dict[str, Dict[str, Dict[str, float]]]:
-    """``{fold: {seed: {node: overall}}}`` from a sweep's per-seed logs."""
-    out: Dict[str, Dict[str, Dict[str, float]]] = {}
-    for fold in sorted((ROOT / path / "workspace").glob("fold_*")):
-        sid = fold.name[len("fold_"):]
-        for p in sorted(fold.glob("seed_*/seed_result.json")):
-            fs = json.loads(p.read_text())["metrics"]["_full_scores"]
-            out.setdefault(sid, {})[p.parent.name] = {str(k): float(v["overall"]) for k, v in fs.items()}
-    return out
-
-
-def _partial(pred: Dict[str, float], y: Dict[str, float], z: Dict[str, float],
-             apps: List[str]) -> Optional[float]:
-    keep = [a for a in apps if a in y and a in z and a in pred]
-    if len(keep) < 5:
-        return None
-    return partial_spearman([pred[a] for a in keep], [y[a] for a in keep], [z[a] for a in keep])
 
 
 def cmd_table7(_: argparse.Namespace) -> int:

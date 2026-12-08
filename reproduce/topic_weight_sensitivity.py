@@ -156,10 +156,9 @@ def _topic_terms(topologies: Dict[str, Dict]) -> Tuple[np.ndarray, np.ndarray, n
 def _topo_qos_rho(topology: Dict, truth: Dict[str, float]) -> Optional[float]:
     """rho(Topo-QoS, I*) on the Application population under current weights."""
     from saag.core.graph_io import build_graph_from_json as _build_graph_from_json
-    from reproduce.main_table import (
-        _compute_topo_baseline_scores, _derive_depends_on_edges,
-        _saag_structural_features,
-    )
+    from saag.evaluation.harness_data import saag_structural_features as _saag_structural_features
+    from saag.evaluation.priors import compute_topo_baseline_scores as _compute_topo_baseline_scores
+    from saag.prediction.structural_predictor import derive_depends_on_edges as _derive_depends_on_edges
     import networkx as nx
 
     deps = _derive_depends_on_edges(topology)
@@ -203,7 +202,7 @@ def _rm_rho(topology: Dict, truth: Dict[str, float], layer: str = "system") -> O
     degenerate on that substrate (see that module for the details).
     """
     from saag.core.graph_io import build_graph_from_json as _build_graph_from_json
-    from reproduce.ahp_sensitivity import _score_components
+    from reproduce._corpus import score_components_ahp as _score_components
 
     pred = _score_components(topology, lam=0.70, layer=layer)
     if not pred:
@@ -236,8 +235,8 @@ def run_sweep(
     grid: List[Tuple[float, float, float]],
     skip_downstream: bool = False,
 ) -> Dict[str, Any]:
-    from reproduce.ahp_sensitivity import _load_topology
-    from reproduce.main_table import _load_scenario_data
+    from reproduce._corpus import load_topology as _load_topology
+    from saag.evaluation.harness_data import load_scenario_data as _load_scenario_data
 
     topologies: Dict[str, Dict] = {}
     truths: Dict[str, Dict[str, float]] = {}
@@ -368,7 +367,7 @@ def parse_args():
 def main():
     args = parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.ERROR)
-    from reproduce.main_table import ALL_SCENARIOS
+    from saag.evaluation.harness_data import ALL_SCENARIOS
 
     scenarios = args.scenarios or ALL_SCENARIOS
     print(f"Topic-weight sensitivity: {len(DEFAULT_GRID)} triples x {len(scenarios)} scenarios")

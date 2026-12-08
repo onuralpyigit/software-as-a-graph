@@ -51,7 +51,8 @@ if __name__ == "__main__" and __package__ is None:
 import numpy as np
 
 from reproduce._provenance import stamp
-from reproduce.detection_validation import DEFAULT_EXCLUDED_PATTERNS, evaluate
+from reproduce.detection_validation import evaluate
+from saag.analysis.antipattern_detector import DEFAULT_EXCLUDED_PATTERNS
 
 logger = logging.getLogger("atm_scale_sweep")
 

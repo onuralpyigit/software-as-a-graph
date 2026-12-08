@@ -17,9 +17,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict
 
-from reproduce.render_amendment7_tables import _esc, _f
-from reproduce.render_amendment9_tables import _table
-from reproduce.training_free_suite import FOLDS, SYSTEMS
+from reproduce._corpus import FOLDS, SYSTEMS
+from reproduce._latex import booktabs_table as _table, fmt_num as _f, latex_escape as _esc
 
 ROOT = Path(__file__).resolve().parent.parent
 BENCH = ROOT / "data" / "benchmarks"

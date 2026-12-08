@@ -315,9 +315,14 @@ def load_scenario_bundle(scenario_dir: Path) -> Optional[ScenarioBundle]:
 
     # A cache whose topology has drifted from its committed dataset describes a graph
     # that no longer exists in the repository; evaluating against it silently publishes
-    # unreproducible numbers. Same guard reproduce/main_table.py applies.
-    from reproduce.main_table import _assert_cache_matches_dataset
-    _assert_cache_matches_dataset(
+    # unreproducible numbers. Same guard saag.evaluation.harness_data applies.
+    from saag.evaluation.harness_data import (
+        assert_cache_matches_dataset,
+        parse_failure_impact,
+        parse_quality_scores,
+        remap_node_ids,
+    )
+    assert_cache_matches_dataset(
         scenario_id, topology, Path("data/scenarios") / f"{scenario_id}.json"
     )
 
@@ -326,16 +331,11 @@ def load_scenario_bundle(scenario_dir: Path) -> Optional[ScenarioBundle]:
         check_topology(sim_raw, graph)
     structural = extract_structural_metrics_dict(structural_raw)
 
-    try:
-        from reproduce.main_table import _parse_failure_impact, _parse_quality_scores, _remap_node_ids
-        sim_parsed = _parse_failure_impact(sim_raw)
-        rm_parsed = _parse_quality_scores(rm_raw) if rm_raw else {}
-        graph_nodes = set(str(n) for n in graph.nodes())
-        simulation = _remap_node_ids(sim_parsed, graph_nodes)
-        rm = _remap_node_ids(rm_parsed, graph_nodes)
-    except ImportError:
-        rm = extract_rm_scores_dict(rm_raw) if rm_raw else {}
-        simulation = extract_simulation_dict(sim_raw)
+    sim_parsed = parse_failure_impact(sim_raw)
+    rm_parsed = parse_quality_scores(rm_raw) if rm_raw else {}
+    graph_nodes = set(str(n) for n in graph.nodes())
+    simulation = remap_node_ids(sim_parsed, graph_nodes)
+    rm = remap_node_ids(rm_parsed, graph_nodes)
 
     edge_simulation = extract_edge_simulation_dict(edge_raw) if edge_raw else {}
     conv = networkx_to_hetero_data(
@@ -428,14 +428,14 @@ def _prepare_bundle_graph(
     """
     if use_qos:
         return bundle.graph, bundle.structural
-    from reproduce.main_table import _mask_qos_in_graph, _mask_qos_in_structural
+    from saag.evaluation.harness_data import mask_qos_in_graph, mask_qos_in_structural
 
-    masked = _mask_qos_in_graph(bundle.graph)
+    masked = mask_qos_in_graph(bundle.graph)
     # The mask rebuilds the graph and drops graph-level attributes; a
     # dependency-graph bundle's native source (see _dependency_graph) must survive.
     if "infra_source" in bundle.graph.graph:
         masked.graph["infra_source"] = bundle.graph.graph["infra_source"]
-    return masked, _mask_qos_in_structural(
+    return masked, mask_qos_in_structural(
         bundle.structural, keep=getattr(bundle, "qos_exempt", ()))
 
 
@@ -488,7 +488,7 @@ def _applications(bundle: ScenarioBundle) -> List[str]:
 
 def _label_file(source: str) -> Dict[str, Any]:
     if source not in _LABEL_FILE_CACHE:
-        from reproduce._provenance import corpus_digest
+        from saag.evaluation.harness_data import corpus_digest
 
         data = json.loads(_LABEL_FILES[source].read_text())
         recorded = (data.get("provenance") or {}).get("corpus_digest")
@@ -573,7 +573,7 @@ def _with_rates(bundle: ScenarioBundle, rate: str) -> ScenarioBundle:
     max-normalised share of Eq. 7 (0.0 for Rule-5 edges). Copies, never mutates:
     the bundle's graph and metrics are shared with every other variant.
     """
-    from reproduce.main_table import rate_inputs
+    from saag.evaluation.priors import rate_inputs
 
     key = f"{bundle.cache_dir}::{bundle.scenario_id}"
     if key not in _RATE_CACHE:
@@ -620,7 +620,7 @@ def _with_prior(bundle: ScenarioBundle, sm: Dict[str, Any], kind: Any = "topo_qo
     ``sm`` itself is never mutated: it may be the bundle's own structural dict,
     shared with every other variant.
     """
-    from reproduce.main_table import (
+    from saag.evaluation.priors import (
         indeg_prior,
         rate_idyn_prior,
         topo_qos_ap_prior,
@@ -1115,9 +1115,8 @@ def _run_seed(
             # comparison a model must beat to justify being trained at all.
             # Omitting it (as the published Table 4 did) leaves the strongest
             # non-learning competitor unmeasured under the harder protocol.
-            from reproduce.main_table import (
-                _compute_topo_baseline_scores, _load_scenario_data,
-            )
+            from saag.evaluation.harness_data import load_scenario_data
+            from saag.evaluation.priors import compute_topo_baseline_scores
 
             # Score on the DEPENDS_ON projection, not the native graph.
             # Application nodes never route messages, so their betweenness
@@ -1126,14 +1125,14 @@ def _run_seed(
             # pooled rho would be carried purely by between-type offsets.
             # This is the same substrate the in-distribution table gives it.
             try:
-                proj_graph, proj_struct, _sim, _rm, _gt = _load_scenario_data(
+                proj_graph, proj_struct, _sim, _rm, _gt = load_scenario_data(
                     holdout.scenario_id, substrate="projection"
                 )
             except Exception as exc:      # noqa: BLE001 - fall back to native
                 logger.warning("  %s: projection unavailable (%s); using native graph", variant, exc)
                 proj_graph, proj_struct = holdout.graph, holdout.structural
 
-            struct_pred = _compute_topo_baseline_scores(
+            struct_pred = compute_topo_baseline_scores(
                 proj_graph, proj_struct,
                 use_qos=(variant == "topo_qos"),
             )

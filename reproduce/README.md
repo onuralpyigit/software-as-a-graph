@@ -190,6 +190,12 @@ reproduce/
 ├── Dockerfile                — exact environment (Python 3.11, PyG CPU)
 ├── README.md                 — this file
 ├── EXPERIMENTS.md            — technical notes on the harness internals and metrics
+├── _provenance.py            — artifact stamping, corpus digest re-export, and JSON loaders/writers
+├── _corpus.py                — shared scenario/system registries, graph loaders, closed-form rankers, and oracle loaders
+├── _stats.py                 — shared rank-correlation, Holm-Bonferroni, bootstrap, Wilcoxon, HL, and TOST statistics
+├── _latex.py                 — shared LaTeX escaping, booktabs table formatting, and Matplotlib publication styling
+├── _fidelity.py              — shared EDT-SoSyM protocol-freeze guards, scenario resolution, perturbation, and telemetry archiving
+├── _sweep_runner.py          — shared LOSO/k-fold staleness checks and paired variant comparison reporting
 ├── reconcile_manuscript.py   — checks every reported figure against its artifact
 ├── render_manuscript_md.py   — regenerates the Markdown rendering of the manuscript
 └── *.py                      — one harness or renderer per experiment; see the experiment index

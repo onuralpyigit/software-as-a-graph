@@ -1,8 +1,8 @@
 """Single source of truth for predictor-variant names, families and substrates.
 
 Every table, figure and ``--help`` string that prints a variant name resolves it
-here. Before this module the display labels lived in five hand-maintained dicts
-(``reproduce/render_table.py``, ``render_results_figure.py``,
+here. Before this module the display labels lived in hand-maintained dicts
+(``reproduce/render_table.py``, ``render_headline_figure.py``,
 ``render_stratified_figure.py``, ``loso_all_variants.py``,
 ``kfold_all_variants.py``) which had already drifted apart: the same ``hgl_qos``
 was printed as "SaG" on Figure 5 and "HGL-QoS" in Table 3 of the same paper.

@@ -38,10 +38,16 @@ import numpy as np
 if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from reproduce._provenance import stamp
-from reproduce.training_free_suite import (
-    FOLDS, PUBLISHED_GBM_FEAT, SYSTEMS, holm, indeg, paired, reach, score,
+from reproduce._corpus import (
+    FOLDS,
+    PUBLISHED_GBM_FEAT,
+    SYSTEMS,
+    indeg,
+    reach,
+    score_application_ranking as score,
 )
+from reproduce._provenance import require_artifact, stamp
+from reproduce._stats import holm_map as holm, paired_summary as paired
 from saag.evaluation import variant_registry as registry
 
 #: Amendment 9 arm -> its native counterpart.
@@ -74,11 +80,9 @@ REACH_SYSTEMS_PUBLISHED = 0.938
 
 def _load(path: str) -> Dict[str, Any]:
     p = Path(path)
-    if not p.exists():
-        alt = Path("data/benchmarks") / p.name
-        if alt.exists():
-            return json.loads(alt.read_text())
-    return json.loads(p.read_text())
+    if p.exists():
+        return json.loads(p.read_text())
+    return require_artifact(p.name)
 
 
 def _loso_rows(artifact: Dict[str, Any], variant: str) -> Dict[str, Dict[str, Optional[float]]]:

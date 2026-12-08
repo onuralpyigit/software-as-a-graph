@@ -29,23 +29,30 @@ import numpy as np
 if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from reproduce._provenance import stamp  # noqa: E402
-from reproduce.referee_round7 import _topology, load_oracles  # noqa: E402
-from reproduce.referee_round8 import (  # noqa: E402
-    MARGIN,
-    _per_seed_preds,
+from reproduce._corpus import (  # noqa: E402
+    DATA_BENCHMARKS,
+    FOLDS,
+    RESULTS_DIR as RESULTS,
+    ROOT,
     load_idyn_full,
+    load_oracles,
+    per_seed_preds as _per_seed_preds,
     per_seed_rho,
+    read_scenario_topology as _topology,
+    score_application_ranking as score,
     seed_mean,
-    tost_t,
-    tost_wilcoxon,
 )
-from reproduce.training_free_suite import FOLDS, _mean, holm, paired, score  # noqa: E402
+from reproduce._provenance import stamp, write_stamped_json  # noqa: E402
+from reproduce._stats import (  # noqa: E402
+    holm_map as holm,
+    mean_opt as _mean,
+    paired_summary as paired,
+    tost_t,
+    tost_wilcoxon_dict as tost_wilcoxon,
+)
 from saag.core.graph_io import build_graph_from_json  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA_BENCHMARKS = ROOT / "data" / "benchmarks"
-RESULTS = ROOT / "results"
+MARGIN = 0.05
 
 A16_ARTIFACT = "loso_amendment16_cpu.json"
 A16_OUTPUT = "output/loso_cpu_amendment16"
@@ -69,13 +76,15 @@ _PROV = stamp(script="reproduce/referee_round11.py", amendment=16)
 
 
 def _write(name: str, payload: Dict[str, Any], **config: Any) -> Path:
-    payload["provenance"] = {**_PROV, "config": {**_PROV["config"], **config}}
-    text = json.dumps(payload, indent=2)
-    for d in (DATA_BENCHMARKS, RESULTS):
-        d.mkdir(parents=True, exist_ok=True)
-        (d / name).write_text(text)
-    print(f"wrote {DATA_BENCHMARKS / name}")
-    return DATA_BENCHMARKS / name
+    path = write_stamped_json(
+        DATA_BENCHMARKS / name,
+        payload,
+        base_provenance=_PROV,
+        mirror_dirs=(RESULTS,),
+        **config,
+    )
+    print(f"wrote {path}")
+    return path
 
 
 def _family(pairs, rho: Dict[str, Dict[str, float]]) -> Dict[str, Any]:

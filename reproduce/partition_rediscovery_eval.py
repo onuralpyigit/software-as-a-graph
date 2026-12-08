@@ -32,7 +32,7 @@ from typing import Any, Dict, List, Optional, Tuple
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from reproduce.calibration_drift_eval import resolve_scenario_path  # noqa: E402
+from reproduce._fidelity import resolve_scenario_path  # noqa: E402
 from saag.core.graph_io import load_graph  # noqa: E402
 from saag.simulation.calibration import (  # noqa: E402
     TelemetryCalibrator,

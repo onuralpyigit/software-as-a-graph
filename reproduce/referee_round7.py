@@ -35,140 +35,72 @@ from typing import Any, Callable, Dict, List, Optional
 
 import networkx as nx
 import numpy as np
-from scipy.stats import rankdata, spearmanr
+from scipy.stats import spearmanr
 
 if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from reproduce._provenance import stamp  # noqa: E402
-from reproduce.independent_oracle_evaluation import (  # noqa: E402
-    ICOMP_CACHE,
-    _compute_analytic_first_order,
-)
-from reproduce.training_free_suite import (  # noqa: E402
+from reproduce._corpus import (  # noqa: E402
+    DATA_BENCHMARKS,
     FOLDS,
+    ICOMP_CACHE,
+    ICOMP_SYSTEMS_CACHE,
+    IDYN_FULL,
+    IDYN_N30,
+    LEARNED,
+    RESULTS_DIR as RESULTS,
+    ROOT,
     SCENARIOS_DIR,
     SEEDS,
     SYSTEMS,
-    _flow,
-    _mean,
+    compute_analytic_first_order as _compute_analytic_first_order,
     degree_raw,
-    holm,
+    flow_projection as _flow,
+    graph_apps as _apps,
     indeg,
     labels_for,
-    mean_ci,
-    paired,
+    learned_preds as _learned_preds,
+    load_oracles,
+    pagerank_raw,
     pubs_raw,
+    raw_rankers,
     reach,
     reach_r1,
-    score,
+    read_scenario_topology as _topology,
+    score_application_ranking as score,
     subscriber_count_raw,
     topo_qos,
+)
+from reproduce._provenance import stamp, write_stamped_json  # noqa: E402
+from reproduce._stats import (  # noqa: E402
+    holm_map as holm,
+    mean_ci,
+    mean_opt as _mean,
+    paired_summary as paired,
+    partial_spearman,
 )
 from saag.core.graph_io import build_graph_from_json  # noqa: E402
 from saag.evaluation.metrics import compute_inductive_metrics  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA_BENCHMARKS = ROOT / "data" / "benchmarks"
-RESULTS = ROOT / "results"
-#: Deviation (Amendment 12, logged): Amendment 11 was stopped before its full-population
-#: labels existed, so I_dyn is the published seed-42 sample -- the first 30 Applications
-#: of each fold in lexicographic order (all 26 on ATM), LOSO folds only.
-IDYN_N30 = RESULTS / "idyn_scenario_cache_jss12.json"
 IDYN_SOURCE = "published n=30 lexical sample, seed 42 (results/idyn_scenario_cache_jss12.json)"
-#: Exhaustive five-seed I_dyn labels (Amendment 11), used by ``recall --idyn-full``.
-IDYN_FULL = DATA_BENCHMARKS / "idyn_full_labels_jss12.json"
-ICOMP_SYSTEMS_CACHE = RESULTS / "icomp_systems_labels_cache.json"
 ORACLES = ("i_star", "i_dyn", "i_comp")
-
-#: Published LOSO mean rho on I* (Table 6) and the saved predictions behind each
-#: learned engine. Gate G3 re-scores the predictions against I* and must land
-#: within 1e-3 of the published mean before any other oracle is reported.
-LEARNED = {
-    "HGT-QoS": ("output/loso_cpu_hybrid/hgl_qos", 0.622),
-    "GAT-QoS": ("output/loso_cpu_hybrid_gat/gl_full_qos16_cap", 0.635),
-    "Hybrid-HGT": ("output/loso_cpu_hybrid/hgl_qos_prior", 0.657),
-    "Hybrid-GAT": ("output/loso_cpu_hybrid_gat/gl_qos16_prior", 0.683),
-    "GAT-P-QoS": ("output/loso_cpu_dependency_graph/gl_proj_qos16_cap", 0.748),
-    "HGT-P-QoS": ("output/loso_cpu_dependency_graph/hgl_proj_qos", 0.514),
-    "GAT-P+InDeg": ("output/loso_cpu_dependency_graph/gl_proj_qos16_indeg_prior", 0.758),
-}
 G3_TOL = 1e-3
 K_GRID = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50]
 TRUE_TOP = 0.20
 
-
-# ── shared ────────────────────────────────────────────────────────────────────
-
-def _topology(sid: str) -> Dict[str, Any]:
-    return json.loads((SCENARIOS_DIR / f"{sid}.json").read_text())
-
-
-def _apps(graph: nx.Graph) -> List[str]:
-    return [str(n) for n, d in graph.nodes(data=True) if d.get("type") == "Application"]
-
-
-def load_oracles(names: List[str]) -> Dict[str, Dict[str, Dict[str, float]]]:
-    """I*, I_dyn (published n=30 lexical sample; see IDYN_N30) and I_comp, by scenario id."""
-    idyn = json.loads(IDYN_N30.read_text())
-    icomp = dict(json.loads(ICOMP_CACHE.read_text()))
-    if ICOMP_SYSTEMS_CACHE.exists():
-        icomp.update(json.loads(ICOMP_SYSTEMS_CACHE.read_text())["labels"])
-    return {
-        "i_star": {n: labels_for(SCENARIOS_DIR / f"{n}.json")["impact"] for n in names},
-        "i_dyn": {n: idyn[n] for n in names if n in idyn},
-        "i_comp": {n: icomp[n] for n in names if n in icomp},
-    }
-
-
-def pagerank_raw(topology: Dict[str, Any], reverse: bool = False) -> Dict[str, float]:
-    """Unweighted PageRank (alpha 0.85) on the raw structural multigraph."""
-    g = nx.DiGraph(build_graph_from_json(topology))
-    if reverse:
-        g = g.reverse(copy=False)
-    return {str(k): float(v) for k, v in nx.pagerank(g, alpha=0.85, weight=None).items()}
-
-
-def raw_rankers(topology: Dict[str, Any]) -> Dict[str, Dict[str, float]]:
-    """Every ranker scores every Application. subscriber_count_raw and pubs_raw only
-    emit components that publish, and the shared metric code scores only the nodes a
-    ranker emits, so without the zero fill a non-publisher (count 0) would silently
-    drop out of that ranker's population."""
-    flow = _flow(topology)
-    apps = [str(a["id"]) for a in topology.get("applications", [])]
-    return {name: {**{a: 0.0 for a in apps}, **scores}
-            for name, scores in _raw_rankers(topology, flow).items()}
-
-
-def _raw_rankers(topology: Dict[str, Any], flow: nx.DiGraph) -> Dict[str, Dict[str, float]]:
-    return {
-        "InDeg": indeg(flow),
-        "Raw2Hop": subscriber_count_raw(topology),
-        "Degree-raw": degree_raw(topology),
-        "Pubs-raw": pubs_raw(topology),
-        "Reach-R1": reach_r1(flow),
-        "PR-raw": pagerank_raw(topology),
-        "RevPR-raw": pagerank_raw(topology, reverse=True),
-        "Topo-QoS": topo_qos(flow),
-        "Reach": reach(flow),
-        "Analytic-I*": _compute_analytic_first_order(topology),
-    }
-
-
-#: Taken once, at process start: the artifacts go to the tracked data/benchmarks/,
-#: so stamping each as it is written would mark all but the first as dirty.
 _PROV = stamp(script="reproduce/referee_round7.py", amendment=12)
 
 
 def _write(name: str, payload: Dict[str, Any], **config: Any) -> Path:
-    payload["provenance"] = {**_PROV, "config": {**_PROV["config"], **config}}
-    DATA_BENCHMARKS.mkdir(parents=True, exist_ok=True)
-    RESULTS.mkdir(exist_ok=True)
-    text = json.dumps(payload, indent=2)
-    for d in (DATA_BENCHMARKS, RESULTS):
-        (d / name).write_text(text)
-    print(f"wrote {DATA_BENCHMARKS / name}")
-    return DATA_BENCHMARKS / name
+    path = write_stamped_json(
+        DATA_BENCHMARKS / name,
+        payload,
+        base_provenance=_PROV,
+        mirror_dirs=(RESULTS,),
+        **config,
+    )
+    print(f"wrote {path}")
+    return path
 
 
 def _summ(per: Dict[str, Dict[str, Any]], names: List[str], key: str = "rho") -> Dict[str, Any]:
@@ -232,19 +164,6 @@ def cmd_raw(_: argparse.Namespace) -> int:
 
 # ── R2: beyond first order ────────────────────────────────────────────────────
 
-def partial_spearman(x: List[float], y: List[float], z: List[float]) -> Optional[float]:
-    """Pearson correlation of the residuals of rank(x) and rank(y) regressed on rank(z)."""
-    rx, ry, rz = (rankdata(v) for v in (x, y, z))
-    design = np.column_stack([np.ones_like(rz), rz])
-    res = []
-    for r in (rx, ry):
-        beta, *_ = np.linalg.lstsq(design, r, rcond=None)
-        res.append(r - design @ beta)
-    if np.std(res[0]) < 1e-9 or np.std(res[1]) < 1e-9:
-        return None
-    return float(np.corrcoef(res[0], res[1])[0, 1])
-
-
 def cmd_partial(_: argparse.Namespace) -> int:
     folds = list(FOLDS)
     oracles = load_oracles(folds)
@@ -306,12 +225,6 @@ def cmd_partial(_: argparse.Namespace) -> int:
 
 
 # ── R3: learned engines on every oracle ───────────────────────────────────────
-
-def _learned_preds(path: str) -> Dict[str, Dict[str, float]]:
-    raw = json.loads((ROOT / path / "inductive_predictions.json").read_text())
-    return {sid: {str(n): float(v["overall"] if isinstance(v, dict) else v)
-                  for n, v in nodes.items()} for sid, nodes in raw.items()}
-
 
 def _seed_mean_published(path: str) -> Optional[float]:
     """Mean over folds of the mean over seeds of each seed's own logged rho."""

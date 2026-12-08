@@ -20,11 +20,12 @@ from itertools import combinations_with_replacement
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
-from scipy.stats import norm, spearmanr, wilcoxon
+from scipy.stats import norm, wilcoxon
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from reproduce._stats import spearman_rho  # noqa: E402
 from reproduce.fidelity_study import included  # noqa: E402
 from saag.validation.fidelity import compare_dds_status, summarize  # noqa: E402
 
@@ -116,10 +117,7 @@ def _rho(a: Dict[str, float], b: Dict[str, float]) -> Optional[float]:
     keys = sorted(set(a) & set(b))
     if len(keys) < 3:
         return None
-    x, y = [a[k] for k in keys], [b[k] for k in keys]
-    if len(set(x)) < 2 or len(set(y)) < 2:
-        return None
-    return float(spearmanr(x, y).correlation)
+    return spearman_rho([a[k] for k in keys], [b[k] for k in keys], min_n=3)
 
 
 def _median_rel_error(sim: Dict[str, float], obs: Dict[str, float]) -> Optional[float]:

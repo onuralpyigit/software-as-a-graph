@@ -131,7 +131,7 @@ TOPIC_FREQ_WEIGHT_PSI: float = 0.10
 #: (OMG DDSI-RTPS 2.3 §8.4.14). Replaces an earlier undocumented KiB-based
 #: divisor of 50.0, which implied a ~1 EiB envelope and left SizeNorm — and
 #: therefore alpha's declared 15% budget — realizing only ~2% of its share on
-#: real payloads (see reproduce/weight_dispersion_diagnostic.py).
+#: real payloads (see reproduce/topic_weight_sensitivity.py).
 TOPIC_SIZE_ENVELOPE_BYTES: float = 2.0 ** 20
 TOPIC_SIZE_NORM_DIVISOR: float = math.log2(1.0 + TOPIC_SIZE_ENVELOPE_BYTES)  # == 20.0
 
@@ -723,9 +723,9 @@ class Topic(GraphEntity):
 def compute_size_norm(size: float) -> float:
     """SizeNorm(t) = min(1.0, log2(1 + size_bytes) / log2(1 + envelope)).
 
-    Extracted from ``compute_topic_weight`` so the realized-dynamic-range
-    diagnostic (``reproduce/weight_dispersion_diagnostic.py``) can measure this
-    term without a parallel reimplementation that could drift from it.
+    Extracted from ``compute_topic_weight`` so topic-weight sensitivity analyses
+    (``reproduce/topic_weight_sensitivity.py``) can inspect this term without a
+    parallel reimplementation that could drift from it.
     """
     size_bytes = max(0.0, float(size))
     return min(math.log2(1.0 + size_bytes) / TOPIC_SIZE_NORM_DIVISOR, 1.0)

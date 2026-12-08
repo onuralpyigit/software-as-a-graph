@@ -49,8 +49,8 @@ from saag.prescription.mutator import apply_policy
 from saag.prescription.service import PrescribeService
 from saag.prescription.verifier import DEFAULT_SEEDS, DEFAULT_THRESHOLDS, EditVerifier
 from reproduce._provenance import stamp
-from reproduce.detection_validation import DEFAULT_EXCLUDED_PATTERNS
 from reproduce.run_prescribe_all import SCENARIOS
+from saag.analysis.antipattern_detector import DEFAULT_EXCLUDED_PATTERNS
 
 DEFAULT_EVAL_SEEDS = (789, 2024, 31337)
 OUTCOMES = ("fixed_rel", "closed_rel", "max_delta")

@@ -244,9 +244,9 @@ def _run_seed(
 
     use_qos = _registry.VARIANTS[variant].qos != "none"
     if not use_qos and variant != "topology_rm":
-        from reproduce.main_table import _mask_qos_in_graph, _mask_qos_in_structural
-        train_graph = _mask_qos_in_graph(bundle.graph)
-        train_sm = _mask_qos_in_structural(bundle.structural)
+        from saag.evaluation.harness_data import mask_qos_in_graph, mask_qos_in_structural
+        train_graph = mask_qos_in_graph(bundle.graph)
+        train_sm = mask_qos_in_structural(bundle.structural)
     else:
         train_graph = bundle.graph
         train_sm = bundle.structural
@@ -261,11 +261,10 @@ def _run_seed(
 
     try:
         if variant in _STRUCTURAL_VARIANTS:
-            from reproduce.main_table import (
-                _compute_topo_baseline_scores, _load_scenario_data,
-            )
+            from saag.evaluation.harness_data import load_scenario_data
+            from saag.evaluation.priors import compute_topo_baseline_scores
             try:
-                proj_graph, proj_struct, _s, _r, _g = _load_scenario_data(
+                proj_graph, proj_struct, _s, _r, _g = load_scenario_data(
                     bundle.scenario_id, substrate="projection"
                 )
             except Exception as exc:      # noqa: BLE001
@@ -273,7 +272,7 @@ def _run_seed(
                                variant, exc)
                 proj_graph, proj_struct = train_graph, train_sm
 
-            struct_pred = _compute_topo_baseline_scores(
+            struct_pred = compute_topo_baseline_scores(
                 proj_graph, proj_struct, use_qos=use_qos
             ) or {}
 

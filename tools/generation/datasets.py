@@ -143,8 +143,8 @@ DOMAIN_DATASETS: Dict[str, Dict[str, List[str]]] = {
 # triple to every topic in any domain whose entry is a single "default" row
 # (hub-and-spoke, microservices, enterprise, and the four domains with no entry
 # at all), which zeroed the QoS edge-feature entropy on 7 of the 12 LOSO
-# scenarios. Retained for reference; do not re-wire without re-running
-# reproduce/qos_corpus_diagnostic.py.
+# scenarios. Retained for reference; do not re-wire without checking QoS
+# profile diversity across all generated scenarios (tests/test_qos_pipeline_audit.py).
 _ATM_QOS_MAPPING = [
     ("tracks", ("VOLATILE", "BEST_EFFORT", "HIGH")),
     ("plans", ("PERSISTENT", "RELIABLE", "HIGH")),

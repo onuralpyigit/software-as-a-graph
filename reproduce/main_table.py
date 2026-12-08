@@ -62,10 +62,9 @@ from saag.evaluation import variant_registry as _registry
 logger = logging.getLogger(__name__)
 
 # ── Capability detection ─────────────────────────────────────────────────────
-# GNNService.train() may accept a native `qos_enabled` flag (Change-1 from
-# the QoS-ablation work in reproduce/run_experiment.py).  When available, HGT
-# masks edge_attr QoS dimensions inside HeteroData; when not, we mask the
-# upstream graph + structural metrics before calling train().
+# GNNService.train() accepts a native `qos_enabled` flag so HGT masks edge_attr
+# QoS dimensions inside HeteroData; when unavailable, we mask the upstream graph
+# and structural metrics before calling train().
 try:
     import inspect as _inspect
     from saag.prediction.gnn_service import GNNService as _GNNService_probe
@@ -153,32 +152,19 @@ LOSO_CACHE_DIR = Path("output/loso_cache")
 
 # ── Per-cell training ─────────────────────────────────────────────────────────
 
+from saag.evaluation import harness_data as _hd
+from saag.evaluation import priors as _priors
+from saag.prediction.structural_predictor import (
+    TopoPredictor,
+    TopoQoSPredictor,
+    derive_depends_on_edges as _derive_depends_on_edges,
+    qos_weighted_betweenness as _qos_weighted_betweenness,
+)
+
+
 def _find_cache_dir(scenario: str) -> Path:
     """Return the best-matching LOSO cache directory for *scenario*."""
-    candidate_roots = [
-        LOSO_CACHE_DIR,
-        Path("output/loso_cache"),
-        Path("loso_cache"),
-        Path("/content/SoftwareAsAGraph/output/loso_cache"),
-        Path("/content/SoftwareAsAGraph/loso_cache"),
-        Path("/content/loso_cache"),
-        Path("/content/output/loso_cache"),
-        Path("../output/loso_cache"),
-    ]
-    env_cache = os.environ.get("LOSO_CACHE_DIR")
-    if env_cache:
-        candidate_roots.insert(0, Path(env_cache))
-
-    for root in candidate_roots:
-        exact = root / scenario
-        if exact.exists():
-            return exact
-        if root.exists():
-            for d in root.iterdir():
-                if d.is_dir() and scenario in d.name:
-                    logger.debug("Fuzzy cache match: %s → %s", scenario, d)
-                    return d
-    return LOSO_CACHE_DIR / scenario
+    return _hd.find_cache_dir(scenario, default_root=LOSO_CACHE_DIR)
 
 
 def _safe_rho(rho: Any) -> float:
@@ -191,863 +177,69 @@ def _safe_rho(rho: Any) -> float:
         return 0.0
 
 
-def _load_cache_dicts(cache_dir: Path, graph_nodes: set,
-                      allow_rm_substitution: Optional[bool] = None) -> Tuple[Dict, Dict, Dict, str]:
-    """Load and remap structural / simulation / RM dicts from *cache_dir*.
-
-    `allow_rm_substitution` opts in to replacing sparse simulation labels with
-    RM quality scores. That substitution is a label-leakage path — see the
-    guard below — so it is off by default and raises instead. None defers to the
-    module-level ALLOW_RM_SUBSTITUTION, which --allow-rm-substitution sets.
-    """
-    if allow_rm_substitution is None:
-        allow_rm_substitution = ALLOW_RM_SUBSTITUTION
-
-    structural_dict: Dict = {}
-    simulation_dict: Dict = {}
-    rm_dict: Dict = {}
-
-    sm_path = cache_dir / "structural_metrics.json"
-    fi_path = cache_dir / "failure_impact.json"
-    qi_path = cache_dir / "quality_scores.json"
-
-    if sm_path.exists():
-        structural_dict = _parse_structural_metrics(json.loads(sm_path.read_text()))
-    if fi_path.exists():
-        simulation_dict = _parse_failure_impact(json.loads(fi_path.read_text()))
-    if qi_path.exists():
-        rm_dict = _parse_quality_scores(json.loads(qi_path.read_text()))
-
-    structural_dict = _remap_node_ids(structural_dict, graph_nodes)
-    simulation_dict = _remap_node_ids(simulation_dict, graph_nodes)
-    rm_dict       = _remap_node_ids(rm_dict,       graph_nodes)
-
-    gt_source = "Sim"
-    # LABEL LEAKAGE GUARD.
-    # Substituting RM quality scores for sparse simulation labels makes the
-    # labels a function of the same structural metrics that form the GNN's input
-    # features (see saag/prediction/data_preparation.py BASE_METRIC_KEYS), so any
-    # reported rho would measure the model rediscovering its own inputs rather
-    # than predicting simulated impact. Sparse labels are a signal to fix the
-    # labeler — not to swap in a proxy.
-    if _is_sparse(simulation_dict) and rm_dict:
-        if not allow_rm_substitution:
-            raise ValueError(
-                f"Simulation labels in {cache_dir} are sparse "
-                f"(<{int(_SPARSE_THRESHOLD * 100)}% non-zero composite). Refusing to substitute "
-                "RM quality scores: RM is computed from the same structural metrics used as "
-                "GNN input features, so substituting it makes the labels a function of the "
-                "features and invalidates every correlation metric. Regenerate the cache with a "
-                "labeler that covers these nodes, or pass allow_rm_substitution=True to "
-                "acknowledge the leakage — results will be tagged 'RM-sub', never 'Sim'."
-            )
-        logger.warning(
-            "LEAKAGE: substituting RM quality for sparse simulation labels in %s. "
-            "Correlation metrics from this run are not valid evidence of predictive power.",
-            cache_dir,
-        )
-        simulation_dict = _rm_to_sim_format(rm_dict)
-        gt_source = "RM-sub"
-
-    return structural_dict, simulation_dict, rm_dict, gt_source
+def _load_cache_dicts(
+    cache_dir: Path,
+    graph_nodes: set,
+    allow_rm_substitution: Optional[bool] = None,
+) -> Tuple[Dict, Dict, Dict, str]:
+    """Load and remap structural / simulation / RM dicts from *cache_dir*."""
+    allow = ALLOW_RM_SUBSTITUTION if allow_rm_substitution is None else allow_rm_substitution
+    return _hd.load_cache_dicts(cache_dir, graph_nodes, allow_rm_substitution=allow)
 
 
-from saag.prediction.structural_predictor import (
-    derive_depends_on_edges as _derive_depends_on_edges,
-    qos_weighted_betweenness as _qos_weighted_betweenness,
-    TopoPredictor,
-    TopoQoSPredictor,
-)
-
-
-def _saag_structural_features(topology: Dict) -> Dict:
-    """Compute structural features on the DEPENDS_ON subgraph for all nodes.
-
-    MemoryRepository ignores 'depends_on' edges (not in its allowed key list),
-    so we build the DEPENDS_ON NetworkX graph directly and compute metrics on it.
-    This gives meaningful bridge_ratio / path_complexity / reverse_pagerank for
-    Application and Library nodes (std ≈ 0.3–0.5 on the dependency graph) vs
-    near-zero on the raw pub-sub graph (nodes never act as message routers).
-    """
-    import networkx as nx
-
-    deps = _derive_depends_on_edges(topology)
-    if not deps:
-        return {}
-
-    # Build the Application+Library DEPENDS_ON subgraph
-    G = nx.DiGraph()
-    app_ids = {a["id"] for a in topology.get("applications", [])}
-    lib_ids = {lb["id"] for lb in topology.get("libraries", [])}
-    allowed = app_ids | lib_ids
-
-    for nid in allowed:
-        G.add_node(nid)
-    for e in deps:
-        src, dst = str(e["source"]), str(e["target"])
-        if src in allowed and dst in allowed:
-            G.add_edge(src, dst, weight=float(e.get("weight", 1.0)))
-
-    if G.number_of_nodes() == 0:
-        return {}
-
-    g_und = G.to_undirected()
-
-    def _safe_pr(graph, alpha=0.85):
-        try:
-            return nx.pagerank(graph, alpha=alpha, max_iter=500)
-        except Exception:
-            return dict.fromkeys(graph.nodes(), 1.0 / max(graph.number_of_nodes(), 1))
-
-    pr        = _safe_pr(G)
-    rpr       = _safe_pr(G.reverse())
-    bt        = nx.betweenness_centrality(G, normalized=True)
-    cl        = nx.closeness_centrality(G)
-    in_deg    = dict(nx.in_degree_centrality(G))
-    out_deg   = dict(nx.out_degree_centrality(G))
-
-    # Bridge ratio: fraction of incident edges that are bridges (undirected)
-    bridges   = set(nx.bridges(g_und))
-    bridge_ratio: Dict[str, float] = {}
-    for node in G.nodes():
-        incident = {frozenset(e) for e in g_und.edges(node)}
-        if incident:
-            br_count = sum(1 for e in incident if tuple(e) in bridges or tuple(reversed(list(e))) in bridges)
-            bridge_ratio[node] = br_count / len(incident)
-        else:
-            bridge_ratio[node] = 0.0
-
-    # Articulation-point score (undirected: removing node disconnects graph)
-    ap_set = set(nx.articulation_points(g_und))
-
-    # In-degree and out-degree for path_complexity and fan_out_criticality
-    max_in  = max((d for _, d in G.in_degree()),  default=1)
-    max_out = max((d for _, d in G.out_degree()), default=1)
-
-    out: Dict = {}
-    for node in G.nodes():
-        nid = str(node)
-        in_d_raw  = G.in_degree(node)
-        out_d_raw = G.out_degree(node)
-        ap_score  = 1.0 if node in ap_set else 0.0
-        # path_complexity: normalised in-degree (hub metric)
-        path_cx   = in_d_raw / max(max_in, 1)
-        # fan_out_criticality: normalised out-degree (spread metric)
-        foc       = out_d_raw / max(max_out, 1)
-        out[nid] = {
-            "pagerank":               float(pr.get(node, 0.0)),
-            "reverse_pagerank":       float(rpr.get(node, 0.0)),
-            "betweenness_centrality": float(bt.get(node, 0.0)),
-            "closeness_centrality":   float(cl.get(node, 0.0)),
-            "eigenvector_centrality": 0.0,
-            "in_degree_centrality":   float(in_deg.get(node, 0.0)),
-            "out_degree_centrality":  float(out_deg.get(node, 0.0)),
-            "clustering_coefficient": float(nx.clustering(g_und, node)),
-            "ap_c_score":             ap_score,
-            "ap_c_directed":          ap_score,
-            "cdi":                    0.0,
-            "mpci":                   0.0,
-            "path_complexity":        path_cx,
-            "fan_out_criticality":    foc,
-            "bridge_ratio":           float(bridge_ratio.get(node, 0.0)),
-            "qos_weight":             1.0,
-            "qos_weight_in":          float(in_d_raw) / max(max_in, 1),
-            "qos_weight_out":         float(out_d_raw) / max(max_out, 1),
-            "loc_norm":               0.0,
-            "complexity_norm":        0.0,
-            "instability_code":       0.0,
-            "lcom_norm":              0.0,
-            "code_quality_penalty":   0.0,
-        }
-    return out
-
-
-def _compute_rm_from_structural(
-    topology: Dict, structural_features: Dict, analyzer: Any = None
-) -> Dict:
-    """Compute fresh RM quality scores from DEPENDS_ON structural features.
-
-    Builds StructuralMetrics objects from the DEPENDS_ON subgraph metrics
-    computed by _saag_structural_features() and runs QualityAnalyzer.  This
-    ensures labels are derived from the same computation as features, giving
-    high feature-label correlation and enabling the GNN to learn.
-
-    Without this, cached quality_scores.json (from Neo4j, full QoS pipeline)
-    correlates weakly (ρ < 0.13) with DEPENDS_ON features → pred_std = 0.
-    """
-    from saag.analysis.models import StructuralAnalysisResult
-    from saag.core.metrics import StructuralMetrics, GraphSummary
-    from saag.core.layers import AnalysisLayer
-    from saag.analysis.analyzer import QualityAnalyzer
-
-    if not structural_features:
-        return {}
-
-    app_ids = {a["id"] for a in topology.get("applications", [])}
-    lib_ids = {lb["id"] for lb in topology.get("libraries", [])}
-    allowed = app_ids | lib_ids
-
-    components: Dict = {}
-    for nid, feats in structural_features.items():
-        if nid not in allowed:
-            continue
-        comp_type = "Application" if nid in app_ids else "Library"
-        sm = StructuralMetrics(
-            id=nid, name=nid, type=comp_type,
-            pagerank=float(feats.get("pagerank", 0.0)),
-            reverse_pagerank=float(feats.get("reverse_pagerank", 0.0)),
-            betweenness=float(feats.get("betweenness_centrality", 0.0)),
-            closeness=float(feats.get("closeness_centrality", 0.0)),
-            eigenvector=float(feats.get("pagerank", 0.0)),       # proxy when EV not computed
-            in_degree=float(feats.get("in_degree_centrality", 0.0)),
-            out_degree=float(feats.get("out_degree_centrality", 0.0)),
-            clustering_coefficient=float(feats.get("clustering_coefficient", 0.0)),
-            bridge_ratio=float(feats.get("bridge_ratio", 0.0)),
-            ap_c_directed=float(feats.get("ap_c_directed", feats.get("ap_c_score", 0.0))),
-            is_articulation_point=feats.get("ap_c_score", 0.0) > 0.5,
-            cdi=float(feats.get("cdi", 0.0)),
-            mpci=float(feats.get("mpci", 0.0)),
-            path_complexity=float(feats.get("path_complexity", 0.0)),
-            fan_out_criticality=float(feats.get("fan_out_criticality", 0.0)),
-            weight=float(feats.get("qos_weight", 1.0)),
-            dependency_weight_in=float(feats.get("qos_weight_in", 0.0)),
-            dependency_weight_out=float(feats.get("qos_weight_out", 0.0)),
-        )
-        components[nid] = sm
-
-    if not components:
-        return {}
-
-    struct_result = StructuralAnalysisResult(
-        layer=AnalysisLayer.APP,
-        components=components,
-        edges={},
-        graph_summary=GraphSummary(
-            layer="app",
-            nodes=len(components),
-        ),
-    )
-
-    # An explicit analyzer lets a caller re-score identical features under a
-    # different weighting (reproduce/ahp_sensitivity.py sweeps lambda this way)
-    # without duplicating the StructuralMetrics construction above.
-    qa = analyzer or QualityAnalyzer()
-    quality_result = qa.analyze(struct_result)
-
-    result: Dict = {}
-    for comp in quality_result.components:
-        result[comp.id] = {
-            "composite":       float(comp.scores.overall),
-            "reliability":     float(comp.scores.reliability),
-            "maintainability": float(comp.scores.maintainability),
-            "fault_tolerance": float(comp.scores.fault_tolerance),
-            "availability":    float(comp.scores.availability),
-        }
-    return result
-
-
-def _compute_nx_structural_features(nx_graph) -> Dict:
-    """Compute structural features from NetworkX for ALL graph nodes.
-
-    Fills the same keys as structural_metrics.json so that nodes missing from
-    the LOSO cache still get non-zero, topology-derived features. Without this,
-    uncached nodes receive all-zero feature vectors and the GAT collapses to a
-    constant output (pred_std = 0).
-
-    Computed: pagerank, reverse_pagerank, betweenness_centrality,
-    closeness_centrality, in_degree_centrality, out_degree_centrality,
-    clustering_coefficient. QoS/RM metrics left at 0 (computed separately).
-    """
-    import networkx as nx
-    import math
-
-    n = nx_graph.number_of_nodes()
-    if n == 0:
-        return {}
-
-    undirected = nx_graph.to_undirected()
-
-    try:
-        pr = nx.pagerank(nx_graph, alpha=0.85, max_iter=200)
-    except Exception:
-        pr = {node: 1.0 / n for node in nx_graph.nodes()}
-
-    try:
-        rev_graph = nx_graph.reverse()
-        rpr = nx.pagerank(rev_graph, alpha=0.85, max_iter=200)
-    except Exception:
-        rpr = {node: 1.0 / n for node in nx_graph.nodes()}
-
-    try:
-        bt = nx.betweenness_centrality(nx_graph, normalized=True)
-    except Exception:
-        bt = dict.fromkeys(nx_graph.nodes(), 0.0)
-
-    try:
-        cl = nx.closeness_centrality(nx_graph)
-    except Exception:
-        cl = dict.fromkeys(nx_graph.nodes(), 0.0)
-
-    in_deg = dict(nx.in_degree_centrality(nx_graph))
-    out_deg = dict(nx.out_degree_centrality(nx_graph))
-
-    try:
-        cc = nx.clustering(undirected)
-    except Exception:
-        cc = dict.fromkeys(nx_graph.nodes(), 0.0)
-
-    result: Dict = {}
-    for node in nx_graph.nodes():
-        nid = str(node)
-        result[nid] = {
-            "pagerank":              float(pr.get(node, 0.0)),
-            "reverse_pagerank":      float(rpr.get(node, 0.0)),
-            "betweenness_centrality": float(bt.get(node, 0.0)),
-            "closeness_centrality":  float(cl.get(node, 0.0)),
-            "in_degree_centrality":  float(in_deg.get(node, 0.0)),
-            "out_degree_centrality": float(out_deg.get(node, 0.0)),
-            "clustering_coefficient": float(cc.get(node, 0.0)),
-        }
-    return result
-
-
-def _merge_structural_dicts(nx_features: Dict, cached: Dict) -> Dict:
-    """Merge cached structural metrics with NX-derived features.
-
-    Cached values take priority (they include RM-specific metrics);
-    NX-derived values fill in nodes absent from the cache and patch
-    zero-value entries for the basic topological metrics.
-    """
-    merged: Dict = {}
-    for nid, nx_vals in nx_features.items():
-        cached_vals = cached.get(nid, {})
-        entry = dict(nx_vals)  # Start with NX-derived base
-        entry.update(cached_vals)  # Cached values override
-        merged[nid] = entry
-    # Keep any cached nodes not in nx_features
-    for nid, cached_vals in cached.items():
-        if nid not in merged:
-            merged[nid] = cached_vals
-    return merged
-
-
-def _assert_cache_matches_dataset(scenario: str, cached: Dict, dataset_path: Path) -> None:
-    """Fail when a LOSO cache topology no longer matches its committed dataset.
-
-    Set SAAG_ALLOW_STALE_CACHE=1 to downgrade to a warning; results produced that
-    way are not reproducible from data/scenarios and must not be published.
-    """
-    import hashlib
-
-    if not dataset_path.exists():
-        return
-
-    def _sha(d: Dict) -> str:
-        return hashlib.sha256(
-            json.dumps(d, sort_keys=True, separators=(",", ":")).encode()
-        ).hexdigest()
-
-    committed = json.loads(dataset_path.read_text())
-    if _sha(cached) == _sha(committed):
-        return
-
-    msg = (
-        f"LOSO cache for '{scenario}' does not match {dataset_path}. The cache was built "
-        f"from a different topology, so any metric computed here describes a graph that no "
-        f"longer exists in the repository. Rebuild it:\n"
-        f"    rm -rf output/loso_cache/{scenario} && "
-        f"bash scripts/populate_loso_cache.sh {scenario}"
-    )
-    if os.environ.get("SAAG_ALLOW_STALE_CACHE") == "1":
-        logger.warning("STALE CACHE (allowed via SAAG_ALLOW_STALE_CACHE): %s", msg)
-        return
-    raise ValueError(msg)
+_saag_structural_features = _hd.saag_structural_features
+_compute_rm_from_structural = _hd.compute_rm_from_structural
+_compute_nx_structural_features = _hd.compute_nx_structural_features
+_merge_structural_dicts = _hd.merge_structural_dicts
+_assert_cache_matches_dataset = _hd.assert_cache_matches_dataset
+_remap_node_ids = _hd.remap_node_ids
+_is_sparse = _hd.is_sparse
+_rm_to_sim_format = _hd.rm_to_sim_format
+_parse_structural_metrics = _hd.parse_structural_metrics
+_parse_failure_impact = _hd.parse_failure_impact
+_parse_quality_scores = _hd.parse_quality_scores
+_mask_qos_in_structural = _hd.mask_qos_in_structural
+_mask_qos_in_structural_metrics = _hd.mask_qos_in_structural
+_mask_qos_in_graph = _hd.mask_qos_in_graph
+_compute_topo_baseline_scores = _priors.compute_topo_baseline_scores
+with_ap = _priors.with_ap
+_rank_normalise = _priors.rank_normalise
 
 
 def _load_scenario_data(
     scenario: str, substrate: str = "projection", cache_dir: Optional[Path] = None
-) -> Tuple[Any, Dict, Dict, Dict, bool]:
-    """Load graph + structural/simulation/RM data for a scenario.
-
-    Topology source priority: (1) LOSO cache topology.json, (2) data/scenarios/<name>.json.
-    The cache topology was used when computing RM quality and structural metrics,
-    so using it ensures feature/label consistency.
-
-    That preference is only safe while the cache still corresponds to the committed
-    dataset. It silently stopped doing so once before: caches built from an older
-    generator (scalar `role`, no `hotstandby`/`priority`) kept feeding published
-    numbers after the datasets were regenerated, so `make table3` reproduced the
-    paper only because the stale cache won. _assert_cache_matches_dataset makes that
-    divergence loud instead of invisible.
-
-    Structural feature source priority: SAAG StructuralAnalyzer (with derived
-    DEPENDS_ON edges) > cached structural_metrics.json > NX-derived fallback.
-    """
-    from saag.core.graph_io import build_graph_from_json as _build_graph_from_json
-    from saag.prediction.label_artifacts import check_topology
-
-    cache_dir = Path(cache_dir) if cache_dir is not None else _find_cache_dir(scenario)
-
-    # Prefer cache topology for feature/label consistency
-    cache_topo_path = cache_dir / "topology.json" if cache_dir.exists() else None
-    scenario_path = SCENARIOS_DIR / f"{scenario}.json"
-
-    if cache_topo_path and cache_topo_path.exists():
-        topology = json.loads(cache_topo_path.read_text())
-        _assert_cache_matches_dataset(scenario, topology, scenario_path)
-    elif scenario_path.exists():
-        topology = json.loads(scenario_path.read_text())
-    else:
-        raise FileNotFoundError(f"No topology found for scenario '{scenario}'")
-
-    nx_graph = _build_graph_from_json(topology)
-
-    if cache_dir and cache_dir.exists():
-        fi_path = cache_dir / "failure_impact.json"
-        if fi_path.exists():
-            check_topology(json.loads(fi_path.read_text()), nx_graph)
-        graph_nodes = {str(n) for n in nx_graph.nodes()}
-        structural_dict, simulation_dict, rm_dict, gt_source = _load_cache_dicts(cache_dir, graph_nodes)
-    else:
-        raise FileNotFoundError(
-            f"No LOSO cache found for '{scenario}' at {cache_dir}. "
-            "Please ensure the cache is extracted into 'output/loso_cache' or specify '--cache-dir <path>'."
-        )
-
-    # Derive DEPENDS_ON features and build a DEPENDS_ON-only graph.
-    #
-    # Two interleaved problems prevent GNN learning on the raw pub-sub graph:
-    #
-    # 1. Feature degeneracy: Application nodes have betweenness ≈ 0 / bridge_ratio ≈ 0
-    #    in the full pub-sub graph (nodes never route messages) → all-zero feature
-    #    vectors → GNN collapses to constant output (pred_std = 0).
-    #
-    # 2. Over-smoothing from Topic hubs: the homo baseline flattens all node types
-    #    into one graph.  Topic nodes (40) connect to all Application nodes (80)
-    #    via PUBLISHES_TO / SUBSCRIBES_TO.  After a single GATConv pass, every
-    #    Application aggregates the same Topic hub representations → identical
-    #    embeddings, pred_std = 0 before even one training step.
-    #
-    # Fix: build a DEPENDS_ON-only NetworkX graph (Application + Library, Rules 1 & 5)
-    # and use it for GNN training.  Features and labels both come from this graph, so
-    # feature/label correlations are high (ρ ≈ 0.86–0.92 on av_system).
-    import networkx as _nx
-
-    saag_features = _saag_structural_features(topology)
-    if saag_features:
-        structural_dict = _merge_structural_dicts(saag_features, structural_dict)
-
-
-
-        if substrate == "projection":
-            # Build DEPENDS_ON-only graph: Application + Library nodes, Rules 1 & 5.
-            # Node 'type' attribute is required by networkx_to_hetero_data to assign
-            # nodes to the correct type bucket (Application vs Library).
-            deps = _derive_depends_on_edges(topology)
-            app_ids = {a["id"] for a in topology.get("applications", [])}
-            lib_ids  = {lb["id"] for lb in topology.get("libraries", [])}
-            allowed  = app_ids | lib_ids
-            dep_graph = _nx.DiGraph()
-            for nid in app_ids:
-                dep_graph.add_node(nid, type="Application")
-            for nid in lib_ids:
-                dep_graph.add_node(nid, type="Library")
-            for e in deps:
-                src, dst = str(e["source"]), str(e["target"])
-                if src in allowed and dst in allowed:
-                    dep_graph.add_edge(src, dst, weight=float(e.get("weight", 1.0)),
-                                       # Carried separately from `weight` so the
-                                       # unweighted Topo arm stays unweighted.
-                                       qos_weight=float(e.get("qos_weight", 1.0)),
-                                       type="DEPENDS_ON",
-                                       dependency_type=e.get("type", "app_to_app"),
-                                       qos_profile=e.get("qos_profile", {}))
-            if dep_graph.number_of_nodes() > 0:
-                nx_graph = dep_graph
-    else:
-        nx_features = _compute_nx_structural_features(nx_graph)
-        structural_dict = _merge_structural_dicts(nx_features, structural_dict)
-
-    return nx_graph, structural_dict, simulation_dict, rm_dict, gt_source
-
-
-def _remap_node_ids(d: Dict, graph_nodes: set) -> Dict:
-    """Re-map dictionary keys to match the exact format used by the graph.
-
-    Handles two cases:
-    - Zero-padded graph IDs: cache 'A1' → graph 'A01' (ATM scenario)
-    - Non-padded graph IDs: cache 'A1' → graph 'A1' (most scenarios)
-    Uses prefix+number decomposition; always keeps the remapping that
-    maximises coverage.
-    """
-    import re
-    if not d or not graph_nodes:
-        return d
-
-    # Build lookup: (prefix_upper, int_num) → graph_node_id
-    graph_index: Dict[Tuple[str, int], str] = {}
-    for nid in graph_nodes:
-        m = re.match(r'^([A-Za-z]+)(\d+)$', nid)
-        if m:
-            graph_index[(m.group(1).upper(), int(m.group(2)))] = nid
-
-    if not graph_index:
-        return d  # Graph nodes don't follow prefix+num pattern
-
-    remapped: Dict[str, Any] = {}
-    for k, v in d.items():
-        m = re.match(r'^([A-Za-z]+)(\d+)$', str(k))
-        if m:
-            key = (m.group(1).upper(), int(m.group(2)))
-            new_id = graph_index.get(key, k)
-            remapped[new_id] = v
-        else:
-            remapped[k] = v
-
-    before = sum(1 for k in d if k in graph_nodes)
-    after  = sum(1 for k in remapped if k in graph_nodes)
-    logger.debug("_remap_node_ids: coverage %d→%d / %d graph nodes", before, after, len(graph_nodes))
-    return remapped if after >= before else d
-
-
-def _is_sparse(d: Dict, threshold: float = _SPARSE_THRESHOLD) -> bool:
-    """Return True when fewer than *threshold* fraction of entries have composite > 0."""
-    if not d:
-        return True
-    nonzero = sum(1 for v in d.values() if isinstance(v, dict) and v.get("composite", 0.0) > 1e-6)
-    return nonzero / len(d) < threshold
-
-
-def _clamp(v: float) -> float:
-    """Clamp a score to [0, 1] — RM reliability can occasionally exceed 1.0."""
-    return max(0.0, min(1.0, v))
-
-
-def _rm_to_sim_format(rm_dict: Dict) -> Dict:
-    """Convert RM quality scores to the simulation_dict format expected by networkx_to_hetero_data.
-
-    Maps: overall→composite, reliability→reliability, maintainability→maintainability.
-    Only the three LABEL_COLS keys are emitted — fault_tolerance/availability are
-    Reliability's sub-characteristics, not separately-trained GNN heads (see
-    saag.prediction.data_preparation.LABEL_COLS).
-    All values are clamped to [0, 1] since RM reliability can exceed 1.0.
-    """
-    result: Dict[str, Dict] = {}
-    for nid, v in rm_dict.items():
-        if not isinstance(v, dict):
-            continue
-        result[str(nid)] = {
-            "composite":       _clamp(float(v.get("overall",         v.get("composite",        0.0)))),
-            "reliability":     _clamp(float(v.get("reliability",     0.0))),
-            "maintainability": _clamp(float(v.get("maintainability", 0.0))),
-        }
-    return result
-
-
-def _parse_structural_metrics(raw: Dict) -> Dict:
-    """Parse structural_metrics.json → {node_id: {betweenness, in_degree, out_degree, degree}}."""
-    comps = raw.get("structural_analysis", {}).get("components", [])
-    result: Dict[str, Dict] = {}
-    if isinstance(comps, list):
-        for entry in comps:
-            nid = str(entry.get("id", ""))
-            metrics = entry.get("metrics", {})
-            if nid:
-                result[nid] = {
-                    "betweenness": float(metrics.get("betweenness", metrics.get("betweenness_centrality", 0.0))),
-                    "in_degree":   float(metrics.get("in_degree",   metrics.get("degree", 0.0))),
-                    "articulation_point": float(metrics.get("ap_c_score", 0.0)),
-                    "out_degree":  float(metrics.get("out_degree",  0.0)),
-                    "degree":      float(metrics.get("degree",      0.0)),
-                }
-    elif isinstance(comps, dict):
-        for nid, metrics in comps.items():
-            result[str(nid)] = {
-                "betweenness": float(metrics.get("betweenness", metrics.get("betweenness_centrality", 0.0))),
-                "in_degree":   float(metrics.get("in_degree",   metrics.get("degree", 0.0))),
-                "articulation_point": float(metrics.get("ap_c_score", 0.0)),
-                "out_degree":  float(metrics.get("out_degree",  0.0)),
-                "degree":      float(metrics.get("degree",      0.0)),
-            }
-    return result
-
-
-
-
-
-
-
-def _parse_failure_impact(raw: Dict) -> Dict:
-    """Normalise failure_impact.json → {node_id: {composite: float}}.
-
-    Supports:
-      1. {records: {node_id: {impact_score, ...}}}  (dict-keyed format)
-      2. {records: [{node_id, impact_score, ...}]}  (list format)
-      3. Flat {node_id: {composite: ...}}            (already normalised)
-    """
-    if "records" in raw:
-        records = raw["records"]
-        result = {}
-        # Dict keyed by node_id
-        if isinstance(records, dict):
-            for nid, rec in records.items():
-                if not isinstance(rec, dict):
-                    continue
-                result[str(nid)] = {
-                    "composite":     float(rec.get("impact_score", 0.0)),
-                    "reliability":   float(rec.get("total_impacted_subscribers", 0.0)),
-                    "cascade_depth": float(rec.get("cascade_depth", 0.0)),
-                }
-        # List of dicts
-        elif isinstance(records, list):
-            for rec in records:
-                if not isinstance(rec, dict):
-                    continue
-                nid = rec.get("node_id") or rec.get("id")
-                if nid is None:
-                    continue
-                result[str(nid)] = {
-                    "composite":     float(rec.get("impact_score", 0.0)),
-                    "reliability":   float(rec.get("total_impacted_subscribers", 0.0)),
-                    "cascade_depth": float(rec.get("cascade_depth", 0.0)),
-                }
-        return result
-    # Filter metadata-only keys and return flat dicts
-    skip = {"schema_version", "graph_id", "total_nodes_injected",
-            "total_application_nodes", "total_broker_nodes",
-            "total_subscribers", "seeds_used", "top_k_by_impact", "records"}
-    return {k: v for k, v in raw.items() if k not in skip and isinstance(v, dict)}
-
-
-
-def _parse_quality_scores(raw: Dict) -> Dict:
-    """Normalise quality_scores.json → {node_id: {overall, reliability, ...}}.
-
-    Supports:
-      1. {layers: {<layer>: {rm: {node_id: {...}}}}}   (nested format)
-      2. Flat {node_id: {...}}
-    """
-    if "layers" in raw:
-        for layer_val in raw["layers"].values():
-            if not isinstance(layer_val, dict):
-                continue
-            rm = layer_val.get("rm")
-            if isinstance(rm, dict):
-                return {str(k): v for k, v in rm.items() if isinstance(v, dict)}
-        return {}
-    return {str(k): v for k, v in raw.items() if isinstance(v, dict)}
-
-
-# ── QoS masking helpers (HGT and Topo-QoS) ───────────────────────────────────
-
-# Structural-metric keys whose values are derived from QoS edge weights.
-# Matches docs/prediction.md feature indices 10-12 plus the QSPOF amplifier
-# used in RM's A(v) dimension.  Zeroing these isolates the heterogeneity
-# contribution from the QoS contribution.
-_QOS_STRUCTURAL_KEYS = ("w", "w_in", "w_out", "qspof", "qos_aggregate",
-                         "qos_weight", "qos_weight_in", "qos_weight_out")
-
-# Edge-attribute keys carrying the 7-dimensional QoS profile that networkx_to_hetero_data
-# reads into edge_attr.  These must be zeroed for the HGT variant so that the masking
-# is complete at both the node-structural and edge-attribute levels (§3.D).
-_QOS_EDGE_PROFILE_KEYS = (
-    "reliability", "durability", "priority",
-    "deadline_ns", "max_blocking_ms", "qos_heterogeneity_flag",
-    "qos_profile",
-)
-
-
-# Aliases of one quantity: exempting a feature column keeps every key it is read from.
-_QOS_KEY_ALIASES = {"qos_weight_in": ("w_in",), "qos_weight_out": ("w_out",), "qos_weight": ("w",)}
-
-
-def _mask_qos_in_structural(structural_dict: Dict, keep: Sequence[str] = ()) -> Dict:
-    """Return a copy of structural_dict with QoS-derived keys zeroed.
-
-    Used by the HGT variant.  Mirrors mask_qos_in_structural_metrics in
-    reproduce/run_experiment.py but operates on the post-_parse_structural_metrics
-    in-memory dict the harness already holds. Keys in ``keep`` (and their
-    aliases) are left untouched (Amendment 14's w_in-held 2x2).
-    """
-    if not structural_dict:
-        return structural_dict
-    kept = set(keep)
-    for k in keep:
-        kept.update(_QOS_KEY_ALIASES.get(k, ()))
-    masked: Dict[str, Dict] = {}
-    for nid, m in structural_dict.items():
-        if not isinstance(m, dict):
-            masked[nid] = m
-            continue
-        cleaned = dict(m)
-        for k in _QOS_STRUCTURAL_KEYS:
-            if k in cleaned and k not in kept:
-                cleaned[k] = 0.0
-        masked[nid] = cleaned
-    return masked
-
-
-# Keep old name as alias for the homo branch which still uses it
-_mask_qos_in_structural_metrics = _mask_qos_in_structural
-
-
-def _mask_qos_in_graph(nx_graph):
-    """Return a copy of nx_graph with all QoS signals replaced by neutral values.
-
-    Zeroes / uniformises three tiers of QoS information so that the HGT
-    variant is truly QoS-masked at the edge-attribute level (§3.D):
-
-    1. Scalar structural weights (``weight``, ``qos_weight``) → 1.0
-       Preserves topology connectivity while removing QoS magnitude signal.
-
-    2. 7-dimensional QoS profile keys (``reliability``, ``durability``, etc.)
-       → 0.0  Prevents profile features from leaking into ``edge_attr`` via
-       the PyG conversion pipeline.
-
-    Preserves topology and edge-type attributes (PUBLISHES_TO / DEPENDS_ON /
-    …) so the HGT still sees the relation structure.
-    """
-    import networkx as _nx
-    masked = _nx.DiGraph()
-    masked.add_nodes_from(nx_graph.nodes(data=True))
-    for u, v, data in nx_graph.edges(data=True):
-        new_data = dict(data)
-        # Tier 1: scalar weight normalisation
-        if "weight" in new_data:
-            new_data["weight"] = 1.0
-        if "qos_weight" in new_data:
-            new_data["qos_weight"] = 1.0
-        # Tier 2: 7-dim QoS profile keys → zero (prevents edge_attr leakage)
-        for k in _QOS_EDGE_PROFILE_KEYS:
-            if k in new_data:
-                new_data[k] = 0.0
-        masked.add_edge(u, v, **new_data)
-    return masked
-
-
-# ── Topo-QoS: QoS-weighted betweenness ───────────────────────────────────────
-
-def _compute_topo_baseline_scores(
-    nx_graph,
-    structural_dict: Dict,
-    use_qos: bool = False,
-) -> Optional[Dict[str, float]]:
-    """Return {node_id: 0.6*BT + 0.4*AP} prediction dict.
-
-    When use_qos=True, betweenness is QoS-weighted (Topo-QoS).
-    Returns None when neither structural_dict nor the graph yields a usable
-    signal — caller emits an 'insufficient_signal' cell.
-    """
-    if nx_graph is None or (hasattr(nx_graph, "number_of_nodes") and nx_graph.number_of_nodes() == 0):
-        return None
-
-    predictor = TopoQoSPredictor() if use_qos else TopoPredictor()
-    pred = predictor.predict(nx_graph, structural_dict)
-    return pred if pred else None
+) -> Tuple[Any, Dict, Dict, Dict, str]:
+    """Load graph + structural/simulation/RM data for *scenario*."""
+    return _hd.load_scenario_data(
+        scenario,
+        substrate=substrate,
+        cache_dir=cache_dir,
+        default_cache_root=LOSO_CACHE_DIR,
+        scenarios_dir=SCENARIOS_DIR,
+        allow_rm_substitution=ALLOW_RM_SUBSTITUTION,
+    )
 
 
 def topo_qos_prior(scenario: str, cache_dir: Optional[Path] = None) -> Dict[str, float]:
-    """SaG-Hybrid prior: the published Topo-QoS score, rank-normalised to [0, 1].
-
-    Computed by exactly the two calls the ``topo_qos`` LOSO branch makes
-    (``_load_scenario_data`` on the projection, then
-    ``_compute_topo_baseline_scores``), so the prior cannot drift from the
-    closed-form engine it encodes. Average ranks for ties, scaled by (n - 1).
-    Only Applications and Libraries are scored; callers treat absent ids as 0.
-    """
-    graph, struct, _sim, _rm, _gt = _load_scenario_data(
-        scenario, substrate="projection", cache_dir=cache_dir
-    )
-    return _rank_normalise(_compute_topo_baseline_scores(graph, struct, use_qos=True) or {})
-
-
-def with_ap(struct: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-    """Copy of ``struct`` whose articulation term reads the computed ``ap_c_score``.
-
-    ``_parse_structural_metrics`` writes ``articulation_point = 0.0`` because the
-    cached ``structural_metrics.json`` has no ``ap_c_score``, and that key takes
-    precedence; this restores the term the Topo-QoS formula specifies.
-    """
-    return {
-        nid: {**m, "articulation_point": float(m.get("ap_c_score", 0.0))}
-        for nid, m in struct.items()
-    }
+    return _priors.topo_qos_prior(scenario, cache_dir=cache_dir, default_cache_root=LOSO_CACHE_DIR)
 
 
 def topo_qos_ap_prior(scenario: str, cache_dir: Optional[Path] = None) -> Dict[str, float]:
-    """Amendment 16 prior: Topo-QoS with its articulation term restored, rank-normalised.
-
-    Identical to :func:`topo_qos_prior` except for :func:`with_ap`.
-    """
-    graph, struct, _sim, _rm, _gt = _load_scenario_data(
-        scenario, substrate="projection", cache_dir=cache_dir
-    )
-    return _rank_normalise(_compute_topo_baseline_scores(graph, with_ap(struct), use_qos=True) or {})
+    return _priors.topo_qos_ap_prior(scenario, cache_dir=cache_dir, default_cache_root=LOSO_CACHE_DIR)
 
 
 def rate_idyn_prior(scenario: str, cache_dir: Optional[Path] = None) -> Dict[str, float]:
-    """Amendment 17 prior: the rate-weighted first-order expansion of I_dyn (Eq. 7),
-    rank-normalised exactly as :func:`topo_qos_prior`. Applications only; Libraries
-    are absent and read as 0. Topology source as in :func:`indeg_prior`.
-    """
-    from reproduce.idyn_rate_expansion import closed_forms
-
-    cache_dir = Path(cache_dir) if cache_dir is not None else _find_cache_dir(scenario)
-    cache_topo = cache_dir / "topology.json"
-    path = cache_topo if cache_topo.exists() else SCENARIOS_DIR / f"{scenario}.json"
-    return _rank_normalise(closed_forms(json.loads(path.read_text()))["Rate-I_dyn"])
+    return _priors.rate_idyn_prior(scenario, cache_dir=cache_dir, default_cache_root=LOSO_CACHE_DIR)
 
 
 def rate_inputs(
     scenario: str, cache_dir: Optional[Path] = None,
 ) -> Tuple[Dict[str, float], Dict[Tuple[str, str], float]]:
-    """Amendment 19 rate inputs: ``(pub_rate, rate_share)``.
-
-    ``pub_rate`` is each Application's summed declared publication rate (the
-    ``PubRate`` column the gradient-boosted queue-flow approximation reads),
-    rank-normalised as :func:`rate_idyn_prior`. ``rate_share`` is each Rule-1
-    edge's share of Eq. 7, divided by the scenario's largest share so it lies in
-    [0, 1]. Topology source as in :func:`indeg_prior`.
-    """
-    from reproduce.idyn_rate_expansion import closed_forms, rate_edge_shares
-
-    cache_dir = Path(cache_dir) if cache_dir is not None else _find_cache_dir(scenario)
-    cache_topo = cache_dir / "topology.json"
-    path = cache_topo if cache_topo.exists() else SCENARIOS_DIR / f"{scenario}.json"
-    topo = json.loads(path.read_text())
-    shares = rate_edge_shares(topo)
-    top = max(shares.values(), default=0.0)
-    scaled = {e: (s / top if top > 0 else 0.0) for e, s in shares.items()}
-    return _rank_normalise(closed_forms(topo)["PubRate"]), scaled
+    return _priors.rate_inputs(scenario, cache_dir=cache_dir, default_cache_root=LOSO_CACHE_DIR)
 
 
 def indeg_prior(scenario: str, cache_dir: Optional[Path] = None) -> Dict[str, float]:
-    """Hybrid-GAT-P prior (Amendment 9): direct-dependent count, rank-normalised.
-
-    In-degree on ``derive_flow_projection`` of the scenario's topology -- the
-    same graph and score as Amendment 7's ``InDeg`` -- normalised exactly as
-    :func:`topo_qos_prior`. Topology source as in ``_load_scenario_data``.
-    """
-    from saag.prediction.structural_predictor import derive_flow_projection
-
-    cache_dir = Path(cache_dir) if cache_dir is not None else _find_cache_dir(scenario)
-    cache_topo = cache_dir / "topology.json"
-    path = cache_topo if cache_topo.exists() else SCENARIOS_DIR / f"{scenario}.json"
-    flow = derive_flow_projection(json.loads(path.read_text()))
-    return _rank_normalise({str(v): float(d) for v, d in flow.in_degree()})
-
-
-def _rank_normalise(raw: Dict[str, float]) -> Dict[str, float]:
-    """Average ranks for ties, scaled by (n - 1) to [0, 1]; one node gets 0.5."""
-    from scipy.stats import rankdata
-
-    if not raw:
-        return {}
-    ids = sorted(raw)
-    if len(ids) == 1:
-        return {ids[0]: 0.5}
-    ranks = rankdata([raw[i] for i in ids], method="average")
-    return {i: float((r - 1.0) / (len(ids) - 1.0)) for i, r in zip(ids, ranks)}
+    return _priors.indeg_prior(scenario, cache_dir=cache_dir, default_cache_root=LOSO_CACHE_DIR)
 
 
 def _get_per_type_rho(keys, y_pred, y_true, nx_graph):
@@ -1899,12 +1091,8 @@ def main():
         return
 
     # Load existing results for --resume.
-    #
-    # Cells flagged with `needs_recalibration: true` by the post-hoc
-    # recalibration tool (reproduce/recalibrate_main_table.py) must be re-run,
-    # so they are stripped from existing_cells *and* excluded from done_keys.
-    # Stripping (rather than just excluding from done_keys) prevents stale
-    # entries from accumulating as duplicates in the output JSON.
+    # Cells flagged with `needs_recalibration: true` in legacy artifacts must be
+    # re-run, so they are stripped from existing_cells and excluded from done_keys.
     meta_passthrough: Dict[str, Any] = {}
     existing_cells: List[Dict] = []
     if args.resume and args.output.exists():

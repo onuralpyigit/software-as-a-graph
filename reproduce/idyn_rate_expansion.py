@@ -49,7 +49,23 @@ from scipy.stats import spearmanr
 if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from reproduce._corpus import (  # noqa: E402
+    FOLDS,
+    SEEDS,
+    SYSTEMS,
+    flow_projection as _flow,
+    indeg,
+    labels_for,
+    score_application_ranking as score,
+)
 from reproduce._provenance import stamp  # noqa: E402
+from reproduce._stats import (  # noqa: E402
+    holm_map as holm,
+    mean_ci,
+    mean_opt as _mean,
+    paired_summary as paired,
+    partial_spearman_dict as _partial,
+)
 from reproduce.oracle_robust_ltr import (  # noqa: E402
     DATA_BENCHMARKS,
     IDYN_FULL_CACHE,
@@ -65,27 +81,13 @@ from reproduce.oracle_robust_ltr import (  # noqa: E402
     icomp_labels,
     pct,
 )
-from reproduce.referee_round8 import _partial  # noqa: E402
-from reproduce.training_free_suite import (  # noqa: E402
-    FOLDS,
-    SEEDS,
-    SYSTEMS,
-    _flow,
-    _mean,
-    holm,
-    indeg,
-    labels_for,
-    mean_ci,
-    paired,
-    score,
-)
+from saag.evaluation.priors import CLOSED_FORMS, closed_forms, rate_edge_shares  # noqa: E402
 
 OUT = DATA_BENCHMARKS / "idyn_rate_expansion.json"
 ORACLE_ROBUST = DATA_BENCHMARKS / "oracle_robust_ltr.json"
 TABLE6 = DATA_BENCHMARKS / "referee_round8_table7.json"
 AMENDMENT14 = DATA_BENCHMARKS / "referee_round8_amendment14.json"
 ORACLES = ("i_star", "i_dyn", "i_comp")
-CLOSED_FORMS = ("Analytic-I*", "Rate-I_dyn", "RatePayload-I_dyn", "PubRate")
 GATE_TOL = 1e-3
 
 RATE_COLS = ["PubRate", "PubBytes"]
@@ -97,60 +99,6 @@ ATTRIBUTION: Dict[str, Any] = {
     "S+QoS-policy": POLICY_COLS,
     "S+Q": list(Q_NAMES),
 }
-
-
-# ── closed forms ──────────────────────────────────────────────────────────────
-
-def closed_forms(topo: Dict[str, Any]) -> Dict[str, Dict[str, float]]:
-    """Eq. 6, Eq. 7, the payload-weighted variant and the bare publication rate."""
-    pubs: Dict[str, set] = {}
-    subs: Dict[str, set] = {}
-    for a, t in _edges(topo, "publishes_to"):
-        pubs.setdefault(t, set()).add(a)
-    for a, t in _edges(topo, "subscribes_to"):
-        subs.setdefault(t, set()).add(a)
-    topics = {str(t["id"]): t for t in topo.get("topics", [])}
-    out: Dict[str, Dict[str, float]] = {k: {} for k in CLOSED_FORMS}
-    for a in app_ids(topo):
-        v = dict.fromkeys(CLOSED_FORMS, 0.0)
-        for t, p in pubs.items():
-            if a not in p:
-                continue
-            r = float(topics.get(t, {}).get("frequency", 0.0) or 0.0)
-            b = float(topics.get(t, {}).get("size", 0.0) or 0.0)
-            base = len(subs.get(t, ())) / len(p)
-            v["Analytic-I*"] += base
-            v["Rate-I_dyn"] += r * base
-            v["RatePayload-I_dyn"] += r * b * base
-            v["PubRate"] += r
-        for k, x in v.items():
-            out[k][a] = x
-    return out
-
-
-def rate_edge_shares(topo: Dict[str, Any]) -> Dict[Tuple[str, str], float]:
-    """Each Rule-1 edge's share of Eq. 7 (Amendment 19).
-
-    For subscriber ``u`` depending on publisher ``v``, the sum over topics ``t``
-    that ``v`` publishes and ``u`` subscribes to of ``r_t / |pub(t)|``. Summed over
-    ``v``'s dependents this is ``v``'s Eq. 7 score, less any topic ``v`` subscribes
-    to itself (no self-edge is derived).
-    """
-    pubs: Dict[str, set] = {}
-    subs: Dict[str, set] = {}
-    for a, t in _edges(topo, "publishes_to"):
-        pubs.setdefault(t, set()).add(a)
-    for a, t in _edges(topo, "subscribes_to"):
-        subs.setdefault(t, set()).add(a)
-    topics = {str(t["id"]): t for t in topo.get("topics", [])}
-    out: Dict[Tuple[str, str], float] = {}
-    for t, p in pubs.items():
-        r = float(topics.get(t, {}).get("frequency", 0.0) or 0.0)
-        for v in p:
-            for u in subs.get(t, ()):
-                if u != v:
-                    out[(u, v)] = out.get((u, v), 0.0) + r / len(p)
-    return out
 
 
 def _timed_rate(topo: Dict[str, Any], repeats: int = 5) -> float:
