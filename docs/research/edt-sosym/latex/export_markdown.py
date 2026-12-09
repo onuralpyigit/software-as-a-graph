@@ -546,7 +546,7 @@ def main() -> None:
     page_str = f"{n_pages}-page manuscript" if n_pages else "manuscript"
 
     full_parts = [
-        "# Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart",
+        "# Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Containerised Counterpart",
         "**Authors:** Ibrahim Onuralp Yigit and Feza Buzluca  \n"
         "**Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins*  \n"
         f"*KaTeX-safe Markdown mirror generated directly from `latex/sections/*.tex` ({page_str}, {n_figs} figures, {n_tabs} tables, {n_refs} references).*",

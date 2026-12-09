@@ -2,7 +2,17 @@
 \label{sec:architecture}
 \label{sec:requirements}
 
-Figure~\ref{fig:architecture} illustrates the artefacts and transformations centred on one architecture model instance $\mathcal{G}$. Guided by publish--subscribe dependability~\citep{eugster2003faces,rathfelder2014event} and MDE-for-DT challenges~\citep{bordeleau2020towards,lehner2025mde,michael2025mde}, the twin enforces five requirements: (1)~a \emph{single typed source of truth} $\mathcal{G}$; (2)~\emph{view and substrate separation}, where derived dependencies ($\Ga$) are parity-checked across implementations while failure simulators read only raw structural edges ($\Gs$); (3)~an \emph{executable counterpart} compiled from $\mathcal{G}$ under one fault vocabulary; (4)~\emph{identifiable calibration} that abstains when traces lack signal; and (5)~\emph{advisory fidelity and batch drift detection} against declared or baseline-calibrated tolerances. Compiling the counterpart from $\mathcal{G}$ creates a circular-validation risk requiring explicit independence bounding (\S\ref{sec:independence}), and calibration requires disjoint fitting and evaluation traces (\S\ref{sec:protocol}).
+Figure~\ref{fig:architecture} shows the artefacts and transformations centred on a single architecture model instance $\mathcal{G}$. Guided by publish--subscribe dependability~\citep{eugster2003faces,rathfelder2014event} and MDE-for-DT challenges~\citep{bordeleau2020towards,lehner2025mde,michael2025mde}, our architectural twin enforces five core requirements:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Single typed source of truth:} One well-formed model $\mathcal{G}$ drives every analysis view, simulator and generated artefact.
+  \item \textbf{View and substrate separation:} Derived dependencies ($\Ga$) are parity-checked across implementations, whereas failure simulators read only raw structural relations ($\Gs$).
+  \item \textbf{Emulated counterpart:} $\mathcal{G}$ compiles directly into a containerised emulation controlled by one unified fault vocabulary.
+  \item \textbf{Identifiable calibration:} Calibration fits simulator parameters from traces and explicitly abstains whenever traces lack identifying signal.
+  \item \textbf{Advisory fidelity and batch drift detection:} Fidelity reports compare simulated and observed traces against declared or baseline-calibrated tolerances without silently rewriting the model.
+\end{enumerate}
+Compiling the counterpart from $\mathcal{G}$ introduces a circular-validation risk, so we bound independence before comparing traces (\S\ref{sec:independence}). Likewise, calibration always uses disjoint fitting and evaluation traces (\S\ref{sec:protocol}).
+
+To keep concepts concrete, consider a four-container robotics pipeline (\texttt{sensor} $\to$ \texttt{perception} $\to$ \texttt{planner} $\to$ \texttt{monitor}) deployed across four hosts. In $\mathcal{G}$, each service is an \textsf{Application} running on a \textsf{Node} and communicating through \textsf{Topic} vertices. From these raw relations, the twin derives end-to-end dependencies, simulates crashes or slowdowns, and compiles runnable containers on Cyclone DDS.
 
 \begin{figure}[t]
 \centering
@@ -25,7 +35,7 @@ Figure~\ref{fig:architecture} illustrates the artefacts and transformations cent
 \node[mdl] (m) at (1.0,0) {Architecture model $\mathcal{G}$\\ \scriptsize metamodel and rules (\S\ref{sec:metamodel})};
 % ── counterpart lane (physical role) ─────────────────────────────────────
 \node[phys, minimum width=27mm] (plan) at (-5.9,-1.7) {Deployment and\\ chaos plan};
-\node[phys, minimum width=27mm] (tb)   at (-5.9,-3.7) {Executable\\ counterpart\\[-1pt] \scriptsize Docker + Cyclone DDS};
+\node[phys, minimum width=27mm] (tb)   at (-5.9,-3.7) {Emulated\\ counterpart\\[-1pt] \scriptsize Docker + Cyclone DDS};
 \node[art,  minimum width=27mm] (tel)  at (-5.9,-5.7) {Telemetry\\ \scriptsize OpenTelemetry-\\[-2pt] \scriptsize shaped traces};
 % ── between the lanes: shared fault input and calibration ────────────────
 \node[art, minimum width=24mm] (faults) at (-2.35,-1.7) {Fault\\ specifications\\[-1pt] \scriptsize one vocabulary};
@@ -44,7 +54,7 @@ Figure~\ref{fig:architecture} illustrates the artefacts and transformations cent
   \node[lane, fit=(plan)(tb)(tel)] (physlane) {};
   \node[lane, fit=(gs)(ga)(sims)(fid)(svc)] (virtlane) {};
 \end{scope}
-\node[lanelbl, anchor=south west] at ([xshift=4pt]plan.north |- physlane.north) {Generated counterpart (physical role)};
+\node[lanelbl, anchor=south west] at ([xshift=4pt]plan.north |- physlane.north) {Emulated counterpart (physical role)};
 \node[lanelbl, anchor=south west] at ([xshift=6pt]virtlane.north west) {Virtual side};
 % ── model-side transformations ───────────────────────────────────────────
 \draw[trans] (m.west) -| node[lbl, pos=0.25]{M2S (\S\ref{sec:m2s})} (plan.north);
@@ -66,7 +76,7 @@ Figure~\ref{fig:architecture} illustrates the artefacts and transformations cent
 % ── hybrid verification probes the counterpart (Tier 2) ──────────────────
 \draw[trans] (svc.south) -- ++(0,-2.9) -| node[lbl, pos=0.22]{Tier-2 probes of shortlisted faults (hybrid verification)} ([xshift=-4mm]physlane.west) |- (tb.west);
 \end{tikzpicture}}
-\caption{Artefacts and transformations of the architectural digital twin prototype. Left: generated counterpart (dashed); right: virtual side. Double border: single model; thick border: services. Calibration and fidelity comparison involve only $\Idyn$}
+\caption{Artefacts and transformations of the architectural digital twin prototype. Left: emulated counterpart (dashed); right: virtual side. Double border: single model; thick border: services. Calibration and fidelity comparison involve only $\Idyn$}
 \label{fig:architecture}
 \end{figure}
 
@@ -74,16 +84,22 @@ Figure~\ref{fig:architecture} illustrates the artefacts and transformations cent
 \label{sec:metamodel}
 
 \begin{definition}[Architecture model]
-An architecture model is a typed attributed graph $\mathcal{G} = (V,\allowbreak E,\allowbreak \tau_V,\allowbreak \tau_E,\allowbreak \alpha_V,\allowbreak \alpha_E,\allowbreak w_V,\allowbreak w_E)$ where $\tau_V : V \to \mathcal{T}_V = \{\textsf{Application},\allowbreak \textsf{Library},\allowbreak \textsf{Topic},\allowbreak \textsf{Broker},\allowbreak \textsf{Node},\allowbreak \textsf{NetworkDevice}\}$ types vertices; $E \subseteq V \times V \times \mathcal{T}_E$ partitions into structural edges $E_s$ ($\mathcal{T}_s = \{\textsc{publishes\_to},\allowbreak \textsc{subscribes\_to},\allowbreak \textsc{routes},\allowbreak \textsc{runs\_on},\allowbreak \textsc{connects\_to},\allowbreak \textsc{uses}\}$) and derived \textsc{depends\_on} edges $E_d$; $\alpha_V, \alpha_E$ attach typed attributes (QoS, rates, capacities, trigger policies, code metrics; Table~S1); and $w_V, w_E \in [w_{\min}, 1]$ ($w_{\min} = 0.01$) assign normalised criticality weights so products and harmonic means stay well defined.
+An architecture model is a typed attributed graph $\mathcal{G} = (V,\allowbreak E,\allowbreak \tau_V,\allowbreak \tau_E,\allowbreak \alpha_V,\allowbreak \alpha_E,\allowbreak w_V,\allowbreak w_E)$ with four parts:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Typed vertices:} $\tau_V : V \to \mathcal{T}_V = \{\textsf{Application},\allowbreak \textsf{Library},\allowbreak \textsf{Topic},\allowbreak \textsf{Broker},\allowbreak \textsf{Node},\allowbreak \textsf{NetworkDevice}\}$.
+  \item \textbf{Partitioned edges:} $E \subseteq V \times V \times \mathcal{T}_E$ separates raw structural edges $E_s$ ($\mathcal{T}_s = \{\textsc{publishes\_to},\allowbreak \textsc{subscribes\_to},\allowbreak \textsc{routes},\allowbreak \textsc{runs\_on},\allowbreak \textsc{connects\_to},\allowbreak \textsc{uses}\}$) from derived \textsc{depends\_on} edges $E_d$.
+  \item \textbf{Typed attributes:} $\alpha_V$ and $\alpha_E$ attach QoS policies, publication rates, host capacities, trigger policies and code-quality metrics (Table~S1).
+  \item \textbf{Criticality weights:} $w_V, w_E \in [w_{\min}, 1]$ (with $w_{\min} = 0.01$) assign normalised criticality scores so products and harmonic means stay well defined.
+\end{itemize}
 \end{definition}
 
-Figure~\ref{fig:metamodel} depicts the abstract syntax of $\mathcal{G}$. At import time, both graph loaders enforce three formal well-formedness invariants on $\Gs = (V, E_s)$:
+Figure~\ref{fig:metamodel} shows the abstract syntax of $\mathcal{G}$. At import time, both graph loaders enforce three formal well-formedness predicates on the structural view $\Gs = (V, E_s)$:
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{WF1 (Structural typing):} $\forall v \in V,\ \tau_V(v) \in \mathcal{T}_V$; $\forall (u, v, \tau) \in E_s,\ \tau \in \mathcal{T}_s$ (rejecting unknown types and stray \textsc{depends\_on} arcs) and $(\tau_V(u), \tau_V(v)) \in \mathrm{Sig}(\tau)$ matching Figure~\ref{fig:metamodel}.
-  \item \textbf{WF2 (Identity):} $\forall v \in V,\ \mathrm{id}(v) \ne \varepsilon$ and every edge endpoint resolves to an existing vertex in $V$.
-  \item \textbf{WF3 (Static semantics):} $(V, E_{\textsc{uses}})$ is acyclic (DAG); every declared trigger policy parses under $\{\text{periodic},\allowbreak \text{any\_of},\allowbreak \text{all\_of},\allowbreak \text{k\_of\_n:}K\}$ ($K \ge 1$); and for every topic $t$, $\mathrm{freq}(t) \ge 0$ and $\mathrm{deadline}(t) \ge 0$.
+  \item \textbf{WF1 (Structural typing):} Every vertex has a valid type in $\mathcal{T}_V$. Every edge $(u, v, \tau) \in E_s$ carries a structural label $\tau \in \mathcal{T}_s$ (rejecting unknown types and stray \textsc{depends\_on} arcs) whose endpoint types satisfy the signature $(\tau_V(u), \tau_V(v)) \in \mathrm{Sig}(\tau)$ in Figure~\ref{fig:metamodel}.
+  \item \textbf{WF2 (Identity):} Every vertex has a non-empty identifier ($\mathrm{id}(v) \ne \varepsilon$), and every edge endpoint resolves to an existing vertex in $V$.
+  \item \textbf{WF3 (Static semantics):} The library graph $(V, E_{\textsc{uses}})$ is acyclic (a DAG). Every declared trigger policy parses under $\{\text{periodic},\allowbreak \text{any\_of},\allowbreak \text{all\_of},\allowbreak \text{k\_of\_n:}K\}$ with $K \ge 1$, and every topic $t$ satisfies $\mathrm{freq}(t) \ge 0$ and $\mathrm{deadline}(t) \ge 0$.
 \end{itemize}
-Hosting cardinalities are intentional: \textsf{Library} vertices have no \textsc{runs\_on} host; an \textsf{Application} or \textsf{Broker} with $k > 1$ \textsc{runs\_on} hosts models active/warm-standby replication (lowest host ID active), while unhosted applications default to a fallback logical host during deployment resolution.
+Hosting cardinalities are deliberate. \textsf{Library} vertices carry no \textsc{runs\_on} host. An \textsf{Application} or \textsf{Broker} mapped to $k > 1$ hosts models active/warm-standby replication (with the lowest host ID active), whereas unhosted applications fall back to a logical host during deployment resolution.
 
 \begin{figure}[t]
 \centering
@@ -139,7 +155,20 @@ Hosting cardinalities are intentional: \textsf{Library} vertices have no \textsc
 \label{fig:metamodel}
 \end{figure}
 
-\paragraph{Weight semantics and derivation rules.} Weights $w_V, w_E \in [0.01, 1]$ represent normalised \emph{dependency criticality} (not failure probabilities): $w(t) = \mathrm{clamp}_{[0.01,1]}(\beta\,q(t) + \alpha\,\tilde{s}(t) + \psi\,\tilde{f}(t))$ with $(\beta, \alpha, \psi) = (0.75, 0.15, 0.10)$, where $q(t) \in [0, 1]$ scores declared QoS policies (reliability, durability, priority, deadline), $\tilde{s}(t) = \min(1, \log_2(1 + \mathrm{bytes})/20)$ normalises payload against a 1\,MiB RTPS envelope and $\tilde{f}(t) = \min(1, \log_{10}(1 + \mathrm{Hz})/3)$ normalises rate against 1\,kHz; incident pub/sub/route edges inherit $w(t)$. Across 375 corpus topics, varying $(\beta, \alpha, \psi)$ from QoS-only $(1,0,0)$ to equal $(1/3,1/3,1/3)$ preserves topic-weight ranking at Spearman $\rho \in [0.85, 0.97]$. From $\Gs$, the \textbf{analysis view} $\Ga(\ell)$ projects derived \textsc{depends\_on} edges onto layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$ via seven graph-pattern rules (Table~\ref{tab:rules}; Rules~1--5 extend \citet{yigit2025graph}): \emph{noisy-OR} (Rules~1--2) aggregates parallel mediating topics monotonically while bounding transitive \textsc{uses} chains to $U^{\le 3}$; \emph{worst-case maximum} (Rules~3, 4, 7) lifts dependencies onto hosts and $(h_1, h_2)$-vertex separators in \textsc{connects\_to} without noisy-OR saturation; \emph{harmonic mean} (Rule~5) damps coupling to low-criticality libraries; and \emph{Rule~6} links co-hosted brokers, while workload-dependent co-hosted app interference and replica failover are resolved dynamically in simulation.
+\paragraph{Criticality weights.} Weights $w_V, w_E \in [0.01, 1]$ represent normalised \emph{dependency criticality} rather than failure probabilities. Each topic $t$ combines declared QoS policies, payload size and publication rate:
+\begin{equation*}
+  w(t) = \mathrm{clamp}_{[0.01,1]}\!\bigl(\beta\,q(t) + \alpha\,\tilde{s}(t) + \psi\,\tilde{f}(t)\bigr),
+  \qquad (\beta, \alpha, \psi) = (0.75, 0.15, 0.10).
+\end{equation*}
+Here $q(t) \in [0, 1]$ scores reliability, durability, priority and deadline; $\tilde{s}(t) = \min(1, \log_2(1 + \mathrm{bytes})/20)$ normalises payload against a 1\,MiB RTPS envelope; and $\tilde{f}(t) = \min(1, \log_{10}(1 + \mathrm{Hz})/3)$ normalises rate against 1\,kHz. Incident publish, subscribe and route edges inherit $w(t)$. Across all 375 corpus topics, varying $(\beta, \alpha, \psi)$ from QoS-only $(1,0,0)$ to equal weights $(1/3,1/3,1/3)$ preserves topic ranking at Spearman $\rho \in [0.85, 0.97]$.
+
+\paragraph{Derived analysis view and aggregation rules.} From $\Gs$, the \textbf{analysis view} $\Ga(\ell)$ projects derived \textsc{depends\_on} edges onto a chosen layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$ using seven graph-pattern rules (Table~\ref{tab:rules}; Rules~1--5 extend \citet{yigit2025graph}). Different layers use aggregation operators suited to their semantics:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \emph{Noisy-OR (Rules~1--2):} Combines parallel mediating topics monotonically while bounding transitive \textsc{uses} chains to three hops ($U^{\le 3}$).
+  \item \emph{Worst-case maximum (Rules~3, 4, 7):} Lifts dependencies onto hosts and $(h_1, h_2)$-vertex separators in \textsc{connects\_to} without noisy-OR saturation.
+  \item \emph{Harmonic mean (Rule~5):} Damps coupling to low-criticality libraries.
+  \item \emph{Shared host fate (Rule~6):} Links co-hosted brokers symmetrically; workload-dependent interference among co-hosted applications and replica failover are left to dynamic simulation.
+\end{itemize}
 
 \begin{table}[bp]
 \centering
@@ -165,22 +194,50 @@ Rule & Premise & Derived edge & Weight \\
 \label{sec:services}
 \label{sec:maturity}
 
-Over $\Gs$ and $\Ga$, the twin provides four services: \emph{what-if failure/change analysis} (four simulators reading $\Gs$ only, with simulator impact rankings always reported alongside the closed-form structural references $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ below), \emph{placement verification} under host crashes, \emph{advisory change gating} in continuous integration (blocking only on structural defects), and \emph{hybrid two-tier verification} (\texttt{hybrid-verify}), which calibrates $\Idyn$, screens all faults in simulation and probes only shortlisted top-$K$, disagreement and control faults on Docker.
+Built over $\Gs$ and $\Ga$, the twin provides four engineering services:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{What-if failure and change analysis:} Runs four simulators reading $\Gs$ only, always paired with closed-form structural references ($\mathbf{R}$, $\mathbf{R}_{\mathrm{infra}}$).
+  \item \emph{Placement verification:} Evaluates host-crash blast radii before deployment.
+  \item \emph{Advisory change gating:} Checks pull requests in continuous integration, blocking only on structural defects.
+  \item \emph{Hybrid two-tier verification:} Calibrates $\Idyn$, screens all candidate faults cheaply in simulation, and probes only shortlisted top-$K$, disagreement and control faults on Docker (\texttt{hybrid-verify}).
+\end{enumerate}
 
-The four simulators span complementary abstractions: \textbf{$I^*$} (wave-based pub--sub BFS cascades), \textbf{$\Icomp$} (multi-layer physical, logical, network and library failure propagation), \textbf{$I_M$} (development-time change ripple over transposed Rules~1--7 dependencies), and \textbf{$\Idyn$} (SimPy~\citep{simpy2023} discrete-event queue-flow simulator modelling schedules, broker relays, host CPU pools, bounded queues, DDS QoS and timed faults; opt-in extensions in \S S1). For a fault $v$ at $t_f$ (warm-up $t_w$, horizon $T$), $\Idyn$ scores delivery loss across surviving readers as
+Table~\ref{tab:views_sims} summarises the twin's views, four simulators and two closed-form references. The discrete-event queue-flow simulator $\Idyn$ is built on SimPy~\citep{simpy2023} and models publication schedules, broker relays, host CPU pools, bounded queues, DDS QoS and timed faults (opt-in extensions in \S S1).
+
+\begin{table}[t]
+\centering
+\caption{Quick reference to the twin's views, simulators and closed-form baselines}
+\label{tab:views_sims}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l Y l@{}}
+\toprule
+Symbol & Kind & Role and modelling abstraction & Reads \\
+\midrule
+$\Gs$ & Structural view & Raw vertices and structural edges ($E_s$) after WF1--WF3 validation & $\mathcal{G}$ \\
+$\Ga(\ell)$ & Analysis view & Derived \textsc{depends\_on} edges on layer $\ell$ via Rules~1--7 (Table~\ref{tab:rules}) & $\Gs$ \\
+$I^*$ & Graph simulator & Wave-based publish--subscribe BFS failure cascades & $\Gs$ \\
+$\Icomp$ & Graph simulator & Multi-layer physical, logical, network and library failure propagation & $\Gs$ \\
+$I_M$ & Graph simulator & Development-time change ripple over transposed Rules~1--7 dependencies & $\Gs$ \\
+$\Idyn$ & Queue-flow sim. & Discrete-event SimPy simulator emitting message-level traces & $\Gs$ \\
+$\mathbf{R}, \mathbf{R}_{\mathrm{infra}}$ & Closed-form ref. & Static rate-weighted readership and crash-loss baselines (Eq.~\eqref{eq:rinfra}) & Plan $\mathcal{P}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Dynamic impact and closed-form references.} Intuitively, $\Idyn$ scores a fault $v$ injected at time $t_f$ (after warm-up $t_w$, over horizon $T$) as the drop in the fraction of expected messages delivered on time to surviving readers:
 \begin{equation}
   \Idyn(v) = \frac{D_{\mathrm{pre}}}{E_{\mathrm{pre}}} - \frac{D_{\mathrm{post}}}{E_{\mathrm{post}}},
   \label{eq:idyn}
 \end{equation}
-where $D_w$ and $E_w$ count in-deadline and expected deliveries in $w \in \{\mathrm{pre}=[t_w, t_f),\,\mathrm{post}=[t_f, T]\}$ (including scaled pre-fault demand of failed publishers in $E_{\mathrm{post}}$).
+where $D_w$ and $E_w$ count in-deadline and expected deliveries in the pre-fault window $[t_w, t_f)$ and post-fault window $[t_f, T]$, including scaled pre-fault demand of failed publishers in $E_{\mathrm{post}}$.
 
-To separate dynamic queueing/protocol behaviour from static topology arithmetic (\S\ref{sec:rq3}), rankings are benchmarked against two \textbf{closed-form structural references} computed from the deployment plan alone---publisher readership $\mathbf{R}(a)$ and infrastructure crash loss $\mathbf{R}_{\mathrm{infra}}(x)$ removing component set $F(x)$:
+To separate genuine queueing and protocol dynamics from static topology arithmetic (\S\ref{sec:rq3}), we benchmark impact rankings against two \textbf{closed-form structural references} computed solely from the deployment plan. Publisher readership $\mathbf{R}(a)$ sums the per-publisher publication rate weighted by downstream subscribers. Infrastructure crash loss $\mathbf{R}_{\mathrm{infra}}(x)$ computes the fraction of surviving-subscriber traffic lost when removing component set $F(x)$ kills either all routing brokers or a share of publishers:
 \begin{align}
   \mathbf{R}(a) &= \sum_{t \in \mathrm{pub}(a)} \frac{r_t}{|\mathrm{pub}(t)|}\,|\mathrm{sub}(t)\setminus\{a\}|, \qquad
   \mathbf{R}_{\mathrm{infra}}(x) = \frac{\sum_{t} r_t\,|\mathrm{sub}(t) \setminus F(x)| \cdot \ell_t(F(x))}{\sum_{t} r_t\,|\mathrm{sub}(t) \setminus F(x)|}, \nonumber\\
-  \ell_t(F) &= \begin{cases} 1 & \text{if } \mathrm{routers}(t)\neq\emptyset \wedge \mathrm{routers}(t)\subseteq F, \\ |\mathrm{pub}(t)\cap F|/|\mathrm{pub}(t)| & \text{otherwise,} \end{cases}
+  \ell_t(F) &= \begin{cases} 1 & \text{if } \mathrm{routers}(t)\neq\emptyset \wedge \mathrm{routers}(t)\subseteq F, \\ |\mathrm{pub}(t)\cap F|/|\mathrm{pub}(t)| & \text{otherwise.} \end{cases}
   \label{eq:rinfra}
 \end{align}
-where $r_t$ is topic $t$'s publication rate, $\mathrm{pub}(\cdot)$ and $\mathrm{sub}(\cdot)$ denote publisher and subscriber sets, $\mathrm{routers}(t)$ denotes brokers routing $t$, and the structural stall set is $S_{\mathrm{infra}}(x) = \{a \in F(x)\setminus\{x\} : \mathrm{pub}(a)\neq\emptyset\}$.
+Here $r_t$ is topic $t$'s publication rate, $\mathrm{pub}(\cdot)$ and $\mathrm{sub}(\cdot)$ are its publisher and subscriber sets, and $\mathrm{routers}(t)$ are the brokers routing $t$. The corresponding structural stall set is $S_{\mathrm{infra}}(x) = \{a \in F(x)\setminus\{x\} : \mathrm{pub}(a)\neq\emptyset\}$.
 
-Trace-level fidelity validation (\S\ref{sec:fidelity}--\S\ref{sec:evaluation}) focuses on $\Idyn$---the sole simulator emitting message-level traces comparable to Cyclone DDS---while \S\ref{sec:rq3} also benchmarks $\Ga$, $I^*$ and $\Icomp$ against observed counterpart crash rankings, and RQ1/RQ4 cover all four simulators. On \citet{kritzinger2018digital}'s ladder, the built prototype spans the \emph{digital model}, the \emph{generated DTP counterpart} (automated M2S), and a \emph{batch emulated digital shadow} (automated S2M calibration, fidelity reports and batch drift with engineer-triggered runs); the \emph{live digital twin} rung on a deployed DTI is designed only (\S\ref{sec:livetwin}).
+\paragraph{Validation scope and maturity.} Trace-level fidelity validation (\S\ref{sec:fidelity}--\S\ref{sec:evaluation}) focuses on $\Idyn$ because it is the only simulator emitting message-level traces comparable to Cyclone DDS. Section~\ref{sec:rq3} also benchmarks $\Ga$, $I^*$ and $\Icomp$ against observed counterpart crash rankings, while RQ1 and RQ4 cover all four simulators. On \citet{kritzinger2018digital}'s ladder, the built prototype spans three rungs: the \emph{digital model}, the \emph{emulated DTP counterpart} (automated M2S), and a \emph{batch emulated digital shadow} (automated S2M calibration, fidelity reporting and batch drift with engineer-triggered runs). The \emph{live digital twin} rung on a deployed instance remains designed only (\S\ref{sec:livetwin}).

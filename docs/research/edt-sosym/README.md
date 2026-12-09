@@ -1,11 +1,11 @@
 # Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems
 
-**Full Title:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart*
+**Full Title:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Containerised Counterpart*
 
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
 - **Framework:** [Software-as-a-Graph (SaG)](../../../README.md): Study 1 protocol freeze commit `9f84aad9` (tag `fidelity-study-arms-code`); Study 2 protocol freeze commit `0bbe06af` (executed with protocol deviations); faithful H2.1 replication freeze commit `b8143b02`; post-Study-2 follow-ups E1–E3 on `main`.
-- **Status:** Peer-review revised & advisor-ready SoSyM manuscript ([latex/manuscript.pdf](latex/manuscript.pdf), 21 pages, 11pt Times New Roman, 1.5 line spacing, PDF 1.5; 8 sections, 4 vector figures, 7 tables, 57 numbered references + Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S25). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is synchronized with the LaTeX source.
+- **Status:** Peer-review & readability revised SoSyM manuscript ([latex/manuscript.pdf](latex/manuscript.pdf), 24 pages, 11pt Times New Roman, 1.5 line spacing, PDF 1.5; 8 sections, 4 vector figures, 10 tables, 57 numbered references + Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S25). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is synchronized with the LaTeX source.
 
 ---
 
@@ -16,9 +16,9 @@ Distributed systems built on publish–subscribe middleware (such as OMG DDS, RO
 This paper presents a **model-driven round-trip engineering method** around **one typed graph metamodel** with enforced import-time well-formedness (WF1 edge typing and WF2 identity). From a single model instance, the method generates:
 1. a **derived dependency view** ($G_{\mathrm{an}}$, 7 formalised rules) for static analysis and change gating;
 2. a **structural view** ($G_{\mathrm{struct}}$) feeding four failure simulators; and
-3. via a model-to-system (M2S) generator, an **executable container-based counterpart** (Docker + Cyclone DDS 11.0.1) that plays the physical role before deployment.
+3. via a model-to-system (M2S) generator, a **containerised emulated counterpart** (Docker + Cyclone DDS 11.0.1) that plays the physical role before deployment.
 
-A system-to-model (S2M) calibrator maps a shared **OpenTelemetry-shaped trace schema** back to the parameters of the discrete-event queue-flow simulator ($I_{\mathrm{dyn}}$), abstaining on unidentifiable parameters. On Kritzinger et al.’s ladder, the built prototype reaches a **batch digital-shadow level** against its generated counterpart (and is additionally validated on one independently written four-container Cyclone DDS pipeline); a live digital twin of a deployed instance (continuous ingestion, topology-drift repair, and actuation) is designed only.
+A system-to-model (S2M) calibrator maps a shared **OpenTelemetry-shaped trace schema** back to the parameters of the discrete-event queue-flow simulator ($I_{\mathrm{dyn}}$), abstaining on unidentifiable parameters. On Kritzinger et al.’s ladder, the built prototype reaches a **batch digital-shadow level** against its emulated counterpart (and is additionally validated on two independently written Cyclone DDS applications); a live digital twin of a deployed instance (continuous ingestion, topology-drift repair, and actuation) is designed only.
 
 ---
 
@@ -57,7 +57,7 @@ A system-to-model (S2M) calibrator maps a shared **OpenTelemetry-shaped trace sc
 | [figures/](figures/) | Exported high-resolution PNG renders of manuscript figures (`fig1_architecture.png`, `fig2_metamodel.png`, `fig4_latency.png`, `fig5_infra.png`) |
 | [outline.md](outline.md) | Advisor-ready paper overview |
 | [presentation.md](presentation.md) | Concise advisor briefing |
-| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 21-page SoSyM review PDF (11pt Times New Roman, 1.5 spacing, PDF 1.5; 8 sections, 4 vector figures, 7 tables, 57 numbered references) |
+| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 24-page SoSyM review PDF (11pt Times New Roman, 1.5 spacing, PDF 1.5; 8 sections, 4 vector figures, 10 tables, 57 numbered references) |
 | [SUPPLEMENT.md](SUPPLEMENT.md) | Online Resource 1: metamodel/QoS/chaos mappings, trace schema, claim table, per-scenario matrices, post-hoc analyses, E1–E3 follow-ups, faithful H2.1/H2.3 replications, five-arm ablation, brokerless DDS & CPU controls, C1 tiers, baseline-relative drift & 7-container DDS mesh (Tables S1–S25) |
 | [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.5; notes for `sn-jnl`) |
 | [latex/sections/](latex/sections/) | Individual LaTeX source files for the abstract, §§1–8, and declarations |
@@ -80,7 +80,7 @@ make -C docs/research/edt-sosym/latex
 ```
 
 ### Generate, Run, Calibrate, and Assess a Counterpart
-From the repository root, a single scenario can be compiled into a Docker + Cyclone DDS counterpart, executed under faults, calibrated, and evaluated for fidelity—step by step or in one closed-batch hybrid verification command:
+From the repository root, a single scenario can be compiled into a containerised emulation (Docker + Cyclone DDS), executed under faults, calibrated, and evaluated for fidelity—step by step or in one closed-batch hybrid verification command:
 ```bash
 S="python cli/simulate_graph.py"; OUT=output/testbed/tiny
 $S testbed build --input data/scenarios/tiny_system.json \
