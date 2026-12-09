@@ -7,7 +7,7 @@ The reports are [review_2026-09-26_round8.md](review_2026-09-26_round8.md) (R1) 
 New runs are **Amendment 14** in [PREREGISTRATION.md](../PREREGISTRATION.md). It was committed
 (`714e70fc`) before any of its arms ran, together with a **deviation record** for the plan's
 selection rule and one **status-tier rule** that replaces the earlier mixed use of "confirmatory".
-The analysis script is [reproduce/referee_round8.py](../../../../reproduce/referee_round8.py); the
+The analysis script is `reproduce/referee_round8.py` (archived); the
 experiment page is [amendments/a14-round8.md](../experiments/amendments/a14-round8.md).
 
 We thank both referees. Several comments changed conclusions, not just wording:

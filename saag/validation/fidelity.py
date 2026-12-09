@@ -29,7 +29,7 @@ from __future__ import annotations
 import math
 import statistics
 from collections import defaultdict
-from typing import Any, Dict, Iterable, Mapping, Optional, Set
+from typing import Any, Dict, Iterable, Mapping, Optional, Sequence, Set
 
 from saag.simulation._stats import percentile
 from saag.simulation.calibration import TelemetryTrace
@@ -403,6 +403,132 @@ def detect_drift(
         "drifted_topics": sorted(drifted_topics),
         "drifted_components": sorted(drifted_components),
         "steady_state": ss,
+    }
+
+
+def _baseline_reference_summary(
+    summaries: Sequence[Mapping[str, Any]],
+) -> Dict[str, Any]:
+    """Compute per-entity median observed baseline across nominal summaries."""
+    ref: Dict[str, Any] = {}
+    for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95"):
+        by_key: Dict[str, list] = defaultdict(list)
+        for s in summaries:
+            for k, v in s[m].items():
+                if v is not None and math.isfinite(float(v)):
+                    by_key[k].append(float(v))
+        ref[m] = {k: statistics.median(vs) for k, vs in sorted(by_key.items()) if vs}
+    dms = [float(s["deadline_miss_share"]) for s in summaries if s["deadline_miss_share"] is not None]
+    ref["deadline_miss_share"] = statistics.median(dms) if dms else None
+    return ref
+
+
+def calibrate_baseline_relative_tolerances(
+    baseline_traces: Iterable[TelemetryTrace],
+    margin: float = 1.25,
+    quantile: float = 0.85,
+    min_tolerances: Optional[Mapping[str, float]] = None,
+) -> Dict[str, float]:
+    """Calibrate steady-state drift tolerances against nominal observed baseline variance.
+
+    Unlike ``calibrate_tolerances`` (which pools raw simulator-vs-observed errors and
+    therefore inflates latency tolerances whenever the simulator carries constant
+    transport-floor bias), this estimator computes leave-one-out relative errors of
+    each nominal baseline run against the median of the remaining baseline runs.
+    """
+    floors = {**DEFAULT_TOLERANCES, **(min_tolerances or {})}
+    summaries = [summarize(tr) for tr in baseline_traces]
+    if len(summaries) < 2:
+        return dict(floors)
+
+    pooled: Dict[str, list] = {m: [] for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")}
+    dm_errs: list = []
+    for idx, obs_s in enumerate(summaries):
+        others = [s for j, s in enumerate(summaries) if j != idx]
+        ref = _baseline_reference_summary(others)
+        for m in pooled:
+            pooled[m].extend(v for v in _rel_errors(obs_s[m], ref[m]).values() if math.isfinite(v))
+        if obs_s["deadline_miss_share"] is not None and ref["deadline_miss_share"] is not None:
+            dm_errs.append(abs(obs_s["deadline_miss_share"] - ref["deadline_miss_share"]))
+
+    out = dict(floors)
+    q_pct = max(0.0, min(100.0, quantile * 100.0))
+    for m, vals in pooled.items():
+        if vals:
+            q_val = percentile(vals, q_pct)
+            if q_val is not None:
+                out[m] = max(floors[m], round(margin * float(q_val), 4))
+    if dm_errs:
+        q_dm = percentile(dm_errs, q_pct)
+        if q_dm is not None:
+            out["deadline_miss_share"] = max(floors["deadline_miss_share"], round(margin * float(q_dm), 4))
+    return out
+
+
+def detect_baseline_relative_drift(
+    baseline_traces: Iterable[TelemetryTrace],
+    observed: TelemetryTrace,
+    tolerances: Optional[Mapping[str, float]] = None,
+    min_within_tolerance: float = 0.8,
+) -> Dict[str, Any]:
+    """Flag steady-state drift relative to the nominal observed baseline reference.
+
+    Algebraically equivalent to comparing *observed* against a per-entity
+    bias-corrected simulator prediction (eliminating constant simulator-to-counterpart
+    transport-floor offset while preserving the Eq. (3) 0.80 quorum and family split).
+    """
+    summaries = [summarize(tr) for tr in baseline_traces]
+    ref = _baseline_reference_summary(summaries)
+    o = summarize(observed)
+    tol = {**DEFAULT_TOLERANCES, **(tolerances or {})}
+
+    drifted_metrics: list[str] = []
+    drifted_topics: Set[str] = set()
+    drifted_components: Set[str] = set()
+    metrics_report: Dict[str, Any] = {}
+
+    for metric in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95"):
+        errs = _rel_errors(o[metric], ref[metric])
+        vals = list(errs.values())
+        share = (sum(1 for v in vals if v <= tol[metric]) / len(vals)) if vals else None
+        metrics_report[metric] = {
+            "n_compared": len(vals),
+            "median_rel_error": statistics.median(vals) if vals else None,
+            "max_rel_error": max(vals) if vals else None,
+            "share_within_tolerance": share,
+            "worst": sorted(errs.items(), key=lambda kv: -kv[1])[:5],
+        }
+        if share is not None and share < min_within_tolerance:
+            drifted_metrics.append(metric)
+        for key, err in errs.items():
+            if err > tol[metric]:
+                if metric == "delivery_rate" and "|" in key:
+                    comp, topic = key.split("|", 1)
+                    drifted_components.add(comp)
+                    drifted_topics.add(topic)
+                else:
+                    drifted_topics.add(key)
+
+    mr, mo = ref["deadline_miss_share"], o["deadline_miss_share"]
+    dm_err = abs(mo - mr) if mr is not None and mo is not None else None
+    dm_ok = (dm_err <= tol["deadline_miss_share"]) if dm_err is not None else None
+    metrics_report["deadline_miss_share"] = {
+        "reference": mr, "observed": mo, "abs_error": dm_err, "within_tolerance": dm_ok,
+    }
+    if dm_ok is False:
+        drifted_metrics.append("deadline_miss_share")
+
+    mset = set(drifted_metrics)
+    return {
+        "drifted": bool(drifted_metrics),
+        "delivery_drifted": bool(mset & DELIVERY_METRICS),
+        "latency_drifted": bool(mset & LATENCY_METRICS),
+        "min_within_tolerance": min_within_tolerance,
+        "tolerances_used": tol,
+        "drifted_metrics": drifted_metrics,
+        "drifted_topics": sorted(drifted_topics),
+        "drifted_components": sorted(drifted_components),
+        "steady_state": {"tolerances": tol, "metrics": metrics_report},
     }
 
 

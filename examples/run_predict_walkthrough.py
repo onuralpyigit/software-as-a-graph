@@ -52,8 +52,8 @@ def r4(x):
 
 def closed_form(topology: dict) -> dict:
     """The training-free references, with the terms each one is built from."""
-    from reproduce.idyn_rate_expansion import closed_forms
-    from reproduce.referee_round7 import raw_rankers
+    from reproduce._corpus import raw_rankers
+    from saag.evaluation.priors import closed_forms
 
     rankers, forms = raw_rankers(topology), closed_forms(topology)
     rel, topics = topology["relationships"], {t["id"]: t for t in topology["topics"]}

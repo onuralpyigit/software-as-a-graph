@@ -2,7 +2,7 @@
 
 The report is [review_2026-09-26_round7.md](review_2026-09-26_round7.md), and the revision is on branch `jss-revision-round7`.
 
-All new analyses are **Amendment 12** in [PREREGISTRATION.md](../PREREGISTRATION.md). It was registered before its arms ran, and its deviations are logged beneath it. The new analysis script is [reproduce/referee_round7.py](../../../../reproduce/referee_round7.py).
+All new analyses are **Amendment 12** in [PREREGISTRATION.md](../PREREGISTRATION.md). It was registered before its arms ran, and its deviations are logged beneath it. The new analysis script is `reproduce/referee_round7.py` (archived).
 
 We thank the referee. Several comments changed the paper's conclusions, not just its wording:
 - **M2:** the derivation claim was withdrawn.

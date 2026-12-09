@@ -4,8 +4,7 @@ reproduce/_corpus.py — shared corpus constants, topology loaders, rankers, and
 
 Shared domain layer for ``reproduce/`` scripts so experiment harnesses do not
 import private helpers across one another (`ahp_sensitivity.py`,
-`training_free_suite.py`, `referee_round7.py`, `referee_round8.py`,
-`independent_oracle_evaluation.py`).
+`training_free_suite.py`, `independent_oracle_evaluation.py`).
 """
 from __future__ import annotations
 

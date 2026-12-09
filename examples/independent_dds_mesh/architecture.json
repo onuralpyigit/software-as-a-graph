@@ -1,0 +1,90 @@
+{
+  "metadata": {
+    "name": "independent_dds_mesh",
+    "description": "Hand-modeled architecture of an independently authored 7-container non-linear branching and fan-in Cyclone DDS robotics mesh (zero saag imports)."
+  },
+  "nodes": [
+    {"id": "H_lidar", "name": "LidarHost"},
+    {"id": "H_radar", "name": "RadarHost"},
+    {"id": "H_vision", "name": "VisionHost"},
+    {"id": "H_tracker", "name": "TrackerHost"},
+    {"id": "H_planner", "name": "PlannerHost"},
+    {"id": "H_safety", "name": "SafetyHost"},
+    {"id": "H_actuator", "name": "ActuatorHost"}
+  ],
+  "brokers": [],
+  "applications": [
+    {"id": "lidar_node", "name": "LidarNode", "trigger_policy": "periodic"},
+    {"id": "radar_node", "name": "RadarNode", "trigger_policy": "periodic"},
+    {"id": "vision_node", "name": "VisionNode", "trigger_policy": "all_of"},
+    {"id": "tracker_node", "name": "TrackerNode", "trigger_policy": "any_of"},
+    {"id": "planner_node", "name": "PlannerNode", "trigger_policy": "all_of"},
+    {"id": "safety_node", "name": "SafetyNode", "trigger_policy": "any_of"},
+    {"id": "actuator_node", "name": "ActuatorNode", "trigger_policy": "periodic"}
+  ],
+  "topics": [
+    {"id": "lidar_scan", "name": "lidar_scan", "frequency": 10.0, "size": 2048, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "HIGH"}},
+    {"id": "radar_scan", "name": "radar_scan", "frequency": 20.0, "size": 512, "qos": {"reliability": "BEST_EFFORT", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 150, "transport_priority": "MEDIUM"}},
+    {"id": "vision_tracks", "name": "vision_tracks", "frequency": 10.0, "size": 512, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "HIGH"}},
+    {"id": "fused_tracks", "name": "fused_tracks", "frequency": 10.0, "size": 512, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "HIGH"}},
+    {"id": "motion_plan", "name": "motion_plan", "frequency": 10.0, "size": 256, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "CRITICAL"}},
+    {"id": "safety_cmd", "name": "safety_cmd", "frequency": 10.0, "size": 128, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "CRITICAL"}}
+  ],
+  "libraries": [],
+  "network_devices": [],
+  "relationships": {
+    "runs_on": [
+      {"from": "lidar_node", "to": "H_lidar"},
+      {"from": "radar_node", "to": "H_radar"},
+      {"from": "vision_node", "to": "H_vision"},
+      {"from": "tracker_node", "to": "H_tracker"},
+      {"from": "planner_node", "to": "H_planner"},
+      {"from": "safety_node", "to": "H_safety"},
+      {"from": "actuator_node", "to": "H_actuator"}
+    ],
+    "publishes_to": [
+      {"from": "lidar_node", "to": "lidar_scan"},
+      {"from": "radar_node", "to": "radar_scan"},
+      {"from": "vision_node", "to": "vision_tracks"},
+      {"from": "tracker_node", "to": "fused_tracks"},
+      {"from": "planner_node", "to": "motion_plan"},
+      {"from": "safety_node", "to": "safety_cmd"}
+    ],
+    "subscribes_to": [
+      {"from": "vision_node", "to": "lidar_scan"},
+      {"from": "tracker_node", "to": "lidar_scan"},
+      {"from": "tracker_node", "to": "radar_scan"},
+      {"from": "planner_node", "to": "vision_tracks"},
+      {"from": "planner_node", "to": "fused_tracks"},
+      {"from": "safety_node", "to": "fused_tracks"},
+      {"from": "safety_node", "to": "motion_plan"},
+      {"from": "actuator_node", "to": "motion_plan"},
+      {"from": "actuator_node", "to": "safety_cmd"},
+      {"from": "actuator_node", "to": "fused_tracks"}
+    ],
+    "routes": [],
+    "uses": [],
+    "connects_to": [
+      {"from": "H_lidar", "to": "H_vision"},
+      {"from": "H_vision", "to": "H_lidar"},
+      {"from": "H_lidar", "to": "H_tracker"},
+      {"from": "H_tracker", "to": "H_lidar"},
+      {"from": "H_radar", "to": "H_tracker"},
+      {"from": "H_tracker", "to": "H_radar"},
+      {"from": "H_vision", "to": "H_planner"},
+      {"from": "H_planner", "to": "H_vision"},
+      {"from": "H_tracker", "to": "H_planner"},
+      {"from": "H_planner", "to": "H_tracker"},
+      {"from": "H_tracker", "to": "H_safety"},
+      {"from": "H_safety", "to": "H_tracker"},
+      {"from": "H_tracker", "to": "H_actuator"},
+      {"from": "H_actuator", "to": "H_tracker"},
+      {"from": "H_planner", "to": "H_safety"},
+      {"from": "H_safety", "to": "H_planner"},
+      {"from": "H_planner", "to": "H_actuator"},
+      {"from": "H_actuator", "to": "H_planner"},
+      {"from": "H_safety", "to": "H_actuator"},
+      {"from": "H_actuator", "to": "H_safety"}
+    ]
+  }
+}

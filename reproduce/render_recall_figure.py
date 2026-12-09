@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "benchmarks" / "referee_round7_recall.json"
-#: Panel B reads the exhaustive I_dyn labels (``referee_round7.py recall --idyn-full``).
+#: Panel B reads the exhaustive I_dyn recall curves committed in data/benchmarks/.
 SRC_IDYN = ROOT / "data" / "benchmarks" / "referee_round10_recall_idyn_full.json"
 OUT = ROOT / "docs" / "research" / "jss" / "latex" / "figures" / "Figure_5"
 

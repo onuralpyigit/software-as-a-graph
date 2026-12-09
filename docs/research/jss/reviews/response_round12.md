@@ -11,7 +11,7 @@ more node-order permutations) before running it.
 | Item | Location |
 |:---|:---|
 | Sweep targets | `make -f reproduce/Makefile rq-amendment17 rq-amendment17b` |
-| Analysis script | [reproduce/referee_round12.py](../../../../reproduce/referee_round12.py) |
+| Analysis script | `reproduce/referee_round12.py` (archived) |
 | Artifacts | `data/benchmarks/referee_round12_{f12,amendment17,descriptive,perm}.json` |
 | Experiment page | [amendments/a17-round12.md](../experiments/amendments/a17-round12.md) |
 | New table | main Table `tab:a17`; the matched 2×2 moved to Supplementary `tab:contrasts_matched` |

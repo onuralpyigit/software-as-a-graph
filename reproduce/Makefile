@@ -55,11 +55,11 @@ RESULTS_DIR   ?= results
 OUTPUT_DIR    ?= output
 ORACLE_ROBUST_WORKERS ?= 8
 
-.PHONY: setup scenarios cache block0 table3 table4 significance rq2-matched seed-robustness omnibus rq-hybrid rq-hybrid-gat rq-attribution rq-directionality rq-capacity rq-dependency-graph rq-oracle-robust rq-rate-expansion rq-amendment14 rq-referee-round8 rq-cost-reconcile jss-regimes nested-search kfold convergent-validity \
+.PHONY: setup scenarios cache block0 table3 table4 significance rq2-matched seed-robustness omnibus rq-hybrid rq-hybrid-gat rq-attribution rq-directionality rq-capacity rq-dependency-graph rq-oracle-robust rq-rate-expansion rq-amendment14 jss-regimes nested-search kfold convergent-validity \
         passive-strata \
-        topic-weight-sensitivity weight-global-sensitivity inference-latency rq-referee-round7 \
+        topic-weight-sensitivity weight-global-sensitivity inference-latency \
         figure4 figure5 jss-fig1 jss-fig2 jss-fig3 jss-fig4 jss-fig5 jss-fig6 jss-graphical-abstract \
-        jss-figures jss-figS1 jss-figS2 jss-tables rq-amendment16 rq-amendment17 rq-amendment17b rq-amendment19 rq-amendment19-lc rq-amendment19-analysis jss-fig-lc all bundle package-zenodo smoke-test clean clean-all
+        jss-figures jss-figS1 jss-figS2 jss-tables rq-amendment16 rq-amendment17 rq-amendment17b rq-amendment19 rq-amendment19-lc jss-fig-lc all bundle package-zenodo smoke-test clean clean-all
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 0. Environment
@@ -297,11 +297,9 @@ rq-dependency-graph:
 	    --input $(RESULTS_DIR)/loso_dependency_graph_cpu.json \
 	    --output $(RESULTS_DIR)/dependency_graph_contrasts.json
 
-# Round-8 referee arms (PREREGISTRATION.md Amendment 14, registered secondary, not
-# in the omnibus): degree-free, sum-aggregation, w_in-held 2x2 and I_dyn-surrogate
-# arms, run beside every comparator in ONE CPU invocation (contrasts pair by fold;
-# referee_round8.py's gate G0 checks the comparators reproduce their published
-# per-seed rho). Zero-shot runs save per-seed predictions for rescoring.
+# Amendment 14 (PREREGISTRATION.md, registered secondary, not in the omnibus):
+# degree-free, sum-aggregation, w_in-held 2x2 and I_dyn-surrogate arms, run beside
+# every comparator in ONE CPU invocation. Zero-shot runs save per-seed predictions.
 A14_PROJ_ARMS   = gl_proj_qos16_cap_nodeg gl_proj_qos16_cap_nodeg_strict \
                   gin_proj_qos16 gin_proj_qos16_nodeg gin_proj_qos16_nodeg_strict \
                   gl_proj_qos16_cap_idyn gl_proj_qos16_cap_istar_app
@@ -325,12 +323,11 @@ rq-amendment14:
 	        --device cpu --workdir $(OUTPUT_DIR)/realworld_zeroshot_amendment14 --save-predictions \
 	        --output $(RESULTS_DIR)/realworld_zeroshot_$${v}_amendment14.json || exit 1; \
 	done
-	OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 $(PYTHON) reproduce/referee_round8.py amendment14
 
-# Round-11 referee arms (PREREGISTRATION.md Amendment 16, registered secondary, not in
-# the omnibus): a reverse-edge raw-graph GAT (direction control for GAT-P-QoS) and the
-# hybrids with the corrected (AP-restored) and InDeg priors, run beside every comparator
-# in ONE CPU invocation; referee_round11.py's gate G0 checks the comparators reproduce.
+# Amendment 16 (PREREGISTRATION.md, registered secondary, not in the omnibus):
+# a reverse-edge raw-graph GAT (direction control for GAT-P-QoS) and the hybrids
+# with the corrected (AP-restored) and InDeg priors, run beside every comparator
+# in ONE CPU invocation.
 A16_ARMS        = gl_full_qos16_cap_rev gl_qos16_prior_ap hgl_qos_prior_ap \
                   gl_qos16_indeg_prior hgl_qos_indeg_prior
 A16_COMPARATORS = topo_qos gl_full_qos16_cap gl_proj_qos16_cap hgl_qos gl_qos16_prior hgl_qos_prior
@@ -348,13 +345,11 @@ rq-amendment16:
 	        --device cpu --workdir $(OUTPUT_DIR)/realworld_zeroshot_amendment16 --save-predictions \
 	        --output $(RESULTS_DIR)/realworld_zeroshot_$${v}_amendment16.json || exit 1; \
 	done
-	OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 $(PYTHON) reproduce/referee_round11.py amendment16
 
-# Round-12 referee arms (PREREGISTRATION.md Amendment 17, registered secondary, not in
-# the omnibus): oracle-aligned features zeroed (F11), the I_dyn GAT reading the Eq. 7
-# prior (F12) and a node-order permutation gate (F13), run beside their comparators in
-# ONE CPU invocation; referee_round12.py's gate G0 checks the comparators reproduce.
-# The tabular F12 arms read cached I_dyn labels and run no simulator.
+# Amendment 17 (PREREGISTRATION.md, registered secondary, not in the omnibus):
+# oracle-aligned features zeroed (F11), the I_dyn GAT reading the Eq. 7 prior (F12)
+# and a node-order permutation gate (F13), run beside their comparators in ONE CPU
+# invocation.
 A17_ZS_ARMS     = gl_proj_qos16_cap_min gl_full_qos16_cap_rev_min gl_full_qos16_cap_min \
                   gin_proj_qos16_min gin_proj_qos16_const
 A17_ARMS        = $(A17_ZS_ARMS) gl_proj_qos16_cap_perm gl_proj_qos16_cap_idyn_rate
@@ -374,7 +369,6 @@ rq-amendment17:
 	        --device cpu --workdir $(OUTPUT_DIR)/realworld_zeroshot_amendment17 --save-predictions \
 	        --output $(RESULTS_DIR)/realworld_zeroshot_$${v}_amendment17.json || exit 1; \
 	done
-	OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. $(PYTHON) reproduce/referee_round12.py f12 amendment17 descriptive
 
 # Amendment 17b: two more node-order permutation seeds for GAT-P-QoS, beside its comparator.
 rq-amendment17b:
@@ -385,9 +379,8 @@ rq-amendment17b:
 	    --jobs $(HYBRID_JOBS) --torch-threads 1 \
 	    --output-base $(OUTPUT_DIR)/loso_cpu_amendment17b \
 	    --output $(RESULTS_DIR)/loso_amendment17b_cpu.json
-	OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. $(PYTHON) reproduce/referee_round12.py perm
 
-# Amendment 19 (round-14 referee): sum aggregation on the raw multigraph with reverse
+# Amendment 19: sum aggregation on the raw multigraph with reverse
 # edges, rate-fed I_dyn GNNs, the tie-aware listwise loss, a small-capacity arm, and a
 # learning curve over K training scenarios. CPU, every comparator re-run beside its arms.
 A19_ZS_ARMS     = gin_full_qos16_rev gin_full_qos16_rev_min gin_full_qos16_rev_const
@@ -429,18 +422,6 @@ rq-amendment19-lc:
 	        --output $(RESULTS_DIR)/loso_amendment19_lc_K$${k}_d$${d}_cpu.json || exit 1; \
 	done; done
 
-rq-amendment19-analysis:
-	OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. $(PYTHON) reproduce/referee_round14.py amendment19 lc descriptive
-
-# Round-8 re-analysis of existing artifacts, no training (Amendment 14, F3/F7 and
-# descriptive analyses). Minutes.
-rq-referee-round8:
-	OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 $(PYTHON) reproduce/referee_round8.py hybrid tost table7 hierarchical
-
-# Like-for-like cost reconciliation (Amendment 14). Wall-clock: run ALONE on an idle machine.
-rq-cost-reconcile:
-	OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 $(PYTHON) reproduce/referee_round8.py cost
-
 # Learned combination of dependency-graph signals across the three oracles
 # (PREREGISTRATION.md Amendment 11). CPU only; the I_dyn-full labels (~3 CPU-h)
 # dominate and are cached under results/ by corpus digest. Writes
@@ -453,12 +434,6 @@ rq-oracle-robust:
 # runs no simulator. Writes data/benchmarks/idyn_rate_expansion.json.
 rq-rate-expansion:
 	OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 $(PYTHON) reproduce/idyn_rate_expansion.py
-
-# Amendment 12 (round-7 referee analyses): raw-graph baselines, partial correlations
-# beyond I*, learned engines on I_dyn/I_comp, recall@k curves, single-harness
-# zero-shot, and counting latency by size. I_dyn is the published n=30 lexical sample (Amendment 12 deviation).
-rq-referee-round7:
-	OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 $(PYTHON) reproduce/referee_round7.py all
 
 # Where graph learning helps and where it does not (manuscript Section 8.2,
 # post hoc, exploratory). Trains nothing: joins the per-fold and zero-shot

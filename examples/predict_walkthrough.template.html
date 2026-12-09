@@ -91,7 +91,7 @@
   </section>
 
   <footer>
-    <p><b>How this was produced.</b> <code>python examples/run_predict_walkthrough.py</code> on <code>examples/mini_atm.json</code>: reference rankers from <code>reproduce/referee_round7.raw_rankers</code>, the trained model through <code>Client.predict(mode="gnn", gnn_checkpoint=…)</code> for five seeds, the dual engine through <code>PredictionService.predict_dual</code>, and labels from <code>FaultInjector</code> with five seeds.</p>
+    <p><b>How this was produced.</b> <code>python examples/run_predict_walkthrough.py</code> on <code>examples/mini_atm.json</code>: reference rankers from <code>reproduce._corpus.raw_rankers</code>, the trained model through <code>Client.predict(mode="gnn", gnn_checkpoint=…)</code> for five seeds, the dual engine through <code>PredictionService.predict_dual</code>, and labels from <code>FaultInjector</code> with five seeds.</p>
     <p>Six applications are far too few to estimate accuracy: one swapped pair moves ρ by a tenth or more. The page shows how a prediction is assembled, not how good it is. For that, see the published leave-one-system-out results.</p>
   </footer>
 </div>

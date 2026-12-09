@@ -70,7 +70,7 @@ def stage_analyze(analysis) -> dict:
 
 def stage_predict(client, topology: dict, checkpoint: Path) -> tuple:
     """Stage 3 (Pathway B): the trained ranker on the app layer, closed-form references, and triage."""
-    from reproduce.referee_round7 import raw_rankers
+    from reproduce._corpus import raw_rankers
 
     prediction = client.predict(client.analyze(layer="app"), mode="gnn", gnn_checkpoint=str(checkpoint))
     if prediction.raw.prediction_mode != "gnn_only":

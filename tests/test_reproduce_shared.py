@@ -8,7 +8,9 @@ import math
 from pathlib import Path
 
 import networkx as nx
+import numpy as np
 import pytest
+from scipy.stats import t as t_dist, ttest_1samp
 
 from reproduce import _corpus, _fidelity, _latex, _provenance, _stats
 from saag.analysis.antipattern_detector import DEFAULT_EXCLUDED_PATTERNS
@@ -135,6 +137,31 @@ def test_stats_shared_primitives() -> None:
 
     cp_lo, cp_hi = _stats.clopper_pearson_ci(0, 16)
     assert cp_lo == 0.0 and math.isclose(cp_hi, 0.2059, abs_tol=1e-3)
+
+
+def test_tost_nadeau_bengio_and_weighted_signflip() -> None:
+    d = np.array([0.01, -0.02, 0.03, 0.0, 0.015, -0.01, 0.02, 0.005])
+    m = 0.05
+    out = _stats.tost_t(d, m)
+    p_lo = ttest_1samp(d, -m, alternative="greater").pvalue
+    p_hi = ttest_1samp(d, m, alternative="less").pvalue
+    assert out["p"] == pytest.approx(max(p_lo, p_hi), abs=1e-12)
+    half = t_dist.ppf(0.95, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
+    assert out["ci90"] == pytest.approx([d.mean() - half, d.mean() + half])
+    assert out["equivalence_bound"] == pytest.approx(max(abs(d.mean() - half), abs(d.mean() + half)))
+
+    large = np.full(12, 0.2) + np.linspace(-0.01, 0.01, 12)
+    assert _stats.tost_t(large, 0.05)["p"] > 0.5
+    assert _stats.tost_wilcoxon_dict(large, 0.05)["p"] > 0.5
+
+    rng = np.random.default_rng(1)
+    nb_d = rng.normal(0.05, 0.1, 12)
+    assert _stats.nb_corrected_t(nb_d, 0.0)["p"] == pytest.approx(ttest_1samp(nb_d, 0.0).pvalue, abs=1e-12)
+    assert _stats.nb_corrected_t(nb_d, 1 / 11)["p"] > _stats.nb_corrected_t(nb_d, 0.0)["p"]
+
+    sf = _stats.weighted_signflip([1.0, 1.0, 1.0, -1.0], [1.0, 1.0, 1.0, 1.0])
+    assert sf["delta_weighted"] == pytest.approx(0.5)
+    assert sf["p_signflip"] == pytest.approx(10 / 16)
 
 
 def test_latex_and_fidelity_helpers(tmp_path: Path) -> None:

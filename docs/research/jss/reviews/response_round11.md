@@ -10,7 +10,7 @@ trained, together with its contrasts and decision rules F8–F10.
 | Item | Location |
 |:---|:---|
 | Sweep target | `make -f reproduce/Makefile rq-amendment16` |
-| Analysis script | [reproduce/referee_round11.py](../../../../reproduce/referee_round11.py) |
+| Analysis script | `reproduce/referee_round11.py` (archived) |
 | Artifact | `data/benchmarks/referee_round11_amendment16.json` |
 | New table | main Table `tab:a16` |
 
