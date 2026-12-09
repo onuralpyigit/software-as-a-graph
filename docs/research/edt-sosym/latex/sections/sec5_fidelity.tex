@@ -1,69 +1,38 @@
-\section{Fidelity Assessment and Registered Studies}
+\section{Fidelity Assessment and Empirical Design}
 \label{sec:fidelity}
 
-We operationalise fidelity across three comparison dimensions (\S\ref{sec:dimensions}), separate independent runtime evidence from shared construction (\S\ref{sec:independence}), and evaluate $\Idyn$ across Study~1 (registered), Study~2 (registered but executed with protocol deviations) and a faithful blinded replication of Study~2's latency hypothesis (\S\ref{sec:protocol}).
+We operationalise fidelity across three trace dimensions (\S\ref{sec:dimensions}), separate independent evidence from shared construction (\S\ref{sec:independence}), and evaluate $\Idyn$ across registered studies, blinded replications, causal ablations and contention controls (\S\ref{sec:protocol}).
 
-\subsection{Fidelity dimensions}
+\subsection{Fidelity dimensions and independence analysis}
 \label{sec:dimensions}
-
-Each advisory fidelity report (R6) compares one simulated trace ($\Idyn$) with one observed trace in the shared schema (\S\ref{sec:s2m}):
-\begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Steady state:} per-entity relative errors against declared tolerances (5\% topic rate, 10\% delivery rate, 25\% p50 and 35\% p95 latency, 0.05 absolute deadline-miss share; Online Resource~1, Table~S4).
-  \item \textbf{Fault response:} observed impact $\Iobs(v)$ applies $\Idyn$'s delivery-loss definition to an observed trace (reproducing $\Idyn$ within 0.0002 on simulated ATM traces). Rankings use Spearman's $\rho$ and stall sets use Jaccard $J$ (a component \emph{stalls} if it published pre-fault and stays silent until run end).
-  \item \textbf{Middleware status:} compares entities with non-zero DDS status counters (liveliness, deadlines, lost/rejected/replaced samples), excluding broker-relay endpoints.
-\end{itemize}
-
-\subsection{Independence analysis: what the counterpart can show}
 \label{sec:independence}
 
-Because the counterpart is generated from $\mathcal{G}$, reporting agreement that holds by construction as fidelity would be circular~\citep{sargent2013verification}. Table~\ref{tab:independence} classifies each counterpart part before comparison; only the independent row can count as fidelity evidence, and every \texttt{hybrid-verify} report repeats this scope bound as a caveat.
+Each advisory fidelity report compares one simulated ($\Idyn$) and one observed trace across three dimensions: (1)~\textbf{steady state} (per-entity relative errors against Eq.~\eqref{eq:cons}); (2)~\textbf{fault response}, where $\Iobs(v)$ applies Eq.~\eqref{eq:idyn} to observed traces (reproducing $\Idyn$ within $2\times 10^{-4}$), rankings use Spearman's $\rho$ (reported only for $n \ge 5$ targets) and stall sets use Jaccard $J$ (a publisher stalls if silent for $\max(1\,\text{s}, 3/\hat r, 1.5\cdot\text{max pre-fault gap})$ until run end); and (3)~\textbf{middleware status} (entities with non-zero DDS liveliness, deadline or sample-loss counters, excluding unmodelled relays).
 
-\paragraph{Partial independence of H2.1 and H2.1-rep.} Steady-state latency is only \emph{partially} independent: topic rates, mean service times, queue bounds and target utilisation come from the shared plan (setting the baseline latency scale), whereas Cyclone DDS serialisation/delivery, Linux bridge networking, OS scheduling and real wall-clock contention are independent. Section~\ref{sec:rq3} separates these two parts via a near-zero service-time control run.
+Because the counterpart is compiled from $\mathcal{G}$, reporting agreement that holds by construction as fidelity would be circular~\citep{sargent2013verification}. Table~\ref{tab:independence} classifies counterpart mechanisms prior to comparison; only the independent row counts as fidelity evidence, and every \texttt{hybrid-verify} report logs this scope bound. Steady-state latency is only \emph{partially} independent: shared plan parameters set 85--99\% of nominal scale under sleep stubs, whereas Cyclone DDS transport, Linux bridge networking, OS/CFS scheduling and contention are independent---separated in \S\ref{sec:rq3} via a five-arm ablation, 1-core CPU-burning controls, P-core pinning and a near-zero service-time control.
 
 \begin{table}[t]
 \centering
-\caption{Independence analysis of the generated counterpart. Only agreement on the independent row counts as fidelity evidence; the last column maps each part to hypotheses}
+\caption{Independence analysis of the generated counterpart. Only the independent row counts as fidelity evidence}
 \label{tab:independence}
 \small
-\begin{tabularx}{\textwidth}{@{}Y l Y >{\raggedright\arraybackslash}p{0.23\textwidth}@{}}
+\begin{tabularx}{\textwidth}{@{}Y l Y >{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
 \toprule
-Counterpart part & Independent? & Consequence & Hypotheses \\
+Counterpart part & Independent? & Consequence & Hypotheses / controls \\
 \midrule
-DDS delivery, discovery and liveliness; OS scheduling; elapsed time; container kills and partitions & yes & what fidelity results can speak to & H2.1, H2.1-rep (partially); jitter in H2.3 \\
-Topic rates, mean service times, queue bounds, failover rule, placement & no (same plan) & agreement is not evidence & H2.2a/b, H2.3, H1; baseline scale of H2.1/H2.1-rep \\
-Trigger policies (reactive behaviour) & no (shared function) & reactive simulator vs.\ counterpart is circular & O-react \\
-Late-sample handling & no (configured rule) & engine late-drop mode is never truth & -- \\
-Application logic & no (stubs) & no result covers real application logic & all \\
+DDS delivery, discovery and liveliness; Linux bridge and CFS scheduling; elapsed time; kills and \texttt{tc} partitions & yes & what fidelity results can speak to & H2.1-rep (partial); CPU control; partitions; jitter in H2.3-rep \\
+Topic rates, service times, broker relays, queue bounds, failover rule, placement & no (same plan) & not independent fidelity evidence & H2.2a/b, H2.3-rep, H1; baseline scale \& hops of H2.1 \\
+Trigger policies and late-drop handling & no (shared config) & stub reactive agreement is circular & O-react (non-stub checked in E3) \\
+Application logic & no (stubs) & excludes real business logic & all stub studies (checked on E3) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Registered fidelity studies and faithful H2.1 replication}
+\subsection{Registered studies, blinded replications and environment}
 \label{sec:protocol}
 
-Protocols were frozen as git commits in our public repository~\citep{sag-software} (not an external registry) before running simulator comparisons; claim tables, amendments and arms are detailed in Online Resource~1 (\S S4, Table~S5). The unit of analysis is the \emph{scenario}. Topic rates are scaled by $\kappa \le 1$ so the busiest host stays within the pilot limit $B_h = 3{,}033$\,msg/s, and latency is compared only at $\kappa = 1$. Core simulator arms are \textbf{S0} (published $\Idyn$), \textbf{S2} (S0 + DDS deadline semantics, per-host processing stations, per-process RNG streams, replica awareness) and \textbf{S3} (S2 calibrated from a disjoint run), alongside closed-form references \textbf{R} and \textbf{R$_{\mathrm{infra}}$}.
+Protocols were frozen in our public repository~\citep{sag-software} (not an external registry) prior to simulator comparison (claim tables and amendments in \S S4, Table~S5). The unit of analysis is the \emph{scenario}. Topic rates scale by $\kappa \le 1$ so the busiest host stays within pilot capacity $B_h = 3{,}033$\,msg/s, and latency is compared only at $\kappa = 1$. Core arms are \textbf{S0} (published $\Idyn$), \textbf{S1} (+ DDS deadlines), \textbf{S2$_{\mathrm{brokers}}$} (+ per-process RNG, replicas, broker relays), \textbf{S2} (+ shared host-CPU pools) and \textbf{S3} (disjoint-calibrated S2), alongside closed-form $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eq.~\eqref{eq:rinfra}).
 
-\paragraph{Study~1 (registered study, commit \texttt{9f84aad9}, $n = 8$).} Eight scenarios passed the capacity gate at $\kappa = 1$ (one withdrawn by a blinded amendment for compute cost; Online Resource~1, \S S4). Under open-loop behaviour, primary \textbf{H1} tested whether S2 ranks publisher-crash impact better than S0 (one-sided exact Wilcoxon signed-rank test~\citep{wilcoxon1945individual}, $\alpha = 0.05$, Hodges--Lehmann (HL) shift with 95\% CI, TOST equivalence against $\delta = 0.05$), with Holm-corrected secondary tests H2--H5.
+\paragraph{Registered studies and Study~2 deviation disclosure.} \textbf{Study~1} ($n = 8$ full-rate scenarios) tested whether S2 ranks open-loop publisher crashes better than S0 (\textbf{H1}; one-sided exact Wilcoxon~\citep{wilcoxon1945individual}, $\alpha = 0.05$, Hodges--Lehmann (HL) shift, Holm-corrected secondary H2--H5). \textbf{Study~2} ($n = 14$, designed after Study~1's outcomes were known, adding one restored and five hand-curated OSS-inspired topologies, one at $\kappa = 0.74$ excluded from latency) tested S2 vs.\ S0 on p50 latency (\textbf{H2.1}, $n = 13$), infrastructure crash ranking/stalls against 0.85 (\textbf{H2.2a/b}), perturbed calibration (\textbf{H2.3}) and publisher omissions (\textbf{H2.4}). Because Study~2's runner departed from its frozen protocol in four ways---fixed run order, omitted validity checks/reruns, unblinded per-scenario analysis and no trace archiving (plus an 853-run / 18\,h overrun and three skipped descriptive analyses; Table~S12)---all unreplicated Study~2 rows in Table~\ref{tab:study} are qualified as \emph{deviated execution}.
 
-\paragraph{Study~2 (registered study executed with protocol deviations, commit \texttt{0bbe06af}, $n = 14$).} Designed after Study~1's results were known, Study~2 reuses Study~1's eight scenarios, restores \texttt{industrial\_scada}, and adds five hand-curated topologies inspired by open-source systems (one runs at $\kappa = 0.74$ and is excluded from latency). Primary \textbf{H2.1} tests whether S2 lowers steady-state p50 latency error vs.\ S0 ($n = 13$, one-sided exact Wilcoxon); Holm-corrected two-sided secondary tests cover infrastructure crash ranking and stall sets against 0.85 (\textbf{H2.2a/b}), perturbed calibration delivery error (\textbf{H2.3}) and top-3 publisher omission error vs.\ a crash reference (\textbf{H2.4}). Crucially, Study~2's runner departed from its frozen protocol in four ways (Table~\ref{tab:deviations}): fixed run order, no validity checks with reruns, unblinded per-scenario comparisons, and no per-run trace archiving (plus an outcome-informed pre-freeze stall-rule adjustment for slow publishers and three skipped descriptive analyses). We therefore qualify all positive Study~2 outcomes in Table~\ref{tab:study} as \emph{deviated execution}.
-
-\paragraph{Faithful H2.1 replication (\textbf{H2.1-rep}, commit \texttt{b8143b02}, $n = 13$).} Because H2.1 is Study~2's sole positive (partially) independent outcome, we re-executed it under full safeguards on a clean tree prior to any Docker run: all $13 \times 3 = 39$ $\kappa = 1$ fault-free runs were globally shuffled (\texttt{seed=20261201}), validity-checked under Study~1's \S 10 and Amendment~1 (host/container liveness, median rate error $\le 10\%$, up to two deterministic reruns), gzip-archived with SHA-256 digests, and strictly blinded across two decoupled CLI phases (\texttt{sweep} imports zero simulator/statistical modules; \texttt{analyze} refuses unsealed manifests). Primary analysis aggregates S0 and S2 over five simulator seeds (\texttt{42, 123, 456, 789, 2024}), logs \texttt{seed=42} sensitivity, and evaluates S0 vs.\ S2 p95 attainment (closing Study~2's final skipped descriptive analysis).
-
-\paragraph{Environment, CPU instrumentation and code invariance.} All Docker runs used one workstation---Intel Core i7-1370P (14 physical cores: 6 P-cores with SMT + 8 E-cores; 20 logical CPUs), 30\,GiB RAM, Ubuntu Linux kernel \texttt{7.0.0-44-generic}, Docker \texttt{29.1.3}---with no container CPU pinning/caps (except the P-core control in \S\ref{sec:rq3}) and sleep-based stubs (\texttt{service\_work="sleep"}). \emph{Peak CPU p95} polls \texttt{docker stats} at 1\,Hz over $[5\,\text{s}, 60\,\text{s}]$ (100\% = one logical core), computes the linear-interpolated 95th percentile per container, and takes the max across containers and repetitions. Study~1 used an 80\% CPU limit only in its pilot ramp setting $B_h$, whereas \S 10 \texttt{run\_validity} checked liveness and $\le 10\%$ rate error while logging CPU descriptively; Study~2 assigned $\kappa = 1$ to \texttt{autoware\_ros2}, \texttt{edgex} and \texttt{homeassistant} analytically (1,700--2,369\,msg/s $< B_h$), and H2.1-rep kept that exact population and \S 10 gate to avoid post-hoc filtering (\S\ref{sec:rq3} tests saturation via a pre-specified exclusion rule and P-core pinning). Finally, an automated diff and \texttt{git worktree} regression between \texttt{0bbe06af} and \texttt{b8143b02} confirms that only eight files under \texttt{saag/} changed---all docstrings or inert additive follow-ups---with zero bytes changed in core testbed files and bit-exact (0.000\,ms difference) S0/S2 steady-state latency (Online Resource~1, Table~S17).
-
-\begin{table}[t]
-\centering
-\caption{Study~2: registered plan vs.\ execution (deviated execution) and subsequent closures}
-\label{tab:deviations}
-\small
-\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
-\toprule
-Item & Registered & Executed (Study~2) and subsequent closure \\
-\midrule
-Runs; machine time & 300--360 runs; 5--7\,h & 853 runs (247 infra targets $\times$ 3); 17.95\,h \\
-Descriptive analyses & partition lag; H2.3 drift TP/FP; S0 p95 & skipped in Study~2; closed via calibrated drift (\S\ref{sec:rq2}), 7-topology partitions and H2.1-rep p95 (\S\ref{sec:rq3}) \\
-Trace archiving & as in Study~1 & not done (medians only); SHA-256 gzip archives restored in H2.1-rep \\
-Order, validity, blinding & seeded random; $\le 2$ reruns; blinded sweep & fixed order, no validity checks, unblinded per scenario; all restored in H2.1-rep (39/39 valid, 0 reruns) \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\paragraph{Faithful blinded replications, controls and environment.} To ensure no headline claim rests on deviated execution, we re-executed both load-bearing positive hypotheses under strict two-phase blinding (zero simulator/analysis imports during sweeps; SHA-256 verification on sealed gzip trace archives), globally shuffled schedules, validity checks with reruns and 5-seed simulator aggregation: \textbf{H2.1-rep} ($n = 13$, 39/39 valid runs, 0 reruns; followed by a five-arm causal ablation over the same 39 archived traces and a 12-run \texttt{service\_work="cpu"} control with \texttt{cpu\_cores=1} caps) and \textbf{H2.3-rep} ($n = 14$, 28/28 valid runs, 0 reruns; disjoint \texttt{cal}/\texttt{eval} under Study~2's $+50\%/-35\%$ rate and $2\times$ service-time shift). All Docker runs used one Linux workstation (Intel Core i7-1370P, 14 cores, 30\,GiB RAM, Cyclone DDS~11.0.1) under \texttt{service\_work="sleep"} except in P-core and CPU controls, logging Peak CPU p95 descriptively. Automated \texttt{git worktree} regression verified bit-exact S0/S2 latency and zero core testbed changes between Study~2 and H2.1-rep (exact commits, seeds and audits in Tables~S16--S21).

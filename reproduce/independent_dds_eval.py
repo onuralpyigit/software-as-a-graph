@@ -268,11 +268,14 @@ def main() -> None:
     crash_targets = ("H_sensor", "H_perception", "H_planner")
     crash_rows: Dict[str, Any] = {}
     obs_imp_map, sim_imp_map = {}, {}
+    h_perception_traces: List[TelemetryTrace] = []
     for tgt in crash_targets:
         failed = study._failed_with(plan, tgt)
         obs_imps, obs_stalls = [], set()
         for r in range(2):
             tr_o = run_independent_pipeline(args.output / "work", args.duration, kill_host=tgt, kill_at_s=fault_s)
+            if tgt == "H_perception":
+                h_perception_traces.append(tr_o)
             obs_imps.append(observed_impact(tr_o, subs, tgt, fault_s, warmup_s=args.warmup, failed=failed))
             obs_stalls |= (stalled_in_trace(tr_o, fault_s) - {tgt})
         tr_s = _sim(graph, args.duration, profile=prof, behavior_model="reactive",
@@ -291,6 +294,12 @@ def main() -> None:
             "stall_jaccard": round(_jaccard(sim_stalls, obs_stalls), 4),
         }
         print(f"[E3 crash] {tgt}: obs={obs_mean:.3f} sim={sim_imp:.3f} J={crash_rows[tgt]['stall_jaccard']}", flush=True)
+
+    # 3b. S2M trigger-policy inference diagnostic on H_perception crash trace (testing S2M recovery of planner's all_of)
+    cal_inf = TelemetryCalibrator(warmup_s=args.warmup, infer_policies=True)
+    prof_inf = cal_inf.calibrate(h_perception_traces[0], source="independent_dds_h_perception_crash") if h_perception_traces else None
+    inferred_policies = dict(prof_inf.trigger_policy) if prof_inf is not None else {}
+    print(f"[E3 S2M policy inference on H_perception crash] {inferred_policies}", flush=True)
 
     rho = float(spearmanr([sim_imp_map[t] for t in crash_targets], [obs_imp_map[t] for t in crash_targets]).correlation)
 
@@ -346,8 +355,10 @@ def main() -> None:
         },
         "steady_state": steady_summary,
         "host_crashes": {
+            "n_targets": len(crash_targets),
             "spearman_rho": round(rho, 4),
             "median_stall_jaccard": round(statistics.median(v["stall_jaccard"] for v in crash_rows.values()), 4),
+            "s2m_inferred_policies_from_h_perception_crash": inferred_policies,
             "per_target": crash_rows,
         },
         "partition": partition_summary,

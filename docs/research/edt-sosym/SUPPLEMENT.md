@@ -5,7 +5,7 @@
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, `[AFFILIATION]`, `[E-MAIL]`
 
-This resource accompanies the manuscript ([manuscript.pdf](latex/manuscript.pdf)). It holds the metamodel, QoS and chaos mappings, trace-schema thresholds, the registered claim table, per-scenario matrices, the post-hoc revision analyses, and the post-Study-2 follow-up Docker evaluations (Tables S1–S15), together with the commands that reproduce them.
+This resource accompanies the manuscript ([manuscript.pdf](latex/manuscript.pdf)). It holds the metamodel, QoS and chaos mappings, trace-schema thresholds, the registered claim table, per-scenario matrices, the post-hoc revision analyses, the blinded replications (`H2.1-rep`, `H2.3-rep`), and the post-Study-2 follow-up ablations and controls (Tables S1–S21), together with the commands that reproduce them.
 
 ---
 
@@ -145,11 +145,11 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 
 ## S5. Detailed Evaluation Tables (§6)
 
-### Table S6: Executable Consistency Invariants (125 pytest Checks, `[P]`)
+### Table S6: Executable Consistency Invariants (132 pytest Checks, `[P]`)
 
 | Req. | Invariant | Checks |
 |---|---|---:|
-| R1/R2 | Metamodel well-formedness WF1 (edge-typing signature) and WF2 (identity) enforced at import across all 49 committed scenario/network JSON files (40,164 structural edges) plus negative malformed-graph tests (`tests/test_wf1_typing.py`) | 9 |
+| R1/R2 | Metamodel well-formedness WF1 (complete vertex/edge typing), WF2 (identity), and WF3 (`uses` acyclicity, `trigger`/`trigger_policy` syntax, numeric bounds) enforced at import across all 49 committed scenario/network JSON files (40,164 structural edges) plus negative tests and E3 `trigger_policy` regression (`tests/test_wf1_typing.py`) | 12 |
 | R2 | Simulator re-derivation of `depends_on` from raw relations matches the repository arc for arc and weight for weight, rule by rule (Rules 1–7); ignores failed edges; a topic reachable directly and via a library is counted once (the former Rule 1 double count, now fixed) | 15 |
 | R2 | In-memory and graph-database repositories agree on derived edges for all rules | 3 |
 | R3 | Simulation code never imports analysis/prediction packages and never reads derived edges | 1 |
@@ -160,7 +160,8 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 | R5/R7 | Post-partition rediscovery lag model & S2M estimator abstention (`tests/test_partition_rediscovery.py`) and noise-calibrated family-split drift detection (`tests/test_calibrated_drift.py`) | 4 |
 | R6 | Faithful blinded H2.1 replication safeguards: protocol freeze guard, AST top-level blinding check, seeded interleaving schedule, validity/rerun audit, and sealed-manifest analysis (`tests/test_h2_1_faithful_replication.py`) | 6 |
 | R6/R7 | Fidelity-control and audit helpers: Clopper–Pearson exact CIs, pre-specified CPU-saturation exclusion decision rule, and dedicated P-core `cpuset` pinning (`tests/test_fidelity_controls_and_audits.py`) | 3 |
-| **Total** | | **125** |
+| R6/R7 | M1 `deployment_model="brokers"` ablation parity, M3 deduplicated scenario-level drift CIs, and `H2.3-rep` blinding/schedule guards (`tests/test_ablation_and_drift_stats.py`) | 4 |
+| **Total** | | **132** |
 
 ### Table S7: Docker Smoke Test on `tiny_system` (Single Runs, `[P]`)
 
@@ -276,17 +277,11 @@ R_infra is computed from the deployment plan alone: a crash stalls the publishin
 | Latency family (p50, p95) | 100% | 100% |
 | Runs | 43 | 17 |
 
-### Table S12: Study 2 Registered Plan vs. Execution (and Subsequent Closures)
+### Table S12: Study 2 Run-Count Breakdown & Closure Cross-Reference
 
-| Item | Registered | Executed (Study 2) and Subsequent Closure |
-|---|---|---|
-| Counterpart runs | 300–360 | 853 (42 latency, 741 infrastructure, 28 calibration, 42 omission) |
-| Machine time | 5–7 h | 17.95 h |
-| Descriptive analyses | partition rediscovery lag; drift TP/FP on H2.3 runs; S0 p95 attainment | not executed during Study 2; subsequently closed via post-hoc + held-out drift (Tables S11c, S14), multi-scenario partition lag (Table S13), and S0 vs. S2 p95 attainment in H2.1-rep (Table S16) |
-| Trace archiving | as Study 1 | not done in Study 2 (per-scenario medians only); restored with SHA-256 gzip archives for H2.1-rep (Table S16) |
-| Run order, validity checks, blinding | seeded random order; ≤ 2 reruns; no comparison before sweep end | fixed order, no validity checks, per-scenario unblinded comparisons in Study 2; all safeguards restored in H2.1-rep (39/39 valid runs, 0 reruns) |
+The canonical comparison of Study 2's registered plan vs. deviated execution appears in **Table 6** of the main manuscript. Per-task executed run counts in Study 2 (`commit 0bbe06af`, 17.95 h total): **853 runs** = 42 fault-free latency + 741 infrastructure crashes (247 targets × 3 reps) + 28 perturbed calibration + 42 gray-failure omission runs. Subsequent closures: `H2.1-rep` (Table S16, 39 runs), `H2.3-rep` (Table S20, 28 runs), multi-scenario partition lag (Table S13), and scenario-level drift + dose-response (Tables S14, S19).
 
-Full record: [../fidelity/RESULTS_V2.md §4](../fidelity/RESULTS_V2.md), [../fidelity/REVISION_ANALYSES.md](../fidelity/REVISION_ANALYSES.md), and [../fidelity/RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md).
+Full record: [../fidelity/RESULTS_V2.md §4](../fidelity/RESULTS_V2.md), [../fidelity/REVISION_ANALYSES.md](../fidelity/REVISION_ANALYSES.md), [../fidelity/RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md), and [../fidelity/RESULTS_H2_3.md](../fidelity/RESULTS_H2_3.md).
 
 ### Table S13: Post-Study-2 Multi-Scenario Partition Rediscovery & Closed-Loop Update (`[F]`, `results/partition_rediscovery/results.json`)
 
@@ -316,20 +311,40 @@ Per-metric tolerances calibrated via `calibrate_tolerances` ($1.25 \times q_{0.8
 | Fresh Docker — held-out unperturbed (4 topologies $\times$ 3) | 12 | 100% (12/12) | **0% (0/12)** | `[0.0%, 26.5%]` | 0% | 0% |
 | Fresh Docker — rate + $2\times$ service shift (4 topologies $\times$ 2) | 8 | 100% (8/8) | **100% (8/8)** | `[63.1%, 100.0%]` | 100% | 75% |
 | Fresh Docker — latency-only $3\times$ slowdown, zero rate shift (4 $\times$ 2) | 8 | 100% (8/8) | **100% (8/8)** | `[63.1%, 100.0%]` | 100% | **100%** |
-| **Combined Held-Out Totals** | **28 nom. / 24 drift** | **100% FP / 100% TP** | **0% FP (0/28) / 100% TP (24/24)** | **FP `[0.0%, 12.3%]`; TP `[85.8%, 100.0%]`** | — | — |
+| **Combined Run-Level Totals (clustered reps)** | **28 nom. / 24 drift** | **100% FP / 100% TP** | **0/28 FP / 24/24 TP** | *(see Table S14b for scenario-level CIs)* | — | — |
 
-### Table S15: Independent Non-Stub Cyclone DDS Pipeline Validation (`[F]`, `results/independent_dds_eval/results.json`)
+#### Table S14b: Calibrated Tolerance Values & Scenario-Level Clopper–Pearson 95% CIs (`results/fidelity_controls_and_audits/drift_sensitivity_and_cis.json`)
 
-Standalone 4-container Cyclone DDS robotics pipeline (`examples/independent_dds_pipeline/`: `sensor`, `perception`, `planner`, `monitor`; real IDL structs, SHA-256 CPU work, event-driven callbacks, zero `saag` imports; 528 s wall time).
+Because repeated runs of the same scenario are correlated and `atm` appears in both pools, valid binomial CIs treat each **unique topology** as one trial ($n = 8$ Study 1 CV, $n = 4$ Fresh Docker, $n = 11$ deduplicated union). Across all 12 calibrations, `topic_rate` stays in `5.0%–6.7%`, `delivery_rate` at `10.0%`, and `deadline_miss_share` at `0.05`, whereas latency tolerances widen to `57.0%–104.8%` (median `71.9%`) for p50 and `44.8%–85.8%` (median `65.1%`) for p95:
+
+| Pool | Scenario | $\hat\varepsilon_{\text{topic}}$ | $\hat\varepsilon_{\text{deliv}}$ | $\hat\varepsilon_{\text{p50}}$ | $\hat\varepsilon_{\text{p95}}$ | FP (any rep) | Rate+Svc TP | Latency-Family TP |
+|---|---|---:|---:|---:|---:|:---:|:---:|:---:|
+| Study 1 CV | `iot_smart_city` | 0.0670 | 0.1000 | 0.8185 | 0.6210 | no | yes | no |
+| Study 1 CV | `healthcare` | 0.0500 | 0.1000 | 0.9939 | 0.6664 | no | yes | no |
+| Study 1 CV | `hub_and_spoke` | 0.0500 | 0.1000 | 0.8225 | 0.6624 | no | yes | yes |
+| Study 1 CV | `microservices` | 0.0500 | 0.1000 | 1.0482 | 0.6656 | no | yes | no |
+| Study 1 CV | `telecom_ran` | 0.0647 | 0.1000 | 0.6872 | 0.8329 | no | yes | yes |
+| Study 1 CV | `realtime_gaming` | 0.0500 | 0.1000 | 0.6916 | 0.6421 | no | yes | yes |
+| Study 1 CV | `logistics_fleet` | 0.0500 | 0.1000 | 0.6215 | 0.6386 | no | yes | yes |
+| Study 1 CV | `atm` | 0.0500 | 0.1000 | 0.5956 | 0.6465 | no | yes | yes |
+| Fresh Docker | `tiny_system` | 0.0500 | 0.1000 | 0.6123 | 0.4480 | no | yes | no |
+| Fresh Docker | `atm` | 0.0500 | 0.1000 | 0.7581 | 0.5706 | no | yes | yes |
+| Fresh Docker | `realworld_autoware_ros2` | 0.0500 | 0.1000 | 0.7456 | 0.8577 | no | yes | yes |
+| Fresh Docker | `realworld_edgex` | 0.0595 | 0.1000 | 0.5700 | 0.6559 | no | yes | yes |
+| **Scenario-Level Summary** | **Deduplicated $n = 11$** | **med 0.050** | **0.100** | **med 0.719** | **med 0.651** | **0/11 `[0.0%, 28.5%]`** | **11/11 `[71.5%, 100.0%]`** | **5/8 `[24.5%, 91.5%]`; 3/4 `[19.4%, 99.4%]`** |
+
+### Table S15: Standalone Non-Stub Cyclone DDS Pipeline Sanity Check (`[F]`, `results/independent_dds_eval/results.json`)
+
+Standalone 4-container Cyclone DDS robotics pipeline (`examples/independent_dds_pipeline/`: `sensor`, `perception`, `planner`, `monitor`; real IDL structs, SHA-256 CPU work, 20 ms WaitSet polling loop, zero `saag` imports, manually instrumented with SaG's JSONL trace schema; 523.2 s wall time; re-run after fixing the `trigger_policy` schema-key defect in `policy_for`).
 
 | Evaluation Dimension | Metric | Result |
 |---|---|---|
-| Steady state (3 disjoint 35 s runs) | Topic rate / delivery error (`S2 → S3`) | `0.003 → 0.003` / `0.0025 → 0.0000` |
-| Steady state (3 disjoint 35 s runs) | Latency p50 / p95 error (`S2 → S3`) | `15.30 → 0.50` (−97%) / `26.82 → 0.186` (−99.3%, within 35% tol.) |
-| Host crashes (`docker kill`, 2 reps each) | `H_sensor` / `H_perception` / `H_planner` ($I_{\mathrm{obs}}$ vs. $I_{\mathrm{dyn}}$) | `0.989 vs. 0.986` ($J=1.0$) / `0.498 vs. 0.401` ($J=0.5$) / `0.200 vs. 0.201` ($J=1.0$) |
-| Host crashes (aggregate) | Impact ranking $\rho$ / median stall $J$ | **$\rho = 1.000$** / **$J = 1.000$** (reactive cascade miss on `H_perception`) |
-| 10 s `tc` partition isolating `H_perception` (2 reps) | Obs. rediscovery lag / eff. outage | `2.907 s` / `12.70 s` |
-| Partition closed-loop (out-of-sample $\hat\tau = 0.592\text{ s}$ from E1) | Cross-loss err / outage err ($\tau=0 \to \hat\tau$) | `0.091 → 0.071` / `2.72 s → 2.12 s` |
+| Steady state (3 disjoint 35 s runs) | Topic rate / delivery error (`S2 → S3`) | `0.005 → 0.0033` / `0.0017 → 0.0000` |
+| Steady state (3 disjoint 35 s runs) | Latency p50 / p95 error (`S2 → S3`) | `20.26 → 0.368` (−98.2%) / `28.86 → 0.096` (−99.7%, within 35% tol.) |
+| Host crashes (`docker kill`, 2 reps each, $n = 3$) | `H_sensor` / `H_perception` / `H_planner` ($I_{\mathrm{obs}}$ vs. $I_{\mathrm{dyn}}$) | `0.993 vs. 0.997` ($J=1.0$) / `0.498 vs. 0.498` ($J=1.0$) / `0.200 vs. 0.200` ($J=1.0$) |
+| S2M policy inference (`infer_policies=True`) | Inferred from `H_perception` crash trace | `planner → all_of`, `sensor → periodic` |
+| 10 s `tc` partition isolating `H_perception` (2 reps) | Obs. rediscovery lag / eff. outage | `2.257 s` / `11.68 s` |
+| Partition closed-loop (out-of-sample $\hat\tau = 0.592\text{ s}$ from E1) | Cross-loss err / outage err ($\tau=0 \to \hat\tau$) | `0.0567 → 0.0367` / `1.70 s → 1.10 s` |
 
 ### Table S16: Faithful Blinded Replication of H2.1 (`[S2-rep]`, Commit `b8143b02`, 39/39 Valid Archived Runs, 47.4 min)
 
@@ -390,6 +405,70 @@ Programmatic audit via `python3 reproduce/fidelity_controls_and_audits.py code-d
 | `atm` | 1.43 | 2.64 | `< 0.001` / `< 0.001` | 9.39 | 15.22% | 62.1 |
 | `realworld_autoware_ros2` | 0.65 | 1.11 | `< 0.001` / `< 0.001` | 19.63 | 3.30% | 101.3 |
 
+### Table S19: Docker Service-Slowdown Drift Dose-Response Sweep (`[F]`, `results/fidelity_controls_and_audits/drift_sensitivity_and_cis.json`)
+
+Zero rate shift; service times on subscribing apps of the two busiest hosts multiplied by $m \in \{1.25, 1.50, 1.75, 2.00, 3.00\}$ (implied station utilisation $u = 0.65\,m$), evaluated against tolerances calibrated on 3 disjoint nominal baselines (0/4 held-out nominal FP; 35 s runs, 5 s warm-up, 1,634 s wall time).
+
+| Multiplier ($u$) | `tiny_system` | `atm` | `realworld_autoware_ros2` | `realworld_edgex` | Any / Deliv / Lat / Pure-Lat |
+|---|---|---|---|---|---|
+| $1.25\times$ ($0.81$) | none | `p95` | `p95` | none | 2/4 / 0/4 / 2/4 / **2/4** |
+| $1.50\times$ ($0.98$) | `deliv, p95` | `p95` | `deliv, p50, p95` | `rate, deliv, p50, p95` | 4/4 / 3/4 / 4/4 / **1/4** |
+| $1.75\times$ ($1.14$) | `deliv, p95` | `p95` | `deliv, p50, p95` | `deliv, p50, p95` | 4/4 / 3/4 / 4/4 / **1/4** |
+| $2.00\times$ ($1.30$) | `deliv, p50, p95` | `p95` | `deliv, p50, p95` | `deliv, p50, p95` | 4/4 / 3/4 / 4/4 / **1/4** |
+| $3.00\times$ ($1.95$) | `rate, deliv, p50, p95` | `deliv, p50, p95` | `deliv, p50, p95` | `rate, deliv, p50, p95` | 4/4 / 4/4 / 4/4 / **0/4** |
+
+### Table S20: Faithful Blinded Replication of H2.3 Perturbed Calibration (`[S2-rep]`, 28/28 Valid Archived Runs, 0 Reruns, 34.9 min)
+
+Protocol: [../fidelity/PREREGISTRATION_H2_3.md](../fidelity/PREREGISTRATION_H2_3.md). All $14 \times 2 = 28$ perturbed runs (`cal` and disjoint `eval`) executed in globally shuffled order (`seed=20261208`), validity-checked under Study 1 §10 + Amendment 1 against the perturbed plan, gzip-archived with SHA-256 checksums, and analysed only after sealing `manifest.json` (`SIM_SEEDS = (42, 123, 456, 789, 2024)`). Full results: [../fidelity/RESULTS_H2_3.md](../fidelity/RESULTS_H2_3.md).
+
+| Scenario | $\kappa$ | Deliv Err (`S2 → S3`) | S2 − S3 | p50 Err (`S2 → S3`) | Max CPU p95 (%) |
+|---|---:|---|---:|---|---:|
+| `iot_smart_city` | 1.00 | `0.0727 → 0.0182` | +0.0545 | `0.3659 → 0.2654` | 10.1 |
+| `healthcare` | 1.00 | `0.0377 → 0.0182` | +0.0196 | `0.3417 → 0.2759` | 7.8 |
+| `hub_and_spoke` | 1.00 | `0.0517 → 0.0364` | +0.0154 | `0.4296 → 0.4804` | 25.8 |
+| `microservices` | 1.00 | `0.0357 → 0.0179` | +0.0179 | `0.3282 → 0.2970` | 20.8 |
+| `telecom_ran` | 1.00 | `0.1228 → 0.0179` | +0.1049 | `0.3123 → 0.3027` | 41.7 |
+| `realtime_gaming` | 1.00 | `0.0386 → 0.0146` | +0.0240 | `0.3549 → 0.2178` | 37.5 |
+| `logistics_fleet` | 1.00 | `0.0357 → 0.0179` | +0.0179 | `0.3437 → 0.2885` | 41.8 |
+| `atm` | 1.00 | `0.0236 → 0.0007` | +0.0229 | `0.2857 → 0.2843` | 59.3 |
+| `industrial_scada` | 1.00 | `0.0182 → 0.0179` | +0.0003 | `0.3529 → 0.2843` | 29.9 |
+| `realworld_autoware_ros2` | 1.00 | `0.2388 → 0.0237` | +0.2150 | `0.6066 → 0.4420` | 101.3 |
+| `realworld_edgex` | 1.00 | `0.0727 → 0.0226` | +0.0501 | `0.5255 → 0.3149` | 101.5 |
+| `realworld_homeassistant` | 1.00 | `0.3077 → 0.0309` | +0.2768 | `0.7534 → 0.1500` | 102.2 |
+| `realworld_trainticket` | 1.00 | `0.3360 → 0.0108` | +0.3253 | `0.5131 → 0.2587` | 46.4 |
+| `realworld_cloud_microservices` | 0.74 | `0.3340 → 0.0037` | +0.3302 | `0.4965 → 0.2819` | 107.1 |
+| **Summary ($n = 14$)** | | **med `0.0622 → 0.0179`** | **14/14 wins, HL +0.0775 `[+0.0209, +0.1741]`, $p = 0.000122$** | **med `0.3604 → 0.2843`** | |
+
+### Table S21: Five-Arm `H2.1-rep` Causal Ablation & Docker CPU-Bound Contention Control (`[F]`, `results/fidelity_controls_and_audits/h21_ablation_and_cpu.json`)
+
+**(a) Zero-Docker 5-arm ablation over the exact 39 archived sleep-stub `H2.1-rep` traces (5-seed median p50 error):**
+
+| Scenario | S0 | S1 | S1_rng | S2_brokers | S2_full |
+|---|---:|---:|---:|---:|---:|
+| `iot_smart_city` | 0.2745 | 0.2701 | 0.2931 | 0.3268 | 0.2952 |
+| `healthcare` | 0.3274 | 0.3274 | 0.3662 | 0.4151 | 0.3972 |
+| `hub_and_spoke` | 0.4003 | 0.3502 | 0.3304 | 0.3853 | 0.3356 |
+| `microservices` | 0.4802 | 0.4678 | 0.4764 | 0.2848 | 0.2439 |
+| `telecom_ran` | 0.4321 | 0.4059 | 0.4059 | 0.2009 | 0.2139 |
+| `realtime_gaming` | 0.3579 | 0.3347 | 0.3609 | 0.1953 | 0.2081 |
+| `logistics_fleet` | 0.4744 | 0.4460 | 0.4397 | 0.2630 | 0.2625 |
+| `atm` | 0.5776 | 0.5755 | 0.5752 | 0.1892 | 0.2155 |
+| `industrial_scada` | 0.3238 | 0.3179 | 0.3074 | 0.2085 | 0.2300 |
+| `realworld_autoware_ros2` | 0.2945 | 0.2449 | 0.2815 | 0.1959 | 0.2265 |
+| `realworld_edgex` | 0.5561 | 0.4841 | 0.4255 | 0.1945 | 0.1947 |
+| `realworld_homeassistant` | 0.3307 | 0.2726 | 0.3132 | 0.1306 | 0.1376 |
+| `realworld_trainticket` | 0.2986 | 0.2986 | 0.3060 | 0.1122 | 0.1982 |
+| **Median ($n = 13$ / $n = 10$ unsat.)** | **0.3579 / 0.3791** | **0.3347 / 0.3425** | **0.3609 / 0.3636** | **0.2009 / 0.2358** | **0.2265 / 0.2369** |
+
+**(b) Docker CPU-bound contention control (`service_work="cpu"`, `cpu_cores=1` per host, 4 topologies × 3 reps = 12 runs, 40 s, 5 s warm-up, 0.000 median rate error):**
+
+| Topology | Max Stations/Core | Target $u$/Station | Max CPU p95 (%) | p50 (`S0 / S2_brk / S2_full`) | p95 (`S0 / S2_brk / S2_full`) |
+|---|---:|---:|---:|---|---|
+| `tiny_system` | 5 | 0.150 | 82.1 | `0.6413 / 0.2919 / 0.4406` | `0.4316 / 0.3080 / 0.1184` |
+| `atm` | 6 | 0.125 | 91.4 | `0.7133 / 0.3951 / 0.4505` | `0.4700 / 0.3022 / 0.3708` |
+| `realworld_trainticket` | 5 | 0.150 | 104.7 | `0.9382 / 0.8808 / 0.7577` | `0.9720 / 0.9724 / 0.8888` |
+| `realworld_edgex` | 8 | 0.094 | 101.0 | `0.7412 / 0.5156 / 0.2267` | `0.8141 / 0.8013 / 0.6609` |
+
 ---
 
 ## S6. Exact CLI Reproduction Commands
@@ -436,10 +515,20 @@ python3 reproduce/partition_rediscovery_eval.py --mode docker
 python3 reproduce/drift_calibrated_eval.py --mode docker
 python3 reproduce/independent_dds_eval.py
 
-# Fidelity control experiments & protocol-invariance audits (Tables S14, S16-S18)
+# Fidelity control experiments & protocol-invariance audits (Tables S14, S16-S21)
 python3 reproduce/fidelity_controls_and_audits.py code-diff-audit
 python3 reproduce/fidelity_controls_and_audits.py h21-exclusion
 python3 reproduce/fidelity_controls_and_audits.py drift-audit --mode docker
 python3 reproduce/fidelity_controls_and_audits.py pinned-cores --mode docker
 python3 reproduce/fidelity_controls_and_audits.py middleware-only --mode docker
+
+# M1 five-arm H2.1-rep causal ablation & Docker CPU-bound contention control (Table S21)
+python3 reproduce/h2_1_ablation_and_cpu_control.py all --mode docker
+
+# M3 calibrated tolerance disclosure, scenario-level CIs & drift sensitivity curve (Tables S14b, S19)
+python3 reproduce/drift_sensitivity_and_cis.py all --mode docker
+
+# M5 faithful blinded replication of H2.3 across 14 topologies (34.9 min, Table S20)
+python3 reproduce/h2_3_faithful_replication.py sweep --mode docker
+python3 reproduce/h2_3_faithful_replication.py analyze
 ```

@@ -99,8 +99,8 @@ class TriggerPolicy:
 
 
 def policy_for(node_attrs: Mapping) -> TriggerPolicy:
-    """Explicit ``trigger`` attribute, else the `app_type` role default."""
-    declared = node_attrs.get("trigger")
+    """Explicit ``trigger`` / ``trigger_policy`` attribute, else the ``app_type`` role default."""
+    declared = node_attrs.get("trigger") or node_attrs.get("trigger_policy")
     if declared:
         return TriggerPolicy.parse(declared)
     role = str(node_attrs.get("app_type") or node_attrs.get("role") or "").lower()

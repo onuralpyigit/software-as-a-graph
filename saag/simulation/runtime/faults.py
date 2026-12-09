@@ -56,7 +56,7 @@ class RuntimeFaultMode(str, Enum):
 #: Modes that end on their own and must declare a duration.
 BOUNDED_MODES = frozenset({RuntimeFaultMode.TRANSIENT_CRASH, RuntimeFaultMode.FREEZE})
 
-DEPLOYMENT_MODELS: Tuple[str, ...] = ("none", "stations")
+DEPLOYMENT_MODELS: Tuple[str, ...] = ("none", "brokers", "stations")
 OVERLOAD_MODELS: Tuple[str, ...] = ("none", "saturation")
 NETWORK_MODELS: Tuple[str, ...] = ("none", "queued")
 
@@ -158,7 +158,8 @@ class RuntimeController:
         self.faults = list(faults)
         self.primary = primary_target
         self.recorder = recorder
-        self.deployment = sim.deployment_model == "stations"
+        self.deployment = sim.deployment_model in ("brokers", "stations")
+        self.share_host_cpu = sim.deployment_model == "stations"
 
         self.node_type = {n: d.get("type") for n, d in self.graph.nodes(data=True)}
         self.publishers_of: Dict[str, List[str]] = defaultdict(list)
@@ -232,6 +233,7 @@ class RuntimeController:
         self.broker_stations: Dict[str, Any] = {}
         if self.deployment:
             self._build_broker_stations()
+        if self.share_host_cpu:
             self._share_host_cpu()
 
         # ── Fault state ─────────────────────────────────────────────────────

@@ -1,33 +1,37 @@
 ## Background and Related Work
 
-### Digital twins and model-driven engineering
+### Digital twins, model-driven engineering and co-simulation
 
-Grieves & Vickers [7] distinguish the digital twin *prototype* (DTP, preceding any physical instance) from the *instance* (DTI) and *aggregate* (DTA), while Kritzinger et al. [16] grade model–object data flow from *digital model* (manual) through *digital shadow* (automated observation) to *digital twin* (automated actuation); Wright & Davidson [14], Jones et al. [13] and ISO 23247-1 [18] emphasise the need for a physical counterpart and bounded fidelity. We build a pre-deployment DTP whose physical role is played by a generated emulation and apply Kritzinger's ladder only to the data flow with that emulation (§3.3).
+Grieves & Vickers [7] distinguish the digital twin *prototype* (DTP, preceding any physical instance) from the deployed *instance* (DTI) and *aggregate* (DTA). Kritzinger et al. [16] grade integration by data-flow automation—from *digital model* (manual) through *digital shadow* (automated observation) to *digital twin* (automated actuation)—while Wright & Davidson [14], Jones et al. [13] and ISO 23247-1 [18] emphasise a distinct counterpart and explicitly bounded fidelity.
 
-Model-driven engineering (MDE) links artefacts through automated transformations [19]. Surveys of MDE for digital twins identify heterogeneous-model consistency, data–model synchronisation, verification, uncertainty and quantified fidelity as persistent gaps [9–12, 20, 21]. Existing engineering efforts target an existing physical asset—such as Feng et al. [22]'s incubator case study, Kirchhof et al. [23]'s MontiArc/UML/P twin synthesis, or TwinOps [24] (AADL/Modelica + DevOps)—whereas we generate the physical stand-in from the architecture model. Unlike bidirectional transformation (BX) theory [25, 26], our M2S generator and S2M estimator are intentionally asymmetric: we state correctness properties for M2S and a tolerance-based consistency relation for S2M (§4) rather than claiming BX laws.
+Model-driven engineering (MDE) connects artefacts via metamodels and transformations [19]. MDE-for-DT surveys identify persistent open challenges: multi-view consistency, precise synchronisation, uncertainty and quantified fidelity [9–12, 20, 21]. Existing MDE-for-DT frameworks typically bind to deployed cyber-physical assets—e.g., MontiArc/UML/P synthesis [22, 23], TwinOps [24], the incubator reference study [25] and DarTwin [26]—alongside co-simulation [27] and uncertainty-wise CPS testing [28].
 
-### Architectural analysis, runtime calibration and emulation
+In our pre-deployment setting, no physical instance exists yet, so MDE must generate both virtual views and an executable middleware counterpart. Unlike bidirectional transformation (BX) lenses [29, 30], our M2S generator and S2M calibrator are intentionally asymmetric: M2S compiles $\mathcal{G}$ one-way into containers and chaos actions without inverting traces into topology rewrites, while S2M estimates simulator parameters under a tolerance-based consistency relation (§4).
 
-Unlike *models@run.time* for online adaptation [27, 28], our twin targets offline pre-deployment verification and batch calibration. Architectural dependability and performance approaches include reliability modelling [29], AADL EMV2 [30], MARTE [31], Palladio [32], and static ROS analysers (ROSDiscover [33], HAROS [34]). Closest in domain, Rathfelder et al. [35] extend Palladio for event-based publish–subscribe performance prediction analytically without generating an executable counterpart. For calibration, Walter et al. [36] extract performance models from logs and CIPM [37] continuously calibrates Palladio from monitoring; because our counterpart is generated from the model, our S2M path must additionally establish parameter identifiability (§4.2) and behavioural independence (§5.2).
+### Architectural dependability, DDS/ROS 2 timing and calibration
 
-On the execution side, Mininet [38] and Containernet [39] emulate topologies on one host, while chaos engineering [40] and Filibuster [41] inject faults into running services. We draw on simulation validation [42, 43] to avoid circular fidelity claims; unlike Bayesian discrepancy modelling [44], we report residual divergence descriptively.
+Unlike *models@run.time* for online self-adaptation [31, 32], our twin targets offline pre-deployment verification and batch calibration. Architectural dependability and performance modelling spans reliability analysis [33], AADL EMV2 [34], UML MARTE [35], Palladio [36] and static ROS extractors such as ROSDiscover [37] and HAROS [38]. Closest in domain, Rathfelder et al. [39] extend Palladio for event-based pub–sub performance prediction without compiling a middleware counterpart or validating live DDS faults.
 
-Table 1 summarises scope differences across representative approaches on five capabilities chosen to reflect our contributions (partial marks for SaG record limits discussed in §7.3).
+Real-time studies of ROS 2 and OMG DDS [1, 2] show that end-to-end latency is shaped by executor scheduling, WaitSet polling, serialisation and transport overhead—from QoS and multi-node latency benchmarks [40, 41] to analytical response-time and cause–effect bounds [42, 43]. Rather than worst-case bounds for fixed chains, our queue-flow simulator ($I_{\mathrm{dyn}}$) models system-wide delivery loss, fault cascades and median/tail latency across pub–sub topologies, while our evaluation quantifies where DDS/OS transport floors, SPDP rediscovery and RTPS retransmission diverge (§6.3).
 
-**Table 1.** Scope comparison with representative MDE-for-DT, architectural analysis and emulation/fault-injection work. *Views*: derived model views with checked consistency. *M2S*: generated executable middleware counterpart. *Faults*: unified fault vocabulary. *S2M+Id*: calibration with identifiability limits. *Fidelity*: separates independent from shared-construction agreement. $\bullet$ supported; $\circ$ partial; – not addressed
+For calibration, Walter et al. [44] extract performance models from logs and CIPM [45] continuously calibrates Palladio models from production traces. Because our counterpart is model-generated, S2M additionally states identifiability limits (§4.2) and guards against circular fidelity claims (§5.1).
 
-| Approach | Primary focus | Views | M2S | Faults | S2M+Id | Fidelity |
-| --- | --- | --- | --- | --- | --- | --- |
-| Kirchhof et al. [23] | MontiArc + UML/P DT information-system synthesis | $\circ$ | – | – | – | – |
-| TwinOps [24] | AADL/Modelica + DevOps for CPS twins | $\circ$ | – | – | – | – |
-| Eramo et al. [20] | Conceptual MDE + data life-cycle framework | $\circ$ | – | – | $\circ$ | – |
-| Lehner et al. [10, 21] | DT platform requirements & MDE mapping study | $\circ$ | – | – | $\circ$ | $\circ$ |
-| Palladio events [35] | Performance models of event-based architectures | $\circ$ | – | – | – | – |
-| Palladio + CIPM [32, 37] | Continuous calibration of architectural performance models | $\circ$ | – | – | $\circ$<sup>a</sup> | – |
-| AADL EMV2 [30] | Architecture-level fault & error modelling | $\circ$ | – | $\circ$ | – | – |
-| ROSDiscover / HAROS [33, 34] | Static recovery and checking of ROS architectures | $\circ$ | – | – | – | – |
-| Containernet [39] | Container-based network emulation testbed | – | $\bullet$ | – | – | – |
-| Filibuster [41] | Service-level fault injection in microservices | – | – | $\circ$ | – | – |
-| **This work (SaG )** | **Pre-deployment architectural DTP for pub–sub middleware** | $\bullet$ | $\bullet$ | $\circ$<sup>b</sup> | $\bullet$ | $\circ$<sup>c</sup> |
+### Emulation, fault injection and simulation validation
 
-*<sup>a</sup>Calibrates from monitoring without stating identifiability limits. <sup>b</sup>Unsupported faults (buffer leaks, redelivery storms, host-level omissions) are logged as caveats. <sup>c</sup>Single-host emulation plus one small independent DDS pipeline, not a multi-host production deployment.*
+Container and network testbeds such as Mininet [46] and Containernet [47] emulate topologies on one host, while chaos engineering [48] and Filibuster [49] inject faults into deployed services. Our M2S stage compiles a typed architecture graph and unified fault vocabulary directly into Docker + Cyclone DDS containers and timed chaos actions. Drawing on simulation V&V [50, 51], we separate shared from independent mechanisms before comparison and benchmark against closed-form structural references, reporting residuals descriptively rather than fitting a Bayesian discrepancy surface [52]. Table 1 positions our work across six author-chosen capabilities, including integration with a deployed system (*Deployed*).
+
+**Table 1.** Scope comparison with representative related work. *Views*: derived views with checked consistency; *M2S*: generated middleware counterpart; *Faults*: unified fault vocabulary; *S2M+Id*: calibration with identifiability limits; *Fidelity*: separates independent from shared agreement; *Deployed*: integration with an existing production/physical system. $\bullet$ supported; $\circ$ partial; – not addressed
+
+| Approach | Primary focus | Views | M2S | Faults | S2M+Id | Fidelity | Deployed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CPS MDE-DT [22–24, 26] | Model-driven DT synthesis, TwinOps & evolution | $\circ$ | – | – | – | – | $\bullet$ |
+| MDE-for-DT surveys [10, 20] | Conceptual frameworks & roadmaps | $\circ$ | – | – | $\circ$ | $\circ$ | $\circ$ |
+| Co-sim & CPS testing [27, 28] | Coupled simulation & uncertainty testing | $\circ$ | – | $\circ$ | – | $\circ$ | $\circ$ |
+| Palladio events / CIPM [36, 39, 45] | Pub–sub performance & continuous calibration | $\circ$ | – | – | $\circ$<sup>a</sup> | – | $\bullet$ |
+| AADL EMV2 [34] | Architecture-level fault & error modelling | $\circ$ | – | $\circ$ | – | – | $\circ$ |
+| ROS 2 timing [42, 43] | Analytical response-time bounds on chains | – | – | – | – | $\circ$ | $\bullet$ |
+| ROSDiscover / HAROS [37, 38] | Static recovery & checking of ROS models | $\circ$ | – | – | – | – | $\bullet$ |
+| Containernet / Filibuster [47, 49] | Container emulation; microservice fault injection | – | $\bullet$ | $\circ$ | – | – | $\bullet$ |
+| **This work (SaG )** | **Pre-deployment architectural DTP for pub–sub** | $\bullet$ | $\bullet$ | $\circ$<sup>b</sup> | $\bullet$ | $\circ$<sup>c</sup> | $\circ$<sup>d</sup> |
+
+*<sup>a</sup>No identifiability bounds. <sup>b</sup>Unsupported faults logged as caveats. <sup>c</sup>Single-host emulation + one 4-container standalone DDS pipeline. <sup>d</sup>Production multi-host DTI integration designed only (§7.2).*

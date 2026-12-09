@@ -1,98 +1,49 @@
 \section{Round-Trip Engineering: M2S Generation and S2M Calibration}
 \label{sec:transformations}
 
-M2S and S2M are deliberately asymmetric: M2S is a one-way generator to an executable counterpart, while S2M is a statistical estimator from traces to $\Idyn$ parameters. Neither is a BX lens~\citep{czarnecki2009bx,stevens2010bx} and S2M does not rewrite $\mathcal{G}$; instead we state correctness properties for M2S and a tolerance-based consistency relation for S2M.
+M2S and S2M are intentionally asymmetric: M2S compiles $\mathcal{G}$ one-way into a container counterpart, while S2M statistically estimates a parameter profile $\hat\theta$ for $\Idyn$ from traces without rewriting $\mathcal{G}$. Neither claims classical BX round-trip laws~\citep{czarnecki2009bx,stevens2010bx}; instead we check four M2S correctness properties and define a tolerance-based S2M consistency relation with identifiability bounds.
 
 \subsection{Model to system (M2S): generating the executable counterpart}
 \label{sec:m2s}
 \label{sec:tracelinks}
 
-M2S compiles $\mathcal{G}$ into a Docker + Cyclone DDS~11.0.1 deployment (one container per modelled host) in three stages (Figure~\ref{fig:m2s}; QoS and chaos mappings in Online Resource~1, Tables~S2--S3). \textbf{(1)~Plan:} resolves rates, QoS, routes, replicas, trigger policies and mean service times (at 0.65 target utilisation) once into \texttt{deployment.json} using the same functions as the simulators, preventing divergent model readings. \textbf{(2)~Middleware mapping and stub runtime:} maps topic QoS (including a 1\,s automatic liveliness lease) to Cyclone DDS, emulates modelled brokers as ingress/egress relay processes (DDS itself is brokerless) with 1\,s active/standby failover, runs lowest-ID active replicas with 1\,s warm-standby takeover, and replaces business logic with publisher, worker and WaitSet-poller timing stubs (avoiding Python GIL stalls on DDS receive callbacks). \textbf{(3)~Build context, faults and trace links:} emits a pinned Dockerfile/Compose bundle and compiles one shared \texttt{FaultSpec} list into \texttt{docker kill}/\texttt{pause} (hosts), control files (apps/brokers) and \texttt{tc} ingress drops (partitions), logging unexecutable fault modes (buffer leaks, redelivery storms, host-level omissions) as machine-readable \texttt{caveats}. Carrying modelled element IDs into containers, topics and telemetry yields trace links by construction~\citep{bordeleau2020towards,michael2025mde}.
+M2S compiles $\mathcal{G}$ into a Docker + Cyclone DDS~11.0.1 deployment (one container per host on a shared bridge) in three stages (Table~\ref{tab:m2s_map}; full attributes in Tables~S2--S3):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Deployment plan resolution:} Resolves topic rates, QoS, broker routes, replicas, trigger policies and mean service times (sized to target utilisation $u = 0.65$) once into \texttt{deployment.json} via the simulators' own resolution functions.
+  \item \textbf{Middleware mapping and stub runtime:} Maps QoS to Cyclone DDS policies (1\,s \texttt{AUTOMATIC} liveliness), compiles brokers into ingress/egress relay processes across DDS partitions (1\,s failover) and multi-hosted apps into lowest-ID active / 1\,s warm-standby replicas. Application logic is replaced by timing stubs (publisher threads, one priority worker on bounded queues, WaitSet poller avoiding Python GIL callback stalls) supporting \texttt{service\_work="sleep"} (default) and \texttt{service\_work="cpu"} (GIL-releasing SHA-256 burn under Docker \texttt{cpus} caps matching \texttt{cpu\_cores}, \S\ref{sec:rq3}).
+  \item \textbf{Build context, unified faults and trace links:} Emits a Dockerfile/Compose bundle and compiles one \texttt{FaultSpec} list into timed chaos actions (Table~\ref{tab:m2s_map}); unsupported modes log machine-readable \texttt{caveats}. Carrying modelled element IDs into containers, topics and trace attributes builds trace links by construction~\citep{bordeleau2020towards,michael2025mde}.
+\end{enumerate}
 
-\begin{figure}[t]
+\begin{table}[t]
 \centering
-\begin{tikzpicture}[
-  font=\sffamily\small,
-  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt, fill=white, minimum width=32mm},
-  mdl/.style={box, double, double distance=1.2pt, very thick},
-  phys/.style={box, dashed, very thick},
-  ar/.style={-{Latex[length=2mm]}, thick},
-  link/.style={-{Latex[length=2mm]}, thick, dotted},
-  lbl/.style={font=\sffamily\scriptsize, align=center, fill=white, inner sep=1pt},
-  stage/.style={draw, rounded corners=6pt, densely dotted, inner sep=5pt},
-  stagelbl/.style={font=\sffamily\scriptsize\bfseries, fill=white, inner sep=2pt, anchor=west}
-]
-% columns: 0.9, 4.75, 8.6, 12.45
-% ── stage 1: plan ────────────────────────────────────────────────────────
-\node[mdl]  (g)   at (0.9,0)  {Architecture model $\mathcal{G}$\\[-1pt] \scriptsize scenario JSON};
-\node[box, minimum width=40mm] (p) at (6.675,0) {Deployment plan \texttt{deployment.json}\\[-1pt] \scriptsize rates, routes, host residents, replicas,\\[-2pt] \scriptsize trigger policies, service times};
-\node[box]  (sim) at (12.45,0) {Simulators (\S\ref{sec:services})\\[-1pt] \scriptsize same resolution functions};
-% ── stage 2: middleware mapping and stub runtime ─────────────────────────
-\node[box] (m1) at (0.9,-2.2)   {Topic QoS $\to$\\[-1pt] DDS policies\\[-1pt] \scriptsize Table~S2};
-\node[box] (m2) at (4.75,-2.2)  {Broker $\to$ relay\\[-1pt] \scriptsize ingress/egress partitions,\\[-2pt] \scriptsize 1\,s lease failover};
-\node[box] (m3) at (8.6,-2.2)   {Replica $\to$ one\\[-1pt] instance per host\\[-1pt] \scriptsize warm standby, 1\,s takeover};
-\node[box] (m4) at (12.45,-2.2) {Timing-stub runtime\\[-1pt] \scriptsize publishers, worker,\\[-2pt] \scriptsize WaitSet poller};
-% ── stage 3: build, faults, trace links ──────────────────────────────────
-\node[box]  (b)   at (4.75,-4.45) {Build context\\[-1pt] \scriptsize Dockerfile, Compose file,\\[-2pt] \scriptsize Cyclone DDS 11.0.1, snapshot};
-\node[phys] (r)   at (8.6,-4.45)  {Running counterpart\\[-1pt] \scriptsize one container per host};
-\node[box]  (tel) at (12.45,-4.45) {Telemetry $\to$ S2M (\S\ref{sec:s2m})\\[-1pt] \scriptsize carries modelled element IDs\\[-2pt] \scriptsize (trace links)};
-\node[box, minimum width=24mm] (f) at (0.55,-6.25) {Fault\\[-1pt] specifications\\[-1pt] \scriptsize one vocabulary};
-\node[box]  (c)   at (4.75,-6.25) {Chaos plan\\[-1pt] \scriptsize \texttt{docker kill}/\texttt{pause},\\[-2pt] \scriptsize control files, \texttt{tc} drops};
-\node[box, minimum width=32mm] (ip) at (12.45,-6.25) {In-process mode (P4)\\[-1pt] \scriptsize same runtime without Docker,\\[-2pt] \scriptsize checked against simulators};
-\node[font=\sffamily\scriptsize, align=center, anchor=north, inner sep=1pt] (cv) at ([yshift=-2pt]c.south) {unsupported faults $\to$ machine-readable caveats};
-% ── stage bands ──────────────────────────────────────────────────────────
-\begin{scope}[on background layer]
-  \node[stage, fit=(p)] (s1) {};
-  \node[stage, fit=(m1)(m4)] (s2) {};
-  \node[stage, fit=(b)(tel)(c)(ip)(cv)] (s3) {};
-\end{scope}
-\node[stagelbl, anchor=south west] at ([xshift=4pt]s1.north west) {1\enspace Plan (P1)};
-\node[stagelbl, anchor=south west] at ([xshift=4pt]s2.north west) {2\enspace Middleware mapping and stub runtime (P2)};
-\node[stagelbl, anchor=south east] at ([xshift=-4pt]s3.north east) {3\enspace Build context, faults and trace links (P3)};
-% ── flow ─────────────────────────────────────────────────────────────────
-\draw[ar] (g) -- node[lbl, above]{resolve} (p);
-\draw[link] (p) -- node[lbl, above]{shared} (sim);
-\draw[ar] (p.south) -- (p.south |- s2.north);
-\draw[ar] (s2.south -| b.north) -- node[lbl, right]{emit} (b.north);
-\draw[ar] (b) -- node[lbl, above]{up} (r);
-\draw[ar] (r) -- (tel);
-\draw[ar] (f) -- node[lbl, above]{compile} (c);
-\draw[ar] (c.east) -| node[lbl, pos=0.25]{timed actions} (r.south);
-\end{tikzpicture}
-\caption{The three-stage M2S transformation (\S\ref{sec:m2s}) and checked properties P1--P4. Stage~1 resolves runtime semantics once into \texttt{deployment.json} via the same functions used by the simulators (dotted arrow), creating the shared-construction rows of Table~\ref{tab:independence}. Double border: model; dashed border: running counterpart}
-\label{fig:m2s}
-\end{figure}
+\caption{Summary of M2S mappings from $\mathcal{G}$ and \texttt{FaultSpec} to Cyclone DDS~11.0.1 and Docker chaos actions (full detail in Online Resource~1, Tables~S2--S3)}
+\label{tab:m2s_map}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Layer & Model / Fault Construct & Counterpart Realisation \\
+\midrule
+QoS & \texttt{reliability}, \texttt{durability}, \texttt{history\_depth} & \texttt{Reliable} (100\,ms max blocking) / \texttt{BestEffort}; \texttt{Volatile}--\texttt{Persistent}; \texttt{KeepLast}($d$, default 100) \\
+QoS & \texttt{deadline}, \texttt{transport\_priority}, liveliness & \texttt{Deadline} (when declared); \texttt{TransportPriority} (0--3); plan-wide \texttt{Liveliness.Automatic}(1\,s) \\
+Topology & Broker, replica, \texttt{service\_work} & Ingress/egress relay (1\,s failover); warm-standby host replicas (1\,s takeover); \texttt{sleep} or CPU-capped \texttt{burn\_cpu} \\
+Faults & Host crash / transient / freeze / slowdown & \texttt{docker kill} (and \texttt{start}); \texttt{docker pause}/\texttt{unpause}; resident slowdown control files \\
+Faults & App/broker faults; link flap / switch crash & Polled control files (0.1\,s); \texttt{tc} ingress unicast+multicast drops over disconnected \textsc{connects\_to} pairs \\
+Caveats & Buffer leak, redelivery storm, host omission & Logged as machine-readable \texttt{caveats} (never silently skipped) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\paragraph{Correctness properties.} Rather than proving M2S correct, we test four properties (34 tests, Online Resource~1, Table~S6): \textbf{P1 (plan preservation)}---all topics, routes, residents and replicas match simulator parameters; \textbf{P2 (QoS mapping)}---contracts match Table~S2; \textbf{P3 (fault compilation)}---supported \texttt{FaultSpec}s target the same elements and unsupported ones emit caveats; and \textbf{P4 (in-process parity)}---without Docker, the runtime reproduces simulator stall sets and DDS-status counters (whether P4 survives real middleware is tested in \S\ref{sec:fidelity}).
+\paragraph{Correctness properties.} Thirty-four automated tests (Table~S6) check four executable properties: \textbf{P1 (plan preservation)}---resolved topics, routes, residents and replicas match the simulators; \textbf{P2 (QoS mapping)}---data-only mappings match Table~\ref{tab:m2s_map}; \textbf{P3 (fault compilation)}---supported faults target identical elements and unsupported modes emit caveats; and \textbf{P4 (in-process parity)}---without Docker, the stub runtime matches simulator stall sets and DDS-status counters (real-DDS behaviour is tested in \S\ref{sec:fidelity}).
 
 \subsection{System to model (S2M): telemetry, calibration and identifiability}
 \label{sec:s2m}
 \label{sec:identifiability}
 
-Both $\Idyn$ and the counterpart emit the same OpenTelemetry-shaped JSONL trace schema (eight event types; full schema and estimator thresholds in Online Resource~1, \S S3), eliminating dual-parser drift. From the post-warm-up window, S2M fits six parameter groups into a calibrated profile $\hat\theta$ for $\Idyn$ (R5) and abstains when traces cannot identify a parameter: (1)~outage-robust topic rates; (2)~application and broker service-time distributions (including late \texttt{deadline\_miss} samples to avoid survivor bias); (3)~workload burstiness (periodic, Poisson or MMPP); (4)~observable trigger policies (\emph{periodic}, \emph{any-of}, \emph{all-of}, \texttt{k\_of\_n:$K$}) when discriminating outages occur; (5)~post-partition rediscovery lag (\texttt{rediscovery\_delay\_s}) when partition traces are present; and (6)~incremental EMA updates for rolling re-calibration.
+Both $\Idyn$ and the counterpart emit one shared OpenTelemetry-shaped JSONL trace schema (\texttt{publish}, \texttt{deliver}, \texttt{deadline\_miss}, \texttt{drop}, \texttt{forward}, \texttt{state}, \texttt{status}, \texttt{health}; \S S3), preventing dual-parser drift. From post-warm-up traces, S2M fits six parameter groups into $\hat\theta$ and abstains when traces lack signal (thresholds in \S S3): (1)~\emph{outage-robust topic rates} (excising long silence gaps; within 3\% median error on synthetic ATM); (2)~\emph{app/broker service-time distributions} from \texttt{deliver}, \texttt{deadline\_miss} (avoiding survivor bias) and \texttt{forward} events (within 1\% on ATM); (3)~\emph{workload burstiness} (periodic, MMPP or Poisson; abstains on periodic runs); (4)~\emph{observable trigger policies} (\emph{periodic}, \emph{any-of}, \emph{all-of}, \texttt{k\_of\_n:$K$} under discriminating outages; 100\% accuracy on ATM, abstains when fault-free); (5)~\emph{post-partition rediscovery lag} (\texttt{rediscovery\_delay\_s}; abstains when fault-free); and (6)~\emph{incremental EMA blending} for rolling re-calibration. Staleness windows, latent burstiness and fault-free rediscovery lag remain explicitly abstained.
 
-\paragraph{Consistency relation.} Let $\sigma(\mathcal{G}, \theta)$ be the simulated trace under profile $\theta$, $\tau$ an observed trace, and $s_m(\sigma, \tau)$ the share of entities within tolerance $\varepsilon_m$ (Table~S4) for each steady-state metric $m$ (topic rate, delivery rate, p50 and p95 latency). We define
+\paragraph{Consistency relation and baseline-calibrated tolerances.} Over steady-state metrics $m \in \{\text{topic\_rate},\allowbreak \text{delivery\_rate},\allowbreak \text{latency\_p50},\allowbreak \text{latency\_p95}\}$ comparing simulated trace $\sigma(\mathcal{G}, \theta)$ against observed $\tau$, let $s_m(\sigma,\tau;\varepsilon_m) = |\mathcal{E}_m|^{-1}\sum_{k\in\mathcal{E}_m}\mathbb{I}[|s_k-o_k|/|o_k|\le\varepsilon_m]$ be the share of shared entities within tolerance $\varepsilon_m$ (with error $0$ when $s_k=o_k=0$ and $\infty$ when $o_k=0<s_k$). Tolerance-based consistency is
 \begin{equation}
-  \mathrm{Cons}(\theta, \tau) \iff \forall m:\ s_m\bigl(\sigma(\mathcal{G}, \theta), \tau\bigr) \ge 0.8 \ \wedge\ |\mathrm{miss}_\sigma - \mathrm{miss}_\tau| \le 0.05,
+  \mathrm{Cons}(\theta, \tau; \varepsilon) \iff \forall m:\ s_m\bigl(\sigma(\mathcal{G}, \theta), \tau; \varepsilon_m\bigr) \ge 0.8 \ \wedge\ |\mathrm{miss}_\sigma - \mathrm{miss}_\tau| \le \varepsilon_{\mathrm{miss}},
   \label{eq:cons}
 \end{equation}
-where $\mathrm{miss}$ is the deadline-miss share. Calibration fits $\hat\theta$ on $\tau_{\mathrm{cal}}$ and is evaluated on a disjoint $\tau_{\mathrm{eval}}$; batch drift detection (R7) flags $\neg\mathrm{Cons}(\hat\theta, \tau_{\mathrm{new}})$, optionally using baseline-calibrated tolerances $\hat\varepsilon_m = \max(\varepsilon_m^{\mathrm{def}}, 1.25\,q_{0.85})$ (\texttt{calibrate\_tolerances}) with separate delivery- and latency-family flags. Automated tests verify recovery and abstention on the synthetic 74-component ATM scenario and small unit round trips (Table~\ref{tab:identifiability}): periodic traces cannot identify staleness windows or latent burstiness, so twin outputs retain that uncertainty.
-
-\begin{table}[t]
-\centering
-\caption{Parameter recovery and identifiability tests [P]: simulate with known parameters, calibrate and compare on (a)~synthetic ATM (74 components) and (b)~unit round trips}
-\label{tab:identifiability}
-\small
-\begin{tabularx}{\textwidth}{@{}l l Y@{}}
-\toprule
-Parameter & Recovered? & Evidence \\
-\midrule
-Topic rates (ATM) & yes & median rel.\ error 3\% (outage-robust) \\
-App / broker service mean \& CV & yes & 1\% median rel.\ error on ATM ($\le 3.6$ SE); broker via \texttt{forward} \\
-Trigger policy (\emph{any/all/k\_of\_n}) & if observable & 16--17/17 answered on ATM (100\% correct); $K=2$ in unit ramp \\
-Workload burstiness (MMPP) & if bursty & burst ratio/fraction recovered; abstains on periodic traces \\
-Rediscovery lag & if partitioned & from heal-to-resume deliveries; abstains on fault-free traces \\
-Staleness window & no & unidentifiable from periodic traces (abstains) \\
-\bottomrule
-\end{tabularx}
-\end{table}
+with defaults $\varepsilon^{\mathrm{def}} = (0.05, 0.10, 0.25, 0.35)$ and $\varepsilon_{\mathrm{miss}}^{\mathrm{def}} = 0.05$ (Table~S4). Calibration fits $\hat\theta$ on $\tau_{\mathrm{cal}}$ and evaluates on disjoint $\tau_{\mathrm{eval}}$. Batch drift flags $\neg\mathrm{Cons}(\hat\theta, \tau_{\mathrm{new}}; \hat\varepsilon)$ separately for delivery and latency families; because baseline single-machine latency errors routinely exceed 25\%, \texttt{calibrate\_tolerances} optionally sets $\hat\varepsilon_m = \max(\varepsilon_m^{\mathrm{def}}, 1.25\,q_{0.85})$ from three nominal baselines, trading latency sensitivity for false-positive suppression (\S\ref{sec:rq2}).

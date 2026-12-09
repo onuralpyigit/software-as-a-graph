@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+import subprocess
 from typing import Dict, List, Tuple
 
 LATEX_DIR = pathlib.Path(__file__).resolve().parent
@@ -28,18 +29,17 @@ DRAFT_SECTIONS = DRAFT_DIR / "sections"
 FIG_FILES = {
     "fig:architecture": ("fig1_architecture.png", "Figure 1"),
     "fig:metamodel": ("fig2_metamodel.png", "Figure 2"),
-    "fig:m2s": ("fig3_m2s.png", "Figure 3"),
-    "fig:latency": ("fig4_latency.png", "Figure 4"),
-    "fig:infra": ("fig5_infra.png", "Figure 5"),
+    "fig:latency": ("fig4_latency.png", "Figure 3"),
+    "fig:infra": ("fig5_infra.png", "Figure 4"),
 }
 
 SECTION_ORDER = [
     ("abstract", "Abstract"),
     ("sec1_introduction", "1. Introduction"),
     ("sec2_background", "2. Background and Related Work"),
-    ("sec3_architecture", "3. Requirements, Metamodel and Twin Architecture"),
+    ("sec3_architecture", "3. Metamodel and Twin Architecture"),
     ("sec4_transformations", "4. Round-Trip Engineering: M2S Generation and S2M Calibration"),
-    ("sec5_fidelity", "5. Fidelity Assessment and Registered Studies"),
+    ("sec5_fidelity", "5. Fidelity Assessment and Empirical Design"),
     ("sec6_evaluation", "6. Evaluation"),
     ("sec7_discussion", "7. Discussion and Threats to Validity"),
     ("sec8_conclusion", "8. Conclusion"),
@@ -412,6 +412,18 @@ def convert_section_tex(tex: str, labels: Dict[str, str], bib: Dict[str, int], i
 
     tex = re.sub(r"\\begin\{equation\}(.*?)\\end\{equation\}", _conv_eq, tex, flags=re.S)
 
+    def _conv_align(m: re.Match) -> str:
+        body = m.group(1)
+        lm = re.search(r"\\label\{([^}]+)\}", body)
+        eq_num = labels.get(lm.group(1), "") if lm else ""
+        body = re.sub(r"\\label\{[^}]+\}", "", body)
+        body = body.replace(r"\nonumber", "")
+        body = sanitize_math_expr(body)
+        tag = f" \\tag{{{eq_num}}}" if eq_num else ""
+        return _stash(f"$$\n\\begin{{aligned}}\n{body}\n\\end{{aligned}}{tag}\n$$")
+
+    tex = re.sub(r"\\begin\{align\}(.*?)\\end\{align\}", _conv_align, tex, flags=re.S)
+
     # Definition environment
     def _conv_def(m: re.Match) -> str:
         title = m.group(1) or ""
@@ -486,16 +498,37 @@ def convert_section_tex(tex: str, labels: Dict[str, str], bib: Dict[str, int], i
     return md
 
 
-def clean_references_md(path: pathlib.Path) -> str:
-    txt = path.read_text(encoding="utf-8")
-    txt = decode_tex_accents(txt)
-    txt = txt.replace("–-", "–").replace(r"\ ", " ")
-    txt = txt.replace(
-        "Study 2 protocol freeze commit 0bbe06af; release [TBD: paper-release tag].",
-        "Study 2 protocol freeze commit 0bbe06af; faithful H2.1 replication freeze commit b8143b02; release [TBD: paper-release tag].",
-    )
-    path.write_text(txt, encoding="utf-8")
-    return txt
+def export_references_from_bbl(bbl_path: pathlib.Path, out_path: pathlib.Path) -> str:
+    txt = bbl_path.read_text(encoding="utf-8", errors="replace")
+    txt = re.sub(r"^.*?\\bibitem", r"\\bibitem", txt, count=1, flags=re.S)
+    txt = re.sub(r"\\end\{thebibliography\}.*$", "", txt, flags=re.S)
+    entries = re.split(r"\\bibitem(?:\[[^\]]*\])?\{[^}]+\}", txt)[1:]
+    lines = ["## References", ""]
+    for idx, raw in enumerate(entries, 1):
+        s = re.sub(r"\s+", " ", raw).strip()
+        s = s.replace(r"\newblock", " ")
+        s = s.replace(r"\penalty0", "")
+        s = re.sub(r"\\doi\{([^}]+)\}", r"https://doi.org/\1", s)
+        s = re.sub(r"\\url\{([^}]+)\}", r"\1", s)
+        s = re.sub(r"\\emph\{([^{}]*)\}", r"*\1*", s)
+        s = re.sub(r"\\tbd\{([^}]*)\}", r"[TBD: \1]", s)
+        s = decode_tex_accents(s)
+        s = s.replace("~", " ").replace("--", "–").replace(r"\&", "&").replace(r"\_", "_")
+        s = s.replace("{", "").replace("}", "")
+        s = re.sub(r"  +", " ", s).strip()
+        lines.append(f"{idx}. {s}")
+    out = "\n".join(lines) + "\n"
+    out_path.write_text(out, encoding="utf-8")
+    return out
+
+
+def get_pdf_pages(pdf_path: pathlib.Path) -> int:
+    try:
+        out = subprocess.check_output(["pdfinfo", str(pdf_path)], text=True)
+        m = re.search(r"Pages:\s+(\d+)", out)
+        return int(m.group(1)) if m else 0
+    except Exception:
+        return 0
 
 
 def main() -> None:
@@ -503,11 +536,17 @@ def main() -> None:
     bib = load_bib_numbers(LATEX_DIR / "manuscript.bbl")
     DRAFT_SECTIONS.mkdir(parents=True, exist_ok=True)
 
+    n_pages = get_pdf_pages(LATEX_DIR / "manuscript.pdf")
+    n_figs = sum(1 for k in labels if k.startswith("fig:"))
+    n_tabs = sum(1 for k in labels if k.startswith("tab:"))
+    n_refs = len(bib)
+    page_str = f"{n_pages}-page manuscript" if n_pages else "manuscript"
+
     full_parts = [
         "# Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart",
         "**Authors:** Ibrahim Onuralp Yigit and Feza Buzluca  \n"
         "**Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins*  \n"
-        "*KaTeX-safe Markdown mirror generated directly from `latex/sections/*.tex` (21-page manuscript, 5 figures, 8 tables, 46 references).*",
+        f"*KaTeX-safe Markdown mirror generated directly from `latex/sections/*.tex` ({page_str}, {n_figs} figures, {n_tabs} tables, {n_refs} references).*",
     ]
 
     for sec_id, _ in SECTION_ORDER:
@@ -524,13 +563,13 @@ def main() -> None:
         (DRAFT_SECTIONS / f"{sec_id}.md").write_text(md_sec, encoding="utf-8")
         full_parts.append(md_full.strip())
 
-    refs_md = clean_references_md(DRAFT_DIR / "references.md")
+    refs_md = export_references_from_bbl(LATEX_DIR / "manuscript.bbl", DRAFT_DIR / "references.md")
     full_parts.append(refs_md.strip())
 
     # Write complete single-file draft.md
     (ROOT_DIR / "draft.md").write_text("\n\n---\n\n".join(full_parts[:2]) + "\n\n" + "\n\n".join(full_parts[2:]) + "\n", encoding="utf-8")
 
-    print("Exported KaTeX-safe draft.md, draft/sections/*.md, and cleaned draft/references.md.")
+    print(f"Exported KaTeX-safe draft.md ({page_str}, {n_figs} figures, {n_tabs} tables, {n_refs} references).")
 
 
 if __name__ == "__main__":

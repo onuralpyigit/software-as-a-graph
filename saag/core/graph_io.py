@@ -43,6 +43,16 @@ logger = logging.getLogger("saag.core.graph_io")
 
 _TOPIC_MEDIATED_EDGES = ("PUBLISHES_TO", "SUBSCRIBES_TO", "ROUTES")
 
+#: Valid concrete vertex types of the multi-view architecture metamodel.
+WF1_VERTEX_TYPES = frozenset({
+    "Application",
+    "Library",
+    "Topic",
+    "Broker",
+    "Node",
+    "NetworkDevice",
+})
+
 #: WF1 edge-typing signature of the multi-view architecture metamodel.
 WF1_SIGNATURES: Dict[str, tuple] = {
     "PUBLISHES_TO": (frozenset({"Application", "Library"}), frozenset({"Topic"})),
@@ -54,30 +64,91 @@ WF1_SIGNATURES: Dict[str, tuple] = {
 }
 
 
-def validate_well_formedness(g: nx.DiGraph, strict: bool = True) -> list:
-    """Enforce metamodel well-formedness constraints WF1 (typing) and WF2 (identity).
+def validate_well_formedness(
+    g: nx.DiGraph,
+    strict: bool = True,
+    allow_derived: bool = False,
+) -> list:
+    """Enforce metamodel well-formedness constraints WF1 (typing), WF2 (identity), and WF3 (static semantics).
+
+    * **WF1**: Every vertex carries a recognized metamodel type in ``WF1_VERTEX_TYPES``,
+      every structural edge carries a recognized edge type in ``WF1_SIGNATURES`` (with
+      ``DEPENDS_ON`` rejected on structural graphs unless *allow_derived* is True), and
+      endpoint types satisfy the edge's typing signature.
+    * **WF2**: Every vertex and edge endpoint has a non-empty identifier.
+    * **WF3**: Static semantic invariants — ``USES`` edges form a DAG (no cyclic library
+      dependencies), declared ``trigger`` / ``trigger_policy`` attributes parse under
+      ``TriggerPolicy.parse``, and numeric topic ``frequency`` / ``deadline_ms`` are non-negative.
 
     Returns a list of violation descriptions. When *strict* is True (default),
     raises ``ValueError`` if any violation is found.
     """
+    from saag.simulation.runtime.behavior import TriggerPolicy
+
     violations = []
-    for n in g.nodes():
+    for n, ndata in g.nodes(data=True):
         if n is None or (isinstance(n, str) and not n.strip()):
             violations.append(f"WF2: vertex has empty identifier: {n!r}")
+            continue
+        vtype = ndata.get("type")
+        if vtype not in WF1_VERTEX_TYPES:
+            violations.append(
+                f"WF1: vertex {n!r} has unrecognized type {vtype!r} "
+                f"(expected one of {sorted(WF1_VERTEX_TYPES)})"
+            )
+        # WF3: trigger policy & numeric domain checks
+        declared_trig = ndata.get("trigger") or ndata.get("trigger_policy")
+        if declared_trig is not None and declared_trig != "":
+            try:
+                TriggerPolicy.parse(declared_trig)
+            except ValueError as exc:
+                violations.append(f"WF3: vertex {n!r} invalid trigger policy {declared_trig!r}: {exc}")
+        if vtype == "Topic":
+            for num_key in ("frequency", "deadline_ms"):
+                raw_val = ndata.get(num_key)
+                if raw_val is not None:
+                    try:
+                        if float(raw_val) < 0:
+                            violations.append(f"WF3: Topic {n!r} has negative {num_key}={raw_val!r}")
+                    except (TypeError, ValueError):
+                        violations.append(f"WF3: Topic {n!r} has non-numeric {num_key}={raw_val!r}")
+
+    uses_edges = []
     for u, v, data in g.edges(data=True):
         if u is None or v is None or (isinstance(u, str) and not u.strip()) or (isinstance(v, str) and not v.strip()):
             violations.append(f"WF2: edge has empty endpoint: ({u!r}, {v!r})")
             continue
         etype = (data.get("type") or data.get("etype") or "").upper()
-        if etype in WF1_SIGNATURES:
-            allowed_src, allowed_dst = WF1_SIGNATURES[etype]
-            src_type = g.nodes[u].get("type")
-            dst_type = g.nodes[v].get("type")
-            if src_type not in allowed_src or dst_type not in allowed_dst:
+        if etype == "DEPENDS_ON":
+            if not allow_derived:
                 violations.append(
-                    f"WF1: {etype} edge ({u}:{src_type!r} -> {v}:{dst_type!r}) "
-                    f"violates {sorted(allowed_src)} -> {sorted(allowed_dst)}"
+                    f"WF1: derived DEPENDS_ON edge ({u!r} -> {v!r}) not permitted in structural view"
                 )
+            continue
+        if etype not in WF1_SIGNATURES:
+            violations.append(
+                f"WF1: edge ({u!r} -> {v!r}) has unrecognized type {etype!r} "
+                f"(expected one of {sorted(WF1_SIGNATURES)})"
+            )
+            continue
+        allowed_src, allowed_dst = WF1_SIGNATURES[etype]
+        src_type = g.nodes[u].get("type")
+        dst_type = g.nodes[v].get("type")
+        if src_type not in allowed_src or dst_type not in allowed_dst:
+            violations.append(
+                f"WF1: {etype} edge ({u}:{src_type!r} -> {v}:{dst_type!r}) "
+                f"violates {sorted(allowed_src)} -> {sorted(allowed_dst)}"
+            )
+        if etype == "USES":
+            uses_edges.append((u, v))
+
+    if uses_edges:
+        uses_sub = nx.DiGraph()
+        uses_sub.add_edges_from(uses_edges)
+        if not nx.is_directed_acyclic_graph(uses_sub):
+            cycle = next(nx.simple_cycles(uses_sub))
+            violations.append(f"WF3: cyclic USES dependency detected: {' -> '.join(map(str, cycle))}")
+
     if strict and violations:
         raise ValueError(f"Metamodel well-formedness failed ({len(violations)} violation(s)): " + "; ".join(violations[:5]))
     return violations

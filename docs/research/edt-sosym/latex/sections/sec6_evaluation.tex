@@ -1,33 +1,29 @@
 \section{Evaluation}
 \label{sec:evaluation}
 
-We answer RQ1--RQ4 using provenance tags: \textbf{[P]} (prototype tests/runs), \textbf{[S1]} (registered Study~1), \textbf{[S2]} (Study~2, executed with protocol deviations; Table~\ref{tab:deviations}), \textbf{[S2-rep]} (faithful blinded H2.1 replication; Online Resource~1, Table~S16), \textbf{[PH]} (post-hoc analyses of saved artefacts; Tables~S11--S12) and \textbf{[F]} (post-Study-2 Docker follow-ups and controls; Tables~S13--S15, S17--S18).
-
-\paragraph{Subjects.} Our byte-reproducible corpus~\citep{sag-software} comprises a synthetic 74-component ATM model, a two-tier switch variant (\texttt{atm\_two\_tier}), a 5-member ATM scale family (29--444 components), eleven generated domain topologies, two excluded pilots (\texttt{tiny\_system} and an integration hub), five hand-curated topologies inspired by open-source systems (Autoware.universe, EdgeX Foundry, Home Assistant, Train-Ticket and a cloud microservices benchmark; names from documentation, rates/QoS/placement author-chosen, request--response mapped to topics---not extracted from live systems), and one independently authored four-container Cyclone DDS robotics pipeline with zero \SaG\ imports (\S\ref{sec:rq3}).
+We evaluate RQ1--RQ4 with provenance tags: \textbf{[P]} (prototype tests/runs), \textbf{[S1]} (registered Study~1), \textbf{[S2]} (Study~2, deviated; \S\ref{sec:protocol}), \textbf{[S2-rep]} (blinded replications H2.1-rep, H2.3-rep; Tables~S16, S20), \textbf{[PH]} (post-hoc analyses; Table~S11) and \textbf{[F]} (Docker follow-ups, ablations and controls; Tables~S13--S15, S17--S19, S21). Our byte-reproducible corpus~\citep{sag-software} spans a synthetic 74-component ATM model, a two-tier switch variant (\texttt{atm\_two\_tier}), a 5-member ATM scale family (29--444 components), eleven generated domain topologies, two excluded pilots (\texttt{tiny\_system}, integration hub), five hand-curated OSS-inspired topologies (Autoware, EdgeX, Home Assistant, Train-Ticket, cloud microservices; \S\ref{sec:threats}) and one standalone four-container Cyclone DDS robotics pipeline (\S\ref{sec:rq3}).
 
 \subsection{RQ1: Consistency across twin artefacts}
 \label{sec:consistency}
 
-Consistency is \emph{tested}, not proved: \textbf{125 executable CI tests} [P] (itemised in Online Resource~1, Table~S6) cover import-time WF1/WF2 enforcement across all 49 committed JSON files (40,164 edges), rule-by-rule \textsc{depends\_on} parity across simulator and repositories, substrate separation, byte-identical scenario regeneration, M2S P1--P4 (34 tests), \texttt{hybrid-verify} contracts, and the post-Study-2 follow-up and replication guards. These tests caught and now pin two real defects: a simulator re-derivation that implemented only one rule of seven (silently zeroing $I_M$) and an in-memory Rule~1 double count on topics reachable both directly and via a library ($\Delta w = 0.374$ on \texttt{av}). \textbf{Answer to RQ1:} WF1/WF2 checks and 125 parity tests keep semantics consistent across artefacts on the tested corpus and prevented two silent defects, without constituting a formal proof.
+Consistency is \emph{tested}, not formally proved: \textbf{132 CI tests} [P] (Table~S6) check WF1--WF3 enforcement across all 49 committed JSON files (40,164 structural edges), malformed-graph/cyclic-\textsc{uses} rejection, rule-by-rule \textsc{depends\_on} parity across simulator and repositories, substrate separation, byte-identical scenario regeneration, M2S P1--P4 (34 tests), \texttt{hybrid-verify} contracts and blinding guards. These checks caught and pin \textbf{three silent defects}: (1)~a simulator re-derivation covering only one of seven rules (zeroing $I_M$); (2)~an in-memory Rule~1 double count on topics reachable directly and via a library ($\Delta w = 0.374$ on \texttt{av}); and (3)~a \texttt{trigger\_policy} schema mismatch on the standalone DDS pipeline that silently defaulted \texttt{all\_of} to \texttt{any\_of}, causing a spurious $J = 0.50$ stall mismatch (\S\ref{sec:rq3}).
 
-\subsection{RQ2: Calibration identifiability, recovery and drift}
+\subsection{RQ2: Calibration identifiability, recovery and drift sensitivity}
 \label{sec:rq2}
 
-\paragraph{Identifiability and parameter recovery [P, S1, S2].} On synthetic ATM (Table~\ref{tab:identifiability}), calibration recovers topic rates within 3\%, service means/CVs within 1\% and observable trigger policies at 100\%, while abstaining on staleness windows and periodic burstiness [P]; on Study~1's unperturbed runs S2 already had zero delivery error on 7/8 scenarios (H5 n.s.) [S1]. Under injected misspecification ($+50\%/-35\%$ on 40\% of topic rates, $2\times$ busiest-host service time), batch calibration on three Docker counterparts cut delivery error by 77--96\% with monotonic three-window EMA convergence (Online Resource~1, Table~S8) [P]. In Study~2 [S2], S3 lowered delivery error on all 14 topologies (median $0.082 \to 0.018$; H2.3). Because perturbations act on shared-construction rates and service times (Table~\ref{tab:independence}), this validates S2M as a parameter-recovery round trip through real middleware, not as independent fidelity evidence.
+\paragraph{Identifiability and blinded recovery [P, S1, S2, S2-rep].} On synthetic ATM, S2M recovers topic rates within 3\%, service means/CVs within 1\% and observable trigger policies at 100\%, abstaining on staleness windows and periodic burstiness [P]; Study~1's unperturbed runs already had zero delivery error on 7/8 scenarios (H5 n.s.) [S1]. Under misspecification ($+50\%/-35\%$ on 40\% of topic rates, $2\times$ busiest-host service time), calibration on three Docker counterparts cut delivery error by 77--96\% with monotonic three-window EMA convergence (Table~S8) [P]. Superseding Study~2's deviated H2.3 ($8.2\% \to 1.8\%$ [S2]), blinded \textbf{H2.3-rep} [S2-rep] (28/28 valid runs; Table~S20) confirms S3 lowers disjoint delivery error on \textbf{14/14 topologies} (5-seed median $6.2\% \to 1.8\%$; HL $+0.078$ [$+0.021$, $+0.174$], $p = 0.00012$) while cutting p50 latency error $0.36 \to 0.28$. Because shifts act on shared-construction parameters (Table~\ref{tab:independence}), H2.3-rep validates S2M as a parameter-recovery round trip through real Cyclone DDS rather than independent fidelity.
 
-\paragraph{Drift detection [P, PH, F].} At declared tolerances, \texttt{detect\_drift} ($\neg\mathrm{Cons}$) flagged every unperturbed baseline (100\% FP) because single-machine p50 latency error routinely exceeds 25\% (post-hoc family split in Table~S11c [PH]). To fix this without overfitting, \texttt{calibrate\_tolerances} fits per-metric tolerances as $1.25\,q_{0.85}$ (floored at defaults) from three nominal baseline runs: for rates and latencies, $q_{0.85}$ is the linear-interpolated 85th percentile at index $0.85(N-1)$ over all per-entity errors \emph{pooled across the three runs} ($N = 3 \times |E| = 60\text{--}852$ observations per metric), whereas scalar \texttt{deadline\_miss\_share} interpolates $0.30\,s_{(1)} + 0.70\,s_{(2)}$ ($N = 3$). Because Study~2 archived no per-run traces (Table~\ref{tab:deviations}), we re-executed and gzip-archived Study~1's eight topologies in Docker under Study~2's H2.3 misspecification (disjoint from calibration) [F]. Out of sample (Table~S14), calibrated tolerances dropped FP from 100\% to \textbf{0\% (0/28; exact Clopper--Pearson 95\% CI [0.0\%, 12.3\%])} at \textbf{100\% recall (24/24; 95\% CI [85.8\%, 100.0\%])}: 0/16 FP ([0.0\%, 20.6\%]) and 8/8 TP ([63.1\%, 100.0\%]) on Study~1's eight topologies, plus 0/12 FP ([0.0\%, 26.5\%]), 8/8 rate+service TP and \textbf{8/8 latency-only $3\times$ slowdown TP} (zero rate shift) across four fresh Docker topologies. Under a \emph{periodic} $\to$ \emph{all-of} shift, the residual diagnostic inferred \emph{all-of} on 2/3 topologies and \emph{any-of} on \texttt{atm} [P]. \textbf{Answer to RQ2:} Rates, service times and observable policies are recovered (others abstained); calibration reliably recovers parameter shifts, and baseline-calibrated tolerances eliminate out-of-sample drift FPs (0/28) while detecting both rate and latency-only shifts (24/24).
+\paragraph{Noise-calibrated drift and dose-response sensitivity [PH, F].} At declared defaults (Table~S4), \texttt{detect\_drift} flagged 100\% of nominal baselines (Table~S11c [PH]) because baseline p50 errors routinely exceed 25\%. Fitting \texttt{calibrate\_tolerances} on three nominal runs keeps rate tolerances near defaults (5--7\%, 10\%) while widening \texttt{latency\_p50} to \textbf{57--105\%} (median 72\%) and \texttt{latency\_p95} to \textbf{45--86\%} (median 65\%; Table~S14b). Out of sample at the \textbf{scenario level} (no run-level pseudoreplication; Table~S14) [F], calibrated tolerances achieve \textbf{0/11 unique-topology FP} (exact Clopper--Pearson 95\% CI [0.0\%, 28.5\%]; 0/8 Study~1 CV, 0/4 fresh Docker) and \textbf{11/11 rate+service TP} ([71.5\%, 100\%]), though widened bounds reduce \emph{latency-family} recall on H2.3's $2\times$ shift to 5/8 and 3/4. Sweeping pure service slowdowns ($1.25\times$--$3.00\times$ on subscribing apps of the two busiest hosts, zero rate shift, 4 Docker topologies, 0/4 nominal FP; Table~S19) [F] shows: \textbf{2/4 pure latency-only} triggers at \textbf{1.25$\times$} (unsaturated $u = 0.81$, 0/4 delivery); \textbf{4/4 latency} at \textbf{1.50$\times$--2.00$\times$} (1/4 pure latency-only); and \textbf{4/4 both families} at \textbf{3.00$\times$} ($u = 1.95$, overload). Under a \emph{periodic} $\to$ \emph{all-of} shift, the residual diagnostic inferred \emph{all-of} on 2/3 topologies and \emph{any-of} on \texttt{atm} [P].
 
 \subsection{RQ3: Agreement and divergence on independent behaviour}
 \label{sec:rq3}
 
-\paragraph{Steady-state latency and saturation/middleware controls [S1, S2, S2-rep, F].} Study~2's deviated execution [S2] lowered p50 error from S0 to S2 on 11/13 full-rate topologies (median $0.376 \to 0.258$; HL $+0.135$ [$+0.071$, $+0.225$]), consistent with Study~1's descriptive $0.41 \to 0.25$. Our faithful blinded replication \textbf{H2.1-rep} [S2-rep] (39/39 valid archived runs, 0 reruns; Table~S16) confirms the outcome on the exact same \textbf{11 of 13} topologies (5-seed median $0.358 \to 0.226$; HL $+0.150$ [$+0.071$, $+0.228$], exact one-sided Wilcoxon $p = 0.00122$, rank-biserial $+0.890$; single-seed \texttt{seed=42} sensitivity identical at 11/13, HL $+0.156$). Still, \textbf{4 of 13} topologies remain above the 25\% p50 tolerance (7/13 in Study~2) and the same two (\texttt{iot\_smart\_city}, \texttt{healthcare}) worsened slightly (Figure~\ref{fig:latency}). Closing Study~2's skipped p95 analysis, S0 met the 35\% p95 tolerance on 11/13 (median 0.291) and S2 on all \textbf{13/13} (median 0.241, improving on 11/13).
-
-Because \texttt{autoware\_ros2} (101.1\%), \texttt{edgex} (101.5\%) and \texttt{homeassistant} (102.3\%) reached single-core Peak CPU p95 saturation (despite 0.000 median rate error), we locked a narrowing rule before inspecting subset stats: narrow H2.1 to CPU-saturated single-host emulation if, excluding Peak CPU p95 $> 80\%$, any of $p_{\mathrm{sup}} \ge 0.05$, wins $< 8/10$ or $\text{HL} < 0.05$ held. On the \textbf{$n = 10$ unsaturated topologies} (Peak CPU p95 $\le 58.8\%$; Table~S16), S2 still won on \textbf{8 of 10} (median $0.379 \to 0.237$; HL $+0.141$ [$+0.040$, $+0.227$], $p = 0.00684$), retaining H2.1 while revealing that S0's two p95 misses occurred solely on saturated topologies (both S0 and S2 met 35\% p95 on 10/10 unsaturated). Pinning the three 6-host saturated topologies 1:1 to dedicated physical P-cores (CPUs 0, 2, 4, 6, 8, 10; 9 runs [F], Table~S18a) kept Peak CPU p95 at 101.1--101.2\% (proving intra-container Python/DDS GIL load) with S2 still beating S0 on 3/3 (though \texttt{homeassistant}'s gain narrowed from $+0.193$ to $+0.079$). Finally, a near-zero service-time control (\texttt{target\_utilization} $= 10^{-6}$ on \texttt{tiny\_system}, \texttt{atm} and \texttt{autoware\_ros2}; 9 runs [F], Table~S18b) measured an unmodelled DDS+OS floor of 3.36\,ms, 1.43\,ms and 0.65\,ms p50 (0.69\%, 15.2\% and 3.3\% of nominal S2 p50, vs.\ $< 0.001$\,ms predicted; \texttt{autoware\_ros2} still hit 101.3\% CPU at zero sleep work), quantifying H2.1's partial independence.
+\paragraph{Steady-state latency and controls [S1, S2, S2-rep, F].} Superseding Study~2's deviated run ($37.6\% \to 25.8\%$ [S2]), blinded \textbf{H2.1-rep} [S2-rep] (39/39 valid runs; Table~S16) confirms S2 lowers p50 error on \textbf{11/13} full-rate topologies (median $35.8\% \to 22.6\%$; HL $+0.150$ [$+0.071$, $+0.228$], $p = 0.0012$), yet \textbf{4/13} remain above 25\% and two worsen slightly (Figure~\ref{fig:latency}). On p95 latency, S0 met 35\% on 11/13 (29.1\%) and S2 on \textbf{13/13} (24.1\%). Excluding three topologies with Peak CPU p95 $> 80\%$ retains the gain on $n = 10$ unsaturated topologies (8/10 wins, HL $+0.141$, $p = 0.0068$). Dedicated P-core pinning kept Peak CPU at 101\% (confirming intra-container GIL load, S2 winning 3/3), while a near-zero service-time control measured an unmodelled 0.65--3.36\,ms DDS/OS transport floor (Table~S18) [F].
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[clip=false, width=0.62\textwidth, height=6.1cm, font=\sffamily\scriptsize, tick label style={font=\sffamily\scriptsize},
+\begin{axis}[clip=false, width=0.61\textwidth, height=5.1cm, font=\sffamily\scriptsize, tick label style={font=\sffamily\scriptsize},
   label style={font=\sffamily\scriptsize}, axis line style={thin}, tick style={thin},
   xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
   y dir=reverse, enlarge y limits={abs=0.6},
@@ -55,22 +51,53 @@ Because \texttt{autoware\_ros2} (101.1\%), \texttt{edgex} (101.5\%) and \texttt{
 \addplot[only marks, mark=o, mark size=1.9pt] coordinates {(0.3274,0) (0.4003,1) (0.2745,2) (0.4744,3) (0.4802,4) (0.3238,5) (0.2945,6) (0.5776,7) (0.4321,8) (0.3579,9) (0.2986,10) (0.5561,11) (0.3307,12)};
 \addlegendentry{S0 (published engine)}
 \addplot[only marks, mark=*, mark size=1.9pt] coordinates {(0.3972,0) (0.3356,1) (0.2952,2) (0.2625,3) (0.2439,4) (0.2300,5) (0.2265,6) (0.2155,7) (0.2139,8) (0.2081,9) (0.1982,10) (0.1947,11) (0.1376,12)};
-\addlegendentry{S2 (host stations)}
+\addlegendentry{S2 (full stations)}
 \end{axis}
 \end{tikzpicture}
-\caption{Steady-state p50 latency error per topology in faithful blinded replication H2.1-rep [S2-rep] (39/39 valid archived runs, 5-seed median), S0 (open) to S2 (filled). Dashed line: 25\% tolerance (4/13 remain above it vs.\ 7/13 in Study~2, Table~S10). $^{\dagger}$OSS-inspired topologies; \texttt{cloud\_microservices} ($\kappa = 0.74$) excluded}
+\caption{Steady-state p50 latency error per topology in blinded H2.1-rep [S2-rep] (39/39 valid runs, 5-seed median), S0 (open) to S2 (filled); dashed line: 25\% tolerance (4/13 above). $^{\dagger}$OSS-inspired; \texttt{cloud\_microservices} ($\kappa = 0.74$) excluded}
 \label{fig:latency}
 \end{figure}
 
-\paragraph{Multi-scenario partition rediscovery and closed-loop update [P, F].} Smoke tests on \texttt{tiny\_system} matched stall sets ($J = 1.0$) and DDS liveliness counts (Table~S7), while an initial 10\,s partition exposed a $\approx 6$\,s post-heal silence [P]. A seven-topology Docker follow-up (10\,s \texttt{tc} host cuts plus a 10\,s \texttt{SW0} switch crash on \texttt{atm\_two\_tier} exercising Rule~7; Table~S13) [F] revealed \emph{two} competing unmodelled Cyclone DDS mechanisms: (1)~\emph{multi-second SPDP peer rediscovery lag} (medians 0.21--4.39\,s, overall 0.98\,s, maxima up to 6.63\,s), extending effective outage past 10\,s on \texttt{BEST\_EFFORT}-heavy topologies (11.78--12.73\,s on \texttt{edgex}/\texttt{autoware\_ros2}); and (2)~\emph{RTPS reliable writer-cache retransmission on heal}, shortening effective outage below 10\,s on \texttt{RELIABLE}-dominated topologies (1.00--9.07\,s, and zero net loss on a 3\,s cut under a 10\,s lease). Adding one calibrated scalar $\hat\tau_{\mathrm{redisc}} = 0.59$\,s (fitted on \texttt{tiny\_system}/\texttt{atm}) improved held-out $\Idyn$ impact error on 3/5 topologies and cross-partition loss error on 2/5, showing that full partition fidelity requires modelling both mechanisms jointly.
+\paragraph{Causal ablation and CPU-bound contention control [F].} Because S0 $\to$ S2 bundles four changes and default sleep stubs incur no inter-app CPU contention, Table~\ref{tab:ablation} separates mechanisms (Table~S21). On the 39 archived sleep-stub traces (Table~\ref{tab:ablation}a), S1 already meets 35\% p95 on 13/13, RNG adds nothing, and \textbf{broker-relay stations alone (S2$_{\mathrm{brokers}}$) drive 97\% of the p50 gain} ($p = 0.0017$), whereas host-CPU pools (S2$_{\mathrm{full}}$) add zero further sleep-stub benefit ($p = 0.632$). Under genuine 1-core CPU-burning caps (\texttt{service\_work="cpu"}, \texttt{cpu\_cores=1}; Table~\ref{tab:ablation}b), adding host-CPU stations cuts \textbf{p95 error on 3/4 topologies} and \textbf{p50 on the two most contended} (\texttt{realworld\_edgex}, \texttt{realworld\_trainticket}); at moderate load (\texttt{tiny\_system}, \texttt{atm}), S2$_{\mathrm{brokers}}$ beats S2$_{\mathrm{full}}$ on p50 because Linux CFS time-shares preemptively whereas SimPy's \texttt{PriorityResource} serialises full service times.
 
-\paragraph{Crashes against closed-form references and grey failure [S1, S2, PH].} Study~1's primary publisher-crash contrast (H1) was inconclusive (HL $+0.014$ [$-0.002$, $+0.094$]): all arms and closed-form reference \textbf{R} sat at the noise ceiling ($\rho \approx 0.92$ vs.\ 0.93), reflecting shared construction [S1]. In Study~2 [S2], S2 ranked broker and host crashes at median $\rho = 0.979$ and matched stall sets ($J = 1.000$ on 14/14, H2.2a/b; union over 3 reps). Comparing against closed-form \textbf{R$_{\mathrm{infra}}$} (derived from the plan alone) on Study~1's archived observations (Figure~\ref{fig:infra}, Table~S11) [PH] shows R$_{\mathrm{infra}}$ matching or exceeding S2 on impact ranking (median $\rho$ 0.993 vs.\ 0.984, $\ge$ S2 in 6/8) and stall sets (median $J$ 1.000 vs.\ 0.939; 42/42 brokers stalled no reader); S2 and R$_{\mathrm{infra}}$ also agree on Study~2's simulated side ($\rho = 0.993$, $J = 0.964$). Thus H2.2 demonstrates shared-construction consistency, not independent fidelity. Recomputing Study~1 under Study~2's pre-freeze stall rule raises \texttt{healthcare} $J$ from 0.28 to 0.90 and leaves all other topologies unchanged (Table~S11) [PH]. On top-3 publisher omissions ($p = 0.5$, H2.4), impacts were too small to separate S2 from a crash reference (HL $+0.0003$, n.s.) [S2].
+\begin{table}[t]
+\centering
+\caption{Causal decomposition of latency fidelity [F]: (a)~five-arm ablation on archived sleep-stub H2.1-rep traces ($n = 13$, 5-seed median); (b)~Docker \texttt{service\_work="cpu"} contention control with \texttt{cpu\_cores=1} caps (4 topologies $\times$ 3 reps; Table~S21)}
+\label{tab:ablation}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Y c c c c c@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{(a) Five-arm ablation on archived sleep-stub H2.1-rep traces ($n = 13$ full-rate topologies)}}\\
+\midrule
+Arm (cumulative additions) & Med p50 err & $\le 25\%$ & Med p95 err & $\le 35\%$ & Step p50 HL ($p$) \\
+\midrule
+S0 (published $\Idyn$) & 0.358 & 0/13 & 0.291 & 11/13 & --- \\
+S1 (+ DDS deadline semantics) & 0.335 & 1/13 & 0.220 & 13/13 & $+0.026$ ($0.0005$) \\
+S1$_{\mathrm{rng}}$ (+ per-process RNG, replicas) & 0.361 & 0/13 & 0.226 & 13/13 & $-0.008$ ($0.849$) \\
+\textbf{S2$_{\mathrm{brokers}}$ (+ broker-relay stations)} & \textbf{0.201} & 8/13 & \textbf{0.205} & 13/13 & \textbf{$+0.145$ ($0.0017$)} \\
+S2$_{\mathrm{full}}$ (+ shared host-CPU pool) & 0.226 & 9/13 & 0.241 & 13/13 & $-0.004$ ($0.632$) \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{(b) Docker CPU-bound contention control (\texttt{service\_work="cpu"}, \texttt{cpu\_cores=1} per host, 3 reps)}}\\
+\midrule
+Topology (max stations/core; peak CPU) & S0 p50 & S2$_{\mathrm{brokers}}$ p50 & S2$_{\mathrm{full}}$ p50 & S2$_{\mathrm{brokers}}$ p95 & S2$_{\mathrm{full}}$ p95 \\
+\midrule
+\texttt{tiny\_system} (5/core; 82.1\%) & 0.641 & \textbf{0.292} & 0.441 & 0.308 & \textbf{0.118} \\
+\texttt{atm} (6/core; 91.4\%) & 0.713 & \textbf{0.395} & 0.451 & \textbf{0.302} & 0.371 \\
+\texttt{realworld\_trainticket} (5/core; 104.7\%) & 0.938 & 0.881 & \textbf{0.758} & 0.972 & \textbf{0.889} \\
+\texttt{realworld\_edgex} (8/core; 101.0\%) & 0.741 & 0.516 & \textbf{0.227} & 0.801 & \textbf{0.661} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Partitions, crashes vs.\ closed-form references and standalone DDS pipeline [S1, S2, PH, F].} Across seven Docker topologies (10\,s \texttt{tc} host cuts plus a 10\,s \texttt{SW0} switch crash on \texttt{atm\_two\_tier} exercising Rule~7; Table~S13) [F], partitions exposed \emph{two} competing unmodelled Cyclone DDS mechanisms: \emph{SPDP peer rediscovery lag} (medians 0.21--4.39\,s, extending \texttt{BEST\_EFFORT} outages to 11.8--12.7\,s) and \emph{RTPS reliable retransmission on heal} (shortening \texttt{RELIABLE} outages below 10\,s, down to zero loss on a 3\,s cut). Adding calibrated scalar $\hat\tau_{\mathrm{redisc}} = 0.59$\,s improved held-out impact error on 3/5 topologies and cross-loss on 2/5, showing both mechanisms must be modelled jointly.
+
+On crashes, Study~1's publisher contrast (H1) was inconclusive (HL $+0.014$; all arms and $\mathbf{R}$ at the $\rho \approx 0.92$--$0.93$ ceiling) [S1]. In Study~2 [S2], S2 ranked infrastructure crashes at $\rho = 0.979$ and $J = 1.000$ (H2.2a/b), yet closed-form $\mathbf{R}_{\mathrm{infra}}$ matches or exceeds S2 on Study~1's archived observations (Figure~\ref{fig:infra}: median $\rho$ 0.993 vs.\ 0.984 in 6/8; $J$ 1.000 vs.\ 0.939 in 8/8; 42/42 brokers stalling none) and on Study~2's simulated side ($\rho = 0.993, J = 0.964$; Table~S11) [PH]---proving H2.2 is shared-construction consistency, not fidelity. Re-scoring Study~1 under Study~2's stall rule lifts \texttt{healthcare} $J$ from 0.28 to 0.90, and publisher omissions (H2.4) were not significant [S2].
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[name=p0,
-  width=0.47\textwidth, height=4.7cm, font=\sffamily\scriptsize, tick label style={font=\sffamily\scriptsize},
+  width=0.47\textwidth, height=3.9cm, font=\sffamily\scriptsize, tick label style={font=\sffamily\scriptsize},
   label style={font=\sffamily\scriptsize}, axis line style={thin}, tick style={thin},
   xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
   y dir=reverse, enlarge y limits={abs=0.6},
@@ -81,7 +108,7 @@ Because \texttt{autoware\_ros2} (101.1\%), \texttt{edgex} (101.5\%) and \texttt{
 \addplot[only marks, mark=diamond, mark size=2.4pt, thick] coordinates {(0.9214,0.13) (0.9890,1.13) (0.9930,2.13) (0.9011,3.13) (0.9933,4.13) (0.9938,5.13) (0.9966,6.13) (0.9938,7.13)};
 \end{axis}
 \begin{axis}[name=p1, at={(p0.east)}, anchor=west, xshift=4mm,
-  width=0.47\textwidth, height=4.7cm, font=\sffamily\scriptsize, tick label style={font=\sffamily\scriptsize},
+  width=0.47\textwidth, height=3.9cm, font=\sffamily\scriptsize, tick label style={font=\sffamily\scriptsize},
   label style={font=\sffamily\scriptsize}, axis line style={thin}, tick style={thin},
   xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
   y dir=reverse, enlarge y limits={abs=0.6}, legend style={font=\sffamily\scriptsize, at={(0.5,1.03)}, anchor=south, draw=gray!60, legend columns=2, /tikz/every even column/.append style={column sep=8pt}},
@@ -95,45 +122,42 @@ Because \texttt{autoware\_ros2} (101.1\%), \texttt{edgex} (101.5\%) and \texttt{
 \addlegendentry{structural reference}
 \end{axis}
 \end{tikzpicture}
-\caption{Infrastructure crashes on Study~1's eight scenarios [S1, PH]: S2 (filled circle) vs.\ closed-form reference R$_{\mathrm{infra}}$ (open diamond) against observed counterpart. R$_{\mathrm{infra}}$ matches or exceeds S2 on stall sets in all 8 scenarios and on impact ranking in 6 of 8}
+\caption{Infrastructure crashes on Study~1 [S1, PH]: S2 (circle) vs.\ closed-form $\mathbf{R}_{\mathrm{infra}}$ (diamond) against observed counterpart; $\mathbf{R}_{\mathrm{infra}}$ matches or beats S2 on stalls in 8/8 and ranking in 6/8}
 \label{fig:infra}
 \end{figure}
 
-\paragraph{Independent non-stub Cyclone DDS pipeline [F].} Against a standalone four-container Cyclone DDS robotics pipeline (\texttt{sensor} $\to$ \texttt{perception} $\to$ \texttt{planner} $\to$ \texttt{monitor}; real IDL structs, SHA-256 CPU work, event-driven callbacks, zero \SaG\ imports; Table~S15), S2M calibration from one 35\,s trace recovered all four rates and sub-2\,ms CPU times (0.47--1.39\,ms). On three disjoint runs, calibration cut delivery error $0.0025 \to 0.0000$, p50 error $15.30 \to 0.50$ (still $> 25\%$ because DDS/OS floor dominates 1--2\,ms work) and p95 error $26.82 \to 0.186$ (within 35\%). Host crashes ranked accurately ($\rho = 1.000$, median $J = 1.000$) while \texttt{H\_perception} exposed a reactive-cascade gap (\texttt{planner} stalled in the app but not in $\Idyn$, $J = 0.50$). A 10\,s \texttt{tc} partition showed a 2.91\,s rediscovery lag; transferring out-of-sample $\hat\tau_{\mathrm{redisc}} = 0.59$\,s cut outage error $2.72 \to 2.12$\,s.
+To probe beyond timing stubs, we tested an independently authored four-container Cyclone DDS robotics pipeline (\texttt{sensor} $\to$ \texttt{perception} $\to$ \texttt{planner} $\to$ \texttt{monitor}; real IDL structs, SHA-256 CPU work, zero \SaG\ imports, manually instrumented; Table~S15) [F]. Calibrating from one 35\,s trace cut disjoint delivery error to 0.000, p50 error $20.3 \to 0.37$ (still $> 25\%$ because the DDS/OS floor dominates sub-2\,ms CPU work) and p95 error $28.9 \to 0.096$ (9.6\%, within 35\%). After fixing the \texttt{trigger\_policy} defect (\S\ref{sec:consistency}), reactive $\Idyn$ matched all three host-crash impacts within 0.004 and stall sets exactly ($J = 1.0$, capturing the downstream \texttt{planner} stall), while S2M recovered \texttt{planner} $\to$ \texttt{all\_of} and \texttt{sensor} $\to$ \texttt{periodic} directly from the crash trace. A 10\,s \texttt{tc} partition showed 2.26\,s rediscovery lag; transferring $\hat\tau_{\mathrm{redisc}} = 0.59$\,s cut outage error $1.70 \to 1.10$\,s. Table~\ref{tab:study} summarises all registered hypotheses and replications.
 
 \begin{table}[t]
 \centering
-\caption{Registered hypotheses and outcomes [S1, S2, S2-rep]. ``Wins'': topologies where the direction held. With $n/n$ wins, exact Wilcoxon returns its minimum attainable $p$, adding no information beyond the sign count. ``Evidence type'' follows Table~\ref{tab:independence} and \S\ref{sec:rq3}}
+\caption{Registered hypotheses, faithful replications and evidence classes [S1, S2, S2-rep]. With $n/n$ wins, exact Wilcoxon returns its minimum attainable $p$, adding no information beyond the sign count}
 \label{tab:study}
-\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth} c >{\raggedright\arraybackslash}Y >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth} c >{\raggedright\arraybackslash}Y >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
 \toprule
 Hypothesis & Wins & Effect: HL [95\% CI] & Decision & Evidence type \\
 \midrule
 H1: S2 vs.\ S0, publisher ranking [S1] & 6/8 & $+0.014$ [$-0.002$, $+0.094$] & inconclusive & shared construction \\
-H2.1: p50 latency error S0 $-$ S2 [S2] & 11/13 & $+0.135$ [$+0.071$, $+0.225$] & favourable (deviated execution)$^{\ast}$ & partially independent \\
-\textbf{H2.1-rep}: p50 latency error S0 $-$ S2 [S2-rep] & 11/13 & $+0.150$ [$+0.071$, $+0.228$] & \textbf{better} & partially independent \\
-H2.2a: infrastructure $\rho - 0.85$ [S2] & 14/14 & $+0.124$ [$+0.108$, $+0.139$] & favourable (deviated execution)$^{\ast}$ & consistency \\
-H2.2b: infrastructure $J - 0.85$ [S2] & 14/14 & $+0.150$ [$+0.150$, $+0.150$] & favourable (deviated execution)$^{\ast}$ & consistency \\
-H2.3: delivery error S2 $-$ S3, perturbed [S2] & 14/14 & $+0.096$ [$+0.034$, $+0.182$] & favourable (deviated execution)$^{\ast}$ & parameter recovery \\
-H2.4: omission error vs.\ crash reference [S2] & -- & $+0.0003$ [$-0.0006$, $+0.0021$] & not significant & independent \\
+\textbf{H2.1-rep}: p50 error S0 $-$ S2 [S2-rep]$^{a}$ & \textbf{11/13} & \textbf{$+0.150$ [$+0.071$, $+0.228$]} & \textbf{better} & partially independent$^{b}$ \\
+H2.2a: infrastructure $\rho - 0.85$ [S2]$^{\ast}$ & 14/14 & $+0.124$ [$+0.108$, $+0.139$] & favourable$^{\ast}$ & consistency \\
+H2.2b: infrastructure $J - 0.85$ [S2]$^{\ast}$ & 14/14 & $+0.150$ [$+0.150$, $+0.150$] & favourable$^{\ast}$ & consistency \\
+\textbf{H2.3-rep}: delivery S2 $-$ S3 [S2-rep]$^{a}$ & \textbf{14/14} & \textbf{$+0.078$ [$+0.021$, $+0.174$]} & \textbf{confirmed} & parameter recovery \\
+H2.4: omission vs.\ crash ref [S2]$^{\ast}$ & -- & $+0.0003$ [$-0.0006$, $+0.0021$] & not significant & independent \\
 \bottomrule
 \end{tabularx}
 \vspace{2pt}
-\parbox{\textwidth}{\footnotesize $^{\ast}$Study~2 ran with protocol deviations (Table~\ref{tab:deviations}); its positive outcomes are qualified accordingly. H2.1-rep re-executes H2.1 under all registered safeguards (commit \texttt{b8143b02}, 39/39 valid archived runs, 0 reruns); excluding Peak CPU p95 $> 80\%$ yields 8/10 wins, HL $+0.141$ [$+0.040$, $+0.227$], $p = 0.00684$.}
+\parbox{\textwidth}{\scriptsize $^{\ast}$Study~2 ran with protocol deviations (Table~S12); unreplicated rows remain qualified. $^{a}$Supersedes Study~2's deviated runs (H2.1: 11/13, HL $+0.135$; H2.3: 14/14, HL $+0.096$) with full blinding, validity checks and archived traces (39/39 and 28/28 valid; $n=10$ unsaturated H2.1-rep: 8/10, HL $+0.141$, $p=0.0068$). $^{b}$Broker relays drive 97\% of sleep-stub gain; CPU-capped controls isolate host-CPU contention (Table~\ref{tab:ablation}).}
 \end{table}
-
-\textbf{Answer to RQ3.} On (partially) independent behaviour, host-station modelling lowers p50 error in H2.1-rep on 11/13 topologies (8/10 unsaturated) and attains 35\% p95 on 13/13, yet misses 25\% p50 on 4/13 and sits above an unmodelled 0.65--3.36\,ms DDS/OS floor; partitions expose SPDP lag and RTPS retransmission only partly closed by a scalar delay; and the independent DDS pipeline confirms calibrated p95 (0.186) and crash ranking ($\rho=1.000$) while exposing a reactive-cascade gap ($J=0.50$). Study~1--2 crash rankings match closed-form references and show shared-construction consistency.
 
 \subsection{RQ4: Cost of the twin's services and counterpart}
 
-Table~\ref{tab:cost} spans sub-second commit checks to machine-hours of sweeps. On \texttt{atm}, \texttt{hybrid-verify} probed 8 of 39 screened targets in 107.4\,min ($\approx 5\times$ cheaper than exhaustive probing; $\rho = 1.000$ on primary crash targets, logging 5 unexecutable host-omission caveats). \textbf{Answer to RQ4:} Matching service to stage keeps verification tractable: graph checks per commit, $\Idyn$ screening per change set, shortlisted counterpart probes at milestones, and exhaustive sweeps only periodically.
+Table~\ref{tab:cost} spans sub-second commit checks to multi-hour sweeps. On \texttt{atm}, \texttt{hybrid-verify} probed 8 of 39 screened targets in 107.4\,min ($\approx 5\times$ cheaper than exhaustive probing; $\rho = 1.000$ on primary crash targets, logging 5 unsupported host-omission caveats), confirming that tiering graph checks per commit, $\Idyn$ per change set, shortlisted Docker probes at milestones and full sweeps periodically keeps verification tractable.
 
 \begin{table}[t]
 \centering
 \caption{Measured single-machine cost of twin services and counterpart ([P], last row [S1, S2, S2-rep])}
 \label{tab:cost}
-\small
+\footnotesize
 \begin{tabularx}{\textwidth}{@{}l Y l@{}}
 \toprule
 Artefact & Workload & Cost \\
@@ -141,8 +165,8 @@ Artefact & Workload & Cost \\
 Change gate (analysis + checks) & ATM scale family, 29--444 components & 0.01--1.01\,s \\
 Graph simulators ($I^*, \Icomp$) & 5-seed / exhaustive sweep, \texttt{atm} (74) / \texttt{av} (152) & 0.06--0.45\,s \\
 Queue-flow simulator ($\Idyn$) & per fault (\texttt{atm}/\texttt{av}); 5-seed whole corpus & 1.5--4.3\,s (12.7\,CPU-h) \\
-Hybrid verification (in process / Docker) & \texttt{tiny\_system} (17 screened); \texttt{atm} (39 screened, 8 probed $\times$ 3 reps) & 54.2\,s; 107.4\,min \\
-Counterpart sweeps (Docker + DDS) & 1 run; H2.1-rep (39) [S2-rep]; Study~2 (853) [S2]; Study~1 (2,738) [S1] & $\approx$71\,s; 47.4\,min; 17.95\,h; $\approx$56\,h \\
+Hybrid verification (in-process / Docker) & \texttt{tiny\_system} (17); \texttt{atm} (39 screened, 8 probed $\times$ 3) & 54.2\,s; 107.4\,min \\
+Counterpart sweeps (Docker + DDS) & 1 run; H2.3-rep (28); H2.1-rep (39); Study~2 (853); Study~1 (2,738) & $\approx$71\,s; 34.9\,m; 47.4\,m; 18.0\,h; $\approx$56\,h \\
 \bottomrule
 \end{tabularx}
 \end{table}
