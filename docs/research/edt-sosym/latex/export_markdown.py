@@ -72,6 +72,9 @@ CITE_AUTHORS: Dict[str, str] = {
     "meiklejohn2021filibuster": "Meiklejohn et al.",
     "sargent2013verification": "Sargent",
     "kennedy2001bayesian": "Kennedy & O'Hagan",
+    "munoz2024fidelity": "Muñoz et al.",
+    "zhang2025aas": "Zhang et al.",
+    "deantoni2025uncertainty": "Deantoni et al.",
 }
 
 

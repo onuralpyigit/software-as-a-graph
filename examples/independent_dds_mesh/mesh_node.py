@@ -5,7 +5,6 @@ structs, WaitSet polling, and real GIL-releasing SHA-256 CPU work across a
 branching/fan-in DAG with both conjunctive (all_of) and disjunctive (any_of)
 reactive nodes.
 """
-from __future__ import annotations
 
 import hashlib
 import json

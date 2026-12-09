@@ -174,22 +174,35 @@ def run_mesh(
     return TelemetryTrace.from_records(records, start_s=0.0, end_s=duration_s)
 
 
-def _sim(graph, duration_s: float, profile=None, faults=None, seed: int = 42,
-         rediscovery_delay_s: float = 0.0, behavior_model: str = "reactive"):
+def _sim(
+    graph: Any,
+    duration_s: float,
+    profile: Any = None,
+    behavior_model: str = "reactive",
+    faults: Optional[List[FaultSpec]] = None,
+    rediscovery_delay_s: float = 0.0,
+    seed: int = 42,
+) -> TelemetryTrace:
     res = MessageFlowSimulator(
         graph,
         duration=duration_s,
         seed=seed,
-        record_events=True,
+        faults=faults,
         behavior_model=behavior_model,
         deployment_model="stations",
         qos_semantics="dds",
         rng_streams="per_process",
         replica_aware=True,
         telemetry_profile=profile,
+        liveliness_lease_s=1.0,
         rediscovery_delay_s=rediscovery_delay_s,
-    ).run(faults=faults or [])
-    return res, TelemetryTrace.from_records(res.events, start_s=0.0, end_s=duration_s)
+        record_events=True,
+    ).run()
+    return TelemetryTrace.from_records(res.events, start_s=0.0, end_s=duration_s)
+
+
+def _jaccard(a: set, b: set) -> float:
+    return len(a & b) / len(a | b) if (a | b) else 1.0
 
 
 def main() -> None:
@@ -197,7 +210,7 @@ def main() -> None:
     p.add_argument("--out", default=str(ROOT / "results" / "independent_dds_mesh_eval"))
     p.add_argument("--duration", type=float, default=35.0)
     p.add_argument("--warmup", type=float, default=5.0)
-    p.add_argument("--e1-rediscovery-s", type=float, default=0.592)
+    p.add_argument("--tau-hat", type=float, default=None)
     args = p.parse_args()
 
     out_dir = Path(args.out)
@@ -207,75 +220,88 @@ def main() -> None:
 
     graph = load_graph(ARCH_JSON)
     plan = build_deployment(ARCH_JSON, open_loop=False, qos_semantics="dds")
+    subs = study.subscribers_of(plan)
+
+    tau_hat = args.tau_hat
+    e1_path = ROOT / "results" / "partition_rediscovery" / "results.json"
+    if tau_hat is None and e1_path.exists():
+        tau_hat = json.loads(e1_path.read_text()).get("tau_hat_s")
+    tau_hat = float(tau_hat or 0.592)
 
     # 1. Calibration trace + 3 disjoint steady-state evaluation runs
     print("[mesh] Running 35s calibration trace...", flush=True)
     cal_tr = _trim(run_mesh(work_dir / "cal", args.duration), args.warmup)
-    profile = TelemetryCalibrator().fit(cal_tr, graph=graph, infer_policies=False)
-    print(f"[mesh] Calibrated rates={profile.topic_rate_hz}, service_s={profile.service_time_mean_s}", flush=True)
+    prof = TelemetryCalibrator(warmup_s=0.0, infer_policies=False).calibrate(cal_tr, source="independent_dds_mesh_cal")
+    print(f"[mesh] Calibrated rates={prof.msg_rate_per_sec} service={prof.service_time_dist}", flush=True)
 
-    _, sim_uncal = _sim(graph, args.duration, profile=None, behavior_model="open_loop")
-    _, sim_cal = _sim(graph, args.duration, profile=profile, behavior_model="open_loop")
-    sim_uncal_t = _trim(sim_uncal, args.warmup)
-    sim_cal_t = _trim(sim_cal, args.warmup)
+    sim_uncal_t = _trim(_sim(graph, args.duration, profile=None, behavior_model="reactive"), args.warmup)
+    sim_cal_t = _trim(_sim(graph, args.duration, profile=prof, behavior_model="reactive"), args.warmup)
 
     ss_uncal, ss_cal = [], []
     for rep in range(3):
         obs = _trim(run_mesh(work_dir / f"ss_{rep}", args.duration), args.warmup)
-        c_u = compare_steady_state(sim_uncal_t, obs)
-        c_c = compare_steady_state(sim_cal_t, obs)
-        ss_uncal.append({m: c_u["metrics"][m]["median_rel_error"] for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")})
-        ss_cal.append({m: c_c["metrics"][m]["median_rel_error"] for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")})
+        c_u = compare_steady_state(sim_uncal_t, obs)["metrics"]
+        c_c = compare_steady_state(sim_cal_t, obs)["metrics"]
+        ss_uncal.append({m: c_u[m]["median_rel_error"] for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")})
+        ss_cal.append({m: c_c[m]["median_rel_error"] for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")})
+
+    def _med(rows, k):
+        vs = [x[k] for x in rows if x[k] is not None]
+        return round(statistics.median(vs), 4) if vs else None
 
     ss_summary = {
-        "uncalibrated_median": {m: round(statistics.median(r[m] for r in ss_uncal if r[m] is not None), 4) for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")},
-        "calibrated_median": {m: round(statistics.median(r[m] for r in ss_cal if r[m] is not None), 4) for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")},
+        "uncalibrated_S2": {m: _med(ss_uncal, m) for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")},
+        "calibrated_S3": {m: _med(ss_cal, m) for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")},
     }
-    print(f"[mesh] Steady-state S2->S3: {ss_summary}", flush=True)
+    print(f"[mesh] Steady-state S2->S3: {json.dumps(ss_summary)}", flush=True)
 
     # 2. All 6 host crashes (2 reps each) -> n=6 Spearman rho + reactive stalls + policy inference
-    crash_dur, crash_at = 35.0, 17.0
+    fault_s = args.duration / 2.0
     crash_results: Dict[str, Any] = {}
     inferred_policies: Dict[str, Dict[str, str]] = {}
 
-    for host in CRASH_HOSTS:
-        obs_impacts, obs_stall_sets = [], []
+    for tgt in CRASH_HOSTS:
+        failed = study._failed_with(plan, tgt)
+        obs_imps, obs_stalls = [], set()
         last_tr = None
         for rep in range(2):
-            tr = run_mesh(work_dir / f"crash_{host}_{rep}", crash_dur, kill_host=host, kill_at_s=crash_at)
-            last_tr = tr
-            obs_impacts.append(observed_impact(tr, crash_at, args.warmup, plan, host))
-            obs_stall_sets.append(stalled_in_trace(tr, after=crash_at) - set(study._failed_with(plan, host)))
+            tr_o = run_mesh(work_dir / f"crash_{tgt}_{rep}", args.duration, kill_host=tgt, kill_at_s=fault_s)
+            last_tr = tr_o
+            obs_imps.append(observed_impact(tr_o, subs, tgt, fault_s, warmup_s=args.warmup, failed=failed))
+            obs_stalls |= (stalled_in_trace(tr_o, fault_s) - {tgt})
 
-        # Check S2M trigger-policy inference on crash traces (e.g., H_lidar, H_radar, H_vision, H_tracker)
         if last_tr is not None:
-            prof_inf = TelemetryCalibrator().fit(_trim(last_tr, args.warmup), graph=graph, infer_policies=True)
+            prof_inf = TelemetryCalibrator(warmup_s=args.warmup, infer_policies=True).calibrate(
+                last_tr, source=f"mesh_crash_{tgt}"
+            )
             if prof_inf.trigger_policy:
-                inferred_policies[host] = dict(prof_inf.trigger_policy)
+                inferred_policies[tgt] = dict(prof_inf.trigger_policy)
 
-        fspec = FaultSpec(target=host, mode=RuntimeFaultMode.CRASH, start=crash_at)
-        sim_imps, sim_stalls = [], []
+        sim_imps = []
+        sim_stalls = set()
         for seed in (42, 123, 456, 789, 2024):
-            res_s, _ = _sim(graph, crash_dur, profile=profile, faults=[fspec], seed=seed, behavior_model="reactive")
-            sim_imps.append(float(res_s.delivery_loss))
-            sim_stalls.append(set(res_s.stalled_apps) - set(study._failed_with(plan, host)))
+            tr_s = _sim(graph, args.duration, profile=prof, behavior_model="reactive",
+                        faults=[FaultSpec(tgt, RuntimeFaultMode.CRASH, start_s=fault_s)], seed=seed)
+            sim_imps.append(observed_impact(tr_s, subs, tgt, fault_s, warmup_s=args.warmup, failed=failed))
+            if seed == 42:
+                sim_stalls = stalled_in_trace(tr_s, fault_s) - {tgt}
 
-        obs_med = statistics.median(obs_impacts)
+        obs_mean = statistics.mean(obs_imps)
         sim_med = statistics.median(sim_imps)
-        obs_st = obs_stall_sets[0] | obs_stall_sets[1]
-        sim_st = sim_stalls[0]
-        jacc = (len(obs_st & sim_st) / len(obs_st | sim_st)) if (obs_st | sim_st) else 1.0
-        crash_results[host] = {
-            "obs_impact": round(obs_med, 4),
+        # Note: exclude the directly killed host's resident app when comparing downstream stalls,
+        # AND keep full stall-set Jaccard (same convention as independent_dds_eval.py).
+        jacc = _jaccard(sim_stalls, obs_stalls)
+        crash_results[tgt] = {
+            "obs_impact": round(obs_mean, 4),
             "sim_impact": round(sim_med, 4),
-            "abs_err": round(abs(sim_med - obs_med), 4),
-            "obs_stalled": sorted(obs_st),
-            "sim_stalled": sorted(sim_st),
+            "abs_impact_err": round(abs(sim_med - obs_mean), 4),
+            "obs_stalled": sorted(obs_stalls),
+            "sim_stalled": sorted(sim_stalls),
             "stall_jaccard": round(jacc, 4),
         }
         print(
-            f"[mesh] Crash {host:10s}: obs={obs_med:.3f} sim={sim_med:.3f} "
-            f"obs_st={sorted(obs_st)} sim_st={sorted(sim_st)} J={jacc:.2f}",
+            f"[mesh] Crash {tgt:10s}: obs={obs_mean:.3f} sim={sim_med:.3f} "
+            f"obs_st={sorted(obs_stalls)} sim_st={sorted(sim_stalls)} J={jacc:.2f}",
             flush=True,
         )
 
@@ -285,60 +311,68 @@ def main() -> None:
     j_med = statistics.median(crash_results[h]["stall_jaccard"] for h in CRASH_HOSTS)
     j_mean = statistics.mean(crash_results[h]["stall_jaccard"] for h in CRASH_HOSTS)
     print(f"[mesh] Host crashes (n=6): Spearman rho={rho_val:.4f}, median J={j_med:.4f}, mean J={j_mean:.4f}", flush=True)
-    print(f"[mesh] Inferred reactive policies: {inferred_policies}", flush=True)
+    print(f"[mesh] Inferred reactive policies: {json.dumps(inferred_policies)}", flush=True)
 
-    # 3. 10s tc partition isolating H_tracker (2 reps) + out-of-sample E1 rediscovery lag transfer
-    part_dur, part_start, part_len = 50.0, 20.0, 10.0
-    part_lags, part_outages, part_obs_cl = [], [], []
-    part_topics = {"lidar_scan", "radar_scan", "fused_tracks"}
+    # 3. 10 s tc partition isolating H_tracker (2 reps) + out-of-sample E1 lag transfer
+    p_dur_total, p_start, p_len = 45.0, 15.0, 10.0
+    p_end = p_start + p_len
+    part_obs_lags, part_obs_losses, part_obs_outs = [], [], []
     for rep in range(2):
-        tr = run_mesh(work_dir / f"part_H_tracker_{rep}", part_dur,
-                      partition_host="H_tracker", part_start_s=part_start, part_dur_s=part_len)
-        lag = estimate_rediscovery_lag(tr, part_start + part_len, part_start, part_topics)
+        tr_p = run_mesh(
+            work_dir / f"part_H_tracker_{rep}", p_dur_total,
+            partition_host="H_tracker", part_start_s=p_start, part_dur_s=p_len,
+        )
+        lag = estimate_rediscovery_lag(tr_p, p_start, p_end, ["H_tracker"], plan, warmup_s=args.warmup)["rediscovery_delay_s"]
+        cross = _post_partition_delivery_loss(tr_p, plan, ["H_tracker"], args.warmup, p_start, p_end)
         if lag is not None:
-            part_lags.append(float(lag))
-        cl, eff_out = _post_partition_delivery_loss(tr, part_start, part_len, args.warmup, part_topics)
-        part_obs_cl.append(float(cl))
-        part_outages.append(float(eff_out))
+            part_obs_lags.append(lag)
+        part_obs_losses.append(cross["cross_rel_loss"])
+        part_obs_outs.append(cross["effective_outage_s"])
 
-    f_part = FaultSpec(target="H_tracker", mode=RuntimeFaultMode.LINK_FLAP, start=part_start, duration=part_len,
-                       params={"deterministic": True})
-    _, tr_sim0 = _sim(graph, part_dur, profile=profile, faults=[f_part], rediscovery_delay_s=0.0, behavior_model="reactive")
-    _, tr_sim1 = _sim(graph, part_dur, profile=profile, faults=[f_part], rediscovery_delay_s=args.e1_rediscovery_s, behavior_model="reactive")
-    cl_sim0, out_sim0 = _post_partition_delivery_loss(tr_sim0, part_start, part_len, args.warmup, part_topics)
-    cl_sim1, out_sim1 = _post_partition_delivery_loss(tr_sim1, part_start, part_len, args.warmup, part_topics)
-
-    obs_lag = statistics.median(part_lags) if part_lags else None
-    obs_out = statistics.median(part_outages)
-    obs_cl = statistics.median(part_obs_cl)
+    part_faults = [
+        FaultSpec(f"H_tracker|{oh}", RuntimeFaultMode.LINK_FLAP, start_s=p_start, duration_s=p_len,
+                  params={"deterministic": True})
+        for oh in HOSTS if oh != "H_tracker"
+    ]
+    tr_su = _sim(graph, p_dur_total, profile=prof, behavior_model="reactive", faults=part_faults, rediscovery_delay_s=0.0)
+    tr_sp = _sim(graph, p_dur_total, profile=prof, behavior_model="reactive", faults=part_faults, rediscovery_delay_s=tau_hat)
+    cu = _post_partition_delivery_loss(tr_su, plan, ["H_tracker"], args.warmup, p_start, p_end)
+    cp = _post_partition_delivery_loss(tr_sp, plan, ["H_tracker"], args.warmup, p_start, p_end)
+    obs_med_loss = statistics.median(part_obs_losses)
+    obs_med_out = statistics.median(part_obs_outs)
     part_summary = {
-        "target": "H_tracker",
-        "obs_median_lag_s": round(obs_lag, 3) if obs_lag is not None else None,
-        "obs_effective_outage_s": round(obs_out, 2),
-        "sim_outage_tau0_s": round(out_sim0, 2),
-        "sim_outage_tau_e1_s": round(out_sim1, 2),
-        "outage_err_tau0_s": round(abs(out_sim0 - obs_out), 2),
-        "outage_err_tau_e1_s": round(abs(out_sim1 - obs_out), 2),
-        "cross_loss_err_tau0": round(abs(cl_sim0 - obs_cl), 4),
-        "cross_loss_err_tau_e1": round(abs(cl_sim1 - obs_cl), 4),
+        "isolated_host": "H_tracker",
+        "tau_hat_from_E1_s": tau_hat,
+        "obs_median_rediscovery_lag_s": round(statistics.median(part_obs_lags), 3) if part_obs_lags else None,
+        "obs_cross_rel_loss": round(obs_med_loss, 5),
+        "obs_effective_outage_s": round(obs_med_out, 3),
+        "sim_unpatched_cross_rel_loss": cu["cross_rel_loss"],
+        "sim_unpatched_outage_s": cu["effective_outage_s"],
+        "sim_unpatched_abs_loss_err": round(abs(cu["cross_rel_loss"] - obs_med_loss), 5),
+        "sim_unpatched_abs_outage_err_s": round(abs(cu["effective_outage_s"] - obs_med_out), 3),
+        "sim_closed_loop_cross_rel_loss": cp["cross_rel_loss"],
+        "sim_closed_loop_outage_s": cp["effective_outage_s"],
+        "sim_closed_loop_abs_loss_err": round(abs(cp["cross_rel_loss"] - obs_med_loss), 5),
+        "sim_closed_loop_abs_outage_err_s": round(abs(cp["effective_outage_s"] - obs_med_out), 3),
     }
-    print(f"[mesh] Partition H_tracker: {part_summary}", flush=True)
+    print(f"[mesh] Partition H_tracker: {json.dumps(part_summary)}", flush=True)
 
     result = {
         "wall_s": round(time.time() - t_start, 2),
         "n_containers": len(HOSTS),
         "n_crash_targets": len(CRASH_HOSTS),
         "calibrated_profile": {
-            "topic_rate_hz": profile.topic_rate_hz,
-            "service_time_mean_s": profile.service_time_mean_s,
+            "msg_rate_per_sec": prof.msg_rate_per_sec,
+            "service_time_dist": prof.service_time_dist,
         },
         "steady_state": ss_summary,
-        "crashes": {
+        "host_crashes": {
+            "n_targets": len(CRASH_HOSTS),
             "spearman_rho": round(rho_val, 4),
             "median_stall_jaccard": round(j_med, 4),
             "mean_stall_jaccard": round(j_mean, 4),
-            "per_host": crash_results,
             "inferred_policies": inferred_policies,
+            "per_target": crash_results,
         },
         "partition": part_summary,
     }

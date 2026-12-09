@@ -145,7 +145,7 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 
 ## S5. Detailed Evaluation Tables (§6)
 
-### Table S6: Executable Consistency Invariants (132 pytest Checks, `[P]`)
+### Table S6: Executable Consistency Invariants (135 pytest Checks, `[P]`)
 
 | Req. | Invariant | Checks |
 |---|---|---:|
@@ -161,7 +161,8 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 | R6 | Faithful blinded H2.1 replication safeguards: protocol freeze guard, AST top-level blinding check, seeded interleaving schedule, validity/rerun audit, and sealed-manifest analysis (`tests/test_h2_1_faithful_replication.py`) | 6 |
 | R6/R7 | Fidelity-control and audit helpers: Clopper–Pearson exact CIs, pre-specified CPU-saturation exclusion decision rule, and dedicated P-core `cpuset` pinning (`tests/test_fidelity_controls_and_audits.py`) | 3 |
 | R6/R7 | M1 `deployment_model="brokers"` ablation parity, M3 deduplicated scenario-level drift CIs, and `H2.3-rep` blinding/schedule guards (`tests/test_ablation_and_drift_stats.py`) | 4 |
-| **Total** | | **132** |
+| R7 | Baseline-relative (bias-corrected) drift tolerance calibration and moderate-slowdown detection (`tests/test_baseline_relative_drift.py`) | 3 |
+| **Total** | | **135** |
 
 ### Table S7: Docker Smoke Test on `tiny_system` (Single Runs, `[P]`)
 
@@ -277,9 +278,16 @@ R_infra is computed from the deployment plan alone: a crash stalls the publishin
 | Latency family (p50, p95) | 100% | 100% |
 | Runs | 43 | 17 |
 
-### Table S12: Study 2 Run-Count Breakdown & Closure Cross-Reference
+### Table S12: Study 2 Registered Plan vs. Deviated Execution & Closure Cross-Reference
 
-The canonical comparison of Study 2's registered plan vs. deviated execution appears in **Table 6** of the main manuscript. Per-task executed run counts in Study 2 (`commit 0bbe06af`, 17.95 h total): **853 runs** = 42 fault-free latency + 741 infrastructure crashes (247 targets × 3 reps) + 28 perturbed calibration + 42 gray-failure omission runs. Subsequent closures: `H2.1-rep` (Table S16, 39 runs), `H2.3-rep` (Table S20, 28 runs), multi-scenario partition lag (Table S13), and scenario-level drift + dose-response (Tables S14, S19).
+Per-task executed run counts in Study 2 (`commit 0bbe06af`, 17.95 h total): **853 runs** = 42 fault-free latency + 741 infrastructure crashes (247 targets × 3 reps) + 28 perturbed calibration + 42 gray-failure omission runs.
+
+| Item | Registered (`0bbe06af`) | Executed in Study 2 and Subsequent Closure |
+|---|---|---|
+| Runs; machine time | 300–360 runs; 5–7 h | 853 runs (247 infra targets × 3); 17.95 h |
+| Descriptive analyses | Partition lag; H2.3 drift TP/FP; S0 p95 | Skipped in Study 2; closed via calibrated & baseline-relative drift + 6-topology dose-response (Tables S14, S19, S24), 7-topology partitions (Table S13), and H2.1-rep p95 (Table S16) |
+| Trace archiving | As in Study 1 (gzip per run) | Not archived in Study 2 (medians only); SHA-256 gzip archives restored in `H2.1-rep` (39 runs, Table S16) and `H2.3-rep` (28 runs, Table S20) |
+| Order, validity, blinding | Seeded random; $\le 2$ reruns; blinded sweep | Fixed order, no validity checks, unblinded per scenario; all safeguards restored in `H2.1-rep` (39/39 valid, 0 reruns) and `H2.3-rep` (28/28 valid, 0 reruns) |
 
 Full record: [../fidelity/RESULTS_V2.md §4](../fidelity/RESULTS_V2.md), [../fidelity/REVISION_ANALYSES.md](../fidelity/REVISION_ANALYSES.md), [../fidelity/RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md), and [../fidelity/RESULTS_H2_3.md](../fidelity/RESULTS_H2_3.md).
 
@@ -469,6 +477,77 @@ Protocol: [../fidelity/PREREGISTRATION_H2_3.md](../fidelity/PREREGISTRATION_H2_3
 | `realworld_trainticket` | 5 | 0.150 | 104.7 | `0.9382 / 0.8808 / 0.7577` | `0.9720 / 0.9724 / 0.8888` |
 | `realworld_edgex` | 8 | 0.094 | 101.0 | `0.7412 / 0.5156 / 0.2267` | `0.8141 / 0.8013 / 0.6609` |
 
+### Table S22: H2.1-rep Regression Diagnosis & Native Brokerless Cyclone DDS Control (`[PH]` / `[F]`, `results/sosym_r2_analyses/`)
+
+**(a) Signed per-topic latency bias on archived H2.1-rep traces (`h21_regression_diagnosis.json`, 5-seed median vs. 3 archived reps):** On `healthcare` and `iot_smart_city` (longest broker service times: 59.1 ms and 38.8 ms vs. 2.7–3.1 ms on `edgex`/`atm`), adding broker-relay stations (`S2_brokers`) flips signed bias on routed topics from negative to positive, overshooting observed latency.
+
+| Scenario | Routed Topics | Med Broker Svc (ms) | S0 Signed Bias | S2$_{\text{brokers}}$ Signed Bias | S2$_{\text{full}}$ Signed Bias | S0 → S2$_{\text{full}}$ Med Abs Err |
+|---|---:|---:|---:|---:|---:|---|
+| `healthcare` | 25/25 | 59.1 | −0.284 | +0.216 | +0.105 | `0.315 → 0.365` (worsened) |
+| `iot_smart_city` | 80/80 | 38.8 | −0.225 | +0.133 | −0.056 | `0.269 → 0.311` (worsened) |
+| `atm` | 27/27 | 3.1 | −0.569 | −0.008 | −0.126 | `0.569 → 0.210` (improved) |
+| `realworld_edgex` | 22/24 | 2.7 | −0.566 | +0.023 | −0.111 | `0.556 → 0.121` (improved) |
+
+**(b) Native brokerless Cyclone DDS control (`brokerless_dds_control.json`, all `Broker` vertices and `ROUTES` edges removed, 35 s runs, 3 reps × 2 modes = 24 Docker runs):**
+
+| Scenario | Mode (`cpu_cores`) | Peak CPU p95 (%) | p50 Err (`S0 / S1 / S2_full`) | p95 Err (`S0 / S1 / S2_full`) |
+|---|---|---:|---|---|
+| `atm` | `sleep` (uncapped) | 58.1 | `0.232 / 0.219 / 0.262` | `0.200 / 0.210 / 0.257` |
+| `healthcare` | `sleep` (uncapped) | 5.0 | `0.298 / 0.298 / 0.255` | `0.228 / 0.237 / 0.227` |
+| `iot_smart_city` | `sleep` (uncapped) | 7.2 | `0.246 / 0.248 / 0.264` | `0.253 / 0.247 / 0.285` |
+| `realworld_edgex` | `sleep` (uncapped) | 102.4 | `0.290 / 0.164 / 0.286` | `0.357 / 0.238 / 0.282` |
+| `atm` | `cpu` (`1 core`, $u=0.083$) | 93.1 | `0.689 / 0.689 / 0.540` | `0.512 / 0.512 / 0.328` |
+| `healthcare` | `cpu` (`1 core`, $u=0.058$) | 76.6 | `0.326 / 0.326 / 0.697` | `0.283 / 0.283 / 0.585` |
+| `iot_smart_city` | `cpu` (`1 core`, $u=0.042$) | 54.9 | `0.716 / 0.716 / 0.342` | `0.648 / 0.648 / 0.268` |
+| `realworld_edgex` | `cpu` (`1 core`, $u=0.063$) | 102.4 | `0.337 / 0.337 / 0.185` | `0.201 / 0.148 / 1.914` |
+
+### Table S23: C1 Static/Graph Tiers vs. Study 1 Observed Crashes (`[PH]`, `results/sosym_r2_analyses/c1_vs_observed.json`)
+
+Spearman $\rho$ against Study 1 observed counterpart crash impacts (`O-open`, $n = 8$ scenarios). Static/graph tiers ($\Ga$, $I^*$, $\Icomp$) weight by QoS criticality $w(t)$, whereas unweighted rate-aware tiers ($\mathbf{R}$, $\mathbf{R}_{\mathrm{infra}}$, $\Idyn$) weight by publication rate $r_t$ matching $\Iobs$.
+
+| Scenario | Pub: $\Ga$ InDeg / PR | Pub: $I^*$ | Pub: $\Icomp$ Tput | Pub: $\Idyn$ (S2) / $\mathbf{R}$ | Infra: $\Ga$ InDeg / PR | Infra: $\Icomp$ Tput | Infra: $\Idyn$ (S2) / $\mathbf{R}_{\mathrm{infra}}$ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `iot_smart_city` | `0.619 / 0.768` | 0.884 | 0.653 | `0.891 / 0.915` | `0.783 / 0.814` | 0.561 | `0.993 / 0.994` |
+| `healthcare` | `0.630 / 0.654` | 0.748 | 0.795 | `0.969 / 0.974` | `0.764 / 0.773` | 0.082 | `0.972 / 0.993` |
+| `hub_and_spoke` | `0.392 / 0.412` | 0.190 | 0.266 | `0.753 / 0.614` | `0.648 / 0.648` | 0.792 | `0.904 / 0.921` |
+| `microservices` | `0.320 / 0.366` | 0.202 | 0.308 | `0.875 / 0.864` | `0.188 / 0.220` | 0.694 | `0.996 / 0.997` |
+| `telecom_ran` | `0.519 / 0.533` | 0.503 | 0.475 | `0.886 / 0.903` | `0.455 / 0.424` | 0.424 | `0.953 / 0.989` |
+| `realtime_gaming` | `0.406 / 0.470` | 0.468 | 0.458 | `0.976 / 0.966` | `0.726 / 0.726` | 0.765 | `0.989 / 0.993` |
+| `logistics_fleet` | `0.113 / 0.251` | 0.142 | 0.590 | `0.942 / 0.948` | `0.649 / 0.634` | 0.278 | `0.997 / 0.994` |
+| `atm` | `0.127 / 0.248` | 0.530 | 0.390 | `0.997 / 0.987` | `0.385 / 0.335` | 0.315 | `0.978 / 0.901` |
+| **Median ($n = 8$)** | **`0.399 / 0.441`** | **0.485** | **0.467** | **`0.916 / 0.931`** | **`0.649 / 0.641`** | **0.493** | **`0.984 / 0.993`** |
+
+### Table S24: Baseline-Relative vs. Raw Drift Detection (`[PH]` / `[F]`, `results/sosym_r2_analyses/`)
+
+**(a) Study 1 CV ($n = 8$, `baseline_relative_drift_study1.json`):** Subtracting per-entity simulator bias via `detect_baseline_relative_drift` keeps tolerances at the declared floors (`25.0%` p50, `35.0%` p95 on 8/8), maintains **0/8 FP** (`[0.0%, 36.9%]`), and raises H2.3 latency-family recall from **5/8 (62.5%) to 8/8 (100.0%, `[63.1%, 100.0%]`)**.
+
+**(b) Extended 6-topology pure service-slowdown dose-response (`drift_dose_6topos.json`, adding high-tolerance `microservices` 103.4% & `healthcare` 102.6% raw p50 tolerances; zero rate shift):** Same-session nominal FP is **0/11** (0/8 Study 1 CV + 0/3 fresh `microservices`, `healthcare`, `tiny_system`); 1 cross-session FP occurred on saturated 101%-CPU `realworld_autoware_ros2` evaluated against week-old 60 s baselines.
+
+| Slowdown Multiplier ($u$) | Raw `calibrate_tolerances` (Any / Lat / Pure-Lat) | Baseline-Relative (Any / Lat / Pure-Lat) | High-Tol Topologies Caught (Raw → Rel) |
+|---|---|---|---|
+| $1.25\times$ ($0.81$, unsaturated) | `2/6` / `2/6` / `2/6` | **`4/6` / `4/6` / `4/6`** | `0/2 → 1/2` (`microservices` caught) |
+| $1.50\times$ ($0.98$) | `4/6` / `4/6` / `1/6` | **`6/6` / `6/6` / `4/6`** | `0/2 → 2/2` (`microservices`, `healthcare` caught) |
+| $1.75\times$ ($1.14$) / $2.00\times$ ($1.30$) | `6/6` / `6/6` / `3/6` | **`6/6` / `6/6` / `3/6`** | `2/2 → 2/2` |
+| $3.00\times$ ($1.95$, overload) | `6/6` / `6/6` / `0/6` | **`6/6` / `6/6` / `1/6`** | `2/2 → 2/2` |
+
+### Table S25: Standalone 7-Container Non-Linear Branching / Fan-In Cyclone DDS Mesh (`[F]`, `results/independent_dds_mesh_eval/results.json`)
+
+Independently authored 7-container Cyclone DDS robotics mesh (`examples/independent_dds_mesh/`: `lidar_node`, `radar_node` $\to$ parallel `vision_node` (`all_of`) & `tracker_node` (`any_of`) $\to$ `planner_node` (`all_of` fan-in) & `safety_node` (`any_of` fan-in) $\to$ `actuator_node`; real IDL `MeshFrame` structs, GIL-releasing SHA-256 CPU work, zero `saag` imports, manually instrumented JSONL; 788.9 s wall time).
+
+| Evaluation Dimension | Target / Metric | Observed vs. Simulated / Result |
+|---|---|---|
+| Steady state (3 disjoint 35 s runs) | Rate / delivery error (`S2 → S3`) | `0.0066 → 0.0000` / `0.0017 → 0.0000` |
+| Steady state (3 disjoint 35 s runs) | Latency p50 / p95 error (`S2 → S3`) | `8.35 → 0.468` (−94.4%) / `33.04 → 0.389` (−98.8%) |
+| Host crash ($n = 6$, 2 reps each) | `H_tracker` (dual cascade) | `0.579 vs. 0.592`, stalls `{tracker, planner, safety}`, $J = 1.00$ |
+| Host crash | `H_lidar` (branch cascade) | `0.244 vs. 0.247`, stalls `{lidar, vision, planner}` (`tracker` survives), $J = 1.00$ |
+| Host crash | `H_planner` (surviving safety) | `0.222 vs. 0.222`, stalls `{planner}` (`safety` survives), $J = 1.00$ |
+| Host crash | `H_radar` (surviving tracker) | `0.183 vs. 0.181`, stalls `{radar}` (`tracker` survives), $J = 1.00$ |
+| Host crash | `H_vision` (conjunctive stall) | `0.125 vs. 0.124`, stalls `{vision, planner}`, $J = 1.00$ |
+| Host crash | `H_safety` (leaf) | `0.112 vs. 0.111`, stalls `{safety}`, $J = 1.00$ |
+| **Crash summary ($n = 6$)** | **Spearman $\rho$ / mean & median $J$** | **$\rho = 1.0000$, $J = 1.0000$ (6/6 exact; max $|\Delta I| = 0.013$)** |
+| S2M policy inference (`infer_policies=True`) | Recovered from crash traces | `planner_node → all_of`, `safety_node → any_of`, `lidar/radar → periodic` |
+| 10 s `tc` partition on `H_tracker` (2 reps) | Obs. lag / eff. outage; $\tau=0 \to \hat\tau=0.592\text{ s}$ | `2.46 s` lag / `11.30 s` outage; outage err `1.37 → 0.77 s`, cross-loss err `0.046 → 0.026` |
+
 ---
 
 ## S6. Exact CLI Reproduction Commands
@@ -531,4 +610,12 @@ python3 reproduce/drift_sensitivity_and_cis.py all --mode docker
 # M5 faithful blinded replication of H2.3 across 14 topologies (34.9 min, Table S20)
 python3 reproduce/h2_3_faithful_replication.py sweep --mode docker
 python3 reproduce/h2_3_faithful_replication.py analyze
+
+# R2 analyses: H2.1 regression diagnosis, C1-vs-observed, baseline-relative drift, brokerless DDS & 6-topo drift (Tables S22-S24)
+python3 reproduce/sosym_r2_analyses.py zero-docker
+python3 reproduce/sosym_r2_analyses.py brokerless-dds-control --mode docker
+python3 reproduce/sosym_r2_analyses.py drift-dose-high-tol --mode docker
+
+# R2 standalone 7-container non-linear branching/fan-in Cyclone DDS mesh (Table S25)
+python3 reproduce/independent_dds_mesh_eval.py
 ```
