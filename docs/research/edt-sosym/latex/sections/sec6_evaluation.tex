@@ -1,20 +1,20 @@
 \section{Evaluation}
 \label{sec:evaluation}
 
-Each evaluation subsection and table carries provenance tags identifying the source of evidence. Specifically, \textbf{[P]} denotes prototype tests and runs, \textbf{[S1]} registered Study~1, \textbf{[S2]} deviated Study~2 (\S\ref{sec:protocol}), and \textbf{[S2-rep]} the blinded replications H2.1-rep and H2.3-rep (Tables~S16, S20). Post-hoc analyses carry \textbf{[PH]} (Tables~S11, S22--S24), while Docker follow-ups, ablations, controls and standalone DDS applications carry \textbf{[F]} (Tables~S13--S15, S17--S19, S21--S25).
+Each evaluation subsection and table carries provenance tags identifying the source of evidence. Specifically, \textbf{[P]} denotes prototype tests and runs, \textbf{[S1]} registered Study~1, \textbf{[S2]} deviated Study~2 (\S\ref{sec:protocol}), and \textbf{[S2-rep]} the blinded replications H2.1-rep and H2.3-rep (Tables~S16, S20). Post-hoc analyses carry \textbf{[PH]} (Tables~S11, S22--S24), while Docker follow-ups, ablations, controls, native MQTT evaluations and standalone applications carry \textbf{[F]} (Tables~S13--S15, S17--S19, S21--S27).
 
 Our byte-reproducible corpus~\citep{sag-software} spans five subject groups:
 \begin{itemize}[leftmargin=*,nosep]
   \item A synthetic 74-component ATM model, its two-tier switch variant (\texttt{atm\_two\_tier}) and a 5-member ATM scale family (29--444 components).
   \item Eleven generated domain topologies plus two excluded pilot systems (\texttt{tiny\_system} and an integration hub).
   \item Five hand-curated OSS-inspired topologies: Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices (\S\ref{sec:threats}).
-  \item Two independently authored Cyclone DDS robotics applications (\S\ref{sec:rq3}).
+  \item Three independently authored applications: two brokerless Cyclone DDS robotics deployments and one seven-container native Mosquitto MQTT IoT mesh (\S\ref{sec:rq3}).
 \end{itemize}
 
 \subsection{RQ1: Consistency across twin artefacts [P]}
 \label{sec:consistency}
 
-Consistency is \emph{tested}, not formally proved. A suite of \textbf{135 automated tests} (Table~S6) checks WF1--WF3 enforcement across all 49 committed JSON models (40,164 structural edges), including malformed-graph and cyclic-\textsc{uses} rejection. The same suite verifies rule-by-rule \textsc{depends\_on} parity across simulator and repositories, substrate separation, byte-identical regeneration, M2S properties P1--P4 (34 tests), \texttt{hybrid-verify} contracts, replication blinding guards and nominal-relative drift checks.
+Consistency is \emph{tested}, not formally proved. A suite of \textbf{145 automated tests} (Table~S6) checks WF1--WF3 enforcement across all 49 committed JSON models (40,164 structural edges), including malformed-graph and cyclic-\textsc{uses} rejection. The same suite verifies rule-by-rule \textsc{depends\_on} parity across simulator and repositories, substrate separation, byte-identical regeneration, M2S properties P1--P4 across DDS and MQTT (44 tests), \texttt{hybrid-verify} contracts, replication blinding guards and nominal-relative drift checks.
 
 These checks caught and permanently pinned \textbf{three silent defects}:
 \begin{enumerate}[leftmargin=*,nosep]
@@ -175,16 +175,42 @@ Once publication rates enter the model, closed-form $\mathbf{R}$ ($\rho = 0.931$
 \label{fig:infra}
 \end{figure}
 
-\paragraph{Two independently authored Cyclone DDS applications [F].} To validate beyond generated timing stubs, we built two brokerless Cyclone DDS robotics applications using real Interface Definition Language (IDL) structs, SHA-256 CPU work, zero \SaG\ imports and manual JSONL tracing (Table~\ref{tab:standalone}; Tables~S15, S25):
+\paragraph{Native MQTT~5.0 brokered back-end [F].} To eliminate DDS \texttt{BrokerRelay} sleep stubs on naturally brokered models, we compiled three corpus topologies---\texttt{realworld\_homeassistant} (6 hosts, 3 brokers on \texttt{N0}), \texttt{realworld\_edgex} (6 hosts, 3 brokers on \texttt{N0}, 2 unrouted topics logged as fallback caveats) and \texttt{healthcare} (9 hosts, 3 brokers across \texttt{N3}/\texttt{N7}, one of H2.1-rep's synthetic-broker regressions)---onto native Eclipse Mosquitto~2.0.21 daemons via \texttt{--transport mqtt} (36.4\,min total; Table~\ref{tab:mqtt}; Table~S26). Four independent cross-middleware findings emerged:
 \begin{enumerate}[leftmargin=*,nosep]
-  \item \emph{Four-container linear pipeline} (\texttt{sensor} $\to$ \texttt{perception} $\to$ \texttt{planner} $\to$ \texttt{monitor}): Calibrating from one 35\,s trace eliminated disjoint delivery error and brought p95 error to 9.6\% (within 35\%). Median p50 error remained at 36.8\% because sub-2\,ms CPU work sits near the DDS/OS transport floor. After fixing the \texttt{trigger\_policy} defect (\S\ref{sec:consistency}), reactive $\Idyn$ matched all three host-crash impacts within 0.004 and stall sets exactly ($J = 1.000$), while S2M independently recovered \texttt{planner} $\to$ \texttt{all\_of}.
-  \item \emph{Seven-container branching/fan-in mesh}: Dual sensors (\texttt{lidar}, \texttt{radar}) feed parallel \texttt{vision} (\texttt{all\_of}) and \texttt{tracker} (\texttt{any\_of}), which converge into \texttt{planner} (\texttt{all\_of}) and \texttt{safety} (\texttt{any\_of}) before \texttt{actuator} (six crashable hosts, 2 reps each). Reactive $\Idyn$ achieved \textbf{Spearman $\rho = 1.000$} and \textbf{exact selective stall sets ($J = 1.000$ on 6/6)} with max impact residual $\le 0.013$. Specifically, it distinguished \texttt{H\_tracker}'s dual cascade on \texttt{planner}+\texttt{safety}, \texttt{H\_lidar}'s branch cascade on \texttt{vision}+\texttt{planner} while \texttt{tracker} survived on radar, and non-stalling \texttt{H\_radar}/\texttt{H\_planner} crashes. S2M recovered \textbf{both} \texttt{planner\_node} $\to$ \texttt{all\_of} and \texttt{safety\_node} $\to$ \texttt{any\_of} directly from crash telemetry.
+  \item \emph{Lower host CPU and synthetic-broker overshoot:} Replacing DDS relays with C Mosquitto cut peak CPU from 102.3\% to 40.9\% on \texttt{homeassistant} and from 101.5\% to 58.4\% on \texttt{edgex} (\texttt{healthcare}: 6.8\%). On \texttt{healthcare}, synthetic plan broker times (50.0--59.1\,ms) overshot real Mosquitto transit (5.5--11.6\,ms), degrading p50 error from 0.290 (S0) to 0.470 (S2) and 0.511 (S3 with default internal-broker abstention).
+  \item \emph{M/M/1-inverted black-box transit calibration:} Naively setting single-server broker service time to observed sojourn $\bar{W}_b$ caused $\rho > 1$ queue blow-up on 315\,Hz \texttt{homeassistant} \texttt{B0}. Applying M/M/1 inversion (\S\ref{sec:s2m}) restored stability and beat both S2 and S3$_{\mathrm{abstain}}$ on \textbf{3 of 3} topologies for both p50 and p95 latency (Table~\ref{tab:mqtt}; \texttt{healthcare} p50 $0.511 \to 0.309$, p95 $0.306 \to 0.196$; \texttt{edgex} p50 $0.672 \to 0.420$).
+  \item \emph{Native broker/host crashes expose two real architectural divergences:} Across all 13 individual \texttt{mosquitto} \texttt{SIGKILL} and host \texttt{docker kill} probes, stall sets matched exactly ($J = 1.000$ on 13/13; 15/15 stalls on \texttt{homeassistant} \texttt{N0}, 9/9 on \texttt{edgex} \texttt{N0}), and \texttt{edgex} impacts matched within $\le 0.017$ (4/4). However, crashing \texttt{homeassistant} \texttt{B0} exposed \emph{standby-broker calibration blindness}: because standby \texttt{B2} carried zero nominal traffic, S2M abstained on \texttt{B2}, leaving its synthetic 6.08\,ms plan time which saturated in $\Idyn$ on failover (sim 0.899 vs.\ real Mosquitto 0.179, $\mathbf{R}_{\mathrm{infra}}$ 0.180). On \texttt{healthcare}, crashing \texttt{B0} or \texttt{N7} exposed \emph{broker-mediated replica split-brain}: routing replica heartbeats through default broker \texttt{B0} caused all 20 warm-standby replicas to lose heartbeat visibility and promote concurrently, doubling deliveries (obs $-0.142$ vs.\ sim 0.235; \texttt{N7} obs 0.353 vs.\ sim 0.552)---a coupling hazard structurally absent from peer-to-peer DDS.
+  \item \emph{TCP/MQTT partition recovery:} Across 10\,s \texttt{tc} cuts isolating the primary broker host, 100\% of cross-partition streams resumed (9/9, 11/11, 18/18) with 0.68--2.14\,s TCP/MQTT keepalive reconnect lag (comparable in scale to DDS SPDP lag), while QoS~1 client buffering on low-rate \texttt{healthcare} shortened effective outage to 6.20\,s (mirroring RTPS reliable replay).
 \end{enumerate}
-In both applications, transferring the corpus-calibrated rediscovery lag $\hat\tau_{\mathrm{redisc}} = 0.59$\,s cut 10\,s partition outage error substantially (Table~\ref{tab:standalone}), though real SPDP lags remained 2.26--2.46\,s.
 
 \begin{table}[t]
 \centering
-\caption{Validation on two independently written brokerless Cyclone DDS applications ([F]; Tables~S15, S25). Both use real IDL structs, SHA-256 CPU work and zero \SaG\ imports}
+\caption{Native Eclipse Mosquitto~2.0.21 M2S back-end evaluation across three brokered corpus topologies ([F]; 35\,s runs, 3 steady-state reps, 2 fault/partition reps; Table~S26)}
+\label{tab:mqtt}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth} c c c c >{\raggedright\arraybackslash}Y@{}}
+\toprule
+Topology (CPU p95; cav.) & p50: S0 / S2 / S3$_{\mathrm{abs}}$ / \textbf{S3$_{\mathrm{trn}}$} & p95: S2 / \textbf{S3$_{\mathrm{trn}}$} & Crash $J$ & 10\,s \texttt{tc} lag (outage) & Key independent finding \\
+\midrule
+\texttt{homeassistant} (40.9\%; 5) & .382 / .353 / .370 / \textbf{.317} & .314 / \textbf{.222} & 4/4, 1.00 & 0.68\,s (9.17\,s) & Standby \texttt{B2} abstention causes sim failover saturation (0.899 vs.\ 0.179) \\
+\texttt{edgex} (58.4\%; 6) & .772 / .705 / .672 / \textbf{.420} & .618 / \textbf{.391} & 4/4, 1.00 & 0.89\,s (10.14\,s) & 4/4 crash $|\Delta I| \le 0.017$; 2 unrouted topics logged as caveats \\
+\texttt{healthcare} (6.8\%; 5) & .290 / .470 / .511 / \textbf{.309} & .295 / \textbf{.196} & 5/5, 1.00 & 2.14\,s (6.20\,s) & Synthetic 59\,ms overshoot fixed by S3$_{\mathrm{trn}}$; \texttt{B0} crash triggers 20-replica split-brain \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Three independently authored applications: brokerless DDS and native MQTT [F].} To validate beyond generated timing stubs across both middleware paradigms, we built two brokerless Cyclone DDS robotics applications (real IDL structs) and one brokered native MQTT smart-building IoT mesh (two dedicated official \texttt{eclipse-mosquitto:2.0} containers and five \texttt{paho-mqtt} services), all using GIL-releasing SHA-256 CPU work, zero \SaG\ imports and manual JSONL tracing (Table~\ref{tab:standalone}; Tables~S15, S25, S27):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Four-container linear DDS pipeline} (\texttt{sensor} $\to$ \texttt{perception} $\to$ \texttt{planner} $\to$ \texttt{monitor}): Calibrating from one 35\,s trace eliminated disjoint delivery error and brought p95 error to 9.6\% (within 35\%). Median p50 error remained at 36.8\% because sub-2\,ms CPU work sits near the DDS/OS transport floor. After fixing the \texttt{trigger\_policy} defect (\S\ref{sec:consistency}), reactive $\Idyn$ matched all three host-crash impacts within 0.004 and stall sets exactly ($J = 1.000$), while S2M independently recovered \texttt{planner} $\to$ \texttt{all\_of}.
+  \item \emph{Seven-container branching/fan-in DDS mesh}: Dual sensors (\texttt{lidar}, \texttt{radar}) feed parallel \texttt{vision} (\texttt{all\_of}) and \texttt{tracker} (\texttt{any\_of}), converging into \texttt{planner} (\texttt{all\_of}) and \texttt{safety} (\texttt{any\_of}) before \texttt{actuator} (six crashable hosts, 2 reps each). Reactive $\Idyn$ achieved \textbf{Spearman $\rho = 1.000$} and \textbf{exact selective stall sets ($J = 1.000$ on 6/6)} with max impact residual $\le 0.013$, distinguishing \texttt{H\_tracker}'s dual cascade, \texttt{H\_lidar}'s branch cascade and surviving disjunctive paths. S2M recovered \textbf{both} \texttt{planner\_node} $\to$ \texttt{all\_of} and \texttt{safety\_node} $\to$ \texttt{any\_of} from crash telemetry.
+  \item \emph{Seven-container native Mosquitto MQTT IoT mesh}: Dual sensors (\texttt{temp\_sensor} at QoS~0, \texttt{motion\_sensor} at QoS~1) route through official \texttt{eclipse-mosquitto:2.0} broker \texttt{B\_ingest} into \texttt{env\_aggregator} (\texttt{any\_of}) and \texttt{hvac\_controller} (\texttt{all\_of}), which actuates \texttt{building\_actuator} via a second Mosquitto broker \texttt{B\_control} (six crash targets: two official Mosquitto containers + four app hosts, 2 reps each). Default S3$_{\mathrm{abstain}}$ left synthetic broker times (p50 error 3.44), whereas M/M/1-inverted S3$_{\mathrm{transit}}$ brought \textbf{both p50 (21.4\%) and p95 (23.8\%) inside declared 25\%/35\% tolerances} with 0.000 delivery error. Across all six crashes, reactive $\Idyn$ achieved \textbf{Spearman $\rho = 1.000$}, \textbf{6/6 exact stall sets ($J = 1.000$)} and max residual $\le 0.007$---including \texttt{H\_broker\_ingest}'s full dual-service cascade (0.988 vs.\ 0.995) vs.\ \texttt{H\_broker\_control}'s non-stalling cut (0.164 vs.\ 0.165). S2M recovered \texttt{hvac\_controller} $\to$ \texttt{all\_of} and rightly abstained on \texttt{env\_aggregator} per single trace because no single outage exercised both partial- and total-staleness states. Isolating \texttt{H\_broker\_ingest} via 10\,s \texttt{tc} drops exposed 1.18\,s TCP/MQTT reconnect lag, cutting outage error from 0.86\,s ($\tau = 0$) to 0.32\,s.
+\end{enumerate}
+In both DDS applications, transferring corpus-calibrated $\hat\tau_{\mathrm{redisc}} = 0.59$\,s also cut 10\,s partition outage error substantially (Table~\ref{tab:standalone}), though real SPDP lags remained 2.26--2.46\,s.
+
+\begin{table}[t]
+\centering
+\caption{Validation on three independently written applications---two brokerless Cyclone DDS and one native \texttt{eclipse-mosquitto:2.0} MQTT~5.0 mesh ([F]; Tables~S15, S25, S27). All use SHA-256 CPU work and zero \SaG\ imports}
 \label{tab:standalone}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -192,10 +218,11 @@ In both applications, transferring the corpus-calibrated rediscovery lag $\hat\t
 \toprule
 Application & Cal.\ error (deliv.\ / p50 / p95) & Crash $\rho$ & Stall $J$ (max res.) & Recovered policies & 10\,s partition err \\
 \midrule
-4-container linear pipeline (3 hosts) & 0.000 / $20.3\!\to\!0.368$ / $28.9\!\to\!0.096$ & ---$^{a}$ & 3/3, $1.000$ ($\le 0.004$) & \texttt{planner} $\to$ \texttt{all\_of} & $1.70\!\to\!1.10$\,s (lag 2.26\,s) \\
-7-container branching mesh (6 hosts) & 0.000 / $8.35\!\to\!0.468$ / $33.0\!\to\!0.389$ & \textbf{1.000} & \textbf{6/6, 1.000} ($\le 0.013$) & \texttt{planner\_node} $\to$ \texttt{all\_of}; \texttt{safety\_node} $\to$ \texttt{any\_of} & $1.37\!\to\!0.77$\,s$^{b}$ (lag 2.46\,s) \\
+4-container DDS pipeline (3 hosts) & 0.000 / $20.3\!\to\!0.368$ / $28.9\!\to\!0.096$ & ---$^{a}$ & 3/3, $1.000$ ($\le 0.004$) & \texttt{planner} $\to$ \texttt{all\_of} & $1.70\!\to\!1.10$\,s (lag 2.26\,s) \\
+7-container DDS mesh (6 hosts) & 0.000 / $8.35\!\to\!0.468$ / $33.0\!\to\!0.389$ & \textbf{1.000} & \textbf{6/6, 1.000} ($\le 0.013$) & \texttt{planner\_node} $\to$ \texttt{all\_of}; \texttt{safety\_node} $\to$ \texttt{any\_of} & $1.37\!\to\!0.77$\,s$^{b}$ (lag 2.46\,s) \\
+7-container MQTT IoT mesh (2 brokers + 4 hosts) & 0.000 / $7.81\!\to\!\mathbf{0.214}$ / $3.89\!\to\!\mathbf{0.238}$ & \textbf{1.000} & \textbf{6/6, 1.000} ($\le 0.007$) & \texttt{hvac\_controller} $\to$ \texttt{all\_of} (\texttt{env\_aggregator} abstained$^{c}$) & $0.86\!\to\!0.32$\,s (lag 1.18\,s) \\
 \bottomrule
-\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize $^{a}$Spearman $\rho$ is omitted for $n < 5$ crash targets (\S\ref{sec:dimensions}). $^{b}$Cross-loss error also drops from $0.046$ to $0.026$ on the \texttt{H\_tracker} partition.}
+\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize $^{a}$Spearman $\rho$ omitted for $n < 5$ (\S\ref{sec:dimensions}). $^{b}$Cross-loss error drops $0.046 \to 0.026$. $^{c}$No single crash enters both partial- and total-staleness states for \texttt{any\_of}.}
 \end{tabularx}
 \end{table}
 

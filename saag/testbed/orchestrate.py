@@ -39,11 +39,11 @@ DISCOVERY_SETTLE_S = 5.0
 def build(scenario: Path, out_dir: Path, duration_s: float, seed: int = 0,
           target_utilization: float = 0.65, qos_semantics: str = "engine",
           open_loop: bool = False, service_work: str = "sleep", carry_payload: bool = False,
-          network_gating: bool = False) -> Path:
+          network_gating: bool = False, transport: str = "dds") -> Path:
     plan = build_deployment(scenario, target_utilization=target_utilization,
                             qos_semantics=qos_semantics, open_loop=open_loop,
                             service_work=service_work, carry_payload=carry_payload,
-                            network_gating=network_gating)
+                            network_gating=network_gating, transport=transport)
     if service_work == "cpu":
         # Burned service time is real load: past this machine's cores it is the
         # machine, not the modelled hosts, that saturates.
@@ -96,7 +96,10 @@ def run(out_dir: Path, duration_s: float, faults: Optional[List[FaultSpec]] = No
     chaos = plan_actions(faults or [], plan, duration_s, seed=seed, local=(mode == "local"))
     start = time.time()
     record = {"start_unix": start, "duration_s": duration_s, "mode": mode, "seed": seed,
+              "transport": plan.get("transport", "dds"),
               "faults": [f.to_dict() for f in faults or []], "unsupported": chaos.unsupported}
+    if plan.get("mqtt", {}).get("caveats"):
+        record["mqtt_caveats"] = plan["mqtt"]["caveats"]
     (out_dir / "run.json").write_text(json.dumps(record))
     cpu_p95: Optional[Dict[str, Optional[float]]] = None
     if mode == "local":

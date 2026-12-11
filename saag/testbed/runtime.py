@@ -381,6 +381,7 @@ class AppRuntime:
         mon = self.monitors.get(("reader", topic))
         if mon is not None:
             mon.arrival(now)    # DDS reception, not processing
+        sample = {**sample, "_recv_unix_s": now}
         dropped = self.station.put(topic, sample)
         if dropped is not None:
             rejected = dropped is sample
@@ -459,6 +460,10 @@ class AppRuntime:
                 self.serve(service)
             done = self.clock()
             latency_ms = (done - float(sample["created"])) * 1000.0
+            transit_extra = (
+                {"transit_ms": max(0.0, (float(sample["_recv_unix_s"]) - float(sample["created"])) * 1000.0)}
+                if "_recv_unix_s" in sample else {}
+            )
             deadline = self.topics[topic].get("deadline_ms")
             # The published engine's latency drop; under DDS semantics a
             # deadline is a period contract and drops nothing.
@@ -466,13 +471,14 @@ class AppRuntime:
                 # Served before it was dropped; see the simulator's deadline drop.
                 self.sink.emit(make_event(done, "saag.deadline_miss", self.app, topic,
                                           publisher=sample.get("publisher"), latency_ms=latency_ms,
-                                          service_ms=(done - start) * 1000.0))
+                                          service_ms=(done - start) * 1000.0, **transit_extra))
                 continue
             self.last_fresh[topic] = done
             self.sink.emit(make_event(
                 done, "saag.deliver", self.app, topic, publisher=sample.get("publisher"),
                 created_unix_s=sample["created"], latency_ms=latency_ms,
                 service_ms=(done - start) * 1000.0,
+                **transit_extra,
                 **{"messaging.message.id": sample.get("msg_id")}))
 
 

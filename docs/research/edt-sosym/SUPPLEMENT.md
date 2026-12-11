@@ -5,7 +5,7 @@
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, `[AFFILIATION]`, `[E-MAIL]`
 
-This resource accompanies the manuscript ([manuscript.pdf](latex/manuscript.pdf)). It holds the metamodel, QoS and chaos mappings, trace-schema thresholds, the registered claim table, per-scenario matrices, the post-hoc revision analyses, the blinded replications (`H2.1-rep`, `H2.3-rep`), and the post-Study-2 follow-up ablations, controls, nominal-relative drift analyses, and standalone DDS applications (Tables S1–S25), together with the commands that reproduce them.
+This resource accompanies the manuscript ([manuscript.pdf](latex/manuscript.pdf)). It holds the metamodel, QoS and chaos mappings, trace-schema thresholds, the registered claim table, per-scenario matrices, the post-hoc revision analyses, the blinded replications (`H2.1-rep`, `H2.3-rep`), the post-Study-2 follow-up ablations, controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, and all three standalone applications (Tables S1–S27), together with the commands that reproduce them.
 
 ---
 
@@ -145,7 +145,7 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 
 ## S5. Detailed Evaluation Tables (§6)
 
-### Table S6: Executable Consistency Invariants (135 pytest Checks, `[P]`)
+### Table S6: Executable Consistency Invariants (145 pytest Checks, `[P]`)
 
 | Req. | Invariant | Checks |
 |---|---|---:|
@@ -162,7 +162,8 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 | R6/R7 | Fidelity-control and audit helpers: Clopper–Pearson exact CIs, pre-specified CPU-saturation exclusion decision rule, and dedicated P-core `cpuset` pinning (`tests/test_fidelity_controls_and_audits.py`) | 3 |
 | R6/R7 | M1 `deployment_model="brokers"` ablation parity, M3 deduplicated scenario-level drift CIs, and `H2.3-rep` blinding/schedule guards (`tests/test_ablation_and_drift_stats.py`) | 4 |
 | R7 | Baseline-relative (bias-corrected) drift tolerance calibration and moderate-slowdown detection (`tests/test_baseline_relative_drift.py`) | 3 |
-| **Total** | | **135** |
+| R4/R5 | Native MQTT 5.0 / Mosquitto M2S P1–P3 checks (plan preservation, `auto` transport selection, QoS mapping, deterministic caveats, compose & native-broker chaos caveats, wire envelope round-trip) and S2M black-box broker transit M/M/1 inversion vs. abstention (`tests/test_mqtt_testbed.py`) | 10 |
+| **Total** | | **145** |
 
 ### Table S7: Docker Smoke Test on `tiny_system` (Single Runs, `[P]`)
 
@@ -548,6 +549,47 @@ Independently authored 7-container Cyclone DDS robotics mesh (`examples/independ
 | S2M policy inference (`infer_policies=True`) | Recovered from crash traces | `planner_node → all_of`, `safety_node → any_of`, `lidar/radar → periodic` |
 | 10 s `tc` partition on `H_tracker` (2 reps) | Obs. lag / eff. outage; $\tau=0 \to \hat\tau=0.592\text{ s}$ | `2.46 s` lag / `11.30 s` outage; outage err `1.37 → 0.77 s`, cross-loss err `0.046 → 0.026` |
 
+### Table S26: Native MQTT 5.0 / Eclipse Mosquitto M2S Back-End Evaluation (`[F]`, `results/mqtt_backend_eval/results.json`)
+
+Three naturally brokered corpus topologies compiled via `--transport mqtt` onto unmodified native `mosquitto` 2.0.21 C daemons (`paho-mqtt` 2.1.0, `saag-testbed-mqtt:latest`, 35 s runs, 5 s warm-up, 3 steady-state reps, 2 fault/partition reps; 2,183.5 s total wall time).
+
+**(a) Steady-state latency & M/M/1-inverted black-box broker transit calibration (5-seed median relative error):**
+
+| Topology (Hosts / Brokers / CPU p95 / Caveats) | Plan Broker Svc (ms) | Obs. Mosquitto $W$ → M/M/1 $S$ (ms) | p50 (`S0 / S2 / S3_abs / S3_trn`) | p95 (`S0 / S2 / S3_abs / S3_trn`) |
+|---|---|---|---:|---:|
+| `realworld_homeassistant` (6 / 3 / 40.9% / 5) | `B0: 2.06, B1: 4.15, B2: 6.08` | `B0: 8.33→2.29, B1: 1.87→1.45` (`B2` abstained) | `0.382 / 0.353 / 0.370 / 0.317` | `0.408 / 0.314 / 0.258 / 0.222` |
+| `realworld_edgex` (6 / 3 / 58.4% / 6; `T19,T20` unrouted) | `B0: 1.88, B1: 2.74, B2: 7.65` | `B0: 24.82→2.26, B1: 35.94→3.45, B2: 1.21→1.16` | `0.772 / 0.705 / 0.672 / 0.420` | `0.746 / 0.618 / 0.584 / 0.391` |
+| `healthcare` (9 / 3 / 6.8% / 5) | `B0: 59.09, B1: 59.09, B2: 50.00` | `B0: 11.61→10.26, B1: 11.01→9.88, B2: 5.51→5.38` | `0.290 / 0.470 / 0.511 / 0.309` | `0.259 / 0.295 / 0.306 / 0.196` |
+
+**(b) Native Mosquitto broker `SIGKILL` & broker-host `docker kill` crashes (2 reps each) and 10 s `tc` broker-host partitions (2 reps):**
+
+| Topology | Target (Kind) | $I_{\mathrm{obs}}$ / $I_{\mathrm{sim}}$ / $\mathbf{R}_{\mathrm{infra}}$ | Stall $J$ | 10 s `tc` Partition (Host / Lag / Eff. Outage / Resumed) |
+|---|---|---|---:|---|
+| `realworld_homeassistant` | `B0` (broker) | `0.179 / 0.899 / 0.180` (standby `B2` sim failover overload) | `1.00` | `N0` / `0.681 s` / `9.171 s` (sim $\tau=0$: `9.799 s`) / `9/9` |
+| `realworld_homeassistant` | `B1`, `B2`, `N0` | `0.037/0.032/0.028`; `0.013/0.002/0.000`; `0.997/1.000/1.000` | `1.00` (15/15 on `N0`) | *(see above)* |
+| `realworld_edgex` | `B0`, `B1`, `B2`, `N0` | `0.706/0.703/0.694`; `0.210/0.200/0.196`; `0.026/0.010/0.009`; `0.998/1.001/1.000` | `1.00` (9/9 on `N0`) | `N0` / `0.885 s` / `10.142 s` (sim $\tau=0$: `9.978 s`) / `11/11` |
+| `healthcare` | `B0`, `N7` | `-0.142/0.235/0.161`; `0.353/0.552/0.570` (20-replica split-brain on `B0` death) | `1.00` (`A32` on `N7`) | `N7` / `2.142 s` / `6.200 s` (QoS-1 replay; sim $\tau=0$: `7.500 s`) / `18/18` |
+| `healthcare` | `B1`, `B2`, `N3` | `0.333/0.353/0.301`; `0.114/0.132/0.086`; `0.376/0.386/0.335` | `1.00` (`A48` on `N3`) | *(see above)* |
+
+### Table S27: Standalone 7-Container Native `eclipse-mosquitto:2.0` MQTT IoT Mesh (`[F]`, `results/independent_mqtt_iot_eval/results.json`)
+
+Independently authored 7-container smart-building IoT mesh (`examples/independent_mqtt_iot/`: two official `eclipse-mosquitto:2.0` broker containers `H_broker_ingest` [`B_ingest`] & `H_broker_control` [`B_control`] + five `paho-mqtt` 2.1.0 Python apps `temp_sensor` [QoS 0], `motion_sensor` [QoS 1], `env_aggregator` [`any_of`], `hvac_controller` [`all_of`], `building_actuator` [sink]; GIL-releasing SHA-256 CPU work, zero `saag` imports, manually instrumented JSONL; 774.5 s wall time).
+
+| Evaluation Dimension | Target / Metric | Observed vs. Simulated / Result |
+|---|---|---|
+| Steady state (3 disjoint 35 s runs) | Rate / delivery error (`S2 → S3_abstain → S3_transit`) | `0.0019 → 0.0008 → 0.0008` / `0.0000` |
+| Steady state (3 disjoint 35 s runs) | Latency p50 (`S2 → S3_abstain → S3_transit`) | `7.808 → 3.443 → 0.214` (within 25% tolerance) |
+| Steady state (3 disjoint 35 s runs) | Latency p95 (`S2 → S3_abstain → S3_transit`) | `3.888 → 1.738 → 0.238` (within 35% tolerance) |
+| Broker crash ($n = 6$, 2 reps each) | `H_broker_ingest` (official `eclipse-mosquitto:2.0`) | `0.988 vs. 0.995`, stalls `{env_aggregator, hvac_controller}`, $J = 1.00$ |
+| Broker crash | `H_broker_control` (official `eclipse-mosquitto:2.0`) | `0.164 vs. 0.165`, stalls `{}`, $J = 1.00$ |
+| App host crash | `H_temp` (`any_of` survives, `all_of` stalls) | `0.261 vs. 0.262`, stalls `{hvac_controller, temp_sensor}`, $J = 1.00$ |
+| App host crash | `H_motion` (`any_of` survives) | `0.439 vs. 0.439`, stalls `{motion_sensor}`, $J = 1.00$ |
+| App host crash | `H_aggregator` (`all_of` stalls) | `0.344 vs. 0.347`, stalls `{env_aggregator, hvac_controller}`, $J = 1.00$ |
+| App host crash | `H_controller` (leaf) | `0.206 vs. 0.206`, stalls `{hvac_controller}`, $J = 1.00$ |
+| **Crash summary ($n = 6$)** | **Spearman $\rho$ / mean & median $J$** | **$\rho = 1.0000$, $J = 1.0000$ (6/6 exact; max $|\Delta I| = 0.007$)** |
+| S2M policy inference (`infer_policies=True`) | Recovered per single crash trace | `hvac_controller → all_of`, `temp_sensor`/`motion_sensor → periodic`; `env_aggregator` abstained per single trace |
+| 10 s `tc` broker partition (`H_broker_ingest`, 2 reps) | Obs. reconnect lag / eff. outage ($\tau=0 \to \hat\tau=1.175\text{ s}$) | `1.175 s` lag / `10.888 s` outage; outage err `0.862 → 0.323 s`, rel-loss err `0.029 → 0.011` |
+
 ---
 
 ## S6. Exact CLI Reproduction Commands
@@ -618,4 +660,10 @@ python3 reproduce/sosym_r2_analyses.py drift-dose-high-tol --mode docker
 
 # R2 standalone 7-container non-linear branching/fan-in Cyclone DDS mesh (Table S25)
 python3 reproduce/independent_dds_mesh_eval.py
+
+# Option A native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation (Table S26)
+python3 reproduce/mqtt_backend_eval.py --duration 35 --warmup 5 --ss-reps 3 --fault-reps 2
+
+# Option A standalone 7-container native eclipse-mosquitto:2.0 IoT mesh (Table S27)
+python3 reproduce/independent_mqtt_iot_eval.py --duration 35 --warmup 5
 ```

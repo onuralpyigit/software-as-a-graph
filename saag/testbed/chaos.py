@@ -216,6 +216,17 @@ def plan_actions(faults: List[FaultSpec], plan: Dict[str, Any], duration_s: floa
             else:
                 out.unsupported.append({**f.to_dict(), "reason": "host-level mode not emulated"})
             continue
+        if (
+            not local
+            and plan.get("transport") == "mqtt"
+            and f.target in (plan.get("brokers") or {})
+            and f.mode in (M.SLOWDOWN, M.OMISSION, M.BABBLING)
+        ):
+            out.unsupported.append({
+                **f.to_dict(),
+                "reason": "unmodified Mosquitto broker does not emulate artificial slowdown/omission/babbling",
+            })
+            continue
         state = {
             M.CRASH: {"crashed": True}, M.TRANSIENT_CRASH: {"crashed": True},
             M.FREEZE: {"frozen": True},

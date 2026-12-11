@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "name": "independent_mqtt_iot",
+    "description": "Hand-modeled architecture of an independently authored 7-container native MQTT 5.0 / Eclipse Mosquitto smart-building IoT mesh (two official eclipse-mosquitto:2.0 brokers + five paho-mqtt apps with zero saag imports)."
+  },
+  "nodes": [
+    {"id": "H_broker_ingest", "name": "IngestBrokerHost"},
+    {"id": "H_broker_control", "name": "ControlBrokerHost"},
+    {"id": "H_temp", "name": "TempSensorHost"},
+    {"id": "H_motion", "name": "MotionSensorHost"},
+    {"id": "H_aggregator", "name": "EnvAggregatorHost"},
+    {"id": "H_controller", "name": "HvacControllerHost"},
+    {"id": "H_actuator", "name": "BuildingActuatorHost"}
+  ],
+  "brokers": [
+    {"id": "B_ingest", "name": "IngestMosquitto"},
+    {"id": "B_control", "name": "ControlMosquitto"}
+  ],
+  "applications": [
+    {"id": "temp_sensor", "name": "TempSensor", "trigger_policy": "periodic"},
+    {"id": "motion_sensor", "name": "MotionSensor", "trigger_policy": "periodic"},
+    {"id": "env_aggregator", "name": "EnvAggregator", "trigger_policy": "any_of"},
+    {"id": "hvac_controller", "name": "HvacController", "trigger_policy": "all_of"},
+    {"id": "building_actuator", "name": "BuildingActuator", "trigger_policy": "periodic"}
+  ],
+  "topics": [
+    {"id": "temp_readings", "name": "temp_readings", "frequency": 10.0, "size": 512, "qos": {"reliability": "BEST_EFFORT", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "MEDIUM"}},
+    {"id": "motion_events", "name": "motion_events", "frequency": 20.0, "size": 256, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "HIGH"}},
+    {"id": "env_state", "name": "env_state", "frequency": 8.0, "size": 512, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "HIGH"}},
+    {"id": "hvac_cmd", "name": "hvac_cmd", "frequency": 15.0, "size": 256, "qos": {"reliability": "RELIABLE", "durability": "VOLATILE", "history_depth": 20, "deadline_ms": 250, "transport_priority": "CRITICAL"}}
+  ],
+  "libraries": [],
+  "network_devices": [],
+  "relationships": {
+    "runs_on": [
+      {"from": "B_ingest", "to": "H_broker_ingest"},
+      {"from": "B_control", "to": "H_broker_control"},
+      {"from": "temp_sensor", "to": "H_temp"},
+      {"from": "motion_sensor", "to": "H_motion"},
+      {"from": "env_aggregator", "to": "H_aggregator"},
+      {"from": "hvac_controller", "to": "H_controller"},
+      {"from": "building_actuator", "to": "H_actuator"}
+    ],
+    "routes": [
+      {"from": "B_ingest", "to": "temp_readings"},
+      {"from": "B_ingest", "to": "motion_events"},
+      {"from": "B_ingest", "to": "env_state"},
+      {"from": "B_control", "to": "hvac_cmd"}
+    ],
+    "publishes_to": [
+      {"from": "temp_sensor", "to": "temp_readings"},
+      {"from": "motion_sensor", "to": "motion_events"},
+      {"from": "env_aggregator", "to": "env_state"},
+      {"from": "hvac_controller", "to": "hvac_cmd"}
+    ],
+    "subscribes_to": [
+      {"from": "env_aggregator", "to": "temp_readings"},
+      {"from": "env_aggregator", "to": "motion_events"},
+      {"from": "hvac_controller", "to": "temp_readings"},
+      {"from": "hvac_controller", "to": "env_state"},
+      {"from": "building_actuator", "to": "motion_events"},
+      {"from": "building_actuator", "to": "env_state"},
+      {"from": "building_actuator", "to": "hvac_cmd"}
+    ],
+    "uses": [],
+    "connects_to": [
+      {"from": "H_temp", "to": "H_broker_ingest"},
+      {"from": "H_broker_ingest", "to": "H_temp"},
+      {"from": "H_motion", "to": "H_broker_ingest"},
+      {"from": "H_broker_ingest", "to": "H_motion"},
+      {"from": "H_aggregator", "to": "H_broker_ingest"},
+      {"from": "H_broker_ingest", "to": "H_aggregator"},
+      {"from": "H_controller", "to": "H_broker_ingest"},
+      {"from": "H_broker_ingest", "to": "H_controller"},
+      {"from": "H_actuator", "to": "H_broker_ingest"},
+      {"from": "H_broker_ingest", "to": "H_actuator"},
+      {"from": "H_controller", "to": "H_broker_control"},
+      {"from": "H_broker_control", "to": "H_controller"},
+      {"from": "H_actuator", "to": "H_broker_control"},
+      {"from": "H_broker_control", "to": "H_actuator"}
+    ]
+  }
+}

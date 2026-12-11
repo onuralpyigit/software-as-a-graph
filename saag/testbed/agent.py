@@ -58,11 +58,27 @@ def run_host(plan: Dict, host: str, transport, sink: TelemetrySink, duration_s: 
     crit_map = derive_operational_criticality(plan)
     hosts = plan["hosts"] if host == "all" else {host: plan["hosts"][host]}
     parts: Dict[str, object] = {}
+    is_mqtt = plan.get("transport") == "mqtt" and not isinstance(transport, LocalTransport)
+    if is_mqtt:
+        from .mqtt import MosquittoBrokerProcess
+
+        mqtt_brokers = (plan.get("mqtt") or {}).get("brokers") or {}
+        # Start native Mosquitto C daemons on this host before apps connect.
+        for h, residents in hosts.items():
+            for b in residents["brokers"]:
+                ep = mqtt_brokers[b]
+                proc = MosquittoBrokerProcess(
+                    b, int(ep["port"]), criticality_info=crit_map.get(b)
+                )
+                proc.start()
+                parts[b] = proc
+    else:
+        for h, residents in hosts.items():
+            for b in residents["brokers"]:
+                parts[b] = BrokerRelay(
+                    b, plan, transport, sink, seed=seed, criticality_info=crit_map.get(b)
+                )
     for h, residents in hosts.items():
-        for b in residents["brokers"]:
-            parts[b] = BrokerRelay(
-                b, plan, transport, sink, seed=seed, criticality_info=crit_map.get(b)
-            )
         for a in residents["apps"]:
             replicated = len(plan["apps"][a].get("hosts", [])) > 1
             parts[f"{a}@{h}" if replicated else a] = AppRuntime(
@@ -119,7 +135,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     ap.add_argument("--telemetry", required=True, type=Path)
     ap.add_argument("--control", type=Path, default=None)
     ap.add_argument("--duration", type=float, required=True)
-    ap.add_argument("--transport", choices=("dds", "local"), default="dds")
+    ap.add_argument("--transport", choices=("dds", "mqtt", "local"), default="dds")
     ap.add_argument("--domain", type=int, default=0)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--await-start", action="store_true",
@@ -132,6 +148,9 @@ def main(argv: Optional[List[str]] = None) -> None:
     if args.transport == "dds":
         from .dds import DdsTransport
         transport = DdsTransport(args.domain, carry_payload=bool(plan.get("carry_payload")))
+    elif args.transport == "mqtt":
+        from .mqtt import MqttTransport
+        transport = MqttTransport(plan, args.host, carry_payload=bool(plan.get("carry_payload")))
     else:
         transport = LocalTransport()
     args.telemetry.mkdir(parents=True, exist_ok=True)

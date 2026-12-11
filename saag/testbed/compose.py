@@ -26,6 +26,7 @@ from typing import Any, Dict
 
 #: Pinned at authoring time; bump deliberately.
 CYCLONEDDS_VERSION = "11.0.1"
+PAHO_MQTT_VERSION = "2.1.0"
 BASE_IMAGE = "python:3.11-slim"
 
 DOCKERFILE = f"""\
@@ -38,26 +39,43 @@ COPY saag /app/saag
 ENV PYTHONPATH=/app PYTHONUNBUFFERED=1
 """
 
+DOCKERFILE_MQTT = f"""\
+FROM {BASE_IMAGE}
+RUN apt-get update && apt-get install -y --no-install-recommends iproute2 mosquitto \\
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir paho-mqtt=={PAHO_MQTT_VERSION} networkx numpy scipy
+WORKDIR /app
+COPY saag /app/saag
+ENV PYTHONPATH=/app PYTHONUNBUFFERED=1
+"""
+
 
 def container_name(host: str) -> str:
     return "saag-" + re.sub(r"[^a-zA-Z0-9_.-]", "-", host)
 
 
 def compose_spec(plan: Dict[str, Any], duration_s: float, seed: int = 0) -> Dict[str, Any]:
+    transport = plan.get("transport", "dds")
+    is_mqtt = transport == "mqtt"
+    image = "saag-testbed-mqtt:latest" if is_mqtt else "saag-testbed:latest"
+    dockerfile = "Dockerfile.mqtt" if is_mqtt else "Dockerfile"
     services = {}
     for host in plan["hosts"]:
+        cmd = ["python", "-m", "saag.testbed.agent", "--deployment", "/cfg/deployment.json",
+               "--host", host, "--telemetry", "/telemetry", "--control", "/control",
+               "--duration", str(duration_s), "--seed", str(seed), "--await-start"]
+        if is_mqtt:
+            cmd += ["--transport", "mqtt"]
         svc = services[container_name(host)] = {
-            "build": {"context": ".", "dockerfile": "Dockerfile"},
-            "image": "saag-testbed:latest",
+            "build": {"context": ".", "dockerfile": dockerfile},
+            "image": image,
             "container_name": container_name(host),
             "hostname": container_name(host),
             "cap_add": ["NET_ADMIN"],
             "networks": ["saag"],
             "volumes": ["./deployment.json:/cfg/deployment.json:ro",
                         "./telemetry:/telemetry", "./control:/control"],
-            "command": ["python", "-m", "saag.testbed.agent", "--deployment", "/cfg/deployment.json",
-                        "--host", host, "--telemetry", "/telemetry", "--control", "/control",
-                        "--duration", str(duration_s), "--seed", str(seed), "--await-start"],
+            "command": cmd,
         }
         if host in plan.get("cpus", {}):
             svc["cpus"] = plan["cpus"][host]
@@ -70,7 +88,10 @@ def write_testbed(plan: Dict[str, Any], out_dir: Path, duration_s: float, seed: 
     for sub in ("telemetry", "control"):
         (out_dir / sub).mkdir(parents=True, exist_ok=True)
     (out_dir / "deployment.json").write_text(json.dumps(plan, indent=2, sort_keys=True))
-    (out_dir / "Dockerfile").write_text(DOCKERFILE)
+    if plan.get("transport") == "mqtt":
+        (out_dir / "Dockerfile.mqtt").write_text(DOCKERFILE_MQTT)
+    else:
+        (out_dir / "Dockerfile").write_text(DOCKERFILE)
     pkg = Path(__file__).resolve().parents[1]
     shutil.rmtree(out_dir / "saag", ignore_errors=True)
     shutil.copytree(pkg, out_dir / "saag", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))

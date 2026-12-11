@@ -99,6 +99,7 @@ class TelemetryTrace:
                 "publisher": a.get("saag.publisher"),
                 "latency_ms": a.get("saag.latency_ms"),
                 "service_ms": a.get("saag.service_ms"),
+                "transit_ms": a.get("saag.transit_ms"),
                 "state": a.get("saag.state"),
                 # saag.status: a DDS standard status count (runtime/dds_status).
                 "status": a.get("saag.status"),
@@ -520,6 +521,7 @@ class TelemetryCalibrator:
         partition_window: Optional[Tuple[float, float]] = None,
         isolated_hosts: Optional[Iterable[str]] = None,
         plan: Optional[Mapping[str, Any]] = None,
+        infer_broker_transit: bool = False,
     ) -> RuntimeTelemetryProfile:
         tr = trace.window(trace.start_s + self.warmup_s, trace.end_s + 1e-9) if self.warmup_s else trace
         prof = RuntimeTelemetryProfile()
@@ -560,6 +562,48 @@ class TelemetryCalibrator:
             fit = fit_service_time(xs)
             if fit is not None:
                 prof.broker_service_time_dist[broker] = fit
+        if infer_broker_transit and plan is not None:
+            topics_cfg = plan.get("topics") or {}
+            default_br = (plan.get("mqtt") or {}).get("default_broker")
+            transit_by_broker: Dict[str, List[float]] = defaultdict(list)
+            broker_arrival_hz: Dict[str, float] = defaultdict(float)
+            for t, tspec in topics_cfg.items():
+                routers = list(tspec.get("routers") or [])
+                br = routers[0] if routers else default_br
+                if br:
+                    broker_arrival_hz[br] += float(prof.msg_rate_per_sec.get(t, tspec.get("rate_hz", 0.0)))
+            for e in tr.events:
+                if e["kind"] not in ("deliver", "deadline_miss") or e.get("transit_ms") is None:
+                    continue
+                t = e.get("topic")
+                routers = list((topics_cfg.get(t) or {}).get("routers") or [])
+                br = routers[0] if routers else default_br
+                if br and br not in prof.broker_service_time_dist:
+                    transit_by_broker[br].append(max(1e-6, float(e["transit_ms"]) / 1000.0))
+            inferred_brokers: List[str] = []
+            for br, xs in sorted(transit_by_broker.items()):
+                fit = fit_service_time(xs)
+                if fit is not None:
+                    # Observed transit_ms is end-to-end sojourn W (TCP + broker + receive loop),
+                    # not single-server service time S. Invert M/M/1 sojourn W = S / (1 - lam*S)
+                    # -> S = W / (1 + lam*W) (capped at rho <= 0.80 for finite-horizon stability).
+                    w_mean = float(fit["mean_s"])
+                    lam = float(broker_arrival_hz.get(br, 0.0))
+                    if lam > 0.0:
+                        s_eff = min(w_mean / (1.0 + lam * w_mean), 0.80 / lam)
+                    else:
+                        s_eff = w_mean
+                    prof.broker_service_time_dist[br] = {
+                        "dist": "exponential",
+                        "mean_s": max(1e-6, s_eff),
+                        "cv": 1.0,
+                        "n": int(fit["n"]),
+                        "observed_transit_mean_s": w_mean,
+                        "arrival_hz": lam,
+                    }
+                    inferred_brokers.append(br)
+        else:
+            inferred_brokers = []
         if self.infer_policies:
             for app in tr.apps():
                 policy, ev = infer_trigger_policy(tr, app)
@@ -570,6 +614,9 @@ class TelemetryCalibrator:
             "source": source, "window_s": [tr.start_s, tr.end_s], "n_events": len(tr.events),
             "warmup_s": self.warmup_s,
         }
+        if inferred_brokers:
+            prof.provenance["broker_service_source"] = "blackbox_transit_residual"
+            prof.provenance["broker_transit_inferred"] = inferred_brokers
         if partition_window is not None and isolated_hosts is not None and plan is not None:
             est = estimate_rediscovery_lag(
                 trace, partition_window[0], partition_window[1], isolated_hosts, plan,

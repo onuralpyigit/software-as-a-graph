@@ -551,7 +551,8 @@ def _run_testbed(args: argparse.Namespace) -> None:
             sys.exit(1)
         orchestrate.build(Path(args.input), out, args.duration, args.seed, args.target_utilization,
                           qos_semantics=args.qos_semantics, service_work=args.service_work,
-                          carry_payload=args.carry_payload, network_gating=args.network_gating)
+                          carry_payload=args.carry_payload, network_gating=args.network_gating,
+                          transport=args.transport)
         print(f"Testbed written → {out}")
     elif args.action == "run":
         faults = ([FaultSpec.from_dict(d) for d in json.loads(Path(args.faults).read_text())]
@@ -1337,6 +1338,9 @@ def _build_parser() -> argparse.ArgumentParser:
     tb.add_argument("--network-gating", action="store_true",
                     help="build: partition hosts by CONNECTS_TO reachability on link flaps and "
                          "network-vertex crashes (the simulator's network_gating).")
+    tb.add_argument("--transport", choices=("dds", "mqtt", "auto"), default="dds",
+                    help="build: middleware back-end ('dds' Cyclone DDS, 'mqtt' native Mosquitto, "
+                         "or 'auto': mqtt when brokers exist, else dds).")
     tb.add_argument("--calibrated", action="store_true",
                     help="fidelity: simulate with profile.json from 'calibrate'.")
     tb.add_argument("--only-unhealthy", action="store_true",

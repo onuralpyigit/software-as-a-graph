@@ -16,6 +16,8 @@ from saag.simulation.runtime.behavior import STALENESS_PERIODS, policy_for, stal
 DEFAULT_HOST = "h_default"
 #: How a stub's service time is spent: asleep (no CPU) or burning its own CPU.
 SERVICE_WORK = ("sleep", "cpu")
+#: Middleware back-ends supported by M2S compilation.
+TRANSPORTS = ("dds", "mqtt", "auto")
 
 
 def _rate(attrs: Dict[str, Any]) -> float:
@@ -46,6 +48,7 @@ def build_deployment(
     service_work: str = "sleep",
     carry_payload: bool = False,
     network_gating: bool = False,
+    transport: str = "dds",
 ) -> Dict[str, Any]:
     """Resolve everything an agent needs, once, so all agents agree on it.
 
@@ -67,6 +70,8 @@ def build_deployment(
     """
     if service_work not in SERVICE_WORK:
         raise ValueError(f"service_work must be one of {SERVICE_WORK}, got {service_work!r}")
+    if transport not in TRANSPORTS:
+        raise ValueError(f"transport must be one of {TRANSPORTS}, got {transport!r}")
     from saag.simulation.runtime.dds_status import QOS_SEMANTICS
     if qos_semantics not in QOS_SEMANTICS:
         raise ValueError(f"qos_semantics must be one of {QOS_SEMANTICS}, got {qos_semantics!r}")
@@ -182,7 +187,7 @@ def build_deployment(
         except Exception:
             domain = None
 
-    return {
+    plan: Dict[str, Any] = {
         "schema_version": "1.0",
         "scenario": g.graph.get("id", Path(scenario).stem),
         "domain": domain,
@@ -207,3 +212,20 @@ def build_deployment(
             "vertices": sorted(n for n, t in ntype.items() if t in NETWORK_TYPES),
         },
     }
+    resolved_transport = ("mqtt" if brokers else "dds") if transport == "auto" else transport
+    if resolved_transport == "mqtt":
+        if not brokers:
+            raise ValueError(
+                "transport='mqtt' requires at least one modelled Broker vertex; "
+                "use transport='dds' or transport='auto' for brokerless topologies."
+            )
+        from .compose import container_name
+        from .mqtt import mqtt_broker_endpoints, mqtt_caveats
+
+        plan["transport"] = "mqtt"
+        plan["mqtt"] = {
+            "brokers": mqtt_broker_endpoints(brokers, container_name),
+            "default_broker": sorted(brokers)[0],
+            "caveats": mqtt_caveats(plan),
+        }
+    return plan
