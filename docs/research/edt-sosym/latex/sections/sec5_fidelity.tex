@@ -16,7 +16,7 @@ Each advisory fidelity report compares one simulated ($\Idyn$) trace against one
 
 Because the counterpart is compiled from $\mathcal{G}$, reporting agreement that holds by construction as ``fidelity'' would be circular~\citep{sargent2013verification}. Table~\ref{tab:independence} classifies each counterpart mechanism prior to any trace comparison. Only the independent row counts as fidelity evidence, and every \texttt{hybrid-verify} report logs this scope bound.
 
-Steady-state latency is only \emph{partially} independent. Under sleep stubs, shared plan parameters determine 85--99\% of nominal latency scale. By contrast, Cyclone DDS transport, Linux bridge networking, Linux Completely Fair Scheduler (CFS) CPU sharing and queueing contention are genuinely independent. Section~\ref{sec:rq3} separates these contributions using a five-arm ablation, a native brokerless DDS control, single-core CPU-bound controls, P-core pinning and a near-zero service-time control.
+Steady-state latency is only \emph{partially} independent. Under sleep stubs, shared plan parameters govern both application and broker-relay service times (\S\ref{sec:m2s}), determining 85--99\% of nominal latency scale. By contrast, Cyclone DDS transport, Linux bridge networking, Linux Completely Fair Scheduler (CFS) CPU sharing and queueing contention are genuinely independent. Section~\ref{sec:rq3} separates these contributions using a five-arm ablation, a native brokerless DDS control, single-core CPU-bound controls, P-core pinning and a near-zero service-time control.
 
 \begin{table}[t]
 \centering
@@ -38,7 +38,7 @@ Application logic & no (stubs) & excludes real business logic & all stub studies
 \subsection{Registered studies, blinded replications and environment}
 \label{sec:protocol}
 
-Study protocols were frozen in our public repository~\citep{sag-software} (not an external registry) prior to simulator comparison (claim tables and amendments in \S S4, Table~S5). The unit of analysis is the \emph{scenario}. Topic rates are scaled by $\kappa \le 1$ so the busiest host stays within pilot capacity $B_h = 3{,}033$\,msg/s, and latency is compared only on full-rate scenarios ($\kappa = 1$). We evaluate five nested simulator arms alongside closed-form $\mathbf{R}$, $\mathbf{R}_{\mathrm{infra}}$ (Eq.~\eqref{eq:rinfra}) and C1 graph tiers ($\Ga, I^*, \Icomp$):
+Study protocols were frozen in our public repository~\citep{sag-software} (not an external registry) prior to simulator comparison (claim tables and amendments in \S S4, Table~S5). The unit of analysis is the \emph{scenario}. Topic rates are scaled by $\kappa \le 1$ so the busiest host stays within pilot capacity $B_h = 3{,}033$\,msg/s, and latency is compared only on full-rate scenarios ($\kappa = 1$). We evaluate five nested simulator arms alongside closed-form $\mathbf{R}$, $\mathbf{R}_{\mathrm{infra}}$ (Eq.~\eqref{eq:rinfra}) and static/graph model tiers ($\Ga, I^*, \Icomp$):
 \begin{itemize}[leftmargin=*,nosep]
   \item \textbf{S0:} Published baseline $\Idyn$ engine.
   \item \textbf{S1:} S0 plus DDS deadline semantics.

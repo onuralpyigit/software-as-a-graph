@@ -12,7 +12,7 @@ Each advisory fidelity report compares one simulated ($I_{\mathrm{dyn}}$) trace 
 
 Because the counterpart is compiled from $\mathcal{G}$, reporting agreement that holds by construction as “fidelity” would be circular [53]. Table 5 classifies each counterpart mechanism prior to any trace comparison. Only the independent row counts as fidelity evidence, and every `hybrid-verify` report logs this scope bound.
 
-Steady-state latency is only *partially* independent. Under sleep stubs, shared plan parameters determine 85–99% of nominal latency scale. By contrast, Cyclone DDS transport, Linux bridge networking, Linux Completely Fair Scheduler (CFS) CPU sharing and queueing contention are genuinely independent. Section 6.3 separates these contributions using a five-arm ablation, a native brokerless DDS control, single-core CPU-bound controls, P-core pinning and a near-zero service-time control.
+Steady-state latency is only *partially* independent. Under sleep stubs, shared plan parameters govern both application and broker-relay service times (§4.1), determining 85–99% of nominal latency scale. By contrast, Cyclone DDS transport, Linux bridge networking, Linux Completely Fair Scheduler (CFS) CPU sharing and queueing contention are genuinely independent. Section 6.3 separates these contributions using a five-arm ablation, a native brokerless DDS control, single-core CPU-bound controls, P-core pinning and a near-zero service-time control.
 
 **Table 5.** Independence analysis of the emulated counterpart. Only the independent row counts as fidelity evidence
 
@@ -25,7 +25,7 @@ Steady-state latency is only *partially* independent. Under sleep stubs, shared 
 
 ### Registered studies, blinded replications and environment
 
-Study protocols were frozen in our public repository [15] (not an external registry) prior to simulator comparison (claim tables and amendments in §S4, Table S5). The unit of analysis is the *scenario*. Topic rates are scaled by $\kappa \le 1$ so the busiest host stays within pilot capacity $B_h = 3{,}033$ msg/s, and latency is compared only on full-rate scenarios ($\kappa = 1$). We evaluate five nested simulator arms alongside closed-form $\mathbf{R}$, $\mathbf{R}_{\mathrm{infra}}$ (Eq. (2)) and C1 graph tiers ($G_{\mathrm{an}}, I^*, I_{\mathrm{comp}}$):
+Study protocols were frozen in our public repository [15] (not an external registry) prior to simulator comparison (claim tables and amendments in §S4, Table S5). The unit of analysis is the *scenario*. Topic rates are scaled by $\kappa \le 1$ so the busiest host stays within pilot capacity $B_h = 3{,}033$ msg/s, and latency is compared only on full-rate scenarios ($\kappa = 1$). We evaluate five nested simulator arms alongside closed-form $\mathbf{R}$, $\mathbf{R}_{\mathrm{infra}}$ (Eq. (2)) and static/graph model tiers ($G_{\mathrm{an}}, I^*, I_{\mathrm{comp}}$):
 
 - **S0:** Published baseline $I_{\mathrm{dyn}}$ engine.
 - **S1:** S0 plus DDS deadline semantics.

@@ -1,15 +1,15 @@
 # Online Resource 1
 
-**Article:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Container Counterpart*  
+**Article:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Containerised Counterpart*  
 **Journal:** Software and Systems Modeling (Theme Section on Engineering Digital Twins)  
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, `[AFFILIATION]`, `[E-MAIL]`
 
-This resource accompanies the manuscript ([manuscript.pdf](latex/manuscript.pdf)). It holds the metamodel, QoS and chaos mappings, trace-schema thresholds, the registered claim table, per-scenario matrices, the post-hoc revision analyses, the blinded replications (`H2.1-rep`, `H2.3-rep`), and the post-Study-2 follow-up ablations and controls (Tables S1–S21), together with the commands that reproduce them.
+This resource accompanies the manuscript ([manuscript.pdf](latex/manuscript.pdf)). It holds the metamodel, QoS and chaos mappings, trace-schema thresholds, the registered claim table, per-scenario matrices, the post-hoc revision analyses, the blinded replications (`H2.1-rep`, `H2.3-rep`), and the post-Study-2 follow-up ablations, controls, nominal-relative drift analyses, and standalone DDS applications (Tables S1–S25), together with the commands that reproduce them.
 
 ---
 
-## S1. Metamodel Abstract Syntax & Opt-in Simulator Arms (§3.2–§3.3)
+## S1. Metamodel Abstract Syntax & Opt-in Simulator Arms (§3.1–§3.2)
 
 ### Table S1: Abstract Syntax of the Multi-View Architecture Metamodel ($\mathcal{G}$)
 
@@ -503,9 +503,9 @@ Protocol: [../fidelity/PREREGISTRATION_H2_3.md](../fidelity/PREREGISTRATION_H2_3
 
 ### Table S23: C1 Static/Graph Tiers vs. Study 1 Observed Crashes (`[PH]`, `results/sosym_r2_analyses/c1_vs_observed.json`)
 
-Spearman $\rho$ against Study 1 observed counterpart crash impacts (`O-open`, $n = 8$ scenarios). Static/graph tiers ($\Ga$, $I^*$, $\Icomp$) weight by QoS criticality $w(t)$, whereas unweighted rate-aware tiers ($\mathbf{R}$, $\mathbf{R}_{\mathrm{infra}}$, $\Idyn$) weight by publication rate $r_t$ matching $\Iobs$.
+Spearman $\rho$ against Study 1 observed counterpart crash impacts (`O-open`, $n = 8$ scenarios). Static/graph tiers ($G_{\mathrm{an}}$, $I^*$, $I_{\mathrm{comp}}$) weight by QoS criticality $w(t)$, whereas unweighted rate-aware tiers ($\mathbf{R}$, $\mathbf{R}_{\mathrm{infra}}$, $I_{\mathrm{dyn}}$) weight by publication rate $r_t$ matching $I_{\mathrm{obs}}$.
 
-| Scenario | Pub: $\Ga$ InDeg / PR | Pub: $I^*$ | Pub: $\Icomp$ Tput | Pub: $\Idyn$ (S2) / $\mathbf{R}$ | Infra: $\Ga$ InDeg / PR | Infra: $\Icomp$ Tput | Infra: $\Idyn$ (S2) / $\mathbf{R}_{\mathrm{infra}}$ |
+| Scenario | Pub: $G_{\mathrm{an}}$ InDeg / PR | Pub: $I^*$ | Pub: $I_{\mathrm{comp}}$ Tput | Pub: $I_{\mathrm{dyn}}$ (S2) / $\mathbf{R}$ | Infra: $G_{\mathrm{an}}$ InDeg / PR | Infra: $I_{\mathrm{comp}}$ Tput | Infra: $I_{\mathrm{dyn}}$ (S2) / $\mathbf{R}_{\mathrm{infra}}$ |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `iot_smart_city` | `0.619 / 0.768` | 0.884 | 0.653 | `0.891 / 0.915` | `0.783 / 0.814` | 0.561 | `0.993 / 0.994` |
 | `healthcare` | `0.630 / 0.654` | 0.748 | 0.795 | `0.969 / 0.974` | `0.764 / 0.773` | 0.082 | `0.972 / 0.993` |
@@ -517,13 +517,13 @@ Spearman $\rho$ against Study 1 observed counterpart crash impacts (`O-open`, $n
 | `atm` | `0.127 / 0.248` | 0.530 | 0.390 | `0.997 / 0.987` | `0.385 / 0.335` | 0.315 | `0.978 / 0.901` |
 | **Median ($n = 8$)** | **`0.399 / 0.441`** | **0.485** | **0.467** | **`0.916 / 0.931`** | **`0.649 / 0.641`** | **0.493** | **`0.984 / 0.993`** |
 
-### Table S24: Baseline-Relative vs. Raw Drift Detection (`[PH]` / `[F]`, `results/sosym_r2_analyses/`)
+### Table S24: Nominal-Relative vs. Raw Drift Detection (`[PH]` / `[F]`, `results/sosym_r2_analyses/`)
 
-**(a) Study 1 CV ($n = 8$, `baseline_relative_drift_study1.json`):** Subtracting per-entity simulator bias via `detect_baseline_relative_drift` keeps tolerances at the declared floors (`25.0%` p50, `35.0%` p95 on 8/8), maintains **0/8 FP** (`[0.0%, 36.9%]`), and raises H2.3 latency-family recall from **5/8 (62.5%) to 8/8 (100.0%, `[63.1%, 100.0%]`)**.
+**(a) Study 1 CV ($n = 8$, `baseline_relative_drift_study1.json`):** Comparing new observations directly against per-entity medians of three nominal observed baselines via the nominal-relative drift detector (implemented as `detect_baseline_relative_drift`, bypassing the simulator prediction $s_k$) keeps tolerances at the declared floors (`25.0%` p50, `35.0%` p95 on 8/8), maintains **0/8 FP** (`[0.0%, 36.9%]`), and raises H2.3 latency-family recall from **5/8 (62.5%) to 8/8 (100.0%, `[63.1%, 100.0%]`)**.
 
 **(b) Extended 6-topology pure service-slowdown dose-response (`drift_dose_6topos.json`, adding high-tolerance `microservices` 103.4% & `healthcare` 102.6% raw p50 tolerances; zero rate shift):** Same-session nominal FP is **0/11** (0/8 Study 1 CV + 0/3 fresh `microservices`, `healthcare`, `tiny_system`); 1 cross-session FP occurred on saturated 101%-CPU `realworld_autoware_ros2` evaluated against week-old 60 s baselines.
 
-| Slowdown Multiplier ($u$) | Raw `calibrate_tolerances` (Any / Lat / Pure-Lat) | Baseline-Relative (Any / Lat / Pure-Lat) | High-Tol Topologies Caught (Raw → Rel) |
+| Slowdown Multiplier ($u$) | Raw `calibrate_tolerances` (Any / Lat / Pure-Lat) | Nominal-Relative (Any / Lat / Pure-Lat) | High-Tol Topologies Caught (Raw → Nom-Rel) |
 |---|---|---|---|
 | $1.25\times$ ($0.81$, unsaturated) | `2/6` / `2/6` / `2/6` | **`4/6` / `4/6` / `4/6`** | `0/2 → 1/2` (`microservices` caught) |
 | $1.50\times$ ($0.98$) | `4/6` / `4/6` / `1/6` | **`6/6` / `6/6` / `4/6`** | `0/2 → 2/2` (`microservices`, `healthcare` caught) |
