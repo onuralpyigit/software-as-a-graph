@@ -65,17 +65,17 @@ logging.disable(logging.WARNING)
 SCENARIOS: Dict[str, Tuple[str, List[str], str]] = {
     # name: (json_path, broker_host_crash_targets, partition_broker_host)
     "realworld_homeassistant": (
-        "data/scenarios/scenario_14_realworld_homeassistant.json",
+        "data/scenarios/realworld_homeassistant.json",
         ["N0"],
         "N0",
     ),
     "realworld_edgex": (
-        "data/scenarios/scenario_15_realworld_edgex.json",
+        "data/scenarios/realworld_edgex.json",
         ["N0"],
         "N0",
     ),
     "healthcare": (
-        "data/scenarios/scenario_04_healthcare.json",
+        "data/scenarios/healthcare_system.json",
         ["N3", "N7"],
         "N7",
     ),

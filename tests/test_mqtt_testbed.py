@@ -151,9 +151,9 @@ def test_mqtt_caveats_logged_deterministically(tmp_path):
 
 def test_mqtt_corpus_topologies_endpoints_and_caveats():
     for rel, expect_unrouted in (
-        ("data/scenarios/scenario_14_realworld_homeassistant.json", False),
-        ("data/scenarios/scenario_15_realworld_edgex.json", True),
-        ("data/scenarios/scenario_04_healthcare.json", False),
+        ("data/scenarios/realworld_homeassistant.json", False),
+        ("data/scenarios/realworld_edgex.json", True),
+        ("data/scenarios/healthcare_system.json", False),
     ):
         plan = build_deployment(ROOT / rel, transport="mqtt", qos_semantics="dds", open_loop=True)
         assert plan["transport"] == "mqtt"
