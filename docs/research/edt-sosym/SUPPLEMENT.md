@@ -5,7 +5,7 @@
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, `[AFFILIATION]`, `[E-MAIL]`
 
-This resource accompanies the manuscript ([manuscript.pdf](latex/manuscript.pdf)). It holds the metamodel, QoS and chaos mappings, trace-schema thresholds, the registered claim table, per-scenario matrices, the post-hoc revision analyses, the blinded replications (`H2.1-rep`, `H2.3-rep`), the post-Study-2 follow-up ablations, controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, and all three standalone applications (Tables S1–S27), together with the commands that reproduce them.
+This resource accompanies the 23-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, and all three standalone applications (Tables S1–S27), together with exact reproduction commands.
 
 ---
 
@@ -119,7 +119,7 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 | Study 2 H2.3 significant | Under parameter misspecification, S2M calibration (S3) significantly cuts per-reader delivery error on emulated DDS systems. | That non-identifiable parameters (staleness window, periodic burstiness) are recovered. |
 | Study 2 H2.4 n.s. | S2 does not significantly outperform an unscaled crash reference on 10 s $p = 0.5$ top-3 publisher omissions. | That gray-failure modelling is superior on all fault modes or that unsupported modes work. |
 
-*Revision note.* The claim table above is reproduced as registered. The post-hoc structural reference of Table S11 shows that the H2.2 outcome is matched by a closed-form reference computed from the deployment plan, so the manuscript (§6.3) reports H2.2 as consistency of shared construction rather than as fidelity evidence, and H2.3 as a parameter-recovery round trip.
+*Revision note.* The claim table above is reproduced as registered. Because the post-hoc structural reference in Table S11 matches the H2.2 outcome from the deployment plan alone, the manuscript (§6.3) classifies H2.2 as shared-construction consistency rather than independent fidelity, and H2.3 as a parameter-recovery round trip.
 
 ### Study Arms (Study 1 and Study 2)
 

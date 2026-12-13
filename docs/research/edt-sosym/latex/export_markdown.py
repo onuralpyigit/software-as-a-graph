@@ -119,6 +119,7 @@ def decode_tex_accents(s: str) -> str:
         r'\"o': "ö", r'\"u': "ü", r'\"a': "ä", r'\"e': "ë",
         r"\`e": "è", r"\`a": "à", r"\c{c}": "ç", r"\~n": "ñ",
         r"{\'e}": "é", r"{\'a}": "á", r"{\^o}": "ô", r'{\"o}': "ö", r'{\"u}': "ü",
+        r"{\ss}": "ß", r"\ss": "ß", r"{\O}": "Ø", r"\O ": "Ø", r"\O": "Ø",
     }
     for k, v in accent_map.items():
         s = s.replace(k, v)
@@ -204,6 +205,7 @@ def convert_inline(text: str, labels: Dict[str, str], bib: Dict[str, int]) -> st
     text = re.sub(r"(?<!\$)\$(?!\$)(.+?)(?<!\$)\$(?!\$)", _stash_math, text, flags=re.S)
 
     # Expand custom prose macros
+    text = re.sub(r"\\noindent\s*", "", text)
     text = re.sub(r"\\SaG\\?\s*", "SaG ", text)
     text = re.sub(r"\\SaG\b", "SaG", text)
     text = re.sub(r"\\tbd\{([^}]*)\}", r"**[TBD: \1]**", text)
@@ -413,7 +415,7 @@ def convert_section_tex(tex: str, labels: Dict[str, str], bib: Dict[str, int], i
             body = f"{body} \\tag{{{eq_num}}}"
         return _stash(f"$$\n{body}\n$$")
 
-    tex = re.sub(r"\\begin\{equation\}(.*?)\\end\{equation\}", _conv_eq, tex, flags=re.S)
+    tex = re.sub(r"\\begin\{equation\*?\}(.*?)\\end\{equation\*?\}", _conv_eq, tex, flags=re.S)
 
     def _conv_align(m: re.Match) -> str:
         body = m.group(1)
@@ -516,7 +518,7 @@ def export_references_from_bbl(bbl_path: pathlib.Path, out_path: pathlib.Path) -
         s = re.sub(r"\\emph\{([^{}]*)\}", r"*\1*", s)
         s = re.sub(r"\\tbd\{([^}]*)\}", r"[TBD: \1]", s)
         s = decode_tex_accents(s)
-        s = s.replace("~", " ").replace("--", "–").replace(r"\&", "&").replace(r"\_", "_")
+        s = s.replace("~", " ").replace(r"\ ", " ").replace("--", "–").replace(r"\&", "&").replace(r"\_", "_")
         s = s.replace("{", "").replace("}", "")
         s = re.sub(r"  +", " ", s).strip()
         lines.append(f"{idx}. {s}")
