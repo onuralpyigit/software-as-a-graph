@@ -410,14 +410,28 @@ def main() -> None:
         return {"rel_loss": round(rl, 5), "effective_outage_s": round(rl * post_dur, 3)}
 
     s0_out = _sim_ing_outage(0.0)
+    mqtt_eval_path = ROOT / "results" / "mqtt_backend_eval" / "results.json"
+    tau_oos = 0.885
+    if mqtt_eval_path.exists():
+        mdata = json.loads(mqtt_eval_path.read_text())
+        mlags = [
+            float(v["partition"]["obs_median_reconnect_lag_s"])
+            for v in (mdata.get("scenarios") or {}).values()
+            if (v.get("partition") or {}).get("obs_median_reconnect_lag_s") is not None
+        ]
+        if mlags:
+            tau_oos = round(statistics.median(mlags), 3)
+    soos_out = _sim_ing_outage(tau_oos)
     sc_out = _sim_ing_outage(med_lag) if med_lag is not None else None
     part_summary = {
         "isolated_broker_host": "H_broker_ingest",
+        "tau_oos_from_mqtt_corpus_s": tau_oos,
         "obs_median_reconnect_lag_s": med_lag,
         "obs_reconnect_lags_s": [round(x, 3) for x in part_lags],
         "obs_rel_loss": round(statistics.median(part_losses), 5),
         "obs_effective_outage_s": round(statistics.median(part_outs), 3),
         "sim_tau0": s0_out,
+        "sim_oos_tau": soos_out,
         "sim_calibrated_tau": sc_out,
     }
     print(f"[mqtt-iot] 10s tc broker partition: {json.dumps(part_summary)}", flush=True)

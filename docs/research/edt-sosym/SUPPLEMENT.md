@@ -149,7 +149,7 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 
 | Req. | Invariant | Checks |
 |---|---|---:|
-| R1/R2 | Metamodel well-formedness WF1 (complete vertex/edge typing), WF2 (identity), and WF3 (`uses` acyclicity, `trigger`/`trigger_policy` syntax, numeric bounds) enforced at import across all 49 committed scenario/network JSON files (40,164 structural edges) plus negative tests and E3 `trigger_policy` regression (`tests/test_wf1_typing.py`) | 12 |
+| R1/R2 | Metamodel well-formedness WF1 (complete vertex/edge typing), WF2 (identity), and WF3 (`uses` acyclicity, `trigger`/`trigger_policy` syntax, numeric bounds) enforced at import across all 25 committed scenario/network JSON files (20,207 structural edges) plus negative tests and E3 `trigger_policy` regression (`tests/test_wf1_typing.py`) | 12 |
 | R2 | Simulator re-derivation of `depends_on` from raw relations matches the repository arc for arc and weight for weight, rule by rule (Rules 1–7); ignores failed edges; a topic reachable directly and via a library is counted once (the former Rule 1 double count, now fixed) | 15 |
 | R2 | In-memory and graph-database repositories agree on derived edges for all rules | 3 |
 | R3 | Simulation code never imports analysis/prediction packages and never reads derived edges | 1 |
@@ -588,7 +588,7 @@ Independently authored 7-container smart-building IoT mesh (`examples/independen
 | App host crash | `H_controller` (leaf) | `0.206 vs. 0.206`, stalls `{hvac_controller}`, $J = 1.00$ |
 | **Crash summary ($n = 6$)** | **Spearman $\rho$ / mean & median $J$** | **$\rho = 1.0000$, $J = 1.0000$ (6/6 exact; max $|\Delta I| = 0.007$)** |
 | S2M policy inference (`infer_policies=True`) | Recovered per single crash trace | `hvac_controller → all_of`, `temp_sensor`/`motion_sensor → periodic`; `env_aggregator` abstained per single trace |
-| 10 s `tc` broker partition (`H_broker_ingest`, 2 reps) | Obs. reconnect lag / eff. outage ($\tau=0 \to \hat\tau=1.175\text{ s}$) | `1.175 s` lag / `10.888 s` outage; outage err `0.862 → 0.323 s`, rel-loss err `0.029 → 0.011` |
+| 10 s `tc` broker partition (`H_broker_ingest`, 2 reps) | Obs. reconnect lag / eff. outage ($\tau=0 \to$ OOS $\hat\tau_{\mathrm{mqtt}}=0.885\text{ s}$; in-sample $1.175\text{ s}$) | `1.175 s` lag / `10.888 s` outage; OOS outage err `0.862 → 0.033 s` (rel-loss err `0.029 → 0.001`); in-sample `0.323 s` |
 
 ---
 
