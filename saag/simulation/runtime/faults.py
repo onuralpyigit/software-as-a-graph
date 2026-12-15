@@ -304,8 +304,10 @@ class RuntimeController:
                 if st is None:
                     continue
                 st.service_time_s = float(fit["mean_s"])
-                st.distribution = "exponential" if fit.get("dist") == "exponential" else "lognormal"
+                dist = fit.get("dist", "lognormal")
+                st.distribution = dist if dist in ("exponential", "lognormal", "uniform", "constant") else "lognormal"
                 st.cv = float(fit.get("cv", 1.0))
+                st.non_queueing = (fit.get("mode") == "delay")
                 st.calibrated = False
 
     def _share_host_cpu(self) -> None:
@@ -324,13 +326,25 @@ class RuntimeController:
             if hosts:
                 by_host[place(hosts)].append(app)
         self.host_cpu: Dict[str, Any] = {}
-        for host, apps in sorted(by_host.items()):
-            cores = self.graph.nodes.get(host, {}).get("cpu_cores")
-            capacity = int(cores) if cores else len(apps)
-            res = simpy.PriorityResource(self.env, capacity=max(1, capacity))
-            self.host_cpu[host] = res
-            for app in apps:
-                self.stations[app].resource = res
+        scheduling = getattr(self.sim, "host_cpu_scheduling", "fifo")
+        if scheduling == "ps":
+            from ..message_flow_simulator import ProcessorSharingResource
+            for host, apps in sorted(by_host.items()):
+                cores = self.graph.nodes.get(host, {}).get("cpu_cores")
+                capacity = int(cores) if cores else len(apps)
+                ps = ProcessorSharingResource(self.env, capacity=max(1, capacity))
+                self.host_cpu[host] = ps
+                for app in apps:
+                    # Keep each app's own single-worker resource lock; share host CPU via PS.
+                    self.stations[app].ps_resource = ps
+        else:
+            for host, apps in sorted(by_host.items()):
+                cores = self.graph.nodes.get(host, {}).get("cpu_cores")
+                capacity = int(cores) if cores else len(apps)
+                res = simpy.PriorityResource(self.env, capacity=max(1, capacity))
+                self.host_cpu[host] = res
+                for app in apps:
+                    self.stations[app].resource = res
 
     # ── Hooks called from the SimPy processes ───────────────────────────────
 
@@ -427,12 +441,18 @@ class RuntimeController:
         # frozen application does with its input queue.
         while broker in self.frozen:
             yield self._thaw_events[broker]
-        with station.resource.request() as req:
-            yield req
+        if getattr(station, "non_queueing", False):
             service = station.sample_service_time(self._rng)
             if service > 0:
                 station.record_service(service)
                 yield self.env.timeout(service)
+        else:
+            with station.resource.request() as req:
+                yield req
+                service = station.sample_service_time(self._rng)
+                if service > 0:
+                    station.record_service(service)
+                    yield self.env.timeout(service)
         while broker in self.frozen:
             yield self._thaw_events[broker]
         if broker in self.failed:

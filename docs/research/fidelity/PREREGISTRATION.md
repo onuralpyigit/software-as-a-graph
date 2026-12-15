@@ -470,3 +470,77 @@ To keep the frozen corpus (`data/scenarios/MANIFEST.json`) untouched, **8 brand-
 | C-H2 (Native Mosquitto MQTT calibration) | 8 | 32 | ~25 min |
 | C-H3 (Cross-middleware drift: DDS + MQTT) | 12 | 60 | ~42 min |
 | **Total** | **16 unique** | **124** | **~95 min** |
+
+---
+
+# Part VI — Revised Cross-Middleware Confirmatory Study: H1, H2, H3 (Frozen 2026-12-16)
+
+**Status: FROZEN (2026-12-16)** — Committed on a clean git tree (`dirty: false`) prior to executing `reproduce/confirmatory_study.py sweep`. No simulator comparison or statistical test executes until all 160 scheduled Docker runs pass validity checks, are archived with SHA-256 checksums, and are sealed in `results/confirmatory_study/manifest.json`. Part V's earlier 124-run outputs are archived separately in `results/confirmatory_study_v1_20261214/`.
+
+## 1. Motivation & Revisions Over Part V
+
+Auditing Part V revealed three experimental confounds and one protocol-hygiene gap resolved here before final execution:
+1. **H1 (Single-core CPU-capped brokerless DDS):** Setting $u_s = 0.75 / \max_h N_{\text{stations}}(h)$ without rate scaling pushed 3/8 containers to 101% CPU saturation while shrinking median service time to 0.4–2.5 ms (inside the 0.65–3.36 ms DDS/OS transport floor), and logging only wall-clock `service_ms` caused calibrated shared-CPU pools to double-count Linux CFS contention. Part VI caps busiest-host planned CPU burn at $u_{\text{burn}} = 0.65$ with uniform rate scaling $\kappa_s \le 1$ so median planned service time sits at $\ge 10\text{ ms}$, logs true CPU thread demand (`saag.service_cpu_ms`), and adds an exact work-conserving **preemptive processor-sharing (`S2_PS`)** host-CPU arm alongside non-preemptive FIFO (`S2_FIFO`) and independent stations (`S1`).
+2. **H2 (Native Mosquitto MQTT 5.0 broker calibration):** M/M/1 sojourn inversion (`S3_transit`) systematically underpredicted periodic-arrival (`D/M/1`-like) native Mosquitto latencies because Mosquitto's per-message forwarding time is microseconds while observed `transit_ms` is mostly fixed TCP/client-loop offset with heavy-tailed scheduling spikes. Part VI adds an empirical **non-queueing median transit delay arm (`S3_delay`)** alongside `S3_transit`, `S3_abstain`, `S2`, and `S0`, reports signed `sim/obs` bias, and evaluates both **Stratum A (nominal model plans)** and **Stratum B (controlled strictly-stable broker-plan misspecification: $\rho = 0.88$ slow prior on even indices, $0.20\times$ fast prior on odd indices)** offline on the identical sealed native Mosquitto traces (removing post-hoc subgrouping).
+3. **H3 (Cross-middleware nominal-relative drift):** Part V tested only a global $1.50\times$ slowdown (where raw noise-calibrated tolerances tied at 12/12), used a single simulator seed (`42`) for the raw comparator, and ran 1 held-out nominal run per topology. Part VI evaluates the raw comparator on the **5-seed simulator median**, runs **2 held-out same-session nominal runs** per topology ($n = 12$ scenarios / $24$ runs), and evaluates **three distinct slowdown regimes** in the same session: localized busiest-host $1.50\times$ (`slow_150_host`), global $1.50\times$ (`slow_150_global`), and moderate global $1.25\times$ (`slow_125_global`).
+4. **Protocol integrity:** `require_frozen()` enforces both `**Status: FROZEN (2026-12-16)` and a clean git working tree (`dirty: false`) before `sweep` starts.
+
+## 2. Safeguards (Enforced in Code & Unit Tests)
+
+1. **Register on a clean commit first:** `reproduce/confirmatory_study.py` refuses to run unless this file contains `**Status: FROZEN (2026-12-16)` and `git status --porcelain` is empty.
+2. **Strict two-phase blinding:** Zero top-level simulator, calibrator, fidelity, or statistical imports (verified by AST test in `tests/test_confirmatory_study.py`). Phase 2 (`analyze`) requires `manifest.json["status"] == "sealed"` and 100% SHA-256 verification.
+3. **Fresh seeds & strictly disjoint calibration/evaluation:** Every `(study, scenario, role, rep)` receives a unique deterministic seed derived from `CONF_SEED = 20261216`; calibration traces are strictly disjoint from evaluation traces.
+4. **True Docker `cpus: 1` enforcement (H1):** Every H1 host node sets `cpu_cores = 1` and `service_work = "cpu"`; pre-flight checks assert `"cpus": 1` on every service in `docker-compose.yml`.
+5. **Validity checks with bounded reruns:** `returncode == 0`, host/container liveness, and median topic publication rate error $\le 10\%$; up to 2 retries (`MAX_ATTEMPTS = 3`) logged in `attempts.jsonl`.
+6. **Simulator aggregation:** 5-seed median (`SIM_SEEDS = (42, 123, 456, 789, 2024)`) across all three studies (H1, H2, and H3).
+
+## 3. Hypotheses, Populations, Parameters & Decision Criteria
+
+### H1: Brokerless Single-Core CPU-Capped Host-CPU Pools (Native Cyclone DDS)
+- **Population ($n = 8$ brokerless topologies, zero `Broker` vertices):**
+  - 4 unseen generated topologies (`conf_dds_robotics`, `conf_dds_avionics`, `conf_dds_telemetry`, `conf_dds_factory` in `data/scenarios_confirmatory/`).
+  - 4 existing topologies stripped of brokers (`atm_brokerless`, `realworld_autoware_ros2_brokerless`, `realworld_edgex_brokerless`, `realworld_homeassistant_brokerless`).
+- **Parameters:** `transport="dds"`, `service_work="cpu"`, `cpus=1` per host container, busiest-host planned CPU burn $u_{\text{burn}} = 0.65$ ($u_s = \min(0.65,\, 0.65 / \max_h N_{\text{stations}}(h))$), uniform rate scaling $\kappa_s \le 1$ (with $0.5\,\text{Hz}$ topic floor) so median planned service time is $\ge 10\,\text{ms}$, `qos_semantics="dds"`, `open_loop=True`, `duration_s = 35.0`, `warmup_s = 5.0`. Disjoint runs per topology: 1 `cal` + 3 `eval` $\Rightarrow$ **32 Docker runs**, globally shuffled.
+- **Arms:** Uncalibrated: `S1` (independent stations), `S2_FIFO` (non-preemptive 1-core `PriorityResource`), `S2_PS` (exact preemptive 1-core `ProcessorSharingResource`). Disjointly calibrated on `cal`: `S3_S1` (fitted on wall-clock `service_ms`), `S3_S2_FIFO` and `S3_S2_PS` (fitted on true CPU demand `service_cpu_ms`).
+- **Tests & Decision Criteria ($\alpha = 0.05$, Holm-corrected across the 4 primary uncalibrated tests H1a–H1d):**
+  - **H1a (Non-preemptive vs. independent, p50):** Two-sided exact Wilcoxon on $e_{50}(\mathrm{S1}) - e_{50}(\mathrm{S2\_FIFO})$.
+  - **H1b (Non-preemptive vs. independent, p95):** Two-sided exact Wilcoxon on $e_{95}(\mathrm{S1}) - e_{95}(\mathrm{S2\_FIFO})$.
+  - **H1c (Preemptive PS vs. non-preemptive FIFO, p50):** One-sided exact Wilcoxon testing $e_{50}(\mathrm{S2\_PS}) < e_{50}(\mathrm{S2\_FIFO})$.
+  - **H1d (Preemptive PS vs. non-preemptive FIFO, p95):** One-sided exact Wilcoxon testing $e_{95}(\mathrm{S2\_PS}) < e_{95}(\mathrm{S2\_FIFO})$.
+  - **Secondary (reported with exact Wilcoxon & HL 95% CIs):** `S2_PS` vs. `S1` (two-sided p50/p95), `S3_S1` vs. `S1` (p50/p95), and `S3_S2_PS` vs. `S3_S1` / `S3_S2_FIFO` (p50/p95), plus signed `sim/obs` ratios.
+
+### H2: Native Mosquitto MQTT 5.0 Black-Box Broker Transit Calibration
+- **Population ($n = 8$ brokered native Mosquitto topologies):**
+  - 4 unseen generated topologies (`conf_mqtt_building`, `conf_mqtt_grid`, `conf_mqtt_warehouse`, `conf_mqtt_clinic`).
+  - 4 existing brokered topologies (`realworld_homeassistant`, `realworld_edgex`, `healthcare`, `integration_hub_migration`).
+- **Parameters:** `transport="mqtt"` (unmodified native `mosquitto` 2.0.21 C daemons, `paho-mqtt` 2.1.0), `qos_semantics="dds"`, `open_loop=True`, `service_work="sleep"`, `duration_s = 35.0`, `warmup_s = 5.0`. Disjoint runs per topology: 1 `cal` + 3 `eval` $\Rightarrow$ **32 Docker runs**, globally shuffled.
+- **Arms:** `S0` (no broker stations, descriptive), `S2` (uncalibrated plan broker times), `S3_abstain` (disjoint calibration abstaining on broker time), `S3_transit` (M/M/1 sojourn inversion, Eq. 2), `S3_delay` (empirical non-queueing median `transit_ms` offset).
+- **Two Pre-Registered Strata (evaluated offline on the identical 32 sealed native Mosquitto runs):**
+  - **Stratum A (Nominal model plans):** Tests whether `S3_transit` (4-way Holm one-sided exact Wilcoxon vs. `S2` and `S3_abstain` on p50/p95) or `S3_delay` (parallel 4-way Holm family vs. `S2` and `S3_abstain` on p50/p95) dominates under default generated/declared plans, subject to median delivery error $\le 0.05$.
+  - **Stratum B (Controlled misspecified broker plans):** Model-side broker `capacity_msgs_s` perturbed to a strictly stable high-load slow prior ($\rho = 0.88$, `mult = 0.88 / 0.65` $\approx 4\times$ M/M/1 sojourn) on even-indexed topologies (`0, 2, 4, 6`) and an under-estimated fast prior (`0.20×` service time, $\rho = 0.13$) on odd-indexed topologies (`1, 3, 5, 7`), testing whether `S3_transit` and `S3_delay` recover accuracy over `S2` and `S3_abstain` (4-way Holm per calibration mode, $\alpha = 0.05$, median delivery error $\le 0.05$).
+  - Signed `sim/obs` ratios and `S0` p50/p95 errors are reported alongside every stratum.
+
+### H3: Cross-Middleware Nominal-Relative Drift Detection (DDS + MQTT)
+- **Population ($n = 12$ topologies: 6 brokerless DDS + 6 native Mosquitto MQTT):**
+  - DDS: `conf_dds_robotics`, `conf_dds_avionics`, `conf_dds_telemetry`, `conf_dds_factory`, `atm_brokerless`, `realworld_autoware_ros2_brokerless`.
+  - MQTT: `conf_mqtt_building`, `conf_mqtt_grid`, `conf_mqtt_warehouse`, `conf_mqtt_clinic`, `realworld_homeassistant`, `healthcare`.
+- **Parameters:** `qos_semantics="dds"`, `open_loop=True`, `service_work="sleep"`, `duration_s = 35.0`, `warmup_s = 5.0`. Topology order globally shuffled; each topology's **8 runs** execute contiguously in one same-session block:
+  - 3 nominal fitting runs (`nom_0`, `nom_1`, `nom_2`) $\to$ fits `calibrate_baseline_relative_tolerances` (nominal-relative) and `calibrate_tolerances` (`raw`, evaluated against the **5-seed median** `S2` simulator reference across `SIM_SEEDS`, `margin = 1.25`, `quantile = 0.85`).
+  - 2 held-out same-session nominal runs (`nom_eval_0`, `nom_eval_1`) $\to$ evaluates same-session **FP** (both scenario-level `/12` and run-level `/24`).
+  - 1 held-out localized busiest-host $1.50\times$ slowdown (`slow_150_host`, zero rate shift; busiest host defined deterministically by highest subscribed-topic count, tie-broken by active subscriber count then host ID).
+  - 1 held-out global $1.50\times$ slowdown (`slow_150_global`, zero rate shift, all application stations).
+  - 1 held-out moderate global $1.25\times$ slowdown (`slow_125_global`, zero rate shift, all application stations).
+  - Total: $12 \times 8 =$ **96 Docker runs**.
+- **Tests & Decision Criteria:**
+  - **H3a (Same-session FP control):** Confirmed iff scenario-level FP $\le 1/12$, run-level FP $\le 1/24$ (reported with Clopper–Pearson 95% CIs), and median nominal-relative p50 tolerance $\le 0.30$.
+  - **H3b ($1.50\times$ recall & tolerance efficiency):** Confirmed iff nominal-relative latency-family recall $\ge 10/12$ on `slow_150_global` (exact one-sided binomial $p < 0.02$ vs. $0.50$), nominal-relative p50 tolerances are strictly narrower than 5-seed `raw` tolerances (one-sided exact Wilcoxon $p < 0.01$), and nominal-relative recall $\ge$ `raw` recall on `slow_150_global`, `slow_150_host`, and `slow_125_global` (with paired exact McNemar comparisons reported for `slow_150_host` and `slow_125_global`).
+
+## 4. Grand Compute Budget (Part VI)
+
+| Study | Topologies | Runs | Estimated Wall Time |
+|---|---:|---:|---:|
+| H1 (Brokerless 1-core CPU-capped DDS) | 8 | 32 | ~25 min |
+| H2 (Native Mosquitto MQTT, Strata A & B) | 8 | 32 | ~25 min |
+| H3 (Cross-middleware drift: DDS + MQTT) | 12 | 96 | ~68 min |
+| **Total** | **16 unique** | **160** | **~118 min** |
+

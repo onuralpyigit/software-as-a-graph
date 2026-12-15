@@ -313,8 +313,18 @@ DELIVERY_METRICS = frozenset({"topic_rate", "delivery_rate", "deadline_miss_shar
 LATENCY_METRICS = frozenset({"latency_p50", "latency_p95"})
 
 
+def _summarize_reference(simulated: Any) -> Dict[str, Any]:
+    """Summarize either a single simulated trace or a sequence of seed traces (per-entity median)."""
+    if isinstance(simulated, TelemetryTrace):
+        return summarize(simulated)
+    summaries = [summarize(tr) for tr in simulated]
+    if len(summaries) == 1:
+        return summaries[0]
+    return _baseline_reference_summary(summaries)
+
+
 def calibrate_tolerances(
-    simulated: TelemetryTrace,
+    simulated: Any,
     baseline_traces: Iterable[TelemetryTrace],
     margin: float = 1.25,
     quantile: float = 0.85,
@@ -323,12 +333,13 @@ def calibrate_tolerances(
     """Derive noise-calibrated steady-state tolerances from nominal baseline traces.
 
     For each metric, collects all per-entity relative errors (or absolute error
-    for ``deadline_miss_share``) across *baseline_traces* vs *simulated*, takes
-    the *quantile* of the observed error distribution multiplied by *margin*,
-    and floors it at ``min_tolerances`` (default ``DEFAULT_TOLERANCES``).
+    for ``deadline_miss_share``) across *baseline_traces* vs *simulated* (a
+    single trace or a sequence of multi-seed traces aggregated by per-entity
+    median), takes the *quantile* of the observed error distribution multiplied
+    by *margin*, and floors it at ``min_tolerances`` (default ``DEFAULT_TOLERANCES``).
     """
     floors = {**DEFAULT_TOLERANCES, **(min_tolerances or {})}
-    s = summarize(simulated)
+    s = _summarize_reference(simulated)
     pooled: Dict[str, list] = {m: [] for m in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95")}
     dm_errs: list = []
     for tr in baseline_traces:
@@ -354,20 +365,49 @@ def calibrate_tolerances(
 
 
 def detect_drift(
-    simulated: TelemetryTrace,
+    simulated: Any,
     observed: TelemetryTrace,
     tolerances: Optional[Mapping[str, float]] = None,
     min_within_tolerance: float = 0.8,
 ) -> Dict[str, Any]:
     """Compare a live/staging trace against the digital twin and flag model drift.
 
+    *simulated* may be either a single `TelemetryTrace` or a sequence of
+    multi-seed simulated traces (aggregated by per-entity median).
     Tier-2 advisory report: never decides a blocking CI gate. Flags drift when
     any compared steady-state metric has fewer than *min_within_tolerance* of
     its entities within tolerance, or when deadline-miss share exceeds tolerance.
     """
     tol = {**DEFAULT_TOLERANCES, **(tolerances or {})}
-    ss = compare_steady_state(simulated, observed, tol)
-    s, o = summarize(simulated), summarize(observed)
+    if isinstance(simulated, TelemetryTrace):
+        ss = compare_steady_state(simulated, observed, tol)
+        s = summarize(simulated)
+    else:
+        s = _summarize_reference(simulated)
+        o_sum = summarize(observed)
+        metrics_rep: Dict[str, Any] = {}
+        for metric in ("topic_rate", "delivery_rate", "latency_p50", "latency_p95"):
+            errs = _rel_errors(s[metric], o_sum[metric])
+            vals = list(errs.values())
+            metrics_rep[metric] = {
+                "n_compared": len(vals),
+                "median_rel_error": statistics.median(vals) if vals else None,
+                "max_rel_error": max(vals) if vals else None,
+                "share_within_tolerance": (sum(1 for v in vals if v <= tol[metric]) / len(vals)
+                                           if vals else None),
+                "worst": sorted(errs.items(), key=lambda kv: -kv[1])[:5],
+                "only_in_simulation": sorted(set(s[metric]) - set(o_sum[metric])),
+                "only_observed": sorted(set(o_sum[metric]) - set(s[metric])),
+            }
+        ms, mo = s["deadline_miss_share"], o_sum["deadline_miss_share"]
+        metrics_rep["deadline_miss_share"] = {
+            "simulated": ms, "observed": mo,
+            "abs_error": abs(ms - mo) if ms is not None and mo is not None else None,
+            "within_tolerance": (abs(ms - mo) <= tol["deadline_miss_share"]
+                                 if ms is not None and mo is not None else None),
+        }
+        ss = {"tolerances": tol, "metrics": metrics_rep}
+    o = summarize(observed)
 
     drifted_metrics: list[str] = []
     drifted_topics: Set[str] = set()

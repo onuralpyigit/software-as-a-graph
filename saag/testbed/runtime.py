@@ -453,12 +453,15 @@ class AppRuntime:
             if self.control.crashed:
                 continue
             start = self.clock()
+            cpu_start = time.thread_time()
             mean = float(self.spec["service_mean_s"]) * self.control.slowdown
             if mean > 0:
                 with self._rng_lock:
                     service = self.rng.expovariate(1.0 / mean)
                 self.serve(service)
+            cpu_done = time.thread_time()
             done = self.clock()
+            cpu_extra = {"service_cpu_ms": max(0.0, (cpu_done - cpu_start) * 1000.0)}
             latency_ms = (done - float(sample["created"])) * 1000.0
             transit_extra = (
                 {"transit_ms": max(0.0, (float(sample["_recv_unix_s"]) - float(sample["created"])) * 1000.0)}
@@ -471,13 +474,14 @@ class AppRuntime:
                 # Served before it was dropped; see the simulator's deadline drop.
                 self.sink.emit(make_event(done, "saag.deadline_miss", self.app, topic,
                                           publisher=sample.get("publisher"), latency_ms=latency_ms,
-                                          service_ms=(done - start) * 1000.0, **transit_extra))
+                                          service_ms=(done - start) * 1000.0, **cpu_extra, **transit_extra))
                 continue
             self.last_fresh[topic] = done
             self.sink.emit(make_event(
                 done, "saag.deliver", self.app, topic, publisher=sample.get("publisher"),
                 created_unix_s=sample["created"], latency_ms=latency_ms,
                 service_ms=(done - start) * 1000.0,
+                **cpu_extra,
                 **transit_extra,
                 **{"messaging.message.id": sample.get("msg_id")}))
 

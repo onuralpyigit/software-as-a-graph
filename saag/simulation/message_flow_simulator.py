@@ -329,6 +329,67 @@ def _extract_qos(data: Dict[str, Any], default_queue: int = 100) -> QoSProfile:
     )
 
 
+class ProcessorSharingResource:
+    """Work-conserving preemptive processor-sharing (G/G/c-PS) server for SimPy.
+
+    Models Linux CFS time-sharing across concurrent resident threads sharing
+    ``capacity`` CPU cores. When ``k`` jobs are active, each advances at rate
+    ``min(1.0, capacity / k)``. Uses exact event-driven advancement (one
+    timeout for the earliest remaining completion).
+    """
+
+    def __init__(self, env: simpy.Environment, capacity: int = 1) -> None:
+        self.env = env
+        self.capacity = max(1, int(capacity))
+        self._active: List[List[Any]] = []
+        self._last_t: float = float(env.now)
+        self._driver: Optional[simpy.Process] = None
+        self._wakeup: Optional[simpy.Event] = None
+
+    def _advance(self) -> None:
+        now = float(self.env.now)
+        dt = now - self._last_t
+        if dt > 0.0 and self._active:
+            rate = min(1.0, self.capacity / len(self._active))
+            work = dt * rate
+            for entry in self._active:
+                entry[0] = max(0.0, entry[0] - work)
+        self._last_t = now
+
+    def _run(self) -> Generator[Any, Any, None]:
+        eps = 1e-12
+        while self._active:
+            self._advance()
+            done = [e for e in self._active if e[0] <= eps]
+            if done:
+                self._active = [e for e in self._active if e[0] > eps]
+                for e in done:
+                    if not e[1].triggered:
+                        e[1].succeed()
+                continue
+            rate = min(1.0, self.capacity / len(self._active))
+            min_rem = min(e[0] for e in self._active)
+            wait_s = min_rem / rate
+            self._wakeup = self.env.event()
+            yield self.env.timeout(wait_s) | self._wakeup
+            self._wakeup = None
+        self._driver = None
+
+    def serve(self, work_s: float) -> simpy.Event:
+        """Register *work_s* of CPU demand and return an event triggered on completion."""
+        done = self.env.event()
+        if work_s <= 0.0:
+            done.succeed()
+            return done
+        self._advance()
+        self._active.append([float(work_s), done])
+        if self._wakeup is not None and not self._wakeup.triggered:
+            self._wakeup.succeed()
+        if self._driver is None:
+            self._driver = self.env.process(self._run())
+        return done
+
+
 class ServiceStation:
     """One subscriber's compute, shared across every topic it reads.
 
@@ -371,6 +432,14 @@ class ServiceStation:
         self.measure_from = measure_from
         self.concurrency = max(1, concurrency)
         self.resource = simpy.PriorityResource(env, capacity=self.concurrency)
+        #: Optional shared preemptive host-CPU pool (``host_cpu_scheduling="ps"``).
+        #: When set, ``self.resource`` serialises the application's own single
+        #: worker thread while ``self.ps_resource`` time-shares host CPU across
+        #: co-located applications.
+        self.ps_resource: Optional[ProcessorSharingResource] = None
+        #: When True (non-queueing empirical broker delay), requests incur a
+        #: pure delay timeout without contending on ``self.resource``.
+        self.non_queueing: bool = False
         #: Accumulated service time, for the realised-utilization check that
         #: tells you whether the calibration actually landed.
         self.busy_time = 0.0
@@ -1154,7 +1223,10 @@ def _subscriber_process(
                 pure_service_s = service_time
                 if service_time > 0:
                     station.record_service(service_time, window=window)
-                    yield env.timeout(service_time)
+                    if station.ps_resource is not None:
+                        yield station.ps_resource.serve(service_time)
+                    else:
+                        yield env.timeout(service_time)
         elif processing_time_s > 0:
             yield env.timeout(processing_time_s * (0.8 + 0.4 * rng.random()))
 
@@ -1522,8 +1594,13 @@ class MessageFlowSimulator:
         network_model: str = "none",
         default_link_latency_ms: float = 0.0,
         reactive_latency_sla: bool = False,
+        host_cpu_scheduling: str = "fifo",
     ) -> None:
         _require_simpy()
+        if host_cpu_scheduling not in ("fifo", "ps"):
+            raise ValueError(
+                f"host_cpu_scheduling must be 'fifo' or 'ps', got {host_cpu_scheduling!r}")
+        self.host_cpu_scheduling = host_cpu_scheduling
         if calibration_load not in CALIBRATION_LOADS:
             raise ValueError(
                 f"calibration_load must be one of {CALIBRATION_LOADS}, got {calibration_load!r}")

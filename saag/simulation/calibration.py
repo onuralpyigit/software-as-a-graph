@@ -99,6 +99,7 @@ class TelemetryTrace:
                 "publisher": a.get("saag.publisher"),
                 "latency_ms": a.get("saag.latency_ms"),
                 "service_ms": a.get("saag.service_ms"),
+                "service_cpu_ms": a.get("saag.service_cpu_ms"),
                 "transit_ms": a.get("saag.transit_ms"),
                 "state": a.get("saag.state"),
                 # saag.status: a DDS standard status count (runtime/dds_status).
@@ -522,7 +523,11 @@ class TelemetryCalibrator:
         isolated_hosts: Optional[Iterable[str]] = None,
         plan: Optional[Mapping[str, Any]] = None,
         infer_broker_transit: bool = False,
+        broker_transit_mode: str = "mm1",
+        use_cpu_service_time: bool = False,
     ) -> RuntimeTelemetryProfile:
+        if broker_transit_mode not in ("mm1", "delay"):
+            raise ValueError(f"broker_transit_mode must be 'mm1' or 'delay', got {broker_transit_mode!r}")
         tr = trace.window(trace.start_s + self.warmup_s, trace.end_s + 1e-9) if self.warmup_s else trace
         prof = RuntimeTelemetryProfile()
         dur = tr.duration_s
@@ -534,8 +539,14 @@ class TelemetryCalibrator:
                 pub_times[e["topic"]].append(e["t"])
             # Deadline drops were served too; leaving them out fits only the
             # fast survivors (45% low on atm A11).
-            elif e["kind"] in ("deliver", "deadline_miss") and e["service_ms"] is not None:
-                service[e["app"]].append(float(e["service_ms"]) / 1000.0)
+            elif e["kind"] in ("deliver", "deadline_miss"):
+                raw_svc = (
+                    e.get("service_cpu_ms")
+                    if (use_cpu_service_time and e.get("service_cpu_ms") is not None)
+                    else e.get("service_ms")
+                )
+                if raw_svc is not None:
+                    service[e["app"]].append(float(raw_svc) / 1000.0)
             elif e["kind"] == "forward" and e["app"] and e["service_ms"] is not None:
                 broker_service[e["app"]].append(float(e["service_ms"]) / 1000.0)
         if dur > 0:
@@ -584,23 +595,41 @@ class TelemetryCalibrator:
             for br, xs in sorted(transit_by_broker.items()):
                 fit = fit_service_time(xs)
                 if fit is not None:
-                    # Observed transit_ms is end-to-end sojourn W (TCP + broker + receive loop),
-                    # not single-server service time S. Invert M/M/1 sojourn W = S / (1 - lam*S)
-                    # -> S = W / (1 + lam*W) (capped at rho <= 0.80 for finite-horizon stability).
                     w_mean = float(fit["mean_s"])
+                    w_med = float(statistics.median(xs))
                     lam = float(broker_arrival_hz.get(br, 0.0))
-                    if lam > 0.0:
-                        s_eff = min(w_mean / (1.0 + lam * w_mean), 0.80 / lam)
+                    if broker_transit_mode == "delay":
+                        # Non-queueing empirical transit offset (TCP + client loop +
+                        # lightweight C broker): median resists OS tail spikes and
+                        # avoids spurious M/M/1 queueing amplification.
+                        prof.broker_service_time_dist[br] = {
+                            "dist": "constant",
+                            "mode": "delay",
+                            "mean_s": max(1e-6, w_med),
+                            "cv": 0.0,
+                            "n": int(fit["n"]),
+                            "observed_transit_mean_s": w_mean,
+                            "observed_transit_median_s": w_med,
+                            "arrival_hz": lam,
+                        }
                     else:
-                        s_eff = w_mean
-                    prof.broker_service_time_dist[br] = {
-                        "dist": "exponential",
-                        "mean_s": max(1e-6, s_eff),
-                        "cv": 1.0,
-                        "n": int(fit["n"]),
-                        "observed_transit_mean_s": w_mean,
-                        "arrival_hz": lam,
-                    }
+                        # Observed transit_ms is end-to-end sojourn W (TCP + broker + receive loop),
+                        # not single-server service time S. Invert M/M/1 sojourn W = S / (1 - lam*S)
+                        # -> S = W / (1 + lam*W) (capped at rho <= 0.80 for finite-horizon stability).
+                        if lam > 0.0:
+                            s_eff = min(w_mean / (1.0 + lam * w_mean), 0.80 / lam)
+                        else:
+                            s_eff = w_mean
+                        prof.broker_service_time_dist[br] = {
+                            "dist": "exponential",
+                            "mode": "mm1",
+                            "mean_s": max(1e-6, s_eff),
+                            "cv": 1.0,
+                            "n": int(fit["n"]),
+                            "observed_transit_mean_s": w_mean,
+                            "observed_transit_median_s": w_med,
+                            "arrival_hz": lam,
+                        }
                     inferred_brokers.append(br)
         else:
             inferred_brokers = []
