@@ -5,7 +5,7 @@
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
 - **Framework:** [Software-as-a-Graph (SaG)](../../../README.md) — Unified frozen pre-registration protocols in [PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Parts I–V); sealed 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`) plus native Mosquitto MQTT 5.0 back-end and three standalone applications.
-- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **26 pages**, 11pt Times, 1.5 line spacing, PDF 1.5; 233-word abstract, 8 sections, 4 vector figures, 12 tables, 56 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S28). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
+- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **23 pages**, 11pt Times, 1.5 line spacing, PDF 1.5; 226-word abstract, 8 sections, 4 vector figures, 9 tables, 56 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S28). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
 
 ---
 
@@ -50,12 +50,12 @@ In the reverse direction, a system-to-model (S2M) calibrator maps an OpenTelemet
 
 | File | Description |
 |---|---|
-| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 26-page SoSyM review PDF (11pt Times, 1.5 line spacing, PDF 1.5; 233-word abstract, 8 sections, 4 vector figures, 12 tables, 56 numbered references) |
+| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 23-page SoSyM review PDF (11pt Times, 1.5 line spacing, PDF 1.5; 226-word abstract, 8 sections, 4 vector figures, 9 tables, 56 numbered references) |
 | [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.5; production notes for `sn-jnl`) |
 | [latex/sections/](latex/sections/) | Modular LaTeX source files for the abstract, §§1–8 and declarations |
 | [latex/refs.bib](latex/refs.bib) | Bibliography (56 cited published entries, numbered square-bracket citations) |
 | [latex/export_markdown.py](latex/export_markdown.py) | LaTeX-to-Markdown exporter generating synchronized KaTeX-safe mirrors from `manuscript.aux`, `manuscript.bbl` and `latex/sections/*.tex` |
-| [draft.md](draft.md) | Single-file KaTeX-safe Markdown mirror synchronized with the 26-page LaTeX manuscript |
+| [draft.md](draft.md) | Single-file KaTeX-safe Markdown mirror synchronized with the 23-page LaTeX manuscript |
 | [draft/sections/](draft/sections/) | Per-section Markdown mirrors (`abstract.md`, `sec1_introduction.md`–`sec8_conclusion.md`, `declarations.md`) |
 | [draft/references.md](draft/references.md) | Numbered Markdown bibliography (56 entries generated from `latex/manuscript.bbl`) |
 | [figures/](figures/) | High-resolution PNG renders of manuscript figures used by the Markdown mirror |
