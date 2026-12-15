@@ -1,0 +1,2712 @@
+{
+  "applications": [
+    {
+      "app_type": "controller",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 29.97,
+          "max_lcom": 62.0
+        },
+        "complexity": {
+          "avg_wmc": 15.45,
+          "max_wmc": 21,
+          "total_wmc": 185
+        },
+        "coupling": {
+          "avg_cbo": 11.1,
+          "avg_fanin": 4.62,
+          "avg_fanout": 4.09,
+          "avg_rfc": 36.67,
+          "max_cbo": 25,
+          "max_fanin": 12,
+          "max_fanout": 9,
+          "max_rfc": 55
+        },
+        "size": {
+          "total_classes": 12,
+          "total_fields": 38,
+          "total_loc": 967,
+          "total_methods": 111
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": true,
+      "id": "A0",
+      "name": "crm-manager",
+      "role": [
+        "Administrator",
+        "Engineer",
+        "Supervisor"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computing Platform",
+        "csci_name": "Systems Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Communication"
+      },
+      "version": "1.2.4"
+    },
+    {
+      "app_type": "gateway",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 37.44,
+          "max_lcom": 111.6
+        },
+        "complexity": {
+          "avg_wmc": 22.4,
+          "max_wmc": 60,
+          "total_wmc": 381
+        },
+        "coupling": {
+          "avg_cbo": 11.31,
+          "avg_fanin": 7.32,
+          "avg_fanout": 8.89,
+          "avg_rfc": 47.47,
+          "max_cbo": 27,
+          "max_fanin": 26,
+          "max_fanout": 19,
+          "max_rfc": 108
+        },
+        "size": {
+          "total_classes": 17,
+          "total_fields": 95,
+          "total_loc": 1837,
+          "total_methods": 126
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": false,
+      "id": "A1",
+      "name": "esb-router",
+      "role": [
+        "Administrator",
+        "Analyst",
+        "Engineer"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Software Systems",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "3.2.4"
+    },
+    {
+      "app_type": "controller",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 26.03,
+          "max_lcom": 78.6
+        },
+        "complexity": {
+          "avg_wmc": 12.52,
+          "max_wmc": 13,
+          "total_wmc": 138
+        },
+        "coupling": {
+          "avg_cbo": 9.53,
+          "avg_fanin": 2.56,
+          "avg_fanout": 9.02,
+          "avg_rfc": 26.17,
+          "max_cbo": 16,
+          "max_fanin": 10,
+          "max_fanout": 22,
+          "max_rfc": 48
+        },
+        "size": {
+          "total_classes": 11,
+          "total_fields": 37,
+          "total_loc": 903,
+          "total_methods": 100
+        }
+      },
+      "criticality": "HIGH",
+      "hotstandby": true,
+      "id": "A2",
+      "name": "crm-manager-1",
+      "role": [
+        "Operative"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computing Platform",
+        "csci_name": "Application Software",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "1.4.9"
+    },
+    {
+      "app_type": "monitor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 27.26,
+          "max_lcom": 115.3
+        },
+        "complexity": {
+          "avg_wmc": 13.87,
+          "max_wmc": 20,
+          "total_wmc": 69
+        },
+        "coupling": {
+          "avg_cbo": 6.54,
+          "avg_fanin": 2.82,
+          "avg_fanout": 4.63,
+          "avg_rfc": 14.25,
+          "max_cbo": 13,
+          "max_fanin": 10,
+          "max_fanout": 13,
+          "max_rfc": 33
+        },
+        "size": {
+          "total_classes": 5,
+          "total_fields": 12,
+          "total_loc": 371,
+          "total_methods": 35
+        }
+      },
+      "criticality": "LOW",
+      "hotstandby": false,
+      "id": "A3",
+      "name": "inventory-tracker",
+      "role": [
+        "Administrator"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Information Systems",
+        "csci_name": "Systems Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "2.2.0"
+    },
+    {
+      "app_type": "gateway",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 39.49,
+          "max_lcom": 144.6
+        },
+        "complexity": {
+          "avg_wmc": 15.11,
+          "max_wmc": 36,
+          "total_wmc": 348
+        },
+        "coupling": {
+          "avg_cbo": 14.17,
+          "avg_fanin": 2.93,
+          "avg_fanout": 4.16,
+          "avg_rfc": 27.91,
+          "max_cbo": 35,
+          "max_fanin": 13,
+          "max_fanout": 9,
+          "max_rfc": 54
+        },
+        "size": {
+          "total_classes": 23,
+          "total_fields": 101,
+          "total_loc": 1768,
+          "total_methods": 243
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": true,
+      "id": "A4",
+      "name": "esb-router-1",
+      "role": [
+        "Engineer"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Information Systems",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "User Interface"
+      },
+      "version": "1.5.0"
+    },
+    {
+      "app_type": "service",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 35.59,
+          "max_lcom": 155.9
+        },
+        "complexity": {
+          "avg_wmc": 21.18,
+          "max_wmc": 67,
+          "total_wmc": 339
+        },
+        "coupling": {
+          "avg_cbo": 9.83,
+          "avg_fanin": 2.93,
+          "avg_fanout": 3.42,
+          "avg_rfc": 29.94,
+          "max_cbo": 23,
+          "max_fanin": 6,
+          "max_fanout": 9,
+          "max_rfc": 58
+        },
+        "size": {
+          "total_classes": 16,
+          "total_fields": 72,
+          "total_loc": 1289,
+          "total_methods": 153
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": false,
+      "id": "A5",
+      "name": "hr-portal",
+      "role": [
+        "Analyst",
+        "Operative",
+        "Supervisor"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Information Systems",
+        "csci_name": "Infrastructure Software",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "1.8.2"
+    },
+    {
+      "app_type": "service",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 35.3,
+          "max_lcom": 127.2
+        },
+        "complexity": {
+          "avg_wmc": 14.34,
+          "max_wmc": 39,
+          "total_wmc": 344
+        },
+        "coupling": {
+          "avg_cbo": 4.42,
+          "avg_fanin": 4.37,
+          "avg_fanout": 3.21,
+          "avg_rfc": 15.25,
+          "max_cbo": 9,
+          "max_fanin": 14,
+          "max_fanout": 7,
+          "max_rfc": 32
+        },
+        "size": {
+          "total_classes": 24,
+          "total_fields": 96,
+          "total_loc": 1525,
+          "total_methods": 213
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": false,
+      "id": "A6",
+      "name": "hr-portal-1",
+      "role": [
+        "Administrator",
+        "Engineer"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computer Science",
+        "csci_name": "Application Software",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "3.6.9"
+    },
+    {
+      "app_type": "service",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 33.4,
+          "max_lcom": 121.4
+        },
+        "complexity": {
+          "avg_wmc": 13.02,
+          "max_wmc": 13,
+          "total_wmc": 169
+        },
+        "coupling": {
+          "avg_cbo": 11.32,
+          "avg_fanin": 4.12,
+          "avg_fanout": 9.68,
+          "avg_rfc": 30.67,
+          "max_cbo": 21,
+          "max_fanin": 13,
+          "max_fanout": 28,
+          "max_rfc": 66
+        },
+        "size": {
+          "total_classes": 13,
+          "total_fields": 27,
+          "total_loc": 899,
+          "total_methods": 129
+        }
+      },
+      "criticality": "LOW",
+      "hotstandby": false,
+      "id": "A7",
+      "name": "invoice-service",
+      "role": [
+        "Administrator"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Software Systems",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "3.2.1"
+    },
+    {
+      "app_type": "service",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 21.86,
+          "max_lcom": 60.7
+        },
+        "complexity": {
+          "avg_wmc": 16.78,
+          "max_wmc": 32,
+          "total_wmc": 201
+        },
+        "coupling": {
+          "avg_cbo": 10.65,
+          "avg_fanin": 2.42,
+          "avg_fanout": 9.41,
+          "avg_rfc": 14.74,
+          "max_cbo": 18,
+          "max_fanin": 8,
+          "max_fanout": 28,
+          "max_rfc": 35
+        },
+        "size": {
+          "total_classes": 12,
+          "total_fields": 36,
+          "total_loc": 830,
+          "total_methods": 90
+        }
+      },
+      "criticality": "LOW",
+      "hotstandby": false,
+      "id": "A8",
+      "name": "hr-portal-2",
+      "role": [
+        "Administrator",
+        "Analyst",
+        "Supervisor"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Software Systems",
+        "csci_name": "Systems Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Communication"
+      },
+      "version": "1.5.6"
+    },
+    {
+      "app_type": "controller",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 39.03,
+          "max_lcom": 127.4
+        },
+        "complexity": {
+          "avg_wmc": 14.26,
+          "max_wmc": 57,
+          "total_wmc": 371
+        },
+        "coupling": {
+          "avg_cbo": 9.35,
+          "avg_fanin": 4.85,
+          "avg_fanout": 4.66,
+          "avg_rfc": 33.42,
+          "max_cbo": 23,
+          "max_fanin": 16,
+          "max_fanout": 11,
+          "max_rfc": 61
+        },
+        "size": {
+          "total_classes": 26,
+          "total_fields": 81,
+          "total_loc": 1714,
+          "total_methods": 204
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": false,
+      "id": "A9",
+      "name": "crm-manager-2",
+      "role": [
+        "Analyst",
+        "Engineer"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computer Science",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Communication"
+      },
+      "version": "2.5.9"
+    },
+    {
+      "app_type": "monitor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 19.33,
+          "max_lcom": 57.9
+        },
+        "complexity": {
+          "avg_wmc": 13.47,
+          "max_wmc": 50,
+          "total_wmc": 108
+        },
+        "coupling": {
+          "avg_cbo": 5.62,
+          "avg_fanin": 1.27,
+          "avg_fanout": 3.86,
+          "avg_rfc": 31.58,
+          "max_cbo": 13,
+          "max_fanin": 4,
+          "max_fanout": 10,
+          "max_rfc": 63
+        },
+        "size": {
+          "total_classes": 8,
+          "total_fields": 19,
+          "total_loc": 570,
+          "total_methods": 53
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": false,
+      "id": "A10",
+      "name": "inventory-tracker-1",
+      "role": [
+        "Operative"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computing Platform",
+        "csci_name": "Application Software",
+        "csms_name": "Error Handling",
+        "css_name": "Software Design"
+      },
+      "version": "2.6.0"
+    },
+    {
+      "app_type": "processor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 28.17,
+          "max_lcom": 108.4
+        },
+        "complexity": {
+          "avg_wmc": 24.26,
+          "max_wmc": 26,
+          "total_wmc": 437
+        },
+        "coupling": {
+          "avg_cbo": 7.96,
+          "avg_fanin": 3.29,
+          "avg_fanout": 4.4,
+          "avg_rfc": 24.23,
+          "max_cbo": 19,
+          "max_fanin": 9,
+          "max_fanout": 12,
+          "max_rfc": 54
+        },
+        "size": {
+          "total_classes": 18,
+          "total_fields": 60,
+          "total_loc": 1430,
+          "total_methods": 150
+        }
+      },
+      "criticality": "LOW",
+      "hotstandby": false,
+      "id": "A11",
+      "name": "erp-sync",
+      "role": [
+        "Operative",
+        "Supervisor"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computer Science",
+        "csci_name": "Systems Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "1.3.1"
+    },
+    {
+      "app_type": "processor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 48.18,
+          "max_lcom": 131.6
+        },
+        "complexity": {
+          "avg_wmc": 20.47,
+          "max_wmc": 30,
+          "total_wmc": 389
+        },
+        "coupling": {
+          "avg_cbo": 7.75,
+          "avg_fanin": 3.93,
+          "avg_fanout": 3.51,
+          "avg_rfc": 21.61,
+          "max_cbo": 15,
+          "max_fanin": 17,
+          "max_fanout": 9,
+          "max_rfc": 47
+        },
+        "size": {
+          "total_classes": 19,
+          "total_fields": 50,
+          "total_loc": 1597,
+          "total_methods": 177
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": true,
+      "id": "A12",
+      "name": "erp-sync-1",
+      "role": [
+        "Administrator",
+        "Analyst",
+        "Supervisor"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computer Science",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Communication"
+      },
+      "version": "3.4.7"
+    },
+    {
+      "app_type": "monitor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 28.6,
+          "max_lcom": 113.5
+        },
+        "complexity": {
+          "avg_wmc": 13.2,
+          "max_wmc": 37,
+          "total_wmc": 158
+        },
+        "coupling": {
+          "avg_cbo": 6.81,
+          "avg_fanin": 4.32,
+          "avg_fanout": 5.08,
+          "avg_rfc": 17.67,
+          "max_cbo": 11,
+          "max_fanin": 19,
+          "max_fanout": 10,
+          "max_rfc": 33
+        },
+        "size": {
+          "total_classes": 12,
+          "total_fields": 28,
+          "total_loc": 740,
+          "total_methods": 106
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": false,
+      "id": "A13",
+      "name": "inventory-tracker-2",
+      "role": [
+        "Engineer",
+        "Operative",
+        "Supervisor"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computing Platform",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "1.6.9"
+    },
+    {
+      "app_type": "gateway",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 49.4,
+          "max_lcom": 179.6
+        },
+        "complexity": {
+          "avg_wmc": 13.4,
+          "max_wmc": 24,
+          "total_wmc": 201
+        },
+        "coupling": {
+          "avg_cbo": 9.9,
+          "avg_fanin": 2.55,
+          "avg_fanout": 7.62,
+          "avg_rfc": 28.88,
+          "max_cbo": 19,
+          "max_fanin": 6,
+          "max_fanout": 18,
+          "max_rfc": 53
+        },
+        "size": {
+          "total_classes": 15,
+          "total_fields": 46,
+          "total_loc": 1336,
+          "total_methods": 168
+        }
+      },
+      "criticality": "LOW",
+      "hotstandby": false,
+      "id": "A14",
+      "name": "esb-router-2",
+      "role": [
+        "Engineer",
+        "Operative",
+        "Supervisor"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Software Systems",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Communication"
+      },
+      "version": "3.9.7"
+    },
+    {
+      "app_type": "processor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 33.18,
+          "max_lcom": 68.2
+        },
+        "complexity": {
+          "avg_wmc": 21.48,
+          "max_wmc": 47,
+          "total_wmc": 580
+        },
+        "coupling": {
+          "avg_cbo": 11.14,
+          "avg_fanin": 5.67,
+          "avg_fanout": 4.85,
+          "avg_rfc": 25.46,
+          "max_cbo": 28,
+          "max_fanin": 16,
+          "max_fanout": 12,
+          "max_rfc": 53
+        },
+        "size": {
+          "total_classes": 27,
+          "total_fields": 105,
+          "total_loc": 2433,
+          "total_methods": 192
+        }
+      },
+      "criticality": "HIGH",
+      "hotstandby": true,
+      "id": "A15",
+      "name": "erp-sync-2",
+      "role": [
+        "Supervisor"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Information Systems",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Process Control"
+      },
+      "version": "3.5.4"
+    },
+    {
+      "app_type": "processor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 31.68,
+          "max_lcom": 142.2
+        },
+        "complexity": {
+          "avg_wmc": 24.87,
+          "max_wmc": 33,
+          "total_wmc": 174
+        },
+        "coupling": {
+          "avg_cbo": 11.28,
+          "avg_fanin": 1.57,
+          "avg_fanout": 10.37,
+          "avg_rfc": 36.19,
+          "max_cbo": 26,
+          "max_fanin": 5,
+          "max_fanout": 24,
+          "max_rfc": 86
+        },
+        "size": {
+          "total_classes": 7,
+          "total_fields": 34,
+          "total_loc": 770,
+          "total_methods": 43
+        }
+      },
+      "criticality": "HIGH",
+      "hotstandby": true,
+      "id": "A16",
+      "name": "erp-sync-3",
+      "role": [
+        "Engineer"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Software Systems",
+        "csci_name": "Systems Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "1.5.6"
+    },
+    {
+      "app_type": "monitor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 30.45,
+          "max_lcom": 126.8
+        },
+        "complexity": {
+          "avg_wmc": 9.67,
+          "max_wmc": 39,
+          "total_wmc": 39
+        },
+        "coupling": {
+          "avg_cbo": 9.58,
+          "avg_fanin": 1.64,
+          "avg_fanout": 3.84,
+          "avg_rfc": 21.8,
+          "max_cbo": 21,
+          "max_fanin": 6,
+          "max_fanout": 11,
+          "max_rfc": 40
+        },
+        "size": {
+          "total_classes": 4,
+          "total_fields": 18,
+          "total_loc": 314,
+          "total_methods": 23
+        }
+      },
+      "criticality": "LOW",
+      "hotstandby": false,
+      "id": "A17",
+      "name": "inventory-tracker-3",
+      "role": [
+        "Analyst",
+        "Operative"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Information Systems",
+        "csci_name": "Infrastructure Software",
+        "csms_name": "Error Handling",
+        "css_name": "Process Control"
+      },
+      "version": "1.3.7"
+    },
+    {
+      "app_type": "gateway",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 25.66,
+          "max_lcom": 81.7
+        },
+        "complexity": {
+          "avg_wmc": 16.94,
+          "max_wmc": 33,
+          "total_wmc": 373
+        },
+        "coupling": {
+          "avg_cbo": 11.95,
+          "avg_fanin": 3.98,
+          "avg_fanout": 8.64,
+          "avg_rfc": 33.77,
+          "max_cbo": 19,
+          "max_fanin": 15,
+          "max_fanout": 19,
+          "max_rfc": 72
+        },
+        "size": {
+          "total_classes": 22,
+          "total_fields": 129,
+          "total_loc": 1952,
+          "total_methods": 186
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": false,
+      "id": "A18",
+      "name": "esb-router-3",
+      "role": [
+        "Operative"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computer Science",
+        "csci_name": "Systems Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Software Design"
+      },
+      "version": "3.2.8"
+    },
+    {
+      "app_type": "monitor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 23.14,
+          "max_lcom": 58.7
+        },
+        "complexity": {
+          "avg_wmc": 14.35,
+          "max_wmc": 16,
+          "total_wmc": 144
+        },
+        "coupling": {
+          "avg_cbo": 7.96,
+          "avg_fanin": 2.03,
+          "avg_fanout": 7.74,
+          "avg_rfc": 20.86,
+          "max_cbo": 14,
+          "max_fanin": 6,
+          "max_fanout": 16,
+          "max_rfc": 44
+        },
+        "size": {
+          "total_classes": 10,
+          "total_fields": 20,
+          "total_loc": 612,
+          "total_methods": 73
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": false,
+      "id": "A19",
+      "name": "inventory-tracker-4",
+      "role": [
+        "Administrator",
+        "Analyst",
+        "Engineer"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Software Systems",
+        "csci_name": "Application Software",
+        "csms_name": "Error Handling",
+        "css_name": "Software Design"
+      },
+      "version": "3.7.2"
+    },
+    {
+      "app_type": "monitor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 36.66,
+          "max_lcom": 151.7
+        },
+        "complexity": {
+          "avg_wmc": 13.48,
+          "max_wmc": 55,
+          "total_wmc": 81
+        },
+        "coupling": {
+          "avg_cbo": 7.24,
+          "avg_fanin": 3.24,
+          "avg_fanout": 4.53,
+          "avg_rfc": 21.32,
+          "max_cbo": 17,
+          "max_fanin": 13,
+          "max_fanout": 10,
+          "max_rfc": 51
+        },
+        "size": {
+          "total_classes": 6,
+          "total_fields": 22,
+          "total_loc": 602,
+          "total_methods": 35
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": false,
+      "id": "A20",
+      "name": "inventory-tracker-5",
+      "role": [
+        "Administrator",
+        "Analyst",
+        "Operative"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Information Systems",
+        "csci_name": "Application Software",
+        "csms_name": "Error Handling",
+        "css_name": "Shared Platform"
+      },
+      "version": "1.7.3"
+    },
+    {
+      "app_type": "monitor",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 37.42,
+          "max_lcom": 125.4
+        },
+        "complexity": {
+          "avg_wmc": 13.96,
+          "max_wmc": 26,
+          "total_wmc": 154
+        },
+        "coupling": {
+          "avg_cbo": 4.34,
+          "avg_fanin": 2.7,
+          "avg_fanout": 7.32,
+          "avg_rfc": 14.07,
+          "max_cbo": 10,
+          "max_fanin": 8,
+          "max_fanout": 22,
+          "max_rfc": 31
+        },
+        "size": {
+          "total_classes": 11,
+          "total_fields": 28,
+          "total_loc": 989,
+          "total_methods": 94
+        }
+      },
+      "criticality": "LOW",
+      "hotstandby": false,
+      "id": "A21",
+      "name": "inventory-tracker-6",
+      "role": [
+        "Engineer",
+        "Supervisor"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Software Systems",
+        "csci_name": "Application Software",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "3.4.9"
+    },
+    {
+      "app_type": "service",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 34.48,
+          "max_lcom": 103.0
+        },
+        "complexity": {
+          "avg_wmc": 9.81,
+          "max_wmc": 20,
+          "total_wmc": 265
+        },
+        "coupling": {
+          "avg_cbo": 11.32,
+          "avg_fanin": 4.2,
+          "avg_fanout": 8.32,
+          "avg_rfc": 26.62,
+          "max_cbo": 28,
+          "max_fanin": 9,
+          "max_fanout": 19,
+          "max_rfc": 45
+        },
+        "size": {
+          "total_classes": 27,
+          "total_fields": 61,
+          "total_loc": 1984,
+          "total_methods": 247
+        }
+      },
+      "criticality": "HIGH",
+      "hotstandby": true,
+      "id": "A22",
+      "name": "hr-portal-3",
+      "role": [
+        "Analyst"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Software Systems",
+        "csci_name": "Infrastructure Software",
+        "csms_name": "Error Handling",
+        "css_name": "Process Control"
+      },
+      "version": "2.8.7"
+    },
+    {
+      "app_type": "service",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 22.11,
+          "max_lcom": 48.7
+        },
+        "complexity": {
+          "avg_wmc": 11.9,
+          "max_wmc": 16,
+          "total_wmc": 167
+        },
+        "coupling": {
+          "avg_cbo": 5.12,
+          "avg_fanin": 1.77,
+          "avg_fanout": 7.79,
+          "avg_rfc": 18.7,
+          "max_cbo": 8,
+          "max_fanin": 4,
+          "max_fanout": 18,
+          "max_rfc": 40
+        },
+        "size": {
+          "total_classes": 14,
+          "total_fields": 57,
+          "total_loc": 1304,
+          "total_methods": 105
+        }
+      },
+      "criticality": "MEDIUM",
+      "hotstandby": false,
+      "id": "A23",
+      "name": "invoice-service-1",
+      "role": [
+        "Analyst"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computing Platform",
+        "csci_name": "Application Software",
+        "csms_name": "Error Handling",
+        "css_name": "User Interface"
+      },
+      "version": "3.6.4"
+    },
+    {
+      "app_type": "gateway",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 58.91,
+          "max_lcom": 134.3
+        },
+        "complexity": {
+          "avg_wmc": 12.58,
+          "max_wmc": 15,
+          "total_wmc": 101
+        },
+        "coupling": {
+          "avg_cbo": 6.14,
+          "avg_fanin": 2.22,
+          "avg_fanout": 10.13,
+          "avg_rfc": 25.6,
+          "max_cbo": 14,
+          "max_fanin": 9,
+          "max_fanout": 28,
+          "max_rfc": 55
+        },
+        "size": {
+          "total_classes": 8,
+          "total_fields": 27,
+          "total_loc": 940,
+          "total_methods": 77
+        }
+      },
+      "criticality": "HIGH",
+      "hotstandby": true,
+      "id": "A24",
+      "name": "esb-router-4",
+      "role": [
+        "Analyst",
+        "Engineer"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computing Platform",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Communication"
+      },
+      "version": "2.7.2"
+    },
+    {
+      "app_type": "service",
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 44.94,
+          "max_lcom": 185.8
+        },
+        "complexity": {
+          "avg_wmc": 19.84,
+          "max_wmc": 37,
+          "total_wmc": 238
+        },
+        "coupling": {
+          "avg_cbo": 11.82,
+          "avg_fanin": 5.37,
+          "avg_fanout": 5.28,
+          "avg_rfc": 37.02,
+          "max_cbo": 20,
+          "max_fanin": 21,
+          "max_fanout": 12,
+          "max_rfc": 74
+        },
+        "size": {
+          "total_classes": 12,
+          "total_fields": 44,
+          "total_loc": 970,
+          "total_methods": 82
+        }
+      },
+      "criticality": "HIGH",
+      "hotstandby": true,
+      "id": "A25",
+      "name": "invoice-service-2",
+      "role": [
+        "Administrator",
+        "Analyst",
+        "Engineer"
+      ],
+      "system_hierarchy": {
+        "csc_name": "Computing Platform",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Software Design"
+      },
+      "version": "2.7.3"
+    }
+  ],
+  "brokers": [
+    {
+      "id": "B0",
+      "name": "ibm-mq"
+    },
+    {
+      "id": "B1",
+      "name": "kafka-enterprise"
+    },
+    {
+      "id": "B2",
+      "name": "ibm-mq-1"
+    }
+  ],
+  "libraries": [
+    {
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 25.29,
+          "max_lcom": 72.8
+        },
+        "complexity": {
+          "avg_wmc": 7.34,
+          "max_wmc": 29,
+          "total_wmc": 22
+        },
+        "coupling": {
+          "avg_cbo": 7.85,
+          "avg_fanin": 2.2,
+          "avg_fanout": 2.12,
+          "avg_rfc": 19.43,
+          "max_cbo": 12,
+          "max_fanin": 7,
+          "max_fanout": 6,
+          "max_rfc": 36
+        },
+        "size": {
+          "total_classes": 3,
+          "total_fields": 9,
+          "total_loc": 319,
+          "total_methods": 14
+        }
+      },
+      "id": "L0",
+      "name": "xml-parser",
+      "system_hierarchy": {
+        "csc_name": "Software Systems",
+        "csci_name": "Application Software",
+        "csms_name": "Error Handling",
+        "css_name": "Communication"
+      },
+      "version": "1.3.2"
+    },
+    {
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 11.41,
+          "max_lcom": 41.7
+        },
+        "complexity": {
+          "avg_wmc": 6.62,
+          "max_wmc": 21,
+          "total_wmc": 26
+        },
+        "coupling": {
+          "avg_cbo": 3.16,
+          "avg_fanin": 3.16,
+          "avg_fanout": 1.85,
+          "avg_rfc": 9.66,
+          "max_cbo": 7,
+          "max_fanin": 9,
+          "max_fanout": 4,
+          "max_rfc": 16
+        },
+        "size": {
+          "total_classes": 4,
+          "total_fields": 9,
+          "total_loc": 394,
+          "total_methods": 26
+        }
+      },
+      "id": "L1",
+      "name": "enterprise-auth",
+      "system_hierarchy": {
+        "csc_name": "Computer Science",
+        "csci_name": "Software Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "Data Management"
+      },
+      "version": "2.3.3"
+    },
+    {
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 12.14,
+          "max_lcom": 32.8
+        },
+        "complexity": {
+          "avg_wmc": 7.4,
+          "max_wmc": 9,
+          "total_wmc": 7
+        },
+        "coupling": {
+          "avg_cbo": 6.16,
+          "avg_fanin": 4.55,
+          "avg_fanout": 4.3,
+          "avg_rfc": 17.1,
+          "max_cbo": 14,
+          "max_fanin": 18,
+          "max_fanout": 11,
+          "max_rfc": 28
+        },
+        "size": {
+          "total_classes": 1,
+          "total_fields": 3,
+          "total_loc": 124,
+          "total_methods": 4
+        }
+      },
+      "id": "L2",
+      "name": "soap-client",
+      "system_hierarchy": {
+        "csc_name": "Computer Science",
+        "csci_name": "Application Software",
+        "csms_name": "Error Handling",
+        "css_name": "Software Design"
+      },
+      "version": "1.6.4"
+    },
+    {
+      "code_metrics": {
+        "cohesion": {
+          "avg_lcom": 6.39,
+          "max_lcom": 15.7
+        },
+        "complexity": {
+          "avg_wmc": 9.38,
+          "max_wmc": 20,
+          "total_wmc": 66
+        },
+        "coupling": {
+          "avg_cbo": 2.98,
+          "avg_fanin": 4.86,
+          "avg_fanout": 3.64,
+          "avg_rfc": 21.81,
+          "max_cbo": 6,
+          "max_fanin": 14,
+          "max_fanout": 9,
+          "max_rfc": 48
+        },
+        "size": {
+          "total_classes": 7,
+          "total_fields": 19,
+          "total_loc": 547,
+          "total_methods": 36
+        }
+      },
+      "id": "L3",
+      "name": "legacy-db-driver",
+      "system_hierarchy": {
+        "csc_name": "Information Systems",
+        "csci_name": "Systems Engineering",
+        "csms_name": "Error Handling",
+        "css_name": "User Interface"
+      },
+      "version": "0.6.4"
+    }
+  ],
+  "metadata": {
+    "brokerless": false,
+    "confirmatory": true,
+    "domain": "smart_grid",
+    "generation_mode": "random",
+    "name": "conf_mqtt_grid",
+    "scale": {
+      "apps": 26,
+      "brokers": 3,
+      "libs": 4,
+      "nodes": 7,
+      "topics": 20
+    },
+    "scenario": "conf_mqtt_grid",
+    "seed": 9202
+  },
+  "nodes": [
+    {
+      "id": "N0",
+      "name": "hr-node"
+    },
+    {
+      "id": "N1",
+      "name": "warehouse-node"
+    },
+    {
+      "id": "N2",
+      "name": "erp-node"
+    },
+    {
+      "id": "N3",
+      "name": "crm-node"
+    },
+    {
+      "id": "N4",
+      "name": "crm-node-1"
+    },
+    {
+      "id": "N5",
+      "name": "erp-node-1"
+    },
+    {
+      "id": "N6",
+      "name": "warehouse-node-1"
+    }
+  ],
+  "relationships": {
+    "connects_to": [
+      {
+        "from": "N0",
+        "to": "N1"
+      },
+      {
+        "from": "N0",
+        "to": "N4"
+      },
+      {
+        "from": "N1",
+        "to": "N2"
+      },
+      {
+        "from": "N1",
+        "to": "N3"
+      },
+      {
+        "from": "N1",
+        "to": "N4"
+      },
+      {
+        "from": "N1",
+        "to": "N6"
+      },
+      {
+        "from": "N5",
+        "to": "N6"
+      }
+    ],
+    "publishes_to": [
+      {
+        "from": "A25",
+        "to": "T0"
+      },
+      {
+        "from": "A18",
+        "to": "T0"
+      },
+      {
+        "from": "A15",
+        "to": "T0"
+      },
+      {
+        "from": "A4",
+        "to": "T0"
+      },
+      {
+        "from": "A1",
+        "to": "T1"
+      },
+      {
+        "from": "A2",
+        "to": "T1"
+      },
+      {
+        "from": "A24",
+        "to": "T1"
+      },
+      {
+        "from": "A0",
+        "to": "T2"
+      },
+      {
+        "from": "A12",
+        "to": "T2"
+      },
+      {
+        "from": "A23",
+        "to": "T2"
+      },
+      {
+        "from": "A22",
+        "to": "T3"
+      },
+      {
+        "from": "A12",
+        "to": "T3"
+      },
+      {
+        "from": "A23",
+        "to": "T4"
+      },
+      {
+        "from": "A2",
+        "to": "T4"
+      },
+      {
+        "from": "A15",
+        "to": "T4"
+      },
+      {
+        "from": "A22",
+        "to": "T4"
+      },
+      {
+        "from": "A0",
+        "to": "T4"
+      },
+      {
+        "from": "A4",
+        "to": "T5"
+      },
+      {
+        "from": "A25",
+        "to": "T5"
+      },
+      {
+        "from": "A25",
+        "to": "T6"
+      },
+      {
+        "from": "A18",
+        "to": "T6"
+      },
+      {
+        "from": "A6",
+        "to": "T6"
+      },
+      {
+        "from": "A2",
+        "to": "T6"
+      },
+      {
+        "from": "A23",
+        "to": "T6"
+      },
+      {
+        "from": "A11",
+        "to": "T7"
+      },
+      {
+        "from": "A5",
+        "to": "T7"
+      },
+      {
+        "from": "A1",
+        "to": "T7"
+      },
+      {
+        "from": "A9",
+        "to": "T8"
+      },
+      {
+        "from": "A14",
+        "to": "T8"
+      },
+      {
+        "from": "A12",
+        "to": "T8"
+      },
+      {
+        "from": "A18",
+        "to": "T8"
+      },
+      {
+        "from": "A22",
+        "to": "T9"
+      },
+      {
+        "from": "A11",
+        "to": "T9"
+      },
+      {
+        "from": "A16",
+        "to": "T10"
+      },
+      {
+        "from": "A24",
+        "to": "T10"
+      },
+      {
+        "from": "A2",
+        "to": "T10"
+      },
+      {
+        "from": "A4",
+        "to": "T11"
+      },
+      {
+        "from": "A7",
+        "to": "T11"
+      },
+      {
+        "from": "A25",
+        "to": "T12"
+      },
+      {
+        "from": "A4",
+        "to": "T12"
+      },
+      {
+        "from": "A6",
+        "to": "T13"
+      },
+      {
+        "from": "A11",
+        "to": "T13"
+      },
+      {
+        "from": "A1",
+        "to": "T13"
+      },
+      {
+        "from": "A14",
+        "to": "T14"
+      },
+      {
+        "from": "A5",
+        "to": "T14"
+      },
+      {
+        "from": "A15",
+        "to": "T15"
+      },
+      {
+        "from": "A22",
+        "to": "T15"
+      },
+      {
+        "from": "A14",
+        "to": "T15"
+      },
+      {
+        "from": "A9",
+        "to": "T15"
+      },
+      {
+        "from": "A7",
+        "to": "T16"
+      },
+      {
+        "from": "A9",
+        "to": "T16"
+      },
+      {
+        "from": "A23",
+        "to": "T17"
+      },
+      {
+        "from": "A4",
+        "to": "T17"
+      },
+      {
+        "from": "A16",
+        "to": "T17"
+      },
+      {
+        "from": "A18",
+        "to": "T18"
+      },
+      {
+        "from": "A16",
+        "to": "T18"
+      },
+      {
+        "from": "A6",
+        "to": "T19"
+      },
+      {
+        "from": "A1",
+        "to": "T19"
+      },
+      {
+        "from": "A15",
+        "to": "T19"
+      }
+    ],
+    "routes": [
+      {
+        "from": "B0",
+        "to": "T0"
+      },
+      {
+        "from": "B2",
+        "to": "T1"
+      },
+      {
+        "from": "B0",
+        "to": "T2"
+      },
+      {
+        "from": "B1",
+        "to": "T2"
+      },
+      {
+        "from": "B2",
+        "to": "T3"
+      },
+      {
+        "from": "B1",
+        "to": "T4"
+      },
+      {
+        "from": "B0",
+        "to": "T5"
+      },
+      {
+        "from": "B2",
+        "to": "T6"
+      },
+      {
+        "from": "B0",
+        "to": "T7"
+      },
+      {
+        "from": "B2",
+        "to": "T7"
+      },
+      {
+        "from": "B1",
+        "to": "T8"
+      },
+      {
+        "from": "B1",
+        "to": "T9"
+      },
+      {
+        "from": "B0",
+        "to": "T10"
+      },
+      {
+        "from": "B0",
+        "to": "T11"
+      },
+      {
+        "from": "B2",
+        "to": "T12"
+      },
+      {
+        "from": "B0",
+        "to": "T12"
+      },
+      {
+        "from": "B1",
+        "to": "T13"
+      },
+      {
+        "from": "B1",
+        "to": "T14"
+      },
+      {
+        "from": "B1",
+        "to": "T15"
+      },
+      {
+        "from": "B2",
+        "to": "T16"
+      },
+      {
+        "from": "B1",
+        "to": "T17"
+      },
+      {
+        "from": "B2",
+        "to": "T18"
+      },
+      {
+        "from": "B0",
+        "to": "T18"
+      },
+      {
+        "from": "B1",
+        "to": "T19"
+      }
+    ],
+    "runs_on": [
+      {
+        "from": "A0",
+        "to": "N6"
+      },
+      {
+        "from": "A0",
+        "to": "N0"
+      },
+      {
+        "from": "A1",
+        "to": "N5"
+      },
+      {
+        "from": "A2",
+        "to": "N4"
+      },
+      {
+        "from": "A2",
+        "to": "N6"
+      },
+      {
+        "from": "A3",
+        "to": "N2"
+      },
+      {
+        "from": "A4",
+        "to": "N4"
+      },
+      {
+        "from": "A4",
+        "to": "N2"
+      },
+      {
+        "from": "A5",
+        "to": "N6"
+      },
+      {
+        "from": "A6",
+        "to": "N4"
+      },
+      {
+        "from": "A7",
+        "to": "N6"
+      },
+      {
+        "from": "A8",
+        "to": "N4"
+      },
+      {
+        "from": "A9",
+        "to": "N1"
+      },
+      {
+        "from": "A10",
+        "to": "N3"
+      },
+      {
+        "from": "A11",
+        "to": "N6"
+      },
+      {
+        "from": "A12",
+        "to": "N3"
+      },
+      {
+        "from": "A12",
+        "to": "N5"
+      },
+      {
+        "from": "A13",
+        "to": "N6"
+      },
+      {
+        "from": "A14",
+        "to": "N4"
+      },
+      {
+        "from": "A15",
+        "to": "N0"
+      },
+      {
+        "from": "A15",
+        "to": "N1"
+      },
+      {
+        "from": "A16",
+        "to": "N1"
+      },
+      {
+        "from": "A16",
+        "to": "N0"
+      },
+      {
+        "from": "A17",
+        "to": "N0"
+      },
+      {
+        "from": "A18",
+        "to": "N2"
+      },
+      {
+        "from": "A19",
+        "to": "N3"
+      },
+      {
+        "from": "A20",
+        "to": "N2"
+      },
+      {
+        "from": "A21",
+        "to": "N6"
+      },
+      {
+        "from": "A22",
+        "to": "N0"
+      },
+      {
+        "from": "A22",
+        "to": "N5"
+      },
+      {
+        "from": "A23",
+        "to": "N2"
+      },
+      {
+        "from": "A24",
+        "to": "N1"
+      },
+      {
+        "from": "A24",
+        "to": "N0"
+      },
+      {
+        "from": "A25",
+        "to": "N5"
+      },
+      {
+        "from": "A25",
+        "to": "N4"
+      },
+      {
+        "from": "B0",
+        "to": "N5"
+      },
+      {
+        "from": "B1",
+        "to": "N1"
+      },
+      {
+        "from": "B2",
+        "to": "N3"
+      }
+    ],
+    "subscribes_to": [
+      {
+        "from": "A10",
+        "to": "T0"
+      },
+      {
+        "from": "A25",
+        "to": "T0"
+      },
+      {
+        "from": "A19",
+        "to": "T0"
+      },
+      {
+        "from": "A18",
+        "to": "T0"
+      },
+      {
+        "from": "A6",
+        "to": "T0"
+      },
+      {
+        "from": "A0",
+        "to": "T0"
+      },
+      {
+        "from": "A9",
+        "to": "T0"
+      },
+      {
+        "from": "A24",
+        "to": "T0"
+      },
+      {
+        "from": "A5",
+        "to": "T1"
+      },
+      {
+        "from": "A3",
+        "to": "T1"
+      },
+      {
+        "from": "A21",
+        "to": "T1"
+      },
+      {
+        "from": "A14",
+        "to": "T2"
+      },
+      {
+        "from": "A12",
+        "to": "T2"
+      },
+      {
+        "from": "A9",
+        "to": "T2"
+      },
+      {
+        "from": "A4",
+        "to": "T2"
+      },
+      {
+        "from": "A10",
+        "to": "T2"
+      },
+      {
+        "from": "A22",
+        "to": "T3"
+      },
+      {
+        "from": "A17",
+        "to": "T3"
+      },
+      {
+        "from": "A15",
+        "to": "T3"
+      },
+      {
+        "from": "A24",
+        "to": "T3"
+      },
+      {
+        "from": "A16",
+        "to": "T3"
+      },
+      {
+        "from": "A19",
+        "to": "T3"
+      },
+      {
+        "from": "A13",
+        "to": "T3"
+      },
+      {
+        "from": "A20",
+        "to": "T4"
+      },
+      {
+        "from": "A8",
+        "to": "T4"
+      },
+      {
+        "from": "A22",
+        "to": "T4"
+      },
+      {
+        "from": "A23",
+        "to": "T5"
+      },
+      {
+        "from": "A19",
+        "to": "T6"
+      },
+      {
+        "from": "A25",
+        "to": "T6"
+      },
+      {
+        "from": "A10",
+        "to": "T6"
+      },
+      {
+        "from": "A18",
+        "to": "T6"
+      },
+      {
+        "from": "A12",
+        "to": "T6"
+      },
+      {
+        "from": "A11",
+        "to": "T6"
+      },
+      {
+        "from": "A9",
+        "to": "T6"
+      },
+      {
+        "from": "A3",
+        "to": "T7"
+      },
+      {
+        "from": "A15",
+        "to": "T7"
+      },
+      {
+        "from": "A9",
+        "to": "T8"
+      },
+      {
+        "from": "A22",
+        "to": "T8"
+      },
+      {
+        "from": "A22",
+        "to": "T9"
+      },
+      {
+        "from": "A17",
+        "to": "T9"
+      },
+      {
+        "from": "A15",
+        "to": "T9"
+      },
+      {
+        "from": "A21",
+        "to": "T9"
+      },
+      {
+        "from": "A12",
+        "to": "T9"
+      },
+      {
+        "from": "A5",
+        "to": "T9"
+      },
+      {
+        "from": "A20",
+        "to": "T10"
+      },
+      {
+        "from": "A13",
+        "to": "T10"
+      },
+      {
+        "from": "A25",
+        "to": "T10"
+      },
+      {
+        "from": "A4",
+        "to": "T11"
+      },
+      {
+        "from": "A0",
+        "to": "T11"
+      },
+      {
+        "from": "A18",
+        "to": "T12"
+      },
+      {
+        "from": "A10",
+        "to": "T12"
+      },
+      {
+        "from": "A19",
+        "to": "T12"
+      },
+      {
+        "from": "A25",
+        "to": "T12"
+      },
+      {
+        "from": "A7",
+        "to": "T12"
+      },
+      {
+        "from": "A4",
+        "to": "T12"
+      },
+      {
+        "from": "A2",
+        "to": "T12"
+      },
+      {
+        "from": "A22",
+        "to": "T12"
+      },
+      {
+        "from": "A6",
+        "to": "T13"
+      },
+      {
+        "from": "A17",
+        "to": "T13"
+      },
+      {
+        "from": "A8",
+        "to": "T14"
+      },
+      {
+        "from": "A12",
+        "to": "T14"
+      },
+      {
+        "from": "A9",
+        "to": "T14"
+      },
+      {
+        "from": "A14",
+        "to": "T14"
+      },
+      {
+        "from": "A0",
+        "to": "T14"
+      },
+      {
+        "from": "A3",
+        "to": "T14"
+      },
+      {
+        "from": "A11",
+        "to": "T14"
+      },
+      {
+        "from": "A13",
+        "to": "T14"
+      },
+      {
+        "from": "A22",
+        "to": "T15"
+      },
+      {
+        "from": "A20",
+        "to": "T16"
+      },
+      {
+        "from": "A6",
+        "to": "T16"
+      },
+      {
+        "from": "A19",
+        "to": "T16"
+      },
+      {
+        "from": "A0",
+        "to": "T16"
+      },
+      {
+        "from": "A23",
+        "to": "T17"
+      },
+      {
+        "from": "A25",
+        "to": "T18"
+      },
+      {
+        "from": "A19",
+        "to": "T18"
+      },
+      {
+        "from": "A10",
+        "to": "T18"
+      },
+      {
+        "from": "A23",
+        "to": "T18"
+      },
+      {
+        "from": "A3",
+        "to": "T19"
+      },
+      {
+        "from": "A21",
+        "to": "T19"
+      }
+    ],
+    "uses": [
+      {
+        "from": "A0",
+        "to": "L1"
+      },
+      {
+        "from": "A0",
+        "to": "L0"
+      },
+      {
+        "from": "A0",
+        "to": "L3"
+      },
+      {
+        "from": "A2",
+        "to": "L2"
+      },
+      {
+        "from": "A2",
+        "to": "L3"
+      },
+      {
+        "from": "A2",
+        "to": "L0"
+      },
+      {
+        "from": "A3",
+        "to": "L3"
+      },
+      {
+        "from": "A5",
+        "to": "L2"
+      },
+      {
+        "from": "A5",
+        "to": "L1"
+      },
+      {
+        "from": "A7",
+        "to": "L2"
+      },
+      {
+        "from": "A7",
+        "to": "L1"
+      },
+      {
+        "from": "A8",
+        "to": "L0"
+      },
+      {
+        "from": "A8",
+        "to": "L2"
+      },
+      {
+        "from": "A9",
+        "to": "L0"
+      },
+      {
+        "from": "A10",
+        "to": "L2"
+      },
+      {
+        "from": "A10",
+        "to": "L0"
+      },
+      {
+        "from": "A11",
+        "to": "L3"
+      },
+      {
+        "from": "A12",
+        "to": "L1"
+      },
+      {
+        "from": "A13",
+        "to": "L2"
+      },
+      {
+        "from": "A13",
+        "to": "L3"
+      },
+      {
+        "from": "A13",
+        "to": "L0"
+      },
+      {
+        "from": "A14",
+        "to": "L0"
+      },
+      {
+        "from": "A15",
+        "to": "L3"
+      },
+      {
+        "from": "A15",
+        "to": "L1"
+      },
+      {
+        "from": "A16",
+        "to": "L2"
+      },
+      {
+        "from": "A16",
+        "to": "L3"
+      },
+      {
+        "from": "A16",
+        "to": "L1"
+      },
+      {
+        "from": "A17",
+        "to": "L3"
+      },
+      {
+        "from": "A17",
+        "to": "L2"
+      },
+      {
+        "from": "A17",
+        "to": "L0"
+      },
+      {
+        "from": "A18",
+        "to": "L0"
+      },
+      {
+        "from": "A18",
+        "to": "L1"
+      },
+      {
+        "from": "A19",
+        "to": "L2"
+      },
+      {
+        "from": "A21",
+        "to": "L2"
+      },
+      {
+        "from": "A21",
+        "to": "L3"
+      },
+      {
+        "from": "A21",
+        "to": "L1"
+      },
+      {
+        "from": "A22",
+        "to": "L1"
+      },
+      {
+        "from": "A22",
+        "to": "L3"
+      },
+      {
+        "from": "A22",
+        "to": "L2"
+      },
+      {
+        "from": "A24",
+        "to": "L1"
+      }
+    ]
+  },
+  "topics": [
+    {
+      "criticality": "HIGH",
+      "deadline_ms": 554.3,
+      "frequency": 3.5,
+      "history_depth": 50,
+      "id": "T0",
+      "name": "warehouse.stock",
+      "qos": {
+        "deadline_ms": 554.3,
+        "durability": "TRANSIENT",
+        "history_depth": 50,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "URGENT"
+      },
+      "size": 16384
+    },
+    {
+      "criticality": "HIGH",
+      "deadline_ms": 150.0,
+      "frequency": 6.8,
+      "history_depth": 10,
+      "id": "T1",
+      "name": "hr.onboarding",
+      "qos": {
+        "deadline_ms": 76.9,
+        "durability": "PERSISTENT",
+        "history_depth": 10,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "CRITICAL"
+      },
+      "size": 32768
+    },
+    {
+      "criticality": "LOW",
+      "deadline_ms": null,
+      "frequency": 12.9,
+      "history_depth": 20,
+      "id": "T2",
+      "name": "hr.onboarding-1",
+      "qos": {
+        "deadline_ms": null,
+        "durability": "VOLATILE",
+        "history_depth": 20,
+        "reliability": "RELIABLE",
+        "transport_priority": "MEDIUM"
+      },
+      "size": 65536
+    },
+    {
+      "criticality": "HIGH",
+      "deadline_ms": 150.0,
+      "frequency": 11.7,
+      "history_depth": 10,
+      "id": "T3",
+      "name": "warehouse.stock-1",
+      "qos": {
+        "deadline_ms": 56.5,
+        "durability": "PERSISTENT",
+        "history_depth": 10,
+        "reliability": "RELIABLE",
+        "transport_priority": "HIGH"
+      },
+      "size": 2048
+    },
+    {
+      "criticality": "MEDIUM",
+      "deadline_ms": 2756.6,
+      "frequency": 9.8,
+      "history_depth": 1,
+      "id": "T4",
+      "name": "hr.onboarding-2",
+      "qos": {
+        "deadline_ms": 2756.6,
+        "durability": "TRANSIENT",
+        "history_depth": 1,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "CRITICAL"
+      },
+      "size": 65536
+    },
+    {
+      "criticality": "MEDIUM",
+      "deadline_ms": 433.9,
+      "frequency": 4.4,
+      "history_depth": 20,
+      "id": "T5",
+      "name": "crm.leads",
+      "qos": {
+        "deadline_ms": 433.9,
+        "durability": "TRANSIENT_LOCAL",
+        "history_depth": 20,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "MEDIUM"
+      },
+      "size": 2048
+    },
+    {
+      "criticality": "LOW",
+      "deadline_ms": null,
+      "frequency": 7.3,
+      "history_depth": 20,
+      "id": "T6",
+      "name": "crm.leads-1",
+      "qos": {
+        "deadline_ms": null,
+        "durability": "TRANSIENT",
+        "history_depth": 20,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "MEDIUM"
+      },
+      "size": 32768
+    },
+    {
+      "criticality": "MEDIUM",
+      "deadline_ms": 2747.9,
+      "frequency": 12.2,
+      "history_depth": 20,
+      "id": "T7",
+      "name": "erp.updates",
+      "qos": {
+        "deadline_ms": 2747.9,
+        "durability": "TRANSIENT_LOCAL",
+        "history_depth": 20,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "HIGH"
+      },
+      "size": 65536
+    },
+    {
+      "criticality": "LOW",
+      "deadline_ms": null,
+      "frequency": 3.2,
+      "history_depth": 1,
+      "id": "T8",
+      "name": "crm.leads-2",
+      "qos": {
+        "deadline_ms": null,
+        "durability": "VOLATILE",
+        "history_depth": 1,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "HIGH"
+      },
+      "size": 65536
+    },
+    {
+      "criticality": "LOW",
+      "deadline_ms": null,
+      "frequency": 7.2,
+      "history_depth": 5,
+      "id": "T9",
+      "name": "erp.updates-1",
+      "qos": {
+        "deadline_ms": null,
+        "durability": "VOLATILE",
+        "history_depth": 5,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "HIGHEST"
+      },
+      "size": 16384
+    },
+    {
+      "criticality": "HIGH",
+      "deadline_ms": 4608.1,
+      "frequency": 6.6,
+      "history_depth": 10,
+      "id": "T10",
+      "name": "erp.updates-2",
+      "qos": {
+        "deadline_ms": 4608.1,
+        "durability": "PERSISTENT",
+        "history_depth": 10,
+        "reliability": "RELIABLE",
+        "transport_priority": "MEDIUM"
+      },
+      "size": 65536
+    },
+    {
+      "criticality": "LOW",
+      "deadline_ms": 150.0,
+      "frequency": 4.0,
+      "history_depth": 10,
+      "id": "T11",
+      "name": "hr.onboarding-3",
+      "qos": {
+        "deadline_ms": 99.8,
+        "durability": "TRANSIENT_LOCAL",
+        "history_depth": 10,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "LOW"
+      },
+      "size": 8192
+    },
+    {
+      "criticality": "LOW",
+      "deadline_ms": null,
+      "frequency": 13.7,
+      "history_depth": 5,
+      "id": "T12",
+      "name": "invoice.generated",
+      "qos": {
+        "deadline_ms": null,
+        "durability": "TRANSIENT",
+        "history_depth": 5,
+        "reliability": "RELIABLE",
+        "transport_priority": "CRITICAL"
+      },
+      "size": 65536
+    },
+    {
+      "criticality": "MEDIUM",
+      "deadline_ms": 3780.4,
+      "frequency": 3.0,
+      "history_depth": 100,
+      "id": "T13",
+      "name": "erp.updates-3",
+      "qos": {
+        "deadline_ms": 3780.4,
+        "durability": "TRANSIENT_LOCAL",
+        "history_depth": 100,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "CRITICAL"
+      },
+      "size": 16384
+    },
+    {
+      "criticality": "MEDIUM",
+      "deadline_ms": null,
+      "frequency": 4.2,
+      "history_depth": 20,
+      "id": "T14",
+      "name": "invoice.generated-1",
+      "qos": {
+        "deadline_ms": null,
+        "durability": "TRANSIENT",
+        "history_depth": 20,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "URGENT"
+      },
+      "size": 8192
+    },
+    {
+      "criticality": "MEDIUM",
+      "deadline_ms": 150.0,
+      "frequency": 7.9,
+      "history_depth": 10,
+      "id": "T15",
+      "name": "invoice.generated-2",
+      "qos": {
+        "deadline_ms": 109.1,
+        "durability": "TRANSIENT",
+        "history_depth": 10,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "URGENT"
+      },
+      "size": 32768
+    },
+    {
+      "criticality": "MEDIUM",
+      "deadline_ms": 169.5,
+      "frequency": 7.2,
+      "history_depth": 20,
+      "id": "T16",
+      "name": "warehouse.stock-2",
+      "qos": {
+        "deadline_ms": 169.5,
+        "durability": "VOLATILE",
+        "history_depth": 20,
+        "reliability": "RELIABLE",
+        "transport_priority": "HIGHEST"
+      },
+      "size": 128
+    },
+    {
+      "criticality": "MEDIUM",
+      "deadline_ms": 173.7,
+      "frequency": 9.7,
+      "history_depth": 5,
+      "id": "T17",
+      "name": "crm.leads-3",
+      "qos": {
+        "deadline_ms": 173.7,
+        "durability": "TRANSIENT_LOCAL",
+        "history_depth": 5,
+        "reliability": "RELIABLE",
+        "transport_priority": "HIGH"
+      },
+      "size": 32768
+    },
+    {
+      "criticality": "HIGH",
+      "deadline_ms": 411.5,
+      "frequency": 9.4,
+      "history_depth": 50,
+      "id": "T18",
+      "name": "erp.updates-4",
+      "qos": {
+        "deadline_ms": 411.5,
+        "durability": "PERSISTENT",
+        "history_depth": 50,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "HIGHEST"
+      },
+      "size": 16384
+    },
+    {
+      "criticality": "MEDIUM",
+      "deadline_ms": 2836.1,
+      "frequency": 11.9,
+      "history_depth": 10,
+      "id": "T19",
+      "name": "crm.leads-4",
+      "qos": {
+        "deadline_ms": 2836.1,
+        "durability": "TRANSIENT",
+        "history_depth": 10,
+        "reliability": "BEST_EFFORT",
+        "transport_priority": "HIGH"
+      },
+      "size": 4096
+    }
+  ]
+}

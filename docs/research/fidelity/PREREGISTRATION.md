@@ -370,3 +370,103 @@ Settled by the study's author before freezing:
 1. **Scaling floor: κ ≥ 0.2.** It keeps enough samples per window. At the pilot's capacity limit it is expected to exclude `financial_trading`, subject to the §2 capacity check.
 2. **Primary arm: S2, the full current model.** H1 tests the model as a whole, so a win cannot be credited to one of its parts. S1 versus S0 is reported descriptively, to show how much of the gap comes from the DDS rule alone.
 3. **Repetitions: 3 per target per condition.** The recorded noise pilot (§8) gave a ceiling of 0.90, with low-impact publishers ordered consistently across 3 repetitions. Each extra repetition would add about 20 hours of machine time (§8) without a matching gain in rank stability. This decision was first taken on an earlier pilot that gave 0.56, for a different reason: more repetitions would not separate the low-impact group. The decision is unchanged and its reason is replaced; §6 records both figures.
+
+
+---
+
+# Part II — Study 2: Expanded Independent Dimensions (Frozen 2026-11-24)
+
+**Status: FROZEN 2026-11-24** (archived historical protocol; executed with deviations disclosed in `RESULTS_V2.md`, superseded on H2.1 and H2.3 by Parts III–IV below).
+
+- **Population:** $n = 13$ full-rate ($\kappa = 1$) topologies (`iot_smart_city`, `healthcare`, `hub_and_spoke`, `microservices`, `telecom_ran`, `realtime_gaming`, `logistics_fleet`, `atm`, `industrial_scada`, `realworld_autoware_ros2`, `realworld_edgex`, `realworld_homeassistant`, `realworld_trainticket`) plus `realworld_cloud_microservices` ($\kappa = 0.744$, non-latency hypotheses only; $n = 14$ total).
+- **Hypotheses:** Primary **H2.1** (`S2` vs. `S0` steady-state p50 latency error, one-sided exact Wilcoxon, $n = 13$); Holm-corrected secondary **H2.2a/b** (infrastructure crash $\rho$ and stall Jaccard $J$ vs. 0.85, $n = 14$), **H2.3** (perturbed calibration `S2` vs. `S3` delivery error, $n = 14$), **H2.4** (top-3 publisher omissions vs. crash reference, $n = 14$).
+- **Pre-freeze fix:** `stalled_in_trace` updated to incorporate `1.5 * max_pre_gap` to prevent sub-1 Hz integer-second false stalls (`healthcare` `A4`).
+
+---
+
+# Part III — Faithful Blinded Replication: H2.1 (Frozen 2026-12-01)
+
+**Status: FROZEN (2026-12-01)** — Commit `b8143b02`, runner `reproduce/h2_1_faithful_replication.py`, results `RESULTS_H2_1.md`.
+
+- **Safeguards:** Global seeded random run order (`H21_SEED = 20261201`), 39 full-rate Docker + Cyclone DDS runs ($13 \times 3$, `duration_s = 60.0`, `warmup_s = 5.0`), Study 1 §10 + Amendment 1 validity checks with up to 2 retries, strict two-phase blinding (`sweep` has zero simulator/stats imports; `analyze` requires sealed `manifest.json` + verified SHA-256 gzip archives), 5-seed simulator aggregation (`SIM_SEEDS = (42, 123, 456, 789, 2024)`).
+- **Primary test (`H2.1-rep`):** One-sided exact Wilcoxon on $d_i = \mathrm{err}_{\mathrm{S0},i} - \mathrm{err}_{\mathrm{S2},i}$ ($n = 13$, $\alpha = 0.05$), HL + 95% CI, TOST ($\delta = \pm 0.05$), plus 25% p50 and 35% p95 tolerance attainment.
+
+---
+
+# Part IV — Faithful Blinded Replication: H2.3 (Frozen 2026-12-08)
+
+**Status: FROZEN (2026-12-08)** — Runner `reproduce/h2_3_faithful_replication.py`, results `RESULTS_H2_3.md`.
+
+- **Safeguards:** Global seeded random run order (`H23_SEED = 20261208`), 28 perturbed Docker + Cyclone DDS runs ($14 \times 2$ disjoint `cal` and `eval` runs under $+50\%/-35\%$ topic rate shifts on 40% of topics + $2\times$ busiest-host service time; `duration_s = 60.0`, `warmup_s = 5.0`), full validity checks, gzip + SHA-256 archiving, strict two-phase blinding, 5-seed simulator aggregation.
+- **Primary test (`H2.3-rep`):** Paired `S2` vs. `S3` per-reader delivery error on disjoint `eval` traces ($n = 14$, exact Wilcoxon + HL 95% CI). Scoped as a parameter-recovery round trip through real Cyclone DDS rather than independent fidelity.
+
+---
+
+# Part V — Final Cross-Middleware Confirmatory Study: C-H1, C-H2, C-H3 (Frozen 2026-12-14)
+
+**Status: FROZEN (2026-12-14)** — Committed prior to executing `reproduce/confirmatory_study.py sweep`. No simulator comparison or statistical test runs until all scheduled runs are finalized, validity-checked, SHA-256 gzip-archived, and sealed in `results/confirmatory_study/manifest.json`.
+
+## 1. Motivation & Design Principles
+
+Preliminary studies (Parts I–IV and post-hoc ablations) revealed that emulating `Broker` vertices over brokerless Cyclone DDS via `BrokerRelay` sleep stubs drove 97% of sleep-stub latency gains, while exposing three core independent research questions requiring clean, forward-designed confirmation on **unseen topologies, fresh seeds, and strictly disjoint calibration/evaluation runs**:
+1. **C-H1:** Effect of shared host-CPU pools (`S2`) vs. independent stations (`S1`) on **brokerless Cyclone DDS** under **true Docker single-core CPU caps (`cpus: 1`)**.
+2. **C-H2:** Superiority of **M/M/1-inverted black-box transit calibration (`S3_transit`)** over uncalibrated `S2` and default internal-broker abstention (`S3_abstain`) on **native Eclipse Mosquitto MQTT 5.0**.
+3. **C-H3:** **Nominal-relative drift detection** same-session false-positive control and $1.50\times$ pure slowdown detection recall across **both brokerless DDS and native MQTT**, compared directly against raw noise-calibrated tolerances (`calibrate_tolerances`).
+
+To keep the frozen corpus (`data/scenarios/MANIFEST.json`) untouched, **8 brand-new topologies** (4 brokerless DDS + 4 brokered MQTT) are generated into `data/scenarios_confirmatory/` using fresh seeds (`9101–9104` and `9201–9204`) and validated under WF1–WF3 prior to execution.
+
+## 2. Safeguards (Enforced in Code & Unit Tests)
+
+1. **Register first:** `reproduce/confirmatory_study.py` refuses to execute unless this file contains `**Status: FROZEN (2026-12-14)`.
+2. **Strict two-phase blinding:** `reproduce/confirmatory_study.py` has zero top-level simulator, calibrator, fidelity-comparison, or statistical imports (verified by AST test in `tests/test_confirmatory_study.py`). Phase 2 (`analyze`) refuses to run unless `manifest.json` is `"sealed"` and every archived trace passes SHA-256 verification.
+3. **Fresh seeds & strictly disjoint calibration/evaluation:** Every `(study, scenario, role, rep)` receives a unique deterministic seed derived from `CONF_SEED = 20261214`; calibration traces (`cal` / `nom_0..2`) are strictly disjoint from evaluation traces (`eval_0..2` / `nom_eval` / `slow_150`).
+4. **True Docker `cpus: 1` enforcement (C-H1):** Every C-H1 host node sets `cpu_cores = 1` and builds with `service_work="cpu"`; pre-flight checks assert `"cpus": 1` on every service in `docker-compose.yml`.
+5. **Validity checks with bounded reruns:** `returncode == 0`, host/container liveness, and median topic publication rate error $\le 10\%$; up to 2 retries (`MAX_ATTEMPTS = 3`) logged in `attempts.jsonl`.
+6. **Simulator aggregation:** 5-seed median (`SIM_SEEDS = (42, 123, 456, 789, 2024)`).
+
+## 3. Hypotheses, Populations, Parameters & Decision Criteria
+
+### C-H1: Brokerless Single-Core CPU-Capped Host-CPU Pools (Native Cyclone DDS)
+- **Population ($n = 8$ brokerless topologies, zero `Broker` vertices):**
+  - 4 brand-new generated topologies (`conf_dds_robotics`, `conf_dds_avionics`, `conf_dds_telemetry`, `conf_dds_factory`; 5–8 hosts, 16–32 apps, 14–22 topics).
+  - 4 existing topologies stripped of brokers and run with fresh seeds (`atm_brokerless`, `realworld_autoware_ros2_brokerless`, `realworld_edgex_brokerless`, `realworld_homeassistant_brokerless` — all zero unhosted libraries, ensuring exact 1-core Docker/SimPy host-CPU parity).
+- **Parameters:** `transport="dds"`, `service_work="cpu"`, `cpus=1` per host container, $u_s = \min(0.65,\, 0.75 / \max_h N_{\text{stations}}(h))$ so busiest host targets $\approx 75\%$ single-core utilization, `qos_semantics="dds"`, `open_loop=True`, `duration_s = 35.0`, `warmup_s = 5.0`. Disjoint runs per topology: 1 `cal` + 3 `eval` $\Rightarrow$ **32 Docker runs**, globally shuffled.
+- **Arms:** Primary: uncalibrated `S1` (independent stations) vs. `S2` (shared 1-core `PriorityResource` host-CPU pool). Secondary: disjointly calibrated `S3_S1` vs. `S3_S2` (fitted on `cal`, evaluated on `eval_0..2`).
+- **Tests & Decision Criteria ($\alpha = 0.05$, Holm-corrected across C-H1a & C-H1b):**
+  - **C-H1a (Primary — p50 error):** One-sided exact Wilcoxon signed-rank test on $\Delta_{50,i} = e_{50}(\mathrm{S1}) - e_{50}(\mathrm{S2})$. **Confirmed** iff $p_{\mathrm{Holm}} < 0.05$, $\mathrm{HL} > 0$, and $\ge 6/8$ topologies improve; otherwise classified as **mixed / non-preemptive vs. CFS mismatch**.
+  - **C-H1b (Secondary — p95 tail error):** Two-sided exact Wilcoxon test on $\Delta_{95,i} = e_{95}(\mathrm{S1}) - e_{95}(\mathrm{S2})$, explicitly testing whether non-preemptive queueing improves or overshoots preemptive Linux CFS tails.
+
+### C-H2: Native Mosquitto MQTT 5.0 M/M/1 Transit Calibration (`S3_transit` vs. `S2` & `S3_abstain`)
+- **Population ($n = 8$ brokered native Mosquitto topologies):**
+  - 4 brand-new generated topologies (`conf_mqtt_building`, `conf_mqtt_grid`, `conf_mqtt_warehouse`, `conf_mqtt_clinic`; 5–8 hosts, 2–3 brokers, 18–36 apps, 15–26 topics).
+  - 4 existing brokered topologies run with fresh seeds (`realworld_homeassistant`, `realworld_edgex`, `healthcare`, `integration_hub_migration`).
+- **Parameters:** `transport="mqtt"` (unmodified native `mosquitto` 2.0.21 C daemons, `paho-mqtt` 2.1.0, `saag-testbed-mqtt:latest`), `qos_semantics="dds"`, `open_loop=True`, `duration_s = 35.0`, `warmup_s = 5.0`. Disjoint runs per topology: 1 `cal` + 3 `eval` $\Rightarrow$ **32 Docker runs**, globally shuffled.
+- **Arms:** `S2` (uncalibrated synthetic plan broker times), `S3_abstain` (disjoint S2M calibration abstaining on internal broker service time), `S3_transit` (disjoint S2M calibration applying M/M/1 sojourn inversion $S_b = \min(\bar{W}_b / (1 + \lambda_b \bar{W}_b),\, 0.80/\lambda_b)$ from `saag.transit_ms`), plus `S0` logged descriptively.
+- **Tests & Decision Criteria ($\alpha = 0.05$, 4-way Holm correction across C-H2a–d):**
+  - **C-H2a:** `S3_transit` $<$ `S2` on p50 error (one-sided exact Wilcoxon, $n = 8$).
+  - **C-H2b:** `S3_transit` $<$ `S3_abstain` on p50 error (one-sided exact Wilcoxon, $n = 8$).
+  - **C-H2c:** `S3_transit` $<$ `S2` on p95 error (one-sided exact Wilcoxon, $n = 8$).
+  - **C-H2d:** `S3_transit` $<$ `S3_abstain` on p95 error (one-sided exact Wilcoxon, $n = 8$).
+  - **Confirmed** per comparison iff $p_{\mathrm{Holm}} < 0.05$, $\mathrm{HL} > 0$, and median `S3_transit` delivery error $\le 0.05$ (confirming $\rho_b < 1$ queue stability).
+
+### C-H3: Nominal-Relative Drift Detection Across DDS and MQTT (Same-Session FP & $1.50\times$ Slowdown Recall)
+- **Population ($n = 12$ topologies across both middleware paradigms):**
+  - 6 brokerless Cyclone DDS topologies: `conf_dds_robotics`, `conf_dds_avionics`, `conf_dds_telemetry`, `conf_dds_factory`, `atm_brokerless`, `realworld_autoware_ros2_brokerless`.
+  - 6 native Mosquitto MQTT topologies: `conf_mqtt_building`, `conf_mqtt_grid`, `conf_mqtt_warehouse`, `conf_mqtt_clinic`, `realworld_homeassistant`, `healthcare`.
+- **Parameters:** `qos_semantics="dds"`, `open_loop=True`, `service_work="sleep"`, `duration_s = 35.0`, `warmup_s = 5.0`. Same-session block per topology (topology order globally shuffled; 5 disjoint runs per topology):
+  - 3 nominal baseline fitting runs (`nom_0`, `nom_1`, `nom_2`) $\to$ fits both `calibrate_baseline_relative_tolerances` (nominal-relative) and `calibrate_tolerances` (raw simulator-vs-observed baseline comparator, `margin = 1.25`, `quantile = 0.85`).
+  - 1 held-out same-session nominal test run (`nom_eval`) $\to$ evaluates **FP**.
+  - 1 held-out pure $1.50\times$ service-time slowdown run (`slow_150`, zero rate shift, applied to every application station) $\to$ evaluates **TP** (latency-family recall & pure latency-only recall).
+  - Total: $12 \times 5 =$ **60 Docker runs**.
+- **Tests & Decision Criteria:**
+  - **C-H3a (Same-session FP control):** Confirmed iff nominal-relative same-session FP $\le 1/12$ ($\le 8.3\%$, target `0/12`, reported with Clopper–Pearson 95% CI) while median calibrated p50 tolerance stays $\le 0.30$ (vs. raw noise-calibrated p50 tolerance).
+  - **C-H3b ($1.50\times$ slowdown recall & tolerance efficiency):** Confirmed iff nominal-relative latency-family recall $\ge 10/12$ ($\ge 83.3\%$, exact one-sided binomial test against $0.50$, $p < 0.02$), nominal-relative recall $\ge$ raw recall, and nominal-relative p50 tolerances are strictly narrower than raw tolerances (one-sided exact Wilcoxon $p < 0.01$).
+
+## 4. Grand Compute Budget
+
+| Study | Topologies | Runs | Estimated Wall Time |
+|---|---:|---:|---:|
+| C-H1 (Brokerless 1-core CPU DDS) | 8 | 32 | ~25 min |
+| C-H2 (Native Mosquitto MQTT calibration) | 8 | 32 | ~25 min |
+| C-H3 (Cross-middleware drift: DDS + MQTT) | 12 | 60 | ~42 min |
+| **Total** | **16 unique** | **124** | **~95 min** |

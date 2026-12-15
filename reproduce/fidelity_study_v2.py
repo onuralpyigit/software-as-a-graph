@@ -52,7 +52,7 @@ from saag.validation.fidelity import (  # noqa: E402
 
 logging.disable(logging.WARNING)
 
-PREREG_V2 = ROOT / "docs" / "research" / "fidelity" / "PREREGISTRATION_V2.md"
+PREREG_V2 = ROOT / "docs" / "research" / "fidelity" / "PREREGISTRATION.md"
 OUT_V2 = ROOT / "results" / "fidelity_study_v2"
 STUDY2_SEED = 20261124
 

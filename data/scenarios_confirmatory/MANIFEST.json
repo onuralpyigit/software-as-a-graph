@@ -1,0 +1,85 @@
+{
+  "datasets": {
+    "conf_dds_avionics": {
+      "apps": 24,
+      "brokers": 0,
+      "graph_edges": 203,
+      "nodes": 7,
+      "path": "data/scenarios_confirmatory/conf_dds_avionics.json",
+      "seed": 9102,
+      "sha256": "5346e32dd2dc30d9576a2e9c8b8984cdf4688a3c3dd4e805676c87f1f1566dde",
+      "topics": 18
+    },
+    "conf_dds_factory": {
+      "apps": 30,
+      "brokers": 0,
+      "graph_edges": 237,
+      "nodes": 8,
+      "path": "data/scenarios_confirmatory/conf_dds_factory.json",
+      "seed": 9104,
+      "sha256": "c3a9d60cfe35776324248ba17643fcc54a11137d0d13f96467c88e86f1492ddd",
+      "topics": 22
+    },
+    "conf_dds_robotics": {
+      "apps": 20,
+      "brokers": 0,
+      "graph_edges": 163,
+      "nodes": 6,
+      "path": "data/scenarios_confirmatory/conf_dds_robotics.json",
+      "seed": 9101,
+      "sha256": "4c49efd3c0beb9888a8657ebaf2d4d3da740624eec8ed68ede7e56b0ec8c6aa1",
+      "topics": 16
+    },
+    "conf_dds_telemetry": {
+      "apps": 26,
+      "brokers": 0,
+      "graph_edges": 193,
+      "nodes": 6,
+      "path": "data/scenarios_confirmatory/conf_dds_telemetry.json",
+      "seed": 9103,
+      "sha256": "dd0dc6a985a549eba69ce89fb154e6986c02243377f5ec60d99a4953dfa7ef2a",
+      "topics": 20
+    },
+    "conf_mqtt_building": {
+      "apps": 20,
+      "brokers": 2,
+      "graph_edges": 198,
+      "nodes": 6,
+      "path": "data/scenarios_confirmatory/conf_mqtt_building.json",
+      "seed": 9201,
+      "sha256": "f5f38a3c8a8d94ab089a89888a59eb3c8c184505822ed1f7ba0dad6f4d0fa9a9",
+      "topics": 16
+    },
+    "conf_mqtt_clinic": {
+      "apps": 32,
+      "brokers": 3,
+      "graph_edges": 261,
+      "nodes": 8,
+      "path": "data/scenarios_confirmatory/conf_mqtt_clinic.json",
+      "seed": 9204,
+      "sha256": "8c6c8d98cb4d253aa3abb045797ccef26b173e6a05236340f87f2783d8194b3e",
+      "topics": 22
+    },
+    "conf_mqtt_grid": {
+      "apps": 26,
+      "brokers": 3,
+      "graph_edges": 231,
+      "nodes": 7,
+      "path": "data/scenarios_confirmatory/conf_mqtt_grid.json",
+      "seed": 9202,
+      "sha256": "eb68ae7970a8d5b29ae9240758cb4ba8b8908632cdfa48b9f3be63b0572d381c",
+      "topics": 20
+    },
+    "conf_mqtt_warehouse": {
+      "apps": 24,
+      "brokers": 2,
+      "graph_edges": 187,
+      "nodes": 6,
+      "path": "data/scenarios_confirmatory/conf_mqtt_warehouse.json",
+      "seed": 9203,
+      "sha256": "33c7024497420174ae72b51a2dec2859b73f1c4a06e565d08597cff4bfb202bf",
+      "topics": 18
+    }
+  },
+  "generated_utc": "2026-12-14T18:10:35.670735+00:00"
+}

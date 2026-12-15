@@ -29,7 +29,7 @@ DRAFT_SECTIONS = DRAFT_DIR / "sections"
 FIG_FILES = {
     "fig:architecture": ("fig1_architecture.png", "Figure 1"),
     "fig:metamodel": ("fig2_metamodel.png", "Figure 2"),
-    "fig:latency": ("fig4_latency.png", "Figure 3"),
+    "fig:ch1": ("fig3_ch1_cpu.png", "Figure 3"),
     "fig:infra": ("fig5_infra.png", "Figure 4"),
 }
 

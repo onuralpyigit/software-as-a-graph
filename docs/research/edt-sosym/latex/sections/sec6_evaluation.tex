@@ -1,118 +1,167 @@
 \section{Evaluation}
 \label{sec:evaluation}
 
-Provenance tags mark evidence sources throughout this section: \textbf{[P]} prototype tests and runs, \textbf{[S1]} registered Study~1, \textbf{[S2]} deviated Study~2 (\S\ref{sec:protocol}), \textbf{[S2-rep]} blinded replications H2.1-rep and H2.3-rep (Online Resource~1, Tables~S16, S20), \textbf{[PH]} post-hoc analyses (Tables~S11, S22--S24), and \textbf{[F]} Docker follow-ups, ablations, controls, native MQTT evaluations and standalone apps (Tables~S13--S15, S17--S19, S21--S27). Our byte-reproducible corpus~\citep{sag-software} spans four subject groups: a synthetic 74-component ATM model with its switch variant (\texttt{atm\_two\_tier}) and 5-member scale family (29--444 components); eleven generated domain topologies plus two excluded pilot systems; five hand-curated OSS-inspired topologies (Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices; \S\ref{sec:threats}); and three independently authored DDS and MQTT applications (\S\ref{sec:rq3}).
+Our byte-reproducible evaluation corpus~\citep{sag-software} spans 33 WF1--WF3-validated architectural models and three independently written applications: (i)~a synthetic 74-component ATM model with its two-tier switch variant (\texttt{atm\_two\_tier}) and 5-member scale family (29--444 components); (ii)~eleven generated domain topologies and five hand-curated OSS-inspired topologies (Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices; \S\ref{sec:threats}); (iii)~eight brand-new unseen confirmatory topologies (four brokerless DDS and four brokered MQTT in \path{data/scenarios_confirmatory/}); and (iv)~three standalone DDS and Mosquitto applications (\S\ref{sec:rq3}).
 
-\subsection{RQ1: Consistency across twin artefacts [P]}
+\subsection{RQ1: Consistency across twin artefacts}
 \label{sec:consistency}
 
-Consistency is tested rather than formally proved. A suite of 145 automated tests (Online Resource~1, Table~S6) verifies WF1--WF3 enforcement across all 25 committed scenario and network JSON models (20,207 structural edges, including malformed-graph and cyclic-\textsc{uses} rejection), rule-by-rule \textsc{depends\_on} parity across simulator and repositories, substrate separation, byte-identical regeneration, M2S P1--P4 across DDS and MQTT (44 tests), \texttt{hybrid-verify} contracts, blinding guards and nominal-relative drift checks. These checks caught and pinned three silent defects: incomplete simulator re-derivation (covering only one of seven rules and silently zeroing $I_M$ scores), Rule~1 double counting of topics reachable both directly and via a library (shifting weights up to $\Delta w = 0.374$ on \texttt{av}), and an unrecognised \texttt{trigger\_policy} schema key on the linear standalone DDS pipeline that defaulted \texttt{all\_of} to \texttt{any\_of} (causing a spurious $J = 0.50$ stall mismatch; \S\ref{sec:rq3}).
+Consistency is verified via executable specification tests rather than formal proof. A suite of 151 automated tests (Online Resource~1, Table~S6) verifies WF1--WF3 enforcement across all 33 models (20,207 structural edges on the 25 committed models plus all eight confirmatory models, including malformed-graph and cyclic-\textsc{uses} rejection), rule-by-rule \textsc{depends\_on} parity across simulator and repositories, substrate separation, byte-identical regeneration, M2S P1--P4 across Cyclone DDS and native Mosquitto (44 tests), \texttt{hybrid-verify} contracts, two-phase AST blinding and single-core CPU-cap assertions (6 tests), and nominal-relative drift checks.
 
-\subsection{RQ2: Calibration identifiability, recovery and drift sensitivity}
+These checks caught and pinned three silent defects during development: incomplete simulator re-derivation (covering only one of seven rules and silently zeroing $I_M$ scores), Rule~1 double counting of topics reachable both directly and via a library (shifting weights up to $\Delta w = 0.374$ on \texttt{av}), and an unrecognised \texttt{trigger\_policy} schema key on the linear standalone DDS pipeline that silently defaulted \texttt{all\_of} to \texttt{any\_of} (producing a spurious $J = 0.50$ stall mismatch; \S\ref{sec:rq3}).
+
+\subsection{RQ2: Calibration identifiability, recovery and drift accuracy}
 \label{sec:rq2}
 
-\paragraph{Identifiability and blinded recovery [P, S1, S2, S2-rep].} On synthetic ATM, S2M recovers topic rates within 3\%, service means and CVs within 1\%, and observable trigger policies at 100\%, while abstaining on staleness windows and periodic burstiness. Study~1's unperturbed runs already had zero delivery error on 7 of 8 scenarios (H5 not significant). Under misspecification ($+50\%/-35\%$ on 40\% of topic rates, $2\times$ busiest-host service time), calibration on three Docker counterparts cut delivery error by 77--96\% with monotonic three-window EMA convergence (Online Resource~1, Table~S8). Superseding deviated H2.3 ($8.2\% \to 1.8\%$), blinded H2.3-rep (28/28 valid; Table~S20) confirms that calibrated S3 lowers disjoint delivery error on all 14 topologies: 5-seed median error drops from 6.2\% to 1.8\% (HL $+0.078$, 95\% confidence interval (CI) [$+0.021$, $+0.174$], $p = 0.00012$), while median p50 latency error drops from 0.360 to 0.284. Because these perturbations act on shared-plan parameters (Table~\ref{tab:independence}), H2.3-rep validates S2M as a parameter-recovery round trip through real Cyclone DDS rather than independent fidelity.
+\paragraph{Identifiability and blinded parameter recovery.}
+On synthetic ATM, S2M recovers topic rates within 3\%, service means and CVs within 1\%, and observable trigger policies at 100\%, while abstaining on staleness windows and periodic burstiness. Under parameter misspecification ($+50\%/-35\%$ shifts on 40\% of topic rates and $2\times$ busiest-host service time), iterative calibration on Docker counterparts cut delivery error by 77--96\% with monotonic three-window EMA convergence (Table~S8). In our blinded 14-topology replication (H2.3-rep, 28/28 valid runs; Table~S20), calibrated S3 reduced disjoint evaluation delivery error on 14 of 14 topologies: 5-seed median error fell from 6.2\% to 1.8\% (HL $+0.078$, 95\% CI [$+0.021$, $+0.174$], $p = 0.00012$) while median p50 latency error fell from 0.360 to 0.284. Because these perturbations modify shared-plan parameters (Table~\ref{tab:independence}), this confirms S2M as a parameter-recovery round trip through real Cyclone DDS rather than independent fidelity.
 
-\paragraph{Raw versus nominal-relative drift detection [PH, F, P].} Table~\ref{tab:drift} compares three batch drift detectors. Single-host transport offsets push raw simulator-versus-observation p50 errors past 25\%, causing declared defaults to trigger false positives (FPs) on 100\% of nominal baselines (Table~S11c). Our Study~1 cross-validation (CV) pool pairs held-out nominal reps~3--4 against eight archived H2.3 Docker runs disjoint from reps~0--2 baseline fitting (Table~S14). Noise-calibrated tolerances hold nominal FPs to 0/11 topologies (Clopper--Pearson 95\% CI [0.0\%, 28.5\%]) with 11/11 rate-plus-service true positives ([71.5\%, 100\%]), but inflate raw p50 tolerances to 57--105\% (median 72\%; 104.8\% on \texttt{microservices}, 99.4\% on \texttt{healthcare}) and p95 to 45--86\%, reducing H2.3 latency recall to 5/8 (Study~1 CV) and 3/4 (fresh Docker).
+\paragraph{Cross-middleware nominal-relative drift detection (Confirmatory C-H3).}
+Constant single-host transport offsets push raw simulator-versus-observation p50 errors past 25\%, causing declared default tolerances to trigger 100\% false positives (FPs) on nominal baselines (Table~S11c). Noise-calibrating tolerances against raw simulator residuals eliminates nominal FPs but inflates the p50 threshold drastically---to 46.5--184.9\% across our confirmatory topologies (median 56.0\%; reaching 184.9\% on \texttt{healthcare} due to synthetic broker-time overshoot; Table~S28c)---blunting sensitivity to genuine slowdowns.
 
-Nominal-relative drift (\S\ref{sec:s2m}, Table~S24) eliminates this inflation: on Study~1 CV ($n = 8$), tolerances remain at the declared 25\%/35\% floors on all eight topologies, FPs stay 0/8 (95\% CI [0.0\%, 36.9\%]), and H2.3 latency recall rises from 5/8 to 8/8 ([63.1\%, 100\%]). In a pure service-slowdown sweep ($1.25\times$--$3.00\times$; Tables~S19, S24) across six Docker topologies including high-tolerance \texttt{microservices} and \texttt{healthcare}, nominal-relative drift doubles unsaturated $1.25\times$ ($u = 0.81$) pure latency-only recall (2/6 to 4/6, 0/6 delivery) and reaches 6/6 by $1.50\times$ (Table~\ref{tab:drift}). Same-session FPs remain 0/11, whereas one cross-session FP on saturated (101\% CPU) \texttt{autoware} against week-old baselines shows that nominal references must match host session load. Under a \emph{periodic} $\to$ \emph{all-of} shift, the residual diagnostic recovered \emph{all-of} on 2 of 3 topologies and \emph{any-of} on \texttt{atm} [P].
+In our blinded confirmatory study C-H3 ($n = 12$: six brokerless DDS + six native Mosquitto MQTT topologies, 60/60 valid runs; Table~\ref{tab:drift}), nominal-relative drift (\S\ref{sec:s2m}) confirmed both pre-registered criteria:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{C-H3a (Confirmed):} Same-session nominal FPs were \textbf{0/12} (0.0\%, Clopper--Pearson 95\% CI [0.0\%, 26.5\%]: 0/6 DDS, 0/6 MQTT), while p50 and p95 tolerances remained at the exact declared \textbf{25.0\% / 35.0\%} floors on all 12 topologies---less than half the raw noise-calibrated p50 median of 56.0\% (exact one-sided Wilcoxon $p = 0.000244$).
+  \item \textbf{C-H3b (Confirmed):} Under a pure $1.50\times$ busiest-host service slowdown (unchanged topic rates), nominal-relative drift achieved \textbf{12/12} latency recall (100.0\%, 95\% CI [73.5\%, 100\%], exact binomial $p = 0.000244$), with 11/12 flagged strictly on latency (only \texttt{realworld\_autoware\_ros2\_brokerless} also flagged delivery).
+\end{itemize}
+Although raw noise-calibrated tolerances also reached 12/12 at $1.50\times$ across C-H3's clean DDS/MQTT baselines, our exploratory 6-topology DDS dose-response sweep ($1.25\times$--$3.00\times$; Table~S24) shows where the narrower 25\% floor matters: at a subtler $1.25\times$ slowdown ($u = 0.81$), nominal-relative drift doubled pure latency-only recall from 2/6 to 4/6 (and raised Study~1 CV H2.3 recall from 5/8 to 8/8; Table~\ref{tab:drift}). One cross-session FP observed in that sweep on saturated (101\% CPU) \texttt{autoware} against week-old baselines confirms that nominal references must reflect current host session load. Under a \emph{periodic} $\to$ \emph{all-of} shift, the residual diagnostic recovered \emph{all-of} on 2 of 3 topologies and \emph{any-of} on \texttt{atm}.
 
 \begin{table}[t]
 \centering
-\caption{Comparison of batch drift detectors across Study~1 CV ($n=8$) and the 6-topology pure service-slowdown sweep ([PH, F]; Online Resource~1, Tables~S11c, S14, S19, S24)}
+\caption{Batch drift detection across confirmatory C-H3 ($n = 12$: 6 brokerless DDS + 6 native Mosquitto MQTT, 60/60 valid runs; Online Resource~1, Table~S28c) and exploratory DDS dose-response ($n = 6$; Table~S24)}
 \label{tab:drift}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}Y c c c c c@{}}
 \toprule
-Detector configuration & p50 / p95 tol. & Nominal FP & H2.3 lat.\ recall & $1.25\times$ lat. & $1.50\times$ lat. \\
+Detector configuration & C-H3 p50 tol.\ (med) & C-H3 p95 tol. & C-H3 FP & C-H3 $1.50\times$ lat. & Expl.\ $1.25\times$ lat. \\
 \midrule
-Declared defaults (sim.\ vs.\ obs.) & 25\% / 35\% & 100\% (fails) & --- & --- & --- \\
-Noise-calibrated (sim.\ vs.\ obs.) & 57--105\% / 45--86\% & 0/11 & 5/8 (62.5\%) & 2/6 & 4/6 \\
-\textbf{Nominal-relative (obs.\ vs.\ nom.)} & \textbf{25\% / 35\% (floor)} & \textbf{0/11 same-sess.$^{a}$} & \textbf{8/8 (100\%)} & \textbf{4/6} & \textbf{6/6 (100\%)} \\
+Declared defaults (sim.\ vs.\ obs.) & 25.0\% & 35.0\% & 100\% (fails) & --- & --- \\
+Raw noise-calibrated (sim.\ vs.\ obs.) & 46.5--184.9\% (56.0\%) & 46.2--79.1\% & 0/12 & 12/12 & 2/6 \\
+\textbf{Nominal-relative (obs.\ vs.\ nom.)} & \textbf{25.0\% (floor)} & \textbf{35.0\% (floor)} & \textbf{0/12} & \textbf{12/12$^{a}$} & \textbf{4/6} \\
 \bottomrule
-\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize $^{a}$0/8 Study~1 CV + 0/3 fresh Docker baselines; 1 cross-session FP occurred on saturated 101\%-CPU \texttt{autoware} against week-old baselines.}
+\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize $^{a}$11/12 triggered strictly on latency; exact Wilcoxon comparing p50 tolerances: $p = 0.000244$. Same-session FPs are 0/6 on brokerless DDS and 0/6 on native MQTT.}
 \end{tabularx}
 \end{table}
 
 \subsection{RQ3: Agreement and divergence on independent behaviour}
 \label{sec:rq3}
 
-\paragraph{Steady-state latency and the broker-relay confound [S1, S2, S2-rep, PH, F].} Superseding deviated H2.1 ($37.6\% \to 25.8\%$), blinded H2.1-rep (39/39 valid; Table~S16) confirms that S2 lowers p50 error on 11 of 13 full-rate topologies (median $35.8\% \to 22.6\%$; HL $+0.150$, 95\% CI [$+0.071$, $+0.228$], $p = 0.0012$), though 4 of 13 stay above 25\% and two (\texttt{healthcare}, \texttt{iot\_smart\_city}) degrade slightly (Fig.~\ref{fig:latency}). On p95, S0 meets 35\% on 11/13 (median 29.1\%) while S2 meets it on 13/13 (24.1\%). Excluding the three topologies above 80\% Peak CPU p95 (\texttt{autoware\_ros2} 101.1\%, \texttt{edgex} 101.5\%, \texttt{homeassistant} 102.3\%) under our pre-specified narrowing rule leaves $n = 10$ unsaturated topologies ($\le 58.8\%$ CPU), where H2.1 still holds (8/10 wins, $37.9\% \to 23.7\%$, HL $+0.141$, 95\% CI [$+0.040$, $+0.227$], $p = 0.0068$). P-core pinning kept Peak CPU at 101\% (confirming intra-container GIL load; S2 3/3), and a near-zero service-time control measured an unmodelled 0.65--3.36\,ms DDS/OS floor (Table~S18).
+\paragraph{Brokerless single-core CPU contention (Confirmatory C-H1).}
+Removing synthetic DDS broker relays isolates genuine OS scheduling under CPU contention. In confirmatory C-H1 ($n = 8$ brokerless Cyclone DDS topologies---four unseen generated and four existing---32/32 valid runs with verified Docker \texttt{cpus=1} per host and GIL-releasing \texttt{service\_work="cpu"}, peak CPU p95 65.1--101.6\%; Table~S28a), adding SimPy's shared host-CPU pools (S2) over independent per-app stations (S1) \emph{falsified} our hypothesis on both median and tail latency (Fig.~\ref{fig:ch1}):
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{C-H1a (p50, not confirmed):} S2 improved only \textbf{1/8} topologies (\texttt{conf\_dds\_robotics}, $0.428 \to 0.107$), while median p50 error worsened from \textbf{0.349} (S1) to \textbf{0.677} (S2) (HL $-0.246$, 95\% CI [$-0.541$, $+0.058$], $p_{\mathrm{Holm}} = 0.980$).
+  \item \textbf{C-H1b (p95, statistically significant degradation):} S2 improved \textbf{0/8} topologies, degrading median p95 error from \textbf{0.244} (S1) to \textbf{0.861} (S2) (HL $-0.650$, 95\% CI [$-1.222$, $-0.247$], two-sided $p_{\mathrm{Holm}} = 0.0156$).
+  \item \textbf{Calibrated secondary contrast (S3$_{\mathrm{S1}}$ vs.\ S3$_{\mathrm{S2}}$):} Calibrating independent per-app stations on a disjoint CPU-capped trace (S3$_{\mathrm{S1}}$) absorbed Linux Completely Fair Scheduler (CFS) time-sharing cleanly, achieving median p50 error \textbf{0.286} (4/8 inside 25\%) and median p95 error \textbf{0.119} (\textbf{7/8 inside 35\%}, range 0.064--0.379; Fig.~\ref{fig:ch1}). By contrast, calibrating shared host pools (S3$_{\mathrm{S2}}$) double-counted CFS contention already embedded in the observed service times, inflating median errors to 1.193 (p50) and 1.727 (p95; 0/8 wins on p95, HL $-1.498$, $p = 0.0078$; Table~S28a).
+\end{itemize}
+The mechanism is structural: Linux CFS preemptively time-shares a single core in millisecond quanta across co-located threads, whereas SimPy's non-preemptive \texttt{PriorityResource} serialises each job to completion, causing severe head-of-line blocking at the tail. A near-zero service-time control additionally measured a 0.65--3.36\,ms DDS/OS transport floor (Table~S18).
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[clip=false, width=0.61\textwidth, height=4.15cm, font=\sffamily\scriptsize, tick label style={font=\sffamily\scriptsize},
-  label style={font=\sffamily\scriptsize}, axis line style={thin}, tick style={thin},
+\begin{axis}[name=ch1p50, clip=false,
+  width=0.45\textwidth, height=3.8cm, font=\sffamily\scriptsize,
+  tick label style={font=\sffamily\scriptsize}, label style={font=\sffamily\scriptsize},
+  axis line style={thin}, tick style={thin},
   xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
   y dir=reverse, enlarge y limits={abs=0.6},
-  xmin=0.10, xmax=0.62, xtick={0.1,0.2,0.3,0.4,0.5,0.6},
+  xmin=0.0, xmax=1.18, xtick={0.0,0.25,0.5,0.75,1.0},
   xticklabel={\pgfmathparse{100*\tick}\pgfmathprintnumber{\pgfmathresult}\%},
-  xlabel={median relative p50 latency error},
-  ytick={0,...,12}, yticklabels={Healthcare,Hub and spoke,IoT smart city,Logistics fleet,Microservices,Industrial SCADA,Autoware$^{\dagger}$,ATM,Telecom RAN,Real-time gaming,Train-Ticket$^{\dagger}$,EdgeX$^{\dagger}$,Home Assistant$^{\dagger}$},
-  legend style={font=\sffamily\scriptsize, at={(1.03,0.5)}, anchor=west, draw=gray!60},
+  xlabel={median relative p50 error},
+  ytick={0,...,7},
+  yticklabels={Factory$^{\star}$,Telemetry$^{\star}$,Avionics$^{\star}$,Robotics$^{\star}$,Home Assist.,EdgeX,ATM,Autoware}]
+\draw[densely dashed] (axis cs:0.25,-0.6) -- (axis cs:0.25,7.6);
+\node[font=\sffamily\scriptsize, anchor=south, inner sep=1pt] at (axis cs:0.25,-0.6) {25\%};
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.2037,0) -- (axis cs:0.7141,0);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.3104,1) -- (axis cs:0.6726,1);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.3712,2) -- (axis cs:0.4488,2);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.4281,3) -- (axis cs:0.1072,3);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.3481,4) -- (axis cs:0.6863,4);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.3423,5) -- (axis cs:0.3827,5);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.4757,6) -- (axis cs:0.6805,6);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.3506,7) -- (axis cs:1.0946,7);
+\addplot[only marks, mark=o, mark size=1.8pt] coordinates {(0.2037,0) (0.3104,1) (0.3712,2) (0.4281,3) (0.3481,4) (0.3423,5) (0.4757,6) (0.3506,7)};
+\addplot[only marks, mark=*, mark size=1.8pt] coordinates {(0.7141,0) (0.6726,1) (0.4488,2) (0.1072,3) (0.6863,4) (0.3827,5) (0.6805,6) (1.0946,7)};
+\addplot[only marks, mark=triangle*, mark size=2.1pt] coordinates {(0.1277,0) (0.1965,1) (0.2466,2) (0.3263,3) (0.2441,4) (0.5527,5) (0.5059,6) (0.3572,7)};
+\end{axis}
+\begin{axis}[name=ch1p95, at={(ch1p50.east)}, anchor=west, xshift=4mm, clip=false,
+  width=0.45\textwidth, height=3.8cm, font=\sffamily\scriptsize,
+  tick label style={font=\sffamily\scriptsize}, label style={font=\sffamily\scriptsize},
+  axis line style={thin}, tick style={thin},
+  xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
+  y dir=reverse, enlarge y limits={abs=0.6},
+  xmin=0.0, xmax=2.15, xtick={0.0,0.35,1.0,1.5,2.0},
+  xticklabel={\pgfmathparse{100*\tick}\pgfmathprintnumber{\pgfmathresult}\%},
+  xlabel={median relative p95 error},
+  ytick={0,...,7}, yticklabels={},
+  legend style={font=\sffamily\scriptsize, at={(-0.05,1.14)}, anchor=south, draw=gray!60, legend columns=3, /tikz/every even column/.append style={column sep=6pt}},
   legend cell align=left]
-\draw[densely dashed] (axis cs:0.25,-0.6) -- (axis cs:0.25,12.6);
-\node[font=\sffamily\scriptsize, anchor=south, inner sep=1pt] at (axis cs:0.25,-0.6) {25\% tolerance};
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3274,0) -- (axis cs:0.3972,0);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4003,1) -- (axis cs:0.3356,1);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.2745,2) -- (axis cs:0.2952,2);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4744,3) -- (axis cs:0.2625,3);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4802,4) -- (axis cs:0.2439,4);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3238,5) -- (axis cs:0.2300,5);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.2945,6) -- (axis cs:0.2265,6);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.5776,7) -- (axis cs:0.2155,7);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.4321,8) -- (axis cs:0.2139,8);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3579,9) -- (axis cs:0.2081,9);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.2986,10) -- (axis cs:0.1982,10);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.5561,11) -- (axis cs:0.1947,11);
-\draw[thin, -{Latex[length=1.3mm]}] (axis cs:0.3307,12) -- (axis cs:0.1376,12);
-\addplot[only marks, mark=o, mark size=1.9pt] coordinates {(0.3274,0) (0.4003,1) (0.2745,2) (0.4744,3) (0.4802,4) (0.3238,5) (0.2945,6) (0.5776,7) (0.4321,8) (0.3579,9) (0.2986,10) (0.5561,11) (0.3307,12)};
-\addlegendentry{S0 (published engine)}
-\addplot[only marks, mark=*, mark size=1.9pt] coordinates {(0.3972,0) (0.3356,1) (0.2952,2) (0.2625,3) (0.2439,4) (0.2300,5) (0.2265,6) (0.2155,7) (0.2139,8) (0.2081,9) (0.1982,10) (0.1947,11) (0.1376,12)};
-\addlegendentry{S2 (full stations)}
+\draw[densely dashed] (axis cs:0.35,-0.6) -- (axis cs:0.35,7.6);
+\node[font=\sffamily\scriptsize, anchor=south, inner sep=1pt] at (axis cs:0.35,-0.6) {35\%};
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.1276,0) -- (axis cs:0.9626,0);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.2208,1) -- (axis cs:1.0254,1);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.2280,2) -- (axis cs:0.7256,2);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.2278,3) -- (axis cs:0.3903,3);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.6037,4) -- (axis cs:0.7595,4);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.5174,5) -- (axis cs:1.6509,5);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.2598,6) -- (axis cs:0.5981,6);
+\draw[thin, -{Latex[length=1.2mm]}] (axis cs:0.3770,7) -- (axis cs:2.0167,7);
+\addplot[only marks, mark=o, mark size=1.8pt] coordinates {(0.1276,0) (0.2208,1) (0.2280,2) (0.2278,3) (0.6037,4) (0.5174,5) (0.2598,6) (0.3770,7)};
+\addlegendentry{S1 (indep.)}
+\addplot[only marks, mark=*, mark size=1.8pt] coordinates {(0.9626,0) (1.0254,1) (0.7256,2) (0.3903,3) (0.7595,4) (1.6509,5) (0.5981,6) (2.0167,7)};
+\addlegendentry{S2 (CPU pool)}
+\addplot[only marks, mark=triangle*, mark size=2.1pt] coordinates {(0.0638,0) (0.1019,1) (0.0768,2) (0.0989,3) (0.2872,4) (0.3785,5) (0.1746,6) (0.1359,7)};
+\addlegendentry{S3$_{\mathrm{S1}}$ (cal.\ indep.)}
 \end{axis}
 \end{tikzpicture}
-\caption{Steady-state p50 latency error per topology in blinded H2.1-rep [S2-rep] (39/39 valid runs, 5-seed median), S0 (open) to S2 (filled); dashed line: 25\% tolerance (4/13 above). $^{\dagger}$OSS-inspired; \texttt{cloud\_microservices} ($\kappa = 0.74$) excluded}
-\label{fig:latency}
+\caption{Confirmatory C-H1 on eight brokerless single-core CPU-capped Cyclone DDS topologies (32/32 valid runs, 5-seed median): arrows trace S1 (open circle) to non-preemptive host-CPU pool S2 (filled circle), which worsens p50 in 7/8 and significantly degrades p95 in 8/8 ($p_{\mathrm{Holm}} = 0.0156$); calibrated independent stations S3$_{\mathrm{S1}}$ (triangle) bring 7/8 tails inside the 35\% dashed tolerance. $^{\star}$Unseen confirmatory topology}
+\label{fig:ch1}
 \end{figure}
 
-Decomposing S0 $\to$ S2 reveals a \emph{broker-relay confound} (Table~\ref{tab:ablation}; Online Resource~1, Tables~S21--S22). In the five-arm ablation (Table~\ref{tab:ablation}a), broker-relay stations alone (S2$_{\mathrm{brokers}}$) produce 97\% of the p50 gain ($p = 0.0017$) while host-CPU pools add zero sleep-stub benefit ($p = 0.63$). Because \texttt{BrokerRelay} sleeps for the plan's \texttt{service\_mean\_s} (\S\ref{sec:m2s}), that gain reflects matching shared-plan sleep times rather than independent transport. Signed residuals (Table~S22a) explain both regressions: \texttt{healthcare} (59.1\,ms) and \texttt{iot\_smart\_city} (38.8\,ms) have the longest plan broker times (vs.\ 2.7--3.1\,ms on \texttt{edgex} and \texttt{atm}), flipping routed bias from negative under S0 ($-28.4\%$, $-22.5\%$) to positive overshoot ($+21.6\%$, $+13.3\%$).
+\paragraph{Native Eclipse Mosquitto MQTT~5.0 back-end (Confirmatory C-H2 and broker faults).}
+Compiling brokered architectures onto native C Mosquitto~2.0.21 eliminated the Python relay overhead (cutting peak CPU from 102.3\% to 37.0--40.9\% on \texttt{homeassistant} and from 101.5\% to 47.1--58.4\% on \texttt{edgex}). In confirmatory C-H2 ($n = 8$: four unseen generated + four existing brokered topologies, 32/32 valid runs; Table~\ref{tab:ch2}), M/M/1-inverted transit calibration (S3$_{\mathrm{transit}}$, Eq.~\eqref{eq:mm1inv}) preserved $\rho < 1$ queue stability across all eight topologies (median delivery error \textbf{0.007} $\le 0.05$; whereas naive $\bar{W}_b$ assignment caused queue blow-up on 315\,Hz \texttt{homeassistant} \texttt{B0}) and achieved the lowest overall median p50 error (0.300 vs.\ S0 0.356, S2 0.351, S3$_{\mathrm{abstain}}$ 0.358). However, 4-way Holm confirmatory tests did \emph{not} establish universal superiority across all eight topologies (4/8 p50 wins, HL $+0.044$, $p_{\mathrm{Holm}} = 0.922$; 3/8 p95 wins, $p_{\mathrm{Holm}} = 1.000$).
 
-Two controls separate genuine middleware and CPU contention. Stripping \textsf{Broker} vertices on four topologies (\texttt{atm}, \texttt{healthcare}, \texttt{iot\_smart\_city}, \texttt{realworld\_edgex}; 24 Docker runs, Table~S22b) yields native brokerless DDS: under sleep stubs, S0/S1 already reach 16.4--29.8\% p50 error (21.0--24.7\% p95 under S1) with no S2 gain (25.5--28.6\%); under single-core CPU caps, S0/S1 degrade to 32.6--71.6\% while S2 improves 3 of 4 topologies (\texttt{iot\_smart\_city} $0.716 \to 0.342$, \texttt{atm} $0.689 \to 0.540$, \texttt{edgex} $0.337 \to 0.185$) yet overshoots \texttt{healthcare} ($0.326 \to 0.697$) and \texttt{edgex} p95 ($0.148 \to 1.914$). On brokered single-core CPU caps (Table~\ref{tab:ablation}b), S2 similarly improves p95 on 3/4 and heavily contended p50 on 2/4 while degrading moderate-load p50 (\texttt{tiny\_system}, \texttt{atm}) because SimPy's \texttt{PriorityResource} serialises full service times non-preemptively whereas Linux CFS time-shares.
+Inspection of Table~\ref{tab:ch2} reveals a sharp \textbf{4-versus-4 regime boundary}:
+\begin{itemize}[leftmargin=*,nosep]
+  \item On all \textbf{4/4 existing heterogeneous or misspecified models} (\texttt{homeassistant}, \texttt{edgex}, \texttt{healthcare}, \texttt{integration\_hub}), where plan broker times diverged markedly from real Mosquitto transit (e.g.\ 50.0--59.1\,ms plan vs.\ 8.6--14.6\,ms observed on \texttt{healthcare}; 1.9--2.7\,ms vs.\ 24.8--29.3\,ms on \texttt{edgex}), S3$_{\mathrm{transit}}$ beat both S2 and S3$_{\mathrm{abstain}}$ on p50 in 4/4 (and p95 in 3/4), bringing \texttt{healthcare} (24.7\% / 21.0\%) and \texttt{integration\_hub} (24.2\% / 23.9\%) inside the declared 25\%/35\% tolerances.
+  \item On all \textbf{4/4 unseen generated balanced topologies}, default plan broker times (5.0--11.3\,ms) already approximated observed single-host Mosquitto+client transit (6.6--16.2\,ms), so S2 and S3$_{\mathrm{abstain}}$ attained 10.3--32.1\% p50 error (19.6--30.7\% p95), whereas M/M/1 exponential inversion slightly underpredicted periodic-arrival (M/D/1-like) transit (25.0--38.5\% p50).
+\end{itemize}
+Thus, S3$_{\mathrm{transit}}$ should be enabled when observed broker transit diverges materially from nominal plan service times, while default abstention remains preferable when nominal broker parameters are already well calibrated.
 
 \begin{table}[t]
 \centering
-\caption{Causal decomposition of latency fidelity [PH, F]: (a)~five-arm ablation on archived sleep-stub H2.1-rep traces ($n = 13$, 5-seed median); (b)~diagnostic single-core CPU-bound contention control (1 core per host, 4 topologies $\times$ 3 reps; Online Resource~1, Tables~S21--S22)}
-\label{tab:ablation}
+\caption{Confirmatory C-H2 on eight native Eclipse Mosquitto~2.0.21 MQTT~5.0 topologies (32/32 valid runs, 5-seed median; Online Resource~1, Table~S28b). Bold marks the lowest error between S2, S3$_{\mathrm{abstain}}$ and S3$_{\mathrm{transit}}$}
+\label{tab:ch2}
 \footnotesize
-\begin{tabularx}{\textwidth}{@{}Y c c c c c@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth} c c c c >{\raggedright\arraybackslash}Y@{}}
 \toprule
-\multicolumn{6}{@{}l}{\textbf{(a) Five-arm ablation on archived sleep-stub H2.1-rep traces ($n = 13$ full-rate topologies)}}\\
+Topology (CPU p95) & Plan / Obs.\ ms & p50: S2 / S3$_{\mathrm{abs}}$ / S3$_{\mathrm{trn}}$ & p95: S2 / S3$_{\mathrm{abs}}$ / S3$_{\mathrm{trn}}$ & Deliv.\ err & Regime \\
 \midrule
-Arm (cumulative additions) & Med p50 err & $\le 25\%$ & Med p95 err & $\le 35\%$ & Step p50 HL ($p$) \\
+\texttt{conf\_mqtt\_building}$^{\star}$ (18.0\%) & 5.0--9.3 / 15.2--16.2 & .321 / \textbf{.310} / .385 & \textbf{.287} / .307 / .373 & .002 & Balanced (M/D/1) \\
+\texttt{conf\_mqtt\_grid}$^{\star}$ (13.7\%) & 9.3--9.8 / 6.6--12.9 & .254 / \textbf{.245} / .288 & .218 / \textbf{.198} / .327 & .005 & Balanced (M/D/1) \\
+\texttt{conf\_mqtt\_warehouse}$^{\star}$ (17.3\%) & 6.1--10.9 / 8.8--15.5 & \textbf{.162} / .183 / .250 & .202 / \textbf{.198} / .251 & .008 & Balanced (M/D/1) \\
+\texttt{conf\_mqtt\_clinic}$^{\star}$ (14.0\%) & 9.5--11.3 / 6.8--12.5 & .120 / \textbf{.103} / .312 & .219 / \textbf{.196} / .313 & .006 & Balanced (M/D/1) \\
+\texttt{homeassistant} (37.0\%) & 2.1--6.1 / 3.0--10.1 & .449 / .416 / \textbf{.314} & .343 / \textbf{.306} / .353 & .007 & Misspecified (win) \\
+\texttt{edgex} (47.1\%) & 1.9--7.7 / 1.4--29.3 & .694 / .680 / \textbf{.428} & .523 / .599 / \textbf{.436} & .010 & Misspecified (win) \\
+\texttt{healthcare} (7.1\%) & 50.0--59.1 / 8.6--14.6 & .467 / .406 / \textbf{.247} & .269 / .268 / \textbf{.210} & .032 & Misspecified (win) \\
+\texttt{integration\_hub} (14.3\%) & 5.8--11.6 / 2.7--14.7 & .381 / .415 / \textbf{.242} & .326 / .378 / \textbf{.239} & .032 & Misspecified (win) \\
 \midrule
-S0 (published $\Idyn$) & 0.358 & 0/13 & 0.291 & 11/13 & --- \\
-S1 (+ DDS deadline semantics) & 0.335 & 1/13 & 0.220 & 13/13 & $+0.026$ ($0.0005$) \\
-S1$_{\mathrm{rng}}$ (+ per-process RNG, replicas) & 0.361 & 0/13 & 0.226 & 13/13 & $-0.008$ ($0.85$) \\
-\textbf{S2$_{\mathrm{brokers}}$ (+ broker-relay stations)} & \textbf{0.201} & 8/13 & \textbf{0.205} & 13/13 & \textbf{$+0.145$ ($0.0017$)} \\
-S2 (+ shared host-CPU pool) & 0.226 & 9/13 & 0.241 & 13/13 & $-0.004$ ($0.63$) \\
-\midrule
-\multicolumn{6}{@{}l}{\textbf{(b) Brokered single-core CPU-bound diagnostic (\texttt{service\_work="cpu"}, \texttt{cpu\_cores=1}, 3 reps)}}\\
-\midrule
-Topology (max stations/core; peak CPU) & S0 p50 & S2$_{\mathrm{brokers}}$ p50 & S2 p50 & S2$_{\mathrm{brokers}}$ p95 & S2 p95 \\
-\midrule
-\texttt{tiny\_system} (5/core; 82.1\%) & 0.641 & \textbf{0.292} & 0.441 & 0.308 & \textbf{0.118} \\
-\texttt{atm} (6/core; 91.4\%) & 0.713 & \textbf{0.395} & 0.451 & \textbf{0.302} & 0.371 \\
-\texttt{realworld\_trainticket} (5/core; 104.7\%) & 0.938 & 0.881 & \textbf{0.758} & 0.972 & \textbf{0.889} \\
-\texttt{realworld\_edgex} (8/core; 101.0\%) & 0.741 & 0.516 & \textbf{0.227} & 0.801 & \textbf{0.661} \\
+\textbf{Median ($n = 8$)} & --- & .351 / .358 / \textbf{.300} & \textbf{.278} / .287 / .320 & \textbf{.007} & 4/4 misspec.\ win \\
 \bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize $^{\star}$Unseen confirmatory topology. S0 medians: 0.356 (p50), 0.247 (p95). Delivery error reported for S3$_{\mathrm{transit}}$ ($\le 0.05$ stability bound).}
 \end{tabularx}
 \end{table}
 
-\paragraph{Network partitions and crash rankings [S1, S2, PH, F].} Across seven Docker topologies combining 10\,s \texttt{tc} host cuts with a 10\,s \texttt{SW0} switch crash on \texttt{atm\_two\_tier} exercising Rule~7 (Table~S13), partitions exposed two competing Cyclone DDS behaviours: Simple Participant Discovery Protocol (SPDP) peer rediscovery added 0.21--4.39\,s median lag (extending \texttt{BEST\_EFFORT} outages to 11.8--12.7\,s), whereas Real-Time Publish--Subscribe (RTPS) reliable writer-cache replay shortened \texttt{RELIABLE} outages below 10\,s (down to zero loss on a 3\,s cut). Adding scalar $\hat\tau_{\mathrm{redisc}} = 0.59$\,s improved held-out $\Idyn$ impact on 3 of 5 topologies and cross-loss on 2 of 5, confirming both mechanisms require joint modelling.
+Across 13 \texttt{mosquitto} \texttt{SIGKILL} and host \texttt{docker kill} probes on three brokered topologies (44-run native MQTT fault sweep, 36.4\,min; Table~S26), stall sets matched exactly ($J = 1.000$ on 13/13; 15/15 on \texttt{homeassistant} \texttt{N0}, 9/9 on \texttt{edgex} \texttt{N0}) and \texttt{edgex} impacts agreed within $\le 0.017$, yet two genuine architectural divergences surfaced:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Standby-broker calibration blindness:} On \texttt{homeassistant}, crashing active broker \texttt{B0} failed traffic over to idle standby \texttt{B2}; because \texttt{B2} carried zero nominal traffic, S2M abstained and retained its 6.08\,ms plan time, saturating $\Idyn$ on failover (0.899 vs.\ observed 0.179, $\mathbf{R}_{\mathrm{infra}}$ 0.180).
+  \item \emph{Broker-mediated replica split-brain:} On \texttt{healthcare}, crashing \texttt{B0} or \texttt{N7} severed replica heartbeats routed through \texttt{B0}, causing all 20 warm-standby replicas to promote simultaneously and double deliveries (observed $-0.142$ vs.\ simulated 0.235; \texttt{N7} observed 0.353 vs.\ simulated 0.552), a coupling hazard absent from peer-to-peer DDS.
+\end{enumerate}
 
-Benchmarking all model tiers against Study~1 observed crashes ($n = 8$; Table~S23) separates criticality prioritisation from traffic loss. QoS-weighted static and graph tiers---$\Ga$ in-degree/PageRank ($\rho = 0.399$--$0.441$ publisher, $0.641$--$0.649$ infrastructure), $I^*$ ($\rho = 0.485$ publisher) and $\Icomp$ ($\rho = 0.467$ / $0.493$)---rank by $w(t)$ rather than raw rate $r_t$ (\S\ref{sec:discussion}). Once rates enter, closed-form $\mathbf{R}$ ($\rho = 0.931$ vs.\ S2 $0.916$; H1 inconclusive) and $\mathbf{R}_{\mathrm{infra}}$ match or beat $\Idyn$: in Fig.~\ref{fig:infra}, $\mathbf{R}_{\mathrm{infra}}$ matches or beats S2 on ranking in 6/8 ($\rho = 0.993$ vs.\ $0.984$) and stall sets in 8/8 ($J = 1.000$ vs.\ $0.939$; 42/42 brokers stalling none; Table~S11), confirming Study~2's H2.2a/b ($\rho = 0.979$, $J = 1.000$) as \emph{shared-construction consistency}. Re-scoring Study~1 under Study~2's stall rule lifts \texttt{healthcare} $J$ from 0.28 to 0.90; publisher omissions (H2.4) were not significant.
+\paragraph{Network partitions and model-tier crash benchmarks.}
+Across ten topologies spanning both middlewares (seven DDS topologies including a 10\,s \texttt{SW0} switch crash exercising Rule~7 on \texttt{atm\_two\_tier}, plus three native Mosquitto topologies; Tables~S13, S26), 10\,s \texttt{tc} host cuts exposed parallel recovery and buffering trade-offs. On Cyclone DDS, Simple Participant Discovery Protocol (SPDP) peer rediscovery added 0.21--4.39\,s median lag (extending \texttt{BEST\_EFFORT} outages to 11.8--12.7\,s), whereas Real-Time Publish--Subscribe (RTPS) reliable writer-cache replay shortened \texttt{RELIABLE} outages below 10\,s (down to zero loss on a 3\,s cut); adding scalar $\hat\tau_{\mathrm{redisc}} = 0.59$\,s improved held-out $\Idyn$ impact on 3 of 5 topologies and cross-loss on 2 of 5. On native Mosquitto, all cross-partition streams resumed (9/9, 11/11, 18/18) with 0.68--2.14\,s TCP/MQTT keepalive reconnect lag, while QoS~1 buffering shortened \texttt{healthcare}'s outage to 6.20\,s. Both middlewares therefore require joint rediscovery and reliable-buffering models.
+
+Benchmarking all model tiers against observed crashes ($n = 8$; Table~S23) separates criticality prioritisation from message-volume loss. QoS-weighted static and graph tiers---$\Ga$ in-degree/PageRank ($\rho = 0.399$--$0.441$ publisher, $0.641$--$0.649$ infrastructure), $I^*$ ($\rho = 0.485$ publisher) and $\Icomp$ ($\rho = 0.467$/$0.493$)---rank by $w(t)$ rather than raw rate $r_t$ (\S\ref{sec:discussion}). Once rates enter, closed-form $\mathbf{R}$ ($\rho = 0.931$ vs.\ S2 0.916) and $\mathbf{R}_{\mathrm{infra}}$ match or beat $\Idyn$: in Fig.~\ref{fig:infra}, $\mathbf{R}_{\mathrm{infra}}$ matches or beats S2 on ranking in 6/8 ($\rho = 0.993$ vs.\ 0.984) and stall sets in 8/8 ($J = 1.000$ vs.\ 0.939; 42/42 brokers stalling none), confirming open-loop crash agreement as \emph{shared-construction consistency}.
 
 \begin{figure}[t]
 \centering
@@ -143,38 +192,18 @@ Benchmarking all model tiers against Study~1 observed crashes ($n = 8$; Table~S2
 \addlegendentry{structural reference}
 \end{axis}
 \end{tikzpicture}
-\caption{Infrastructure crashes on Study~1 [S1, PH]: S2 (circle) vs.\ closed-form $\mathbf{R}_{\mathrm{infra}}$ (diamond) against observed counterpart; $\mathbf{R}_{\mathrm{infra}}$ matches or beats S2 on stalls in 8/8 and ranking in 6/8}
+\caption{Open-loop infrastructure crashes ($n = 8$ topologies; Online Resource~1, Table~S11): S2 (circle) vs.\ closed-form $\mathbf{R}_{\mathrm{infra}}$ (diamond) against observed counterpart; $\mathbf{R}_{\mathrm{infra}}$ matches or beats S2 on stalls in 8/8 and ranking in 6/8}
 \label{fig:infra}
 \end{figure}
 
-\paragraph{Native MQTT~5.0 brokered back-end [F].} To eliminate synthetic DDS relay sleeps, we compiled three brokered corpus topologies onto native Eclipse Mosquitto~2.0.21 via \texttt{--transport mqtt} (36.4\,min; Table~\ref{tab:mqtt}; Online Resource~1, Table~S26): \texttt{realworld\_homeassistant} (6 hosts, 3 brokers on \texttt{N0}), \texttt{realworld\_edgex} (6 hosts, 3 brokers on \texttt{N0}) and \texttt{healthcare} (9 hosts, 3 brokers across \texttt{N3}/\texttt{N7}). Replacing Python relays with C Mosquitto cut peak CPU sharply ($102.3\% \to 40.9\%$ on \texttt{homeassistant}, $101.5\% \to 58.4\%$ on \texttt{edgex}) while exposing synthetic plan-time overshoot on \texttt{healthcare} (50.0--59.1\,ms plan times vs.\ 5.5--11.6\,ms real Mosquitto transit). Naively assigning observed sojourn $\bar{W}_b$ as broker service time triggered $\rho > 1$ queue blow-up on 315\,Hz \texttt{homeassistant} \texttt{B0}; M/M/1 inversion (S3$_{\mathrm{transit}}$; \S\ref{sec:s2m}) restored stability and beat S2 and S3$_{\mathrm{abstain}}$ across all three topologies on both p50 and p95 (Table~\ref{tab:mqtt}).
+\paragraph{Three independently authored applications.}
+Beyond generated stubs, we validated the twin on two brokerless Cyclone DDS robotics apps (real Interface Definition Language (IDL) structs) and one native MQTT IoT mesh (two official \texttt{eclipse-mosquitto:2.0} containers plus five \texttt{paho-mqtt} services), all running GIL-releasing SHA-256 CPU work with zero \SaG\ imports and manual JSONL tracing (Table~\ref{tab:standalone}; Tables~S15, S25, S27). On the four-container linear DDS pipeline (\texttt{sensor} $\to$ \texttt{perception} $\to$ \texttt{planner} $\to$ \texttt{monitor}), single-trace calibration brought p95 error to 9.6\% (p50 stayed 36.8\% near the sub-2\,ms DDS/OS floor); after the \texttt{trigger\_policy} fix (\S\ref{sec:consistency}), reactive $\Idyn$ matched all three host crashes within 0.004 ($J = 1.000$) and recovered \texttt{planner} $\to$ \texttt{all\_of}. On the seven-container branching/fan-in DDS mesh (six crashable hosts), $\Idyn$ achieved $\rho = 1.000$ and 6/6 exact selective stalls (distinguishing \texttt{H\_tracker}'s dual cascade from \texttt{H\_lidar}'s branch cascade and surviving disjunctive paths), while S2M recovered both \texttt{all\_of} and \texttt{any\_of} policies. Corpus-calibrated $\hat\tau_{\mathrm{redisc}} = 0.59$\,s lowered 10\,s partition outage error on both DDS apps (though observed SPDP lags remained 2.26--2.46\,s).
 
-Across 13 \texttt{mosquitto} \texttt{SIGKILL} and host \texttt{docker kill} probes, stall sets matched exactly ($J = 1.000$ on 13/13; 15/15 on \texttt{homeassistant} \texttt{N0}, 9/9 on \texttt{edgex} \texttt{N0}) and \texttt{edgex} impacts agreed within $\le 0.017$, yet two architectural divergences surfaced. On \texttt{homeassistant}, crashing \texttt{B0} exposed \emph{standby-broker calibration blindness}: standby \texttt{B2} carried zero nominal traffic, so S2M abstained and kept its 6.08\,ms plan time, saturating $\Idyn$ on failover (0.899 vs.\ real 0.179, $\mathbf{R}_{\mathrm{infra}}$ 0.180). On \texttt{healthcare}, crashing \texttt{B0} or \texttt{N7} caused \emph{broker-mediated replica split-brain}: replica heartbeats routed through \texttt{B0} disappeared, causing all 20 warm-standby replicas to promote together and double deliveries (obs $-0.142$ vs.\ sim 0.235; \texttt{N7} obs 0.353 vs.\ sim 0.552), a coupling hazard absent from peer-to-peer DDS. Under 10\,s \texttt{tc} broker-host cuts, all cross-partition streams resumed (9/9, 11/11, 18/18) with 0.68--2.14\,s keepalive reconnect lag, and QoS~1 buffering shortened \texttt{healthcare}'s outage to 6.20\,s (Table~\ref{tab:mqtt}).
-
-\begin{table}[t]
-\centering
-\caption{Native Eclipse Mosquitto~2.0.21 M2S back-end evaluation across three brokered corpus topologies ([F]; 35\,s runs, 3 steady-state reps, 2 fault/partition reps; Online Resource~1, Table~S26)}
-\label{tab:mqtt}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth} c c c c >{\raggedright\arraybackslash}Y@{}}
-\toprule
-Topology (CPU p95; cav.) & p50: S0 / S2 / S3$_{\mathrm{abs}}$ / \textbf{S3$_{\mathrm{trn}}$} & p95: S2 / \textbf{S3$_{\mathrm{trn}}$} & Crash $J$ & 10\,s \texttt{tc} lag (outage) & Key independent finding \\
-\midrule
-\texttt{homeassistant} (40.9\%; 5) & .382 / .353 / .370 / \textbf{.317} & .314 / \textbf{.222} & 4/4, 1.00 & 0.68\,s (9.17\,s) & Standby \texttt{B2} abstention causes sim failover saturation (0.899 vs.\ 0.179) \\
-\texttt{edgex} (58.4\%; 6) & .772 / .705 / .672 / \textbf{.420} & .618 / \textbf{.391} & 4/4, 1.00 & 0.89\,s (10.14\,s) & 4/4 crash $|\Delta I| \le 0.017$; 2 unrouted topics logged as caveats \\
-\texttt{healthcare} (6.8\%; 5) & .290 / .470 / .511 / \textbf{.309} & .295 / \textbf{.196} & 5/5, 1.00 & 2.14\,s (6.20\,s) & Synthetic 59\,ms overshoot fixed by S3$_{\mathrm{trn}}$; \texttt{B0} crash triggers 20-replica split-brain \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\paragraph{Three independently authored applications [F].} Beyond generated stubs, we tested two brokerless Cyclone DDS robotics apps (real Interface Definition Language (IDL) structs) and one native MQTT IoT mesh (two official \texttt{eclipse-mosquitto:2.0} containers plus five \texttt{paho-mqtt} services), all running GIL-releasing SHA-256 CPU work with zero \SaG\ imports and manual JSONL tracing (Table~\ref{tab:standalone}; Online Resource~1, Tables~S15, S25, S27). On the four-container linear DDS pipeline (\texttt{sensor} $\to$ \texttt{perception} $\to$ \texttt{planner} $\to$ \texttt{monitor}), single-trace calibration brought p95 error to 9.6\% (p50 stayed 36.8\% near the sub-2\,ms DDS/OS floor); after the \texttt{trigger\_policy} fix (\S\ref{sec:consistency}), reactive $\Idyn$ matched all three host crashes within 0.004 ($J = 1.000$) and recovered \texttt{planner} $\to$ \texttt{all\_of}. On the seven-container branching/fan-in DDS mesh (dual sensors feeding parallel \texttt{all\_of}/\texttt{any\_of} stages into \texttt{planner} and \texttt{safety}, six crashable hosts), $\Idyn$ achieved $\rho = 1.000$ and 6/6 exact selective stalls (distinguishing \texttt{H\_tracker}'s dual cascade from \texttt{H\_lidar}'s branch cascade and surviving disjunctive paths), while S2M recovered both conjunctive and disjunctive policies. Corpus-calibrated $\hat\tau_{\mathrm{redisc}} = 0.59$\,s lowered 10\,s partition outage error on both DDS apps, though observed SPDP lags remained 2.26--2.46\,s.
-
-In the seven-container Mosquitto MQTT IoT mesh, \texttt{temp\_sensor} (QoS~0) and \texttt{motion\_sensor} (QoS~1) route via \texttt{B\_ingest} to \texttt{env\_aggregator} (\texttt{any\_of}) and \texttt{hvac\_controller} (\texttt{all\_of}), actuating \texttt{building\_actuator} via \texttt{B\_control} (two Mosquitto brokers plus four app hosts). While S3$_{\mathrm{abstain}}$ retained synthetic broker times (p50 error 3.44), M/M/1-inverted S3$_{\mathrm{transit}}$ placed both p50 (21.4\%) and p95 (23.8\%) inside the declared 25\%/35\% tolerances with zero delivery error (Table~\ref{tab:standalone}). Across all six crashes, $\Idyn$ achieved $\rho = 1.000$, 6/6 exact stalls and max residual $\le 0.007$ (separating \texttt{H\_broker\_ingest}'s dual cascade, 0.988 vs.\ 0.995, from \texttt{H\_broker\_control}'s non-stalling cut, 0.164 vs.\ 0.165); S2M recovered \texttt{hvac\_controller} $\to$ \texttt{all\_of} and abstained on \texttt{env\_aggregator} because no single crash entered both partial- and total-staleness states. Isolating \texttt{H\_broker\_ingest} for 10\,s exposed 1.18\,s reconnect lag (10.89\,s outage), and transferring the out-of-sample MQTT corpus median lag ($\hat\tau_{\mathrm{mqtt}} = 0.89$\,s; Table~\ref{tab:mqtt}) cut outage error from 0.86\,s to 0.03\,s (Table~\ref{tab:standalone}).
+In the seven-container Mosquitto MQTT IoT mesh, \texttt{temp\_sensor} (QoS~0) and \texttt{motion\_sensor} (QoS~1) route via \texttt{B\_ingest} to \texttt{env\_aggregator} (\texttt{any\_of}) and \texttt{hvac\_controller} (\texttt{all\_of}), actuating \texttt{building\_actuator} via \texttt{B\_control}. While S3$_{\mathrm{abstain}}$ retained synthetic broker times (p50 error 3.44), M/M/1-inverted S3$_{\mathrm{transit}}$ placed both p50 (21.4\%) and p95 (23.8\%) inside the declared 25\%/35\% tolerances with zero delivery error (Table~\ref{tab:standalone}). Across all six crashes, $\Idyn$ achieved $\rho = 1.000$, 6/6 exact stalls and max residual $\le 0.007$ (separating \texttt{H\_broker\_ingest}'s dual cascade, 0.988 vs.\ 0.995, from \texttt{H\_broker\_control}'s non-stalling cut, 0.164 vs.\ 0.165); S2M recovered \texttt{hvac\_controller} $\to$ \texttt{all\_of} and abstained on \texttt{env\_aggregator} because no single crash entered both partial- and total-staleness states. Isolating \texttt{H\_broker\_ingest} for 10\,s exposed 1.18\,s reconnect lag (10.89\,s outage), and transferring the out-of-sample 3-topology MQTT median lag ($\hat\tau_{\mathrm{mqtt}} = 0.89$\,s; Table~S26) cut outage error from 0.86\,s to 0.03\,s.
 
 \begin{table}[t]
 \centering
-\caption{Validation on three independently written applications---two brokerless Cyclone DDS and one native \texttt{eclipse-mosquitto:2.0} MQTT~5.0 mesh ([F]; Online Resource~1, Tables~S15, S25, S27). All use SHA-256 CPU work and zero \SaG\ imports}
+\caption{Validation on three independently written applications---two brokerless Cyclone DDS and one native \texttt{eclipse-mosquitto:2.0} MQTT~5.0 mesh (Online Resource~1, Tables~S15, S25, S27). All use SHA-256 CPU work and zero \SaG\ imports}
 \label{tab:standalone}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -190,39 +219,38 @@ Application & Cal.\ error (deliv.\ / p50 / p95) & Crash $\rho$ & Stall $J$ (max 
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:study} summarises all registered hypotheses, separating blinded confirmatory replications from deviated Study~2 rows.
+Table~\ref{tab:conf_summary} summarises all pre-registered confirmatory claims alongside their evidence class.
 
 \begin{table}[t]
 \centering
-\caption{Registered hypotheses, blinded replications and evidence classes [S1, S2, S2-rep]. With $n/n$ wins, exact Wilcoxon returns its minimum attainable $p$, adding no information beyond the sign count}
-\label{tab:study}
+\caption{Summary of pre-registered confirmatory hypotheses across brokerless Cyclone DDS and native Mosquitto MQTT~5.0 (Online Resource~1, Tables~S20, S28)}
+\label{tab:conf_summary}
 \footnotesize
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth} c >{\raggedright\arraybackslash}Y >{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth} c >{\raggedright\arraybackslash}p{0.22\textwidth} c >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}Y@{}}
 \toprule
-Hypothesis & Wins & Effect: HL [95\% CI] & Decision & Evidence type \\
+Claim & Wins & Effect / 95\% CI & $p$ & Outcome & Evidence class \\
 \midrule
-\multicolumn{5}{@{}l}{\textbf{(a) Registered and blinded confirmatory studies [S1, S2-rep]}}\\
-H1: S2 vs.\ S0, publisher ranking [S1] & 6/8 & $+0.014$ [$-0.002$, $+0.094$] & inconclusive & shared construction \\
-\textbf{H2.1-rep}: p50 error S0 $-$ S2 [S2-rep]$^{a}$ & \textbf{11/13} & \textbf{$+0.150$ [$+0.071$, $+0.228$]} & \textbf{better} & mostly shared plan$^{b}$ \\
-\textbf{H2.3-rep}: delivery S2 $-$ S3 [S2-rep]$^{a}$ & \textbf{14/14} & \textbf{$+0.078$ [$+0.021$, $+0.174$]} & \textbf{confirmed} & parameter recovery \\
-\midrule
-\multicolumn{5}{@{}l}{\textbf{(b) Unreplicated Study~2 rows (deviated execution, Online Resource~1, Table~S12) [S2]}}\\
-H2.2a: infrastructure $\rho - 0.85$ [S2]$^{\ast}$ & 14/14 & $+0.124$ [$+0.108$, $+0.139$] & consistent$^{\ast}$ (ref-matched) & consistency \\
-H2.2b: infrastructure $J - 0.85$ [S2]$^{\ast}$ & 14/14 & $+0.150$ [$+0.150$, $+0.150$] & consistent$^{\ast}$ (ref-matched) & consistency \\
-H2.4: omission vs.\ crash ref [S2]$^{\ast}$ & -- & $+0.0003$ [$-0.0006$, $+0.0021$] & not significant$^{\ast}$ & independent \\
+C-H1a: DDS 1-core p50 (S1 vs.\ S2) & 1/8 & HL $-0.246$ [$-0.541, +0.058$] & 0.980$^{a}$ & not confirmed & indep.\ (OS/DDS) \\
+C-H1b: DDS 1-core p95 (S1 vs.\ S2) & 0/8 & HL $-0.650$ [$-1.222, -0.247$] & \textbf{0.0156}$^{a}$ & \textbf{S2 degrades p95} & indep.\ (OS/DDS) \\
+C-H2a/b: MQTT p50 (S3$_{\mathrm{trn}}$ vs.\ S2/S3$_{\mathrm{abs}}$) & 4/8 & HL $+0.044$ [$-0.113, +0.203$] & 0.922$^{b}$ & regime-dep.\ (4/4 misspec.) & indep.\ (Mosquitto) \\
+C-H2c/d: MQTT p95 (S3$_{\mathrm{trn}}$ vs.\ S2/S3$_{\mathrm{abs}}$) & 3/8 & HL $-0.011$ [$-0.095, +0.073$] & 1.000$^{b}$ & not confirmed & indep.\ (Mosquitto) \\
+\textbf{C-H3a}: Drift same-sess.\ FP (DDS+MQTT) & \textbf{0/12} & 95\% CI [0.0\%, 26.5\%]; tol 25\% & \textbf{0.00024}$^{c}$ & \textbf{confirmed} & indep.\ (DDS+MQTT) \\
+\textbf{C-H3b}: Drift $1.50\times$ lat.\ recall & \textbf{12/12} & 95\% CI [73.5\%, 100\%] & \textbf{0.00024}$^{d}$ & \textbf{confirmed} & indep.\ (DDS+MQTT) \\
+\textbf{H2.3-rep}: Perturbation deliv.\ (S2 vs.\ S3) & \textbf{14/14} & HL $+0.078$ [$+0.021, +0.174$] & \textbf{0.00012} & \textbf{confirmed} & parameter recovery \\
 \bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize $^{a}$2-way Holm exact Wilcoxon (one-sided p50, two-sided p95). $^{b}$4-way Holm exact Wilcoxon (C-H2a/c CIs shown; C-H2b/d: [$-0.126, +0.177$] / [$-0.098, +0.111$]). $^{c}$One-sided exact Wilcoxon comparing nominal-relative (25.0\%) vs.\ raw (56.0\%) p50 tolerances. $^{d}$Exact one-sided binomial test vs.\ 0.50.}
 \end{tabularx}
-\vspace{2pt}
-\parbox{\textwidth}{\scriptsize $^{\ast}$Study~2 ran with protocol deviations (Table~S12); H2.2a/b are matched by closed-form $\mathbf{R}_{\mathrm{infra}}$ (Fig.~\ref{fig:infra}). $^{a}$Supersedes Study~2's deviated runs (H2.1: 11/13, HL $+0.135$; H2.3: 14/14, HL $+0.096$) with full blinding, validity checks and archived traces (39/39 and 28/28 valid; $n=10$ unsaturated H2.1-rep: 8/10, HL $+0.141$, $p=0.0068$). $^{b}$\texttt{BrokerRelay} sleeps for the shared plan's \texttt{service\_mean\_s} (\S\ref{sec:m2s}), driving 97\% of H2.1-rep's sleep-stub gain; only the extra DDS hop and the brokerless/CPU-capped controls probe independent middleware and OS contention (Table~\ref{tab:ablation}, Table~S22).}
 \end{table}
 
-\subsection{RQ4: Cost of the twin's services and counterpart [P, S1, S2, S2-rep]}
+\subsection{RQ4: Cost of twin services and counterpart}
+\label{sec:rq4}
 
-Single-machine costs span five orders of magnitude, from sub-second commit checks to multi-hour counterpart sweeps (Table~\ref{tab:cost}). On \texttt{atm}, \texttt{hybrid-verify} screened 39 faults in simulation and probed 8 shortlisted targets on Docker in 107.4\,min---roughly $5\times$ cheaper than exhaustive probing---attaining $\rho = 1.000$ on primary crash targets while logging five unsupported host-omission caveats. This tiering supports graph checks per commit, $\Idyn$ screening per change set, shortlisted Docker probes at milestones and full sweeps periodically.
+Single-machine costs span five orders of magnitude, from sub-second commit checks to multi-hour counterpart sweeps (Table~\ref{tab:cost}). On \texttt{atm}, \texttt{hybrid-verify} screened 39 faults in simulation and probed 8 shortlisted targets on Docker in 107.4\,min---roughly $5\times$ cheaper than exhaustive probing---attaining $\rho = 1.000$ on primary crash targets while logging five unsupported host-omission caveats. This tiering supports graph checks per commit, $\Idyn$ screening per change set, shortlisted Docker probes at milestones and full confirmatory sweeps periodically.
 
 \begin{table}[t]
 \centering
-\caption{Measured single-machine cost of twin services and counterpart ([P], last row [S1, S2, S2-rep])}
+\caption{Measured single-machine cost of twin services and containerised counterpart sweeps}
 \label{tab:cost}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}l Y l@{}}
@@ -233,8 +261,9 @@ Change gate (analysis + checks) & ATM scale family, 29--444 components & 0.01--1
 Graph simulators ($I^*, \Icomp$) & 5-seed / exhaustive sweep, \texttt{atm} (74) / \texttt{av} (152) & 0.06--0.45\,s \\
 Queue-flow simulator ($\Idyn$) & per fault (\texttt{atm}/\texttt{av}); 5-seed whole corpus & 1.5--4.3\,s (12.7\,CPU-h) \\
 Hybrid verification (in-process / Docker) & \texttt{tiny\_system} (17); \texttt{atm} (39 screened, 8 probed $\times$ 3) & 54.2\,s; 107.4\,min \\
-Emulated counterpart sweeps (Docker + DDS) & 1 run; H2.3-rep (28); H2.1-rep (39); Study~2 (853); Study~1 (2,738) & $\approx$71\,s; 34.9\,m; 47.4\,m; 18.0\,h; $\approx$56\,h \\
-Native MQTT sweeps (Docker + Mosquitto) & M2S 3-topology sweep (44 runs); 7-container standalone IoT mesh (18 runs) & 36.4\,m; 12.9\,m \\
+Confirmatory suite (DDS + Mosquitto) & C-H1 (32) + C-H2 (32) + C-H3 (60) = 124 runs & 95.3\,min ($\approx$46\,s/run) \\
+Native MQTT fault \& standalone sweeps & 3-topology crash/partition (44 runs); IoT mesh (18 runs) & 36.4\,min; 12.9\,min \\
+Preliminary DDS sweeps & 1 run; H2.3-rep (28); H2.1-rep (39); Study~1 (2,738) & $\approx$71\,s; 34.9\,m; 47.4\,m; $\approx$56\,h \\
 \bottomrule
 \end{tabularx}
 \end{table}

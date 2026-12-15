@@ -5,7 +5,7 @@
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, `[AFFILIATION]`, `[E-MAIL]`
 
-This resource accompanies the 23-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, and all three standalone applications (Tables S1–S27), together with exact reproduction commands.
+This resource accompanies the 26-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`; Tables S1–S28), together with exact reproduction commands.
 
 ---
 
@@ -136,7 +136,7 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 Study 1 hypotheses: **H1** S2 vs. S0 on publisher ranking (primary; one-sided exact Wilcoxon, HL + 95% CI, TOST against $\delta = 0.05$); Holm-corrected secondary **H2** $\rho(\mathrm{S0}) > 0.70$, **H3** S2 vs. R, **H4** S0 vs. R, **H5** S2 vs. S3 delivery error. Noise ceilings $C_s$ are leave-one-repetition-out Spearman correlations of the observed impacts.
 
 ### Registered Protocols & Amendments Summary
-Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Study 1, commit `9f84aad9`, 16 Nov 2026), [../fidelity/PREREGISTRATION_V2.md](../fidelity/PREREGISTRATION_V2.md) (Study 2 — executed with protocol deviations, commit `0bbe06af`, 24 Nov 2026), and [../fidelity/PREREGISTRATION_H2_1.md](../fidelity/PREREGISTRATION_H2_1.md) (faithful H2.1 replication `H2.1-rep`, commit `b8143b02`, 1 Dec 2026). Full results: [../fidelity/RESULTS.md](../fidelity/RESULTS.md), [../fidelity/RESULTS_V2.md](../fidelity/RESULTS_V2.md), and [../fidelity/RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md).
+All frozen protocols are consolidated in one unified file: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) — Part I (Study 1, commit `9f84aad9`, 16 Nov 2026), Part II (Study 2 — executed with protocol deviations, commit `0bbe06af`, 24 Nov 2026), Part III (faithful blinded `H2.1-rep`, commit `b8143b02`, 1 Dec 2026), Part IV (faithful blinded `H2.3-rep`, 8 Dec 2026), and Part V (final cross-middleware confirmatory study C-H1/C-H2/C-H3, frozen 14 Dec 2026). Full result reports: [../fidelity/RESULTS.md](../fidelity/RESULTS.md), [../fidelity/RESULTS_V2.md](../fidelity/RESULTS_V2.md), [../fidelity/RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md), [../fidelity/RESULTS_H2_3.md](../fidelity/RESULTS_H2_3.md), and [../fidelity/CONFIRMATORY_RESULTS.md](../fidelity/CONFIRMATORY_RESULTS.md).
 - **Capacity gate:** Pilot ramps set $B_h = 3{,}033$ msg/s (CPU binding limit). Nine of 12 candidates passed at $\kappa = 1$ (excluded: `av` CPU gate 108%, `enterprise` peer discovery/rate gate, `financial_trading` $\kappa = 0.165 < 0.2$).
 - **Amendment 1 (2026-11-21):** Standby-only hosts (`industrial_scada` `N4`) judged by `docker stats` container liveness instead of log recency (31/80 early attempts rejected under original check).
 - **Amendment 2 (2026-11-22):** `industrial_scada` withdrawn before any simulator comparison to avoid a ~400-run re-run (~7–8 h), yielding $n = 8$ at $\kappa = 1$. Both amendments were registered before any simulator arm ran.
@@ -145,7 +145,7 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 
 ## S5. Detailed Evaluation Tables (§6)
 
-### Table S6: Executable Consistency Invariants (145 pytest Checks, `[P]`)
+### Table S6: Executable Consistency Invariants (151 pytest Checks)
 
 | Req. | Invariant | Checks |
 |---|---|---:|
@@ -163,7 +163,8 @@ Full frozen protocols: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRAT
 | R6/R7 | M1 `deployment_model="brokers"` ablation parity, M3 deduplicated scenario-level drift CIs, and `H2.3-rep` blinding/schedule guards (`tests/test_ablation_and_drift_stats.py`) | 4 |
 | R7 | Baseline-relative (bias-corrected) drift tolerance calibration and moderate-slowdown detection (`tests/test_baseline_relative_drift.py`) | 3 |
 | R4/R5 | Native MQTT 5.0 / Mosquitto M2S P1–P3 checks (plan preservation, `auto` transport selection, QoS mapping, deterministic caveats, compose & native-broker chaos caveats, wire envelope round-trip) and S2M black-box broker transit M/M/1 inversion vs. abstention (`tests/test_mqtt_testbed.py`) | 10 |
-| **Total** | | **145** |
+| R1/R6/R7 | Final cross-middleware confirmatory study guards: unified protocol freeze check, AST blinding check, 124-job disjoint/same-session schedule validation, unsealed manifest refusal, WF1–WF3 & true Docker `cpus: 1` assertions across all 8 unseen confirmatory topologies (`data/scenarios_confirmatory/`), and non-empty gzip archive round-trip (`tests/test_confirmatory_study.py`) | 6 |
+| **Total** | | **151** |
 
 ### Table S7: Docker Smoke Test on `tiny_system` (Single Runs, `[P]`)
 
@@ -212,7 +213,7 @@ $C_s$ is the leave-one-repetition-out noise ceiling; $d_s = \rho(\mathrm{S2}) - 
 
 ### Table S10: Study 2 Per-Scenario Results — Executed with Protocol Deviations ($n = 14$, `[S2]`, Commit `0bbe06af`, $\approx 853$ Runs, $\approx 18.0$ h)
 
-Full protocol: [../fidelity/PREREGISTRATION_V2.md](../fidelity/PREREGISTRATION_V2.md); full results: [../fidelity/RESULTS_V2.md](../fidelity/RESULTS_V2.md). Note: Study 2 ran in fixed order without validity reruns, blinding, or trace archiving (Table S12); see Table S16 for the faithful blinded replication of H2.1 (`[S2-rep]`).
+Full protocol: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Part II); full results: [../fidelity/RESULTS_V2.md](../fidelity/RESULTS_V2.md). Note: Study 2 ran in fixed order without validity reruns, blinding, or trace archiving (Table S12); see Table S16 for the faithful blinded replication of H2.1.
 
 | Scenario | $\kappa$ | Infra Targets | p50 Err (`S0 → S2`) | p95 Err (`S2`) | Infra $\rho$ (`S2`) | Infra Stall $J$ | Perturbed Cal (`S2 → S3`) | Omission Err (`S2` vs. Crash) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -357,7 +358,7 @@ Standalone 4-container Cyclone DDS robotics pipeline (`examples/independent_dds_
 
 ### Table S16: Faithful Blinded Replication of H2.1 (`[S2-rep]`, Commit `b8143b02`, 39/39 Valid Archived Runs, 47.4 min)
 
-Protocol: [../fidelity/PREREGISTRATION_H2_1.md](../fidelity/PREREGISTRATION_H2_1.md) (frozen and committed on a clean tree prior to Docker execution). All $13 \times 3 = 39$ full-rate ($\kappa = 1$) runs executed in globally shuffled seeded order (`seed=20261201`), validity-checked under Study 1 §10 + Amendment 1 (`0` reruns, `0` exclusions, `0.0000` median rate error on all 13 scenarios), gzip-archived with SHA-256 checksums, and analysed only after sealing `manifest.json`. Primary simulator aggregation uses the 5-seed median (`SIM_SEEDS = (42, 123, 456, 789, 2024)`); single-seed `seed=42` sensitivity yields the identical decision (`Better`, 11/13 wins, median `0.371 → 0.229`, HL `+0.156` [`+0.081`, `+0.227`], 9/13 within 25%).
+Protocol: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Part III, frozen and committed on a clean tree prior to Docker execution). All $13 \times 3 = 39$ full-rate ($\kappa = 1$) runs executed in globally shuffled seeded order (`seed=20261201`), validity-checked under Study 1 §10 + Amendment 1 (`0` reruns, `0` exclusions, `0.0000` median rate error on all 13 scenarios), gzip-archived with SHA-256 checksums, and analysed only after sealing `manifest.json`. Primary simulator aggregation uses the 5-seed median (`SIM_SEEDS = (42, 123, 456, 789, 2024)`); single-seed `seed=42` sensitivity yields the identical decision (`Better`, 11/13 wins, median `0.371 → 0.229`, HL `+0.156` [`+0.081`, `+0.227`], 9/13 within 25%).
 
 | Scenario | Valid Reps (Reruns) | Med Rate Err | Peak CPU p95 (%) | S0 p50 Err | S2 p50 Err | S0 − S2 (p50) | S0 p95 Err | S2 p95 Err |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -428,7 +429,7 @@ Zero rate shift; service times on subscribing apps of the two busiest hosts mult
 
 ### Table S20: Faithful Blinded Replication of H2.3 Perturbed Calibration (`[S2-rep]`, 28/28 Valid Archived Runs, 0 Reruns, 34.9 min)
 
-Protocol: [../fidelity/PREREGISTRATION_H2_3.md](../fidelity/PREREGISTRATION_H2_3.md). All $14 \times 2 = 28$ perturbed runs (`cal` and disjoint `eval`) executed in globally shuffled order (`seed=20261208`), validity-checked under Study 1 §10 + Amendment 1 against the perturbed plan, gzip-archived with SHA-256 checksums, and analysed only after sealing `manifest.json` (`SIM_SEEDS = (42, 123, 456, 789, 2024)`). Full results: [../fidelity/RESULTS_H2_3.md](../fidelity/RESULTS_H2_3.md).
+Protocol: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Part IV). All $14 \times 2 = 28$ perturbed runs (`cal` and disjoint `eval`) executed in globally shuffled order (`seed=20261208`), validity-checked under Study 1 §10 + Amendment 1 against the perturbed plan, gzip-archived with SHA-256 checksums, and analysed only after sealing `manifest.json` (`SIM_SEEDS = (42, 123, 456, 789, 2024)`). Full results: [../fidelity/RESULTS_H2_3.md](../fidelity/RESULTS_H2_3.md).
 
 | Scenario | $\kappa$ | Deliv Err (`S2 → S3`) | S2 − S3 | p50 Err (`S2 → S3`) | Max CPU p95 (%) |
 |---|---:|---|---:|---|---:|
@@ -590,6 +591,60 @@ Independently authored 7-container smart-building IoT mesh (`examples/independen
 | S2M policy inference (`infer_policies=True`) | Recovered per single crash trace | `hvac_controller → all_of`, `temp_sensor`/`motion_sensor → periodic`; `env_aggregator` abstained per single trace |
 | 10 s `tc` broker partition (`H_broker_ingest`, 2 reps) | Obs. reconnect lag / eff. outage ($\tau=0 \to$ OOS $\hat\tau_{\mathrm{mqtt}}=0.885\text{ s}$; in-sample $1.175\text{ s}$) | `1.175 s` lag / `10.888 s` outage; OOS outage err `0.862 → 0.033 s` (rel-loss err `0.029 → 0.001`); in-sample `0.323 s` |
 
+### Table S28: Pre-Registered Cross-Middleware Confirmatory Study (`results/confirmatory_study/summary.json`, 124/124 Valid Blinded Runs, 95.3 min)
+
+Protocol: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Part V, frozen 14 Dec 2026). Full report: [../fidelity/CONFIRMATORY_RESULTS.md](../fidelity/CONFIRMATORY_RESULTS.md). Eight brand-new unseen confirmatory topologies live in `data/scenarios_confirmatory/` (strictly separate from the frozen v1 corpus manifest). Sealed `2026-12-14T21:38:08Z`, 124/124 valid, 0 exclusions, 5-seed simulator medians (`SIM_SEEDS = (42, 123, 456, 789, 2024)`), 35 s duration, 5 s warm-up.
+
+#### Table S28a: C-H1 — Brokerless Single-Core CPU-Capped Cyclone DDS ($n = 8$, 32 Runs, Docker `cpus: 1`, `service_work="cpu"`)
+
+| Topology | Peak CPU p95 | S1 p50 | S2 p50 | S3$_{\mathrm{S1}}$ p50 | S3$_{\mathrm{S2}}$ p50 | S1 p95 | S2 p95 | S3$_{\mathrm{S1}}$ p95 | S3$_{\mathrm{S2}}$ p95 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `conf_dds_robotics` (unseen) | 65.1% | 0.4281 | **0.1072** | 0.3263 | 0.3196 | 0.2278 | 0.3903 | **0.0989** | 0.9187 |
+| `conf_dds_avionics` (unseen) | 83.7% | 0.3712 | 0.4488 | **0.2466** | 1.0122 | 0.2280 | 0.7256 | **0.0768** | 1.6019 |
+| `conf_dds_telemetry` (unseen) | 84.9% | 0.3104 | 0.6726 | **0.1965** | 1.3745 | 0.2208 | 1.0254 | **0.1019** | 1.8512 |
+| `conf_dds_factory` (unseen) | 67.9% | 0.2037 | 0.7141 | **0.1277** | 0.8931 | 0.1276 | 0.9626 | **0.0638** | 0.9691 |
+| `atm_brokerless` | 88.1% | 0.4757 | 0.6805 | 0.5059 | 0.4350 | 0.2598 | 0.5981 | **0.1746** | 0.9354 |
+| `realworld_autoware_ros2_brokerless` | 101.2% | 0.3506 | 1.0946 | 0.3572 | 2.8618 | 0.3770 | 2.0167 | **0.1359** | 2.6058 |
+| `realworld_edgex_brokerless` | 101.6% | 0.3423 | 0.3827 | 0.5527 | 2.9188 | 0.5174 | 1.6509 | **0.3785** | 2.4144 |
+| `realworld_homeassistant_brokerless` | 101.4% | 0.3481 | 0.6863 | **0.2441** | 3.1669 | 0.6037 | 0.7595 | **0.2872** | 2.2490 |
+| **Median ($n = 8$)** | — | **0.3494** | **0.6765** | **0.2865** | **1.1934** | **0.2439** | **0.8610** | **0.1189** | **1.7266** |
+
+Confirmatory tests: **C-H1a (p50, S1 vs. S2):** 1/8 wins, HL `-0.2457` `[-0.5411, +0.0581]`, $p_{\mathrm{Holm}} = 0.9805$ (not confirmed). **C-H1b (p95, two-sided S1 vs. S2):** 0/8 wins, HL `-0.6496` `[-1.2222, -0.2470]`, $p_{\mathrm{Holm}} = 0.0156$ (statistically significant degradation). Calibrated secondary (`S3_S1` vs. `S3_S2`): p50 2/8 wins, HL `-1.2329` `[-2.5046, -0.3473]`; p95 0/8 wins, HL `-1.4978` `[-2.1096, -0.8331]`, $p = 0.0078$.
+
+#### Table S28b: C-H2 — Native Eclipse Mosquitto 2.0.21 MQTT 5.0 M/M/1 Transit Calibration ($n = 8$, 32 Runs)
+
+| Topology | Peak CPU p95 | Plan / Obs. Broker ms | S0 p50 | S2 p50 | S3$_{\mathrm{abs}}$ p50 | S3$_{\mathrm{trn}}$ p50 | S0 p95 | S2 p95 | S3$_{\mathrm{abs}}$ p95 | S3$_{\mathrm{trn}}$ p95 | S3$_{\mathrm{trn}}$ Deliv. |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `conf_mqtt_building` (unseen) | 18.0% | 5.0–9.3 / 15.2–16.2 | 0.5243 | 0.3211 | **0.3104** | 0.3851 | 0.2834 | **0.2872** | 0.3067 | 0.3733 | 0.0022 |
+| `conf_mqtt_grid` (unseen) | 13.7% | 9.3–9.8 / 6.6–12.9 | 0.3342 | 0.2542 | **0.2454** | 0.2884 | 0.1638 | 0.2176 | **0.1983** | 0.3274 | 0.0054 |
+| `conf_mqtt_warehouse` (unseen) | 17.3% | 6.1–10.9 / 8.8–15.5 | 0.3727 | **0.1615** | 0.1827 | 0.2496 | 0.1997 | 0.2017 | **0.1982** | 0.2513 | 0.0075 |
+| `conf_mqtt_clinic` (unseen) | 14.0% | 9.5–11.3 / 6.8–12.5 | 0.2470 | 0.1197 | **0.1027** | 0.3117 | 0.1885 | 0.2185 | **0.1961** | 0.3130 | 0.0056 |
+| `realworld_homeassistant` | 37.0% | 2.1–6.1 / 3.0–10.1 | 0.3391 | 0.4491 | 0.4161 | **0.3143** | 0.4153 | 0.3431 | **0.3059** | 0.3525 | 0.0070 |
+| `realworld_edgex` | 47.1% | 1.9–7.7 / 1.4–29.3 | 0.7693 | 0.6944 | 0.6800 | **0.4276** | 0.7437 | 0.5228 | 0.5994 | **0.4356** | 0.0096 |
+| `healthcare` | 7.1% | 50.0–59.1 / 8.6–14.6 | 0.2410 | 0.4665 | 0.4059 | **0.2472** | 0.2101 | 0.2685 | 0.2682 | **0.2100** | 0.0323 |
+| `integration_hub_migration` | 14.3% | 5.8–11.6 / 2.7–14.7 | 0.3865 | 0.3810 | 0.4148 | **0.2416** | 0.2839 | 0.3256 | 0.3775 | **0.2389** | 0.0323 |
+| **Median ($n = 8$)** | — | — | **0.3559** | **0.3510** | **0.3581** | **0.3000** | **0.2467** | **0.2779** | **0.2871** | **0.3202** | **0.0072** |
+
+Confirmatory 4-way Holm tests: C-H2a (`S2` vs. `S3_trn` p50) 4/8, HL `+0.0440` `[-0.1131, +0.2031]`, $p_{\mathrm{Holm}} = 0.9219$; C-H2b (`S3_abs` vs. `S3_trn` p50) 4/8, HL `+0.0440` `[-0.1260, +0.1771]`, $p_{\mathrm{Holm}} = 0.9219$; C-H2c (`S2` vs. `S3_trn` p95) 3/8, HL `-0.0114`, $p_{\mathrm{Holm}} = 1.000$; C-H2d (`S3_abs` vs. `S3_trn` p95) 3/8, HL `-0.0008`, $p_{\mathrm{Holm}} = 1.000$.
+
+#### Table S28c: C-H3 — Cross-Middleware Nominal-Relative Drift Detection ($n = 12$: 6 Brokerless DDS + 6 Native MQTT, 60 Runs)
+
+| Topology | Transport | Raw p50 / p95 Tol. | Nom.-Rel. p50 / p95 Tol. | Same-Sess. FP (Raw / Rel.) | $1.50\times$ Lat. TP (Raw / Rel.) | Rel. Lat.-Only |
+|---|---|---|---|---|---|---|
+| `conf_dds_robotics` (unseen) | DDS | 47.6% / 50.2% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| `conf_dds_avionics` (unseen) | DDS | 54.6% / 52.5% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| `conf_dds_telemetry` (unseen) | DDS | 60.7% / 58.2% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| `conf_dds_factory` (unseen) | DDS | 50.8% / 51.7% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| `atm_brokerless` | DDS | 58.3% / 79.1% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| `realworld_autoware_ros2_brokerless` | DDS | 69.8% / 69.7% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | no (+deliv.) |
+| `conf_mqtt_building` (unseen) | MQTT | 53.5% / 64.5% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| `conf_mqtt_grid` (unseen) | MQTT | 56.6% / 64.2% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| `conf_mqtt_warehouse` (unseen) | MQTT | 46.5% / 46.2% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| `conf_mqtt_clinic` (unseen) | MQTT | 55.4% / 62.1% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| `realworld_homeassistant` | MQTT | 73.1% / 77.4% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| `healthcare` | MQTT | 184.9% / 75.1% | **25.0% / 35.0%** | 0 / 0 | 1 / 1 | yes |
+| **Total / Median ($n = 12$)** | 6 DDS + 6 MQTT | **56.0%** / **63.2%** | **25.0%** / **35.0%** | **0/12** (95% CI [0.0%, 26.5%]) | **12/12** ($p = 0.000244$) | **11/12** |
+
 ---
 
 ## S6. Exact CLI Reproduction Commands
@@ -666,4 +721,8 @@ python3 reproduce/mqtt_backend_eval.py --duration 35 --warmup 5 --ss-reps 3 --fa
 
 # Option A standalone 7-container native eclipse-mosquitto:2.0 IoT mesh (Table S27)
 python3 reproduce/independent_mqtt_iot_eval.py --duration 35 --warmup 5
+
+# Final 124-run cross-middleware confirmatory study C-H1, C-H2, C-H3 (95.3 min, Table S28)
+python3 reproduce/confirmatory_study.py sweep --mode docker
+python3 reproduce/confirmatory_study.py analyze
 ```

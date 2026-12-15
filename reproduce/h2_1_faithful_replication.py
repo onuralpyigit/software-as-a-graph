@@ -59,7 +59,7 @@ from saag.testbed.deployment import build_deployment  # noqa: E402
 
 logging.disable(logging.WARNING)
 
-PREREG_PATH = ROOT / "docs" / "research" / "fidelity" / "PREREGISTRATION_H2_1.md"
+PREREG_PATH = ROOT / "docs" / "research" / "fidelity" / "PREREGISTRATION.md"
 RESULTS_MD_PATH = ROOT / "docs" / "research" / "fidelity" / "RESULTS_H2_1.md"
 OUT_DIR = ROOT / "results" / "h2_1_faithful_replication"
 

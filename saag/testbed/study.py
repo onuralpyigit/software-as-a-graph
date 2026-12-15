@@ -189,15 +189,23 @@ def load_archived(path: Path, start_s: float, end_s: float) -> TelemetryTrace:
 
 
 def standby_only_hosts(plan: Mapping[str, Any]) -> Set[str]:
-    """Hosts with no broker whose every app is a replica with a lower-id instance elsewhere.
+    """Hosts whose residents emit no steady-state telemetry and must be checked via container liveness.
 
-    Under the runtime's replica rule such a host is a warm standby that neither
-    serves nor emits, so its log may legitimately fall silent after startup.
+    Under DDS, hosts with no broker whose every app is a warm-standby replica fall silent
+    after startup. Under native MQTT (``transport == "mqtt"``), unmodified Mosquitto C daemons
+    also emit no ``saag.forward`` records, so a host carrying only native brokers and/or
+    warm-standby replicas is judged by Amendment 1 container liveness.
     """
-    return {h for h, s in plan["hosts"].items()
-            if s["apps"] and not s["brokers"]
-            and all(len(plan["apps"][a]["hosts"]) > 1 and plan["apps"][a]["hosts"][0] != h
-                    for a in s["apps"])}
+    is_mqtt = plan.get("transport") == "mqtt"
+    return {
+        h for h, s in plan["hosts"].items()
+        if (is_mqtt or not s["brokers"])
+        and (s["apps"] or (is_mqtt and s["brokers"]))
+        and all(
+            len(plan["apps"][a]["hosts"]) > 1 and plan["apps"][a]["hosts"][0] != h
+            for a in s["apps"]
+        )
+    }
 
 
 def run_validity(tb: Path, plan: Mapping[str, Any], trace: TelemetryTrace, target: Optional[str],

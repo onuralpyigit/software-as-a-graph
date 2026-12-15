@@ -69,7 +69,7 @@ def test_build_schedule_is_deterministic_and_interleaved() -> None:
 
 def test_analyze_refuses_unsealed_manifest(tmp_path: Path) -> None:
     manifest = {
-        "protocol": "docs/research/fidelity/PREREGISTRATION_H2_1.md",
+        "protocol": "docs/research/fidelity/PREREGISTRATION.md",
         "git": {"commit": "deadbeef", "dirty": False},
         "status": "in_progress",
         "duration_s": 10.0,

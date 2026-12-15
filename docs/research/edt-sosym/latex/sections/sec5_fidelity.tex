@@ -1,15 +1,20 @@
 \section{Fidelity Assessment and Empirical Design}
 \label{sec:fidelity}
 
-We assess fidelity across three trace dimensions (\S\ref{sec:dimensions}), bound mechanism independence upfront (\S\ref{sec:independence}), and evaluate $\Idyn$ through registered studies, blinded replications, causal ablations, brokerless DDS and native MQTT controls, and three standalone applications (\S\ref{sec:protocol}).
+We operationalise fidelity across three trace dimensions (\S\ref{sec:dimensions}), separate independent evidence from shared construction (\S\ref{sec:independence}), and evaluate $\Idyn$ through a blinded, pre-registered cross-middleware confirmatory study complemented by partition sweeps, model-tier crash benchmarks and three independently written DDS and Mosquitto applications (\S\ref{sec:protocol}).
 
 \subsection{Fidelity dimensions and independence analysis}
 \label{sec:dimensions}
 \label{sec:independence}
 
-Each advisory fidelity report pairs one simulated ($\Idyn$) trace with one observed trace along three axes. Steady-state errors are judged by Eq.~\eqref{eq:cons}. Fault response applies Eq.~\eqref{eq:idyn} to counterpart traces to obtain observed impact $\Iobs(v)$ (reproducing engine $\Idyn$ within $2\times 10^{-4}$ on simulated traces), scoring impact rankings by Spearman's $\rho$ (for $n \ge 5$ targets) and stalled publishers by Jaccard similarity $J$, marking a publisher stalled when silent for $\max(1\,\text{s}, 3/\hat r, 1.5\cdot\text{max pre-fault gap})$ until run end. Middleware status counts entities reporting non-zero DDS liveliness, deadline or sample-loss events, excluding unmodelled relays.
+Each advisory fidelity report compares one simulated ($\Idyn$) trace against one observed trace along three dimensions:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Steady state:} Per-entity relative errors checked against the tolerance-based consistency relation in Eq.~\eqref{eq:cons}.
+  \item \textbf{Fault response:} Observed impact $\Iobs(v)$ applies Eq.~\eqref{eq:idyn} directly to counterpart traces (reproducing engine $\Idyn$ within $2\times 10^{-4}$ on simulated traces). Impact rankings are compared via Spearman's $\rho$ (reported only for $n \ge 5$ targets), and stall sets via Jaccard similarity $J$. A publisher is marked stalled if it remains silent for $\max(1\,\text{s}, 3/\hat r, 1.5\cdot\text{max pre-fault gap})$ until run end.
+  \item \textbf{Middleware status:} Counts of entities reporting non-zero DDS liveliness, deadline or sample-loss events, excluding unmodelled relay processes.
+\end{enumerate}
 
-Because the counterpart is compiled from $\mathcal{G}$, reporting shared-configuration agreement as fidelity would be circular~\citep{sargent2013verification}. Table~\ref{tab:independence} separates independent from shared mechanisms prior to trace comparison; only the independent row counts as fidelity evidence, and every \texttt{hybrid-verify} report logs this scope bound. Steady-state latency is partially independent: under sleep stubs, shared plan parameters govern both application and broker-relay service times (\S\ref{sec:m2s}), setting 85--99\% of nominal latency scale, whereas Cyclone DDS transport, Linux bridge networking, Linux Completely Fair Scheduler (CFS) CPU sharing and queueing contention remain independent. Section~\ref{sec:rq3} separates these effects via a five-arm ablation, a brokerless DDS control, single-core CPU-bound controls, P-core pinning and a near-zero service-time control.
+Because the generated counterpart is compiled from $\mathcal{G}$, reporting agreement that holds by construction as ``fidelity'' would be circular~\citep{sargent2013verification}. Table~\ref{tab:independence} classifies each counterpart mechanism prior to any trace comparison. Only the independent row counts as fidelity evidence, and every \texttt{hybrid-verify} report logs this scope bound.
 
 \begin{table}[t]
 \centering
@@ -18,23 +23,54 @@ Because the counterpart is compiled from $\mathcal{G}$, reporting shared-configu
 \small
 \begin{tabularx}{\textwidth}{@{}Y l Y >{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
 \toprule
-Counterpart part & Independent? & Consequence & Hypotheses / controls \\
+Counterpart part & Independent? & Consequence & Evaluated by \\
 \midrule
-DDS delivery, discovery and liveliness; native Mosquitto TCP forwarding, QoS~0/1 and reconnect; Linux bridge and CFS scheduling; elapsed time; kills and \texttt{tc} partitions & yes & what fidelity results can speak to & H2.1-rep (partial); brokerless, CPU \& native MQTT controls; partitions; jitter in H2.3-rep \\
-Topic rates, service times, broker relays, queue bounds, failover rule, placement & no (same plan) & not independent fidelity evidence & H2.2a/b, H2.3-rep, H1; baseline scale \& broker hops of H2.1 \\
-Trigger policies and late-drop handling & no (shared config) & reactive stub agreement is circular & reactive stub runs (non-stub checked in \S\ref{sec:rq3}) \\
-Application logic & no (stubs) & excludes real business logic & all stub studies (non-stub apps in \S\ref{sec:rq3}) \\
+DDS delivery, discovery and liveliness; native Mosquitto TCP forwarding, QoS~0/1 and reconnect; Linux bridge and CFS scheduling; elapsed time; kills and \texttt{tc} partitions & yes & what fidelity results can speak to & Confirmatory C-H1, C-H2, C-H3; native MQTT crashes; partitions; standalone apps \\
+Topic rates, service times, legacy DDS broker relays, queue bounds, failover rule, placement & no (same plan) & not independent fidelity evidence & Crash consistency ($\mathbf{R}_{\mathrm{infra}}$); perturbation recovery round trip \\
+Trigger policies and late-drop handling & no (shared config) & reactive stub agreement is circular & Non-stub apps in \S\ref{sec:rq3} \\
+Application logic & no (stubs) & excludes real business logic & Non-stub apps in \S\ref{sec:rq3} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Registered studies, blinded replications and environment}
+\subsection{Empirical design and pre-registered confirmatory study}
 \label{sec:protocol}
 
-Protocols were frozen in our public repository~\citep{sag-software} (not an external registry) before simulator comparison (claim tables and amendments in Online Resource~1, \S S4, Table~S5). The analysis unit is the \emph{scenario}; topic rates scale by $\kappa \le 1$ to stay within pilot host capacity $B_h = 3{,}033$\,msg/s, and latency is compared only at full rate ($\kappa = 1$). Alongside closed-form $\mathbf{R}$, $\mathbf{R}_{\mathrm{infra}}$ (Eq.~\eqref{eq:rinfra}) and static/graph tiers ($\Ga, I^*, \Icomp$), we test five nested arms: \textbf{S0} (published $\Idyn$), \textbf{S1} (S0 + DDS deadline semantics), \textbf{S2$_{\mathrm{brokers}}$} (S1 + per-process random number generators (RNGs), warm-standby replicas and broker-relay stations), \textbf{S2} (S2$_{\mathrm{brokers}}$ + shared host-CPU pools) and \textbf{S3} (S2 calibrated on disjoint traces).
+All study protocols are unified and frozen in \path{docs/research/fidelity/PREREGISTRATION.md}~\citep{sag-software} prior to execution. The unit of analysis is the \emph{scenario}. We evaluate nested simulator arms alongside closed-form structural references ($\mathbf{R}, \mathbf{R}_{\mathrm{infra}}$, Eq.~\eqref{eq:rinfra}) and static/graph tiers ($\Ga, I^*, \Icomp$):
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{S0:} Published baseline $\Idyn$ engine (no broker stations, no host-CPU pools).
+  \item \textbf{S1:} S0 plus DDS deadline semantics, per-process RNG streams and replica awareness (independent per-app stations).
+  \item \textbf{S2:} Full simulator adding broker stations and shared host-CPU pools (\texttt{PriorityResource}) on top of S1.
+  \item \textbf{S3:} S2 (or S1, denoted S3$_{\mathrm{S1}}$) calibrated on a strictly disjoint counterpart trace; on native MQTT, S3$_{\mathrm{abstain}}$ abstains on black-box broker times whereas S3$_{\mathrm{transit}}$ applies M/M/1 inversion (Eq.~\eqref{eq:mm1inv}).
+\end{itemize}
 
-\paragraph{Registered studies, deviations and blinded replications.} Study~1 ($n = 8$ full-rate scenarios) tested whether S2 outranks S0 on open-loop publisher crashes (\textbf{H1}) via a one-sided exact Wilcoxon test~\citep{wilcoxon1945individual} ($\alpha = 0.05$, Hodges--Lehmann (HL) shift, Holm-corrected H2--H5). Study~2 ($n = 14$), designed after Study~1's outcomes were known, added one restored topology and five hand-curated open-source-software (OSS)-inspired topologies (one scaled to $\kappa = 0.74$ and excluded from latency) to test S2 vs.\ S0 on p50 latency (\textbf{H2.1}, $n = 13$), infrastructure crash ranking and stalls against 0.85 (\textbf{H2.2a/b}), perturbed calibration (\textbf{H2.3}) and publisher omissions (\textbf{H2.4}). During execution, Study~2 departed from its protocol in four ways---fixed run order, omitted validity checks and reruns, unblinded per-scenario analysis and unarchived traces---while overrunning its budget (853 runs / 18\,h) and omitting three descriptive analyses (Online Resource~1, Table~S12). Unreplicated Study~2 rows in Table~\ref{tab:study} are therefore isolated as \emph{deviated execution}.
+\paragraph{Exploratory motivation from preliminary DDS studies.}
+Preliminary corpus sweeps over Cyclone DDS (Study~1, $n = 8$, 2,738 runs; Study~2 and its blinded replications H2.1-rep [$n = 13$, 39 runs] and H2.3-rep [$n = 14$, 28 runs]; full matrices and protocol audits archived in Online Resource~1, Tables~S9--S24) established three baseline findings that shaped our final confirmatory design:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Closed-form crash equivalence:} On open-loop infrastructure crashes, static rate-weighted $\mathbf{R}_{\mathrm{infra}}$ matched or exceeded $\Idyn$ on ranking in 6/8 topologies ($\rho = 0.993$ vs.\ $0.984$) and stall sets in 8/8 ($J = 1.000$ vs.\ $0.939$), proving that open-loop crash agreement is shared-construction consistency rather than dynamic fidelity.
+  \item \emph{Parameter recovery round trip:} Under $+50\%/-35\%$ rate shifts and $2\times$ service slowdowns, blinded calibration (H2.3-rep, 28/28 valid runs) reduced disjoint delivery error on 14 of 14 topologies ($6.2\% \to 1.8\%$, HL $+0.078$, $p = 0.00012$).
+  \item \emph{The \texttt{BrokerRelay} sleep-stub confound:} Although blinded H2.1-rep reduced sleep-stub p50 error on 11 of 13 topologies ($35.8\% \to 22.6\%$, $p = 0.0012$), a five-arm ablation (Table~S21) revealed that M2S-emulated DDS \texttt{BrokerRelay} stations sleeping for the shared plan's \texttt{service\_mean\_s} drove 97\% of that gain ($p = 0.0017$), while host-CPU pools added zero sleep-stub benefit ($p = 0.63$).
+\end{enumerate}
 
-To ground both positive hypotheses on uncompromised evidence, we re-executed them under strict two-phase blinding (zero simulator or analysis imports during collection, globally shuffled runs, automated validity checks with reruns, SHA-256 sealed trace archives and 5-seed aggregation): \textbf{H2.1-rep} ($n = 13$, 39/39 valid, 0 reruns), followed by the five-arm ablation, brokerless DDS control and 12-run single-core CPU control; and \textbf{H2.3-rep} ($n = 14$, 28/28 valid, 0 reruns) under $+50\%/-35\%$ rate shifts and $2\times$ service slowdowns.
+\paragraph{Final pre-registered cross-middleware confirmatory study (C-H1, C-H2, C-H3).}
+Eliminating synthetic \texttt{BrokerRelay} sleeps cleanly separates peer-to-peer brokerless DDS from native Mosquitto MQTT. We therefore froze a clean, blinded confirmatory protocol (\path{PREREGISTRATION.md}, Part~V) across \textbf{16 unique topologies}---including \textbf{eight brand-new unseen generated topologies} (four brokerless DDS and four brokered MQTT stored separately in \path{data/scenarios_confirmatory/} to keep the v1 corpus manifest untouched) plus eight existing topologies run with fresh seeds---comprising \textbf{124 Docker runs} (Table~\ref{tab:conf_design}).
 
-\paragraph{Environment and code-invariance audit.} All Docker runs executed on one Ubuntu Linux workstation (Intel Core i7-1370P, 14 physical cores / 20 logical CPUs, 30\,GiB RAM) with Docker~29.1.3, Cyclone DDS~11.0.1 and Eclipse Mosquitto~2.0.21 (\texttt{paho-mqtt}~2.1.0; official \texttt{eclipse-mosquitto:2.0} for the standalone IoT mesh). Runs used sleep stubs without CPU caps except in P-core and single-core CPU controls. \emph{Peak CPU p95} polls \texttt{docker stats} at 1\,Hz over $[5\,\text{s}, T]$ (100\% = one logical core), taking the maximum linear-interpolated 95th percentile across containers and repetitions. Study~1 applied an 80\% CPU cap only in its pilot ramp for $B_h$; validity checks in Study~1 and H2.1-rep enforced container liveness and $\le 10\%$ rate error while logging CPU descriptively, keeping three 101--102\% CPU topologies in H2.1-rep. Git worktree diffs between Study~2 (\texttt{0bbe06af}) and H2.1-rep (\texttt{b8143b02}) verified zero bytes changed in core execution files and bit-exact (0.000\,ms) fault-free S0/S2 latencies (Online Resource~1, Tables~S16--S22).
+\begin{table}[t]
+\centering
+\caption{Pre-registered cross-middleware confirmatory study design (124 blinded Docker runs across 16 unique topologies; 35\,s runs, 5\,s warm-up, 5-seed simulator median, strictly disjoint calibration and evaluation)}
+\label{tab:conf_design}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.07\textwidth} >{\raggedright\arraybackslash}p{0.18\textwidth} c >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}Y@{}}
+\toprule
+Study & Question & $n$ (runs) & Configuration \& arms & Pre-registered test \& decision rule \\
+\midrule
+\textbf{C-H1} & Brokerless 1-core CPU-capped host pools (DDS) & 8 (32) & Brokerless DDS, \texttt{service\_work="cpu"}, Docker \texttt{cpus=1} asserted per host ($u \approx 0.75$); S1 vs.\ S2 (and calibrated S3$_{\mathrm{S1}}$ vs.\ S3$_{\mathrm{S2}}$); 1 cal + 3 eval & Exact Wilcoxon (Holm across C-H1a p50 one-sided, C-H1b p95 two-sided); C-H1a confirmed iff $p_{\mathrm{Holm}} < 0.05$, $\mathrm{HL} > 0$, $\ge 6/8$ wins \\
+\textbf{C-H2} & Native Mosquitto M/M/1 transit calibration (MQTT) & 8 (32) & Native Mosquitto~2.0.21 (\texttt{--transport mqtt}), sleep stubs; S2 vs.\ S3$_{\mathrm{abstain}}$ vs.\ S3$_{\mathrm{transit}}$ (plus S0); 1 cal + 3 eval & 4-way Holm one-sided exact Wilcoxon (S3$_{\mathrm{transit}}$ vs.\ S2 \& S3$_{\mathrm{abstain}}$ on p50/p95); confirmed iff $p_{\mathrm{Holm}} < 0.05$, $\mathrm{HL} > 0$, delivery err $\le 0.05$ \\
+\textbf{C-H3} & Nominal-relative drift: same-session FP \& $1.50\times$ recall & 12 (60) & 6 brokerless DDS + 6 native MQTT; same-session 3 nominal fit + 1 held-out nominal (FP) + 1 pure $1.50\times$ slowdown (TP) & C-H3a: FP $\le 1/12$ and med p50 tol $\le 0.30$; C-H3b: recall $\ge 10/12$ (binomial $p < 0.02$), $\ge$ raw recall, narrower p50 tol (Wilcoxon $p < 0.01$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Execution safeguards and environment.}
+All 124 confirmatory runs executed under strict two-phase blinding: Phase~1 (\texttt{confirmatory\_study.py sweep}) imports zero simulator, calibrator or statistical modules (verified by AST test), runs globally shuffled schedules (keeping each C-H3 topology's 5 runs contiguous in one session), enforces container liveness and $\le 10\%$ rate error, and seals gzip archives with SHA-256 checksums before Phase~2 (\texttt{analyze}) unlocks. All Docker experiments ran on one Linux workstation: Intel Core i7-1370P (14 physical cores, 20 logical CPUs), 30\,GiB RAM, Ubuntu Linux kernel \texttt{7.0.0-44-generic}, Docker \texttt{29.1.3}, Cyclone DDS~11.0.1 and Eclipse Mosquitto~2.0.21 (\texttt{paho-mqtt}~2.1.0; official \texttt{eclipse-mosquitto:2.0} image for the standalone IoT mesh). \emph{Peak CPU p95} polls \texttt{docker stats} at 1\,Hz over $[5\,\text{s}, T]$ (100\% = one logical core) and takes the max container 95th percentile.
