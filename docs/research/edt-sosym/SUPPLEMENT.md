@@ -170,6 +170,47 @@ One row per pre-registered hypothesis across all five studies reported in this m
 
 *\*Part V (`PREREGISTRATION.md`, Part V) was frozen locally on 2026-12-14 prior to execution (`manifest_sealed_utc = 2026-12-14T21:38:08Z`), archived under `results/confirmatory_study_v1_20261214/`, and committed together with its 124-run results in `f27323d7` (2026-12-15).*
 
+### Table S5c: Confirmatory Protocol Freeze, Execution Timeline & Unseen-Topology Provenance
+
+All protocols in this study are **pre-specified in our public Git repository (not an external registry such as OSF)**. If an archival copy is later deposited on OSF or Zenodo, it must be labelled strictly as an archival snapshot of the protocol frozen in the cited Git commit and date below, never as a retroactive external pre-registration.
+
+**(a) Protocol freeze, run timestamps, and SHA-256 manifest digests:**
+
+| Revision | Git commit (`dirty`) | Commit date (local / UTC) | GitHub push UTC | First run start (UTC) | Last run end (UTC, approx.) | Sealed / Analyzed (UTC) | Runs | `manifest.json` SHA-256 | Status in manuscript |
+|---|---|---|---|---|---|---|---:|---|---|
+| **Part V** (`C-H1`–`C-H3`) | Run on `b475250c` (`dirty: True`); committed in `f27323d7` | `f27323d7`: 2026-12-15T06:34:27+03:00 (`03:34:27Z`) | `2026-12-15T03:34:32Z` | `2026-12-14T20:03:00Z` | `2026-12-14T21:38:06Z` | `21:38:08Z` / `21:40:35Z` (2026-12-14) | 124/124 | `1d3da0aecc362e3e4ba1713565631d6ad413144898a76413c540f93a03a9dde6` | **Reported here** (`results/confirmatory_study_v1_20261214/`) |
+| *Part VI* (`H1`–`H3`, *not integrated*) | `d02f6400` (`dirty: False`) | `2026-12-16T00:00:38+03:00` (`2026-12-15T21:00:38Z`) | `2026-12-19T14:17:07Z` | `2026-12-15T21:00:55Z` | `2026-12-15T23:03:42Z` | `23:03:46Z` / `23:03:47Z` (2026-12-15) | 160/160 | `79eef2dfce29dae33122b4706ba6e4e31c990bf50f384d6f81afa2485c37acee` | Archived separately (`results/confirmatory_study/`); not reported in this draft |
+
+*Note on GitHub push timestamps:* Server-side push timestamps were queried directly from the GitHub Repository Activity API (`repos/onuralpyigit/software-as-a-graph/activity`, `refs/heads/main`). Part V executed on a `dirty: True` tree and was committed and pushed post-run in `f27323d7` (`2026-12-15T03:34:32Z`). Part VI (`d02f6400`) was committed locally on a clean tree (`dirty: False`) 9 s before execution (`2026-12-15T21:00:38Z`) and pushed to `origin/main` afterwards (`2026-12-19T14:17:07Z`); it therefore provides local commit-before-run provenance rather than pre-run public timestamping.
+
+**(b) Relevant `git log` excerpt (`git show --format="%h %aI %s" --no-patch`):**
+
+```text
+9f84aad9 2026-11-16T06:26:13+03:00 Re-measure fidelity pilot on the fixed testbed
+0bbe06af 2026-11-24T21:04:12+03:00 Freeze Study 2 pre-registration protocol and runner (PREREGISTRATION_V2.md)
+b8143b02 2026-12-01T22:06:26+03:00 chore(fidelity): freeze faithful H2.1 replication protocol and blinded runner
+555e10ee 2026-12-09T21:53:36+03:00 feat: Implement H2.3 faithful replication runner with safeguards and analysis
+f27323d7 2026-12-15T06:34:27+03:00 Refactor fidelity study paths and enhance tests
+d02f6400 2026-12-16T00:00:38+03:00 feat(fidelity): freeze Part VI confirmatory study (H1-H3) with PS scheduling, S3_delay, and multi-regime drift
+```
+
+**(c) Unseen confirmatory topologies (`data/scenarios_confirmatory/MANIFEST.json`, generated `2026-12-14T18:10:35Z`):**
+
+Generated deterministically outside the committed v1 corpus (`data/scenarios/MANIFEST.json`) via `reproduce/confirmatory_study.py generate` calling `GenerationService(seed, GraphConfig)` (`tools.generation`), with uniform topic-rate draws seeded at `seed + 555`, `deadline_ms >= 150.0`, broker stripping for DDS models (`brokers = 0`), and WF1–WF3 validation via `load_graph(..., validate=True)`. These eight topologies were **never simulated during framework development prior to Part V execution** (`2026-12-14T20:03Z`) and were committed in `f27323d7` (`2026-12-15T06:34:27+03:00`), ahead of `d02f6400` (so relative to Part VI, they had already been executed once in Part V).
+
+| Topology | Middleware | Seed | Hosts / Brokers / Apps / Topics / Edges | File SHA-256 |
+|---|---|---:|---|---|
+| `conf_dds_robotics` | DDS (brokerless) | 9101 | 6 / 0 / 20 / 16 / 163 | `4c49efd3c0beb9888a8657ebaf2d4d3da740624eec8ed68ede7e56b0ec8c6aa1` |
+| `conf_dds_avionics` | DDS (brokerless) | 9102 | 7 / 0 / 24 / 18 / 203 | `5346e32dd2dc30d9576a2e9c8b8984cdf4688a3c3dd4e805676c87f1f1566dde` |
+| `conf_dds_telemetry` | DDS (brokerless) | 9103 | 6 / 0 / 26 / 20 / 193 | `dd0dc6a985a549eba69ce89fb154e6986c02243377f5ec60d99a4953dfa7ef2a` |
+| `conf_dds_factory` | DDS (brokerless) | 9104 | 8 / 0 / 30 / 22 / 237 | `c3a9d60cfe35776324248ba17643fcc54a11137d0d13f96467c88e86f1492ddd` |
+| `conf_mqtt_building` | MQTT (Mosquitto) | 9201 | 6 / 2 / 20 / 16 / 198 | `f5f38a3c8a8d94ab089a89888a59eb3c8c184505822ed1f7ba0dad6f4d0fa9a9` |
+| `conf_mqtt_grid` | MQTT (Mosquitto) | 9202 | 7 / 3 / 26 / 20 / 231 | `eb68ae7970a8d5b29ae9240758cb4ba8b8908632cdfa48b9f3be63b0572d381c` |
+| `conf_mqtt_warehouse` | MQTT (Mosquitto) | 9203 | 6 / 2 / 24 / 18 / 187 | `33c7024497420174ae72b51a2dec2859b73f1c4a06e565d08597cff4bfb202bf` |
+| `conf_mqtt_clinic` | MQTT (Mosquitto) | 9204 | 8 / 3 / 32 / 22 / 261 | `8c6c8d98cb4d253aa3abb045797ccef26b173e6a05236340f87f2783d8194b3e` |
+
+**(d) Scope of pre-specified Part V arms and expectations:** All Part V confirmatory comparisons reported in the manuscript—primary `C-H1a` (one-sided exact Wilcoxon expecting `S2 < S1` on p50; falsified at `1/8`, HL `-0.246`, $p_{\mathrm{Holm}} = 0.980$), `C-H1b` (two-sided p95; S2 degraded `0/8`, $p_{\mathrm{Holm}} = 0.0156$), secondary `S3_S1` vs. `S3_S2` (`PREREGISTRATION.md`, Part V, line 434), `C-H2a–d` (4-way Holm `S3_transit` vs. `S2`/`S3_abstain`), and `C-H3a/b`—were pre-specified in `PREREGISTRATION.md` Part V prior to analysis.
+
 ---
 
 ## S5. Detailed Evaluation Tables (§6)
