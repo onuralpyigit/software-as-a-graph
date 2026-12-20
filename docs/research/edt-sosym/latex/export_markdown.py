@@ -238,6 +238,7 @@ def convert_inline(text: str, labels: Dict[str, str], bib: Dict[str, int]) -> st
         text = re.sub(r"\\textit\{([^{}]*)\}", r"*\1*", text)
         text = re.sub(r"\\texttt\{([^{}]*)\}", lambda m: "`" + m.group(1).replace(r"\_", "_") + "`", text)
         text = re.sub(r"\\path\{([^{}]*)\}", lambda m: "`" + m.group(1).replace(r"\_", "_") + "`", text)
+        text = re.sub(r"\\url\{([^{}]*)\}", r"\1", text)
         text = re.sub(r"\\textsc\{([^{}]*)\}", lambda m: "`" + m.group(1).replace(r"\_", "_") + "`", text)
         text = re.sub(r"\\textsf\{([^{}]*)\}", r"`\1`", text)
 
