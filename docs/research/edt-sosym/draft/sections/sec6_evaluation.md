@@ -30,23 +30,23 @@ Calibrating the two simulator structures on a disjoint CPU-capped trace clarifie
 
 **Native Eclipse Mosquitto MQTT 5.0 back-end (Confirmatory C-H2 and broker faults).** Compiling brokered architectures onto native C Mosquitto 2.0.21 removed Python relay overhead, lowering peak CPU from 102.3% to 37.0–40.9% on `homeassistant` and from 101.5% to 47.1–58.4% on `edgex`. In confirmatory C-H2 ($n = 8$: four unseen generated and four existing brokered topologies, 32/32 valid runs; Table 7), M/M/1-inverted transit calibration (S3$_{\mathrm{transit}}$, Eq. (3)) maintained $\rho < 1$ queue stability on every topology (median delivery error **0.007** $\le 0.05$, avoiding the queue blow-up seen under naive $\bar{W}_b$ substitution on 315 Hz `homeassistant` `B0`) and produced the lowest overall median p50 error (0.300 vs. S0 0.356, S2 0.351 and S3$_{\mathrm{abstain}}$ 0.358). Even so, 4-way Holm one-sided confirmatory tests did not confirm universal dominance (4/8 p50 wins, HL $+0.044$, $p_{\mathrm{Holm}} = 0.922$; 3/8 p95 wins, $p_{\mathrm{Holm}} = 1.000$).
 
-Table 7 exposes a clean 4-versus-4 regime split. On all four existing heterogeneous or misspecified models (`homeassistant`, `edgex`, `healthcare`, `integration_hub`), where plan broker times diverged substantially from observed Mosquitto transit, S3$_{\mathrm{transit}}$ beat both S2 and S3$_{\mathrm{abstain}}$ on p50 in 4/4 (and p95 in 3/4), bringing `healthcare` and `integration_hub` inside the 25%/35% tolerances. On all four unseen balanced topologies, default plan times (5.0–11.3 ms) already lay close to single-host Mosquitto transit (6.6–16.2 ms), so S2 and S3$_{\mathrm{abstain}}$ attained 10.3–32.1% p50 error while exponential M/M/1 inversion slightly underpredicted periodic (M/D/1-like) arrivals. S3$_{\mathrm{transit}}$ is therefore warranted when observed broker transit diverges from nominal plan values, whereas default abstention remains preferable when nominal broker parameters are already well calibrated.
+In a post-hoc inspection of Table 7 (not pre-specified in the protocol), S3$_{\mathrm{transit}}$ lowered p50 relative to both S2 and S3$_{\mathrm{abstain}}$ on all four existing models (`homeassistant`, `edgex`, `healthcare`, `integration_hub`; p95 in 3/4), where declared broker times diverged more widely from observed Mosquitto transit, but increased p50 error on all four unseen generated topologies, where default plan times (5.0–11.3 ms) already lay near observed transit (6.6–16.2 ms). Because this grouping coincides exactly with the four existing versus four unseen generated models, it cannot separate plan misspecification from model origin (seen vs. unseen, hand-curated vs. generated). Default abstention therefore remains the conservative choice unless broker misspecification is independently established; M/M/1 transit inversion should be treated as exploratory pending a controlled test.
 
 **Table 7.** Confirmatory C-H2 on eight native Eclipse Mosquitto 2.0.21 MQTT 5.0 topologies (32/32 valid runs, 5-seed median; Online Resource 1, Table S28b). Bold marks the lowest error among S2, S3$_{\mathrm{abstain}}$ and S3$_{\mathrm{transit}}$
 
-| Topology (CPU p95) | Plan / Obs. ms | p50: S2 / S3$_{\mathrm{abs}}$ / S3$_{\mathrm{trn}}$ | p95: S2 / S3$_{\mathrm{abs}}$ / S3$_{\mathrm{trn}}$ | Deliv. err | Regime |
-| --- | --- | --- | --- | --- | --- |
-| `conf_mqtt_building`$^{\star}$ (18.0%) | 5.0–9.3 / 15.2–16.2 | .321 / **.310** /.385 | **.287** /.307 /.373 | .002 | Balanced (M/D/1) |
-| `conf_mqtt_grid`$^{\star}$ (13.7%) | 9.3–9.8 / 6.6–12.9 | .254 / **.245** /.288 | .218 / **.198** /.327 | .005 | Balanced (M/D/1) |
-| `conf_mqtt_warehouse`$^{\star}$ (17.3%) | 6.1–10.9 / 8.8–15.5 | **.162** /.183 /.250 | .202 / **.198** /.251 | .008 | Balanced (M/D/1) |
-| `conf_mqtt_clinic`$^{\star}$ (14.0%) | 9.5–11.3 / 6.8–12.5 | .120 / **.103** /.312 | .219 / **.196** /.313 | .006 | Balanced (M/D/1) |
-| `homeassistant` (37.0%) | 2.1–6.1 / 3.0–10.1 | .449 /.416 / **.314** | .343 / **.306** /.353 | .007 | Misspecified (win) |
-| `edgex` (47.1%) | 1.9–7.7 / 1.4–29.3 | .694 /.680 / **.428** | .523 /.599 / **.436** | .010 | Misspecified (win) |
-| `healthcare` (7.1%) | 50.0–59.1 / 8.6–14.6 | .467 /.406 / **.247** | .269 /.268 / **.210** | .032 | Misspecified (win) |
-| `integration_hub` (14.3%) | 5.8–11.6 / 2.7–14.7 | .381 /.415 / **.242** | .326 /.378 / **.239** | .032 | Misspecified (win) |
-| **Median ($n = 8$)** | — | .351 /.358 / **.300** | **.278** /.287 /.320 | **.007** | 4/4 misspec. win |
+| Topology (CPU p95) | Plan / Obs. ms | p50: S2 / S3$_{\mathrm{abs}}$ / S3$_{\mathrm{trn}}$ | p95: S2 / S3$_{\mathrm{abs}}$ / S3$_{\mathrm{trn}}$ | Deliv. err |
+| --- | --- | --- | --- | --- |
+| `conf_mqtt_building`$^{\star}$ (18.0%) | 5.0–9.3 / 15.2–16.2 | .321 / **.310** /.385 | **.287** /.307 /.373 | .002 |
+| `conf_mqtt_grid`$^{\star}$ (13.7%) | 9.3–9.8 / 6.6–12.9 | .254 / **.245** /.288 | .218 / **.198** /.327 | .005 |
+| `conf_mqtt_warehouse`$^{\star}$ (17.3%) | 6.1–10.9 / 8.8–15.5 | **.162** /.183 /.250 | .202 / **.198** /.251 | .008 |
+| `conf_mqtt_clinic`$^{\star}$ (14.0%) | 9.5–11.3 / 6.8–12.5 | .120 / **.103** /.312 | .219 / **.196** /.313 | .006 |
+| `homeassistant` (37.0%) | 2.1–6.1 / 3.0–10.1 | .449 /.416 / **.314** | .343 / **.306** /.353 | .007 |
+| `edgex` (47.1%) | 1.9–7.7 / 1.4–29.3 | .694 /.680 / **.428** | .523 /.599 / **.436** | .010 |
+| `healthcare` (7.1%) | 50.0–59.1 / 8.6–14.6 | .467 /.406 / **.247** | .269 /.268 / **.210** | .032 |
+| `integration_hub` (14.3%) | 5.8–11.6 / 2.7–14.7 | .381 /.415 / **.242** | .326 /.378 / **.239** | .032 |
+| **Median ($n = 8$)** | — | .351 /.358 / **.300** | **.278** /.287 /.320 | **.007** |
 
-*$^{\star}$Unseen confirmatory topology. S0 medians: 0.356 (p50), 0.247 (p95). Delivery error shown for S3$_{\mathrm{transit}}$ ($\le 0.05$ stability bound).*
+*$^{\star}$Unseen generated topology; remaining four rows are existing models. S0 medians: 0.356 (p50), 0.247 (p95). Delivery error shown for S3$_{\mathrm{transit}}$ ($\le 0.05$ stability bound). In a post-hoc split not in the protocol, S3$_{\mathrm{transit}}$ lowered p50 only on the four existing models (confounded with model origin).*
 
 Across 13 exploratory `mosquitto` `SIGKILL` and host `docker kill` probes on three brokered topologies (44-run MQTT fault sweep, 36.4 min; Table S26), stall sets matched exactly ($J = 1.000$ on 13/13: 15/15 on `homeassistant` `N0` and 9/9 on `edgex` `N0`) and `edgex` impacts agreed within $\le 0.017$. Two architectural divergences nonetheless appeared. On `homeassistant`, killing active broker `B0` shifted traffic onto standby `B2`; because `B2` carried zero nominal traffic, S2M abstained and kept its uncalibrated 6.08 ms plan time, saturating $I_{\mathrm{dyn}}$ on failover (0.899 vs. observed 0.179, $\mathbf{R}_{\mathrm{infra}}$ 0.180). On `healthcare`, killing `B0` or `N7` severed replica heartbeats routed through `B0`, promoting all 20 warm-standby replicas together and doubling deliveries (observed $-0.142$ vs. simulated 0.235; `N7` observed 0.353 vs. simulated 0.552)—a broker-mediated split-brain hazard absent from peer-to-peer DDS.
 
@@ -72,15 +72,15 @@ In the seven-container Mosquitto IoT mesh, `temp_sensor` (QoS 0) and `motion_sen
 
 *<sup>a</sup>Spearman $\rho$ omitted for $n < 5$ (§5.1). <sup>b</sup>Cross-loss error drops $0.046 \to 0.026$. <sup>c</sup>No single crash enters both partial- and total-staleness states for `any_of`. <sup>d</sup>Out-of-sample transfer of 3-topology MQTT median lag ($\hat\tau_{\mathrm{mqtt}} = 0.89$ s; rel-loss error $0.029 \to 0.001$; in-sample $\hat\tau = 1.18$ s gives 0.32 s).*
 
-Table 9 summarises all pre-specified (Git-frozen) confirmatory outcomes and their evidence classes.
+Table 9 summarises all pre-specified confirmatory outcomes and their evidence classes.
 
-**Table 9.** Summary of pre-specified (Git-frozen) confirmatory hypotheses across brokerless Cyclone DDS and native Mosquitto MQTT 5.0 (Online Resource 1, Tables S5b, S5c, S20, S28)
+**Table 9.** Summary of pre-specified confirmatory hypotheses across brokerless Cyclone DDS and native Mosquitto MQTT 5.0 (Online Resource 1, Tables S5b, S5c, S20, S28)
 
 | Claim | Wins | Effect / 95% CI | $p$ | Outcome | Evidence class |
 | --- | --- | --- | --- | --- | --- |
 | C-H1a: DDS 1-core p50 (S1 vs. S2) | 1/8 | HL $-0.246$ [$-0.541, +0.058$] | 0.980<sup>a</sup> | not confirmed | indep. (OS/DDS) |
 | C-H1b: DDS 1-core p95 (S1 vs. S2) | 0/8 | HL $-0.650$ [$-1.222, -0.247$] | **0.0156**<sup>a</sup> | **S2 degrades p95** | indep. (OS/DDS) |
-| C-H2a/b: MQTT p50 (S3$_{\mathrm{trn}}$ vs. S2/S3$_{\mathrm{abs}}$) | 4/8 | HL $+0.044$ [$-0.113, +0.203$] | 0.922<sup>b</sup> | regime-dep. (4/4 misspec.) | indep. (Mosquitto) |
+| C-H2a/b: MQTT p50 (S3$_{\mathrm{trn}}$ vs. S2/S3$_{\mathrm{abs}}$) | 4/8 | HL $+0.044$ [$-0.113, +0.203$] | 0.922<sup>b</sup> | not confirmed | indep. (Mosquitto) |
 | C-H2c/d: MQTT p95 (S3$_{\mathrm{trn}}$ vs. S2/S3$_{\mathrm{abs}}$) | 3/8 | HL $-0.011$ [$-0.095, +0.073$] | 1.000<sup>b</sup> | not confirmed | indep. (Mosquitto) |
 | **C-H3a**: Drift same-sess. FP (DDS+MQTT) | **0/12** | 95% CI [0.0%, 26.5%]; tol 25% | **0.00024**<sup>c</sup> | **confirmed** | indep. (DDS+MQTT) |
 | **C-H3b**: Drift $1.50\times$ lat. recall | **12/12** | 95% CI [73.5%, 100%] | **0.00024**<sup>d</sup> | **confirmed** | indep. (DDS+MQTT) |
