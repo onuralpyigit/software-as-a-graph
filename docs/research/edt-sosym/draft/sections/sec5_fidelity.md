@@ -8,7 +8,7 @@ Each advisory report compares one simulated ($I_{\mathrm{dyn}}$) trace with one 
 
 1. **Steady state:** Per-entity relative errors checked against the tolerance-based consistency relation in Eq. (4).
 2. **Fault response:** Observed impact $I_{\mathrm{obs}}(v)$ applies Eq. (1) directly to counterpart traces (matching engine $I_{\mathrm{dyn}}$ within $2\times 10^{-4}$ on simulated traces). Rankings are compared via Spearman's $\rho$ (reported only for $n \ge 5$ targets) and stall sets via Jaccard similarity $J$, marking a publisher stalled when it stays silent for $\max(1\,\text{s}, 3/\hat r, 1.5\cdot\text{max pre-fault gap})$ until run end.
-3. **Middleware status:** Counts of entities reporting non-zero DDS liveliness, deadline or sample-loss events, excluding unmodelled relay processes.
+3. **Middleware status:** On Cyclone DDS, counts of entities reporting non-zero liveliness, deadline or sample-loss events (excluding legacy `BrokerRelay` processes). Native Mosquitto exposes no equivalent per-entity counters (only agent-side deadline/cache counters are emitted; disconnects are not logged as status events), so this dimension is evaluated on DDS only.
 
 Because the emulated counterpart is compiled from $\mathcal{G}$, treating agreement that holds by construction as “fidelity” would be circular [57]. Table 4 therefore partitions counterpart mechanisms before any trace comparison. Only the independent row qualifies as fidelity evidence, and every `hybrid-verify` report records this boundary.
 

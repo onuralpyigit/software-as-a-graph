@@ -39,7 +39,7 @@ As a running example, consider a four-container robotics pipeline (\texttt{senso
 \node[art, minimum width=21mm] (idyn) at (3.05,-3.45) {Queue-flow\\ simulator\\[-1pt] \scriptsize $\Idyn$ (discrete-event)};
 \node[font=\sffamily\scriptsize, anchor=south, inner sep=1pt] (simlbl) at ($(gsim.north)!0.5!(idyn.north)+(0,0.05)$) {simulators: read $\Gs$ only};
 \node[grp, fit=(gsim)(idyn)(simlbl)] (sims) {};
-\node[art, minimum width=21mm] (fid)  at (3.05,-5.3) {Fidelity\\ report (\S\ref{sec:fidelity})\\[-1pt] \scriptsize steady state, faults,\\[-2pt] \scriptsize DDS status};
+\node[art, minimum width=21mm] (fid)  at (3.05,-5.3) {Fidelity\\ report (\S\ref{sec:fidelity})\\[-1pt] \scriptsize steady state, faults,\\[-2pt] \scriptsize middleware status};
 \node[svc, minimum width=25mm] (svc)  at (6.25,-3.45) {Twin services\\[-1pt] \scriptsize what-if, placement,\\[-2pt] \scriptsize change gating,\\[-2pt] \scriptsize hybrid verification};
 % ── lanes ────────────────────────────────────────────────────────────────
 \begin{scope}[on background layer]

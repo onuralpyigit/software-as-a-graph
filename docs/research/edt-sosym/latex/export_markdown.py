@@ -38,7 +38,7 @@ SECTION_ORDER = [
     ("sec1_introduction", "1. Introduction"),
     ("sec2_background", "2. Background and Related Work"),
     ("sec3_architecture", "3. Metamodel and Twin Architecture"),
-    ("sec4_transformations", "4. Round-Trip Engineering: M2S Generation and S2M Calibration"),
+    ("sec4_transformations", "4. Model-to-System Generation and System-to-Model Calibration"),
     ("sec5_fidelity", "5. Fidelity Assessment and Empirical Design"),
     ("sec6_evaluation", "6. Evaluation"),
     ("sec7_discussion", "7. Discussion and Threats to Validity"),

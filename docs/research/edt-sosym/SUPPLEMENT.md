@@ -99,7 +99,7 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 4. `drop` — queue overflow, dead-broker drop, or network-partition drop.
 5. `forward` — broker relay forwarding a sample, carrying measured broker service time without double-counting application deliveries.
 6. `state` — component lifecycle event (crash, recovery, freeze/thaw, overload, replica takeover).
-7. `status` — periodic DDS status counts.
+7. `status` — periodic DDS status counts (agent-side deadline/cache counters only on Mosquitto).
 8. `health` — component health-state transitions for the operational health summary (not read by calibration or fidelity comparison).
 
 ### Estimator Thresholds

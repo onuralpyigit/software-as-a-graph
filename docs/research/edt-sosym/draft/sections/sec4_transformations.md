@@ -1,4 +1,4 @@
-## Round-Trip Engineering: M2S Generation and S2M Calibration
+## Model-to-System Generation and System-to-Model Calibration
 
 Our M2S generator and S2M calibrator are deliberately asymmetric. M2S compiles $\mathcal{G}$ one-way into a containerised counterpart, while S2M estimates a parameter profile $\hat\theta$ for $I_{\mathrm{dyn}}$ from observed traces without modifying $\mathcal{G}$. Because neither direction forms a classical bidirectional lens [35, 36], we claim no round-trip BX laws; instead, we test four correctness properties on M2S and bound S2M with a tolerance-based consistency relation and explicit abstention rules.
 
