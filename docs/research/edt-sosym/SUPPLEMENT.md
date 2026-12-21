@@ -5,7 +5,19 @@
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, `[AFFILIATION]`, `[E-MAIL]`
 
-This resource accompanies the 23-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`; Tables S1–S28), together with exact reproduction commands.
+This resource accompanies the 26-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`; Tables S1–S28), together with exact reproduction commands.
+
+### Reading Guide: Provenance Tags & Legacy Paths
+
+- **Provenance tags** (used in table titles below to distinguish evidence sources):
+  - `[P]` — Preliminary exploratory / smoke-test runs (Tables S7–S8).
+  - `[S1]` — Study 1 (Part I, commit `9f84aad9`; Tables S9, S11).
+  - `[S2]` — Study 2 (Part II, commit `0bbe06af`, superseded due to four protocol deviations; Tables S10, S12).
+  - `[S2-rep]` — Blinded faithful replications of Study 2 hypotheses (`H2.1-rep`, Part III, Table S16; `H2.3-rep`, Part IV, Table S20).
+  - `[PH]` — Post-hoc analyses computed from archived traces or models without new Docker runs (Tables S11, S22–S24).
+  - `[F]` — Follow-up Docker evaluations and control experiments (Tables S13–S15, S18–S19, S21–S22, S24–S27).
+- **Legacy repository paths** (kept unchanged on disk for reproducibility):
+  - `results/sosym_r2_analyses/` and `reproduce/sosym_r2_analyses.py` store the follow-up analyses in Tables S22–S24 (H2.1 regression diagnosis, static/graph-tier crash benchmark, nominal-relative drift, and brokerless DDS control).
 
 ---
 
@@ -119,7 +131,7 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 | Study 2 H2.3 significant | Under parameter misspecification, S2M calibration (S3) significantly cuts per-reader delivery error on emulated DDS systems. | That non-identifiable parameters (staleness window, periodic burstiness) are recovered. |
 | Study 2 H2.4 n.s. | S2 does not significantly outperform an unscaled crash reference on 10 s $p = 0.5$ top-3 publisher omissions. | That gray-failure modelling is superior on all fault modes or that unsupported modes work. |
 
-*Revision note.* The claim table above is reproduced as registered. Because the post-hoc structural reference in Table S11 matches the H2.2 outcome from the deployment plan alone, the manuscript (§6.3) classifies H2.2 as shared-construction consistency rather than independent fidelity, and H2.3 as a parameter-recovery round trip.
+*Classification note.* The claim table above is reproduced as registered. Because the post-hoc structural reference in Table S11 matches the H2.2 outcome from the deployment plan alone, the manuscript (§6.3) classifies H2.2 as shared-construction consistency rather than independent fidelity, and H2.3 as a parameter-recovery round trip.
 
 ### Study Arms (Study 1 and Study 2)
 
@@ -147,7 +159,7 @@ One row per pre-specified hypothesis across all six pre-specified studies refere
 
 | Study (Part) | Commit (freeze date) | $n$ (runs) | Hypothesis | Outcome (incl. inconclusive / negative) | Protocol deviations | Where used in paper |
 |---|---|---|---|---|---|---|
-| Study 1 (Part I) | `9f84aad9` (2026-11-16); sim `d4d5ca05` | 8 (2,738 obs; 10,950 sim) | **H1** *(primary)*: S2 vs. S0 publisher ranking | **Inconclusive** (6/8 wins, HL $+0.014$ $[-0.002, +0.094]$, one-sided $p_{\mathrm{sup}} = 0.098$, TOST $p = 0.098$) | Amendments 1–2 before sim comparison (`ede23272`, `777a716e`/`d324a21a`); `industrial_scada` withdrawn | §5.2 (Table 5, study history); §6.3 Fig. 4 & Table S23 (archived traces); Table 10; Tables S9, S11 |
+| Study 1 (Part I) | `9f84aad9` (2026-11-16); sim `d4d5ca05` | 8 (2,738 obs; 10,950 sim) | **H1** *(primary)*: S2 vs. S0 publisher ranking | **Inconclusive** (6/8 wins, HL $+0.014$ $[-0.002, +0.094]$, one-sided $p_{\mathrm{sup}} = 0.098$, TOST $p = 0.098$) | Amendments 1–2 before sim comparison (`ede23272`, `777a716e`/`d324a21a`); `industrial_scada` withdrawn | §5.2 (Table 5, study history); §6.3 Fig. 4 & Table S23 (archived traces); Tables S9, S11 |
 | Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs) | **H2** *(secondary)*: $\rho(\mathrm{S0}) > 0.70$ | **Not significant** (HL $+0.212$, raw $p = 0.016$, Holm n.s.) | Same as above | Table S9 |
 | Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs) | **H3** *(secondary)*: S2 vs. closed-form $\mathbf{R}$ | **Not significant** (med `0.916` vs. `0.931`, HL $+0.002$, raw $p = 0.84$) | Same as above | §6.3 (closed-form tier comparison); Table S9 |
 | Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs) | **H4** *(secondary)*: S0 vs. closed-form $\mathbf{R}$ | **Not significant** (HL $-0.014$, raw $p = 0.078$) | Same as above | Table S9 |
@@ -158,15 +170,15 @@ One row per pre-specified hypothesis across all six pre-specified studies refere
 | Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.3** *(secondary)*: Perturbed cal. S2 vs. S3 | **Significant** (14/14 wins, HL $+0.096$, $p_{\mathrm{Holm}} = 0.00049$) — *superseded by H2.3-rep* | Same 4 deviations | §5.2; Tables S10, S12 |
 | Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.4** *(secondary)*: Omission vs. crash ref | **Not significant** (HL $+0.00034$, raw $p = 0.542$) | Same 4 deviations | Table S10 |
 | H2.1-rep (Part III) | `b8143b02` (2026-12-01) | 13 (39/39 valid) | **H2.1-rep** *(primary)*: S2 vs. S0 p50 latency | **Better** (11/13 wins, med `0.358 → 0.226`, HL $+0.150$, one-sided $p = 0.0012$) — *later confounded by `BrokerRelay` sleeps (97% of gain, Table S21)* | None (shuffled, validity-checked, blinded, SHA-256 archived; 0 reruns) | §5.2 (Table 5, study history & 5-arm ablation); Tables S16, S21, S22 |
-| H2.3-rep (Part IV) | `dbfab5bb` (`dirty: True`); committed post-run in `555e10ee` (2026-12-09)\‡ | 14 (28/28 valid) | **H2.3-rep** *(primary)*: Perturbed cal. S2 vs. S3 delivery | **Significant** (14/14 wins, med `0.062 → 0.018`, HL $+0.078$, two-sided $p = 0.00012$) — *parameter recovery* | None in execution (shuffled, validity-checked, blinded, SHA-256 archived; 0 reruns); executed ~20.3 h before commit `555e10ee` (Table S5c) | §5.2 Table 5; §6.2; Table 9; Table 10; Table S20 |
-| Confirmatory (Part V) | `b475250c` (`dirty: True`); committed post-run in `f27323d7` (2026-12-15)\* | 8 (32/32 valid) | **C-H1a** *(primary)*: DDS 1-core p50 (S1 vs. S2) | **Not confirmed** (1/8 wins, med `0.349 → 0.677`, HL $-0.246$ $[-0.541, +0.058]$, one-sided $p_{\mathrm{Holm}} = 0.980$) | None in execution (AST-blinded, shuffled, SHA-256 sealed); committed with results post-run, no independent pre-execution timestamp (Table S5c) | §5.2 Tables 5–6; §6.3 Fig. 3; Table 9; Table 10; Table S28a |
+| H2.3-rep (Part IV) | `dbfab5bb` (`dirty: True`); committed post-run in `555e10ee` (2026-12-09)\‡ | 14 (28/28 valid) | **H2.3-rep** *(primary)*: Perturbed cal. S2 vs. S3 delivery | **Significant** (14/14 wins, med `0.062 → 0.018`, HL $+0.078$, two-sided $p = 0.00012$) — *parameter recovery* | None in execution (shuffled, validity-checked, blinded, SHA-256 archived; 0 reruns); executed ~20.3 h before commit `555e10ee` (Table S5c) | §5.2 Table 5; §6.2; Table 9; Table S20 |
+| Confirmatory (Part V) | `b475250c` (`dirty: True`); committed post-run in `f27323d7` (2026-12-15)\* | 8 (32/32 valid) | **C-H1a** *(primary)*: DDS 1-core p50 (S1 vs. S2) | **Not confirmed** (1/8 wins, med `0.349 → 0.677`, HL $-0.246$ $[-0.541, +0.058]$, one-sided $p_{\mathrm{Holm}} = 0.980$) | None in execution (AST-blinded, shuffled, SHA-256 sealed); committed with results post-run, no independent pre-execution timestamp (Table S5c) | §5.2 Tables 5–6; §6.3 Fig. 3; Table 9; Table S28a |
 | Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H1b** *(primary)*: DDS 1-core p95 (S1 vs. S2) | **S2 degrades p95** (0/8 wins, med `0.244 → 0.861`, HL $-0.650$ $[-1.222, -0.247]$, two-sided $p_{\mathrm{Holm}} = 0.0156$) | None | §5.2 Tables 5–6; §6.3 Fig. 3; Table 9; Table S28a |
-| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2a** *(primary)*: MQTT p50 (S3$_{\mathrm{transit}}$ vs. S2) | **Not confirmed** (4/8 wins; post-hoc 4/4 on existing models, confounded with origin; HL $+0.044$ $[-0.113, +0.203]$, one-sided $p_{\mathrm{Holm}} = 0.922$) | None | §5.2 Tables 5–6; §6.3 Table 7; Table 9; Table 10; Table S28b |
+| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2a** *(primary)*: MQTT p50 (S3$_{\mathrm{transit}}$ vs. S2) | **Not confirmed** (4/8 wins; post-hoc 4/4 on existing models, confounded with origin; HL $+0.044$ $[-0.113, +0.203]$, one-sided $p_{\mathrm{Holm}} = 0.922$) | None | §5.2 Tables 5–6; §6.3 Table 7; Table 9; Table S28b |
 | Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2b** *(primary)*: MQTT p50 (S3$_{\mathrm{transit}}$ vs. S3$_{\mathrm{abstain}}$) | **Not confirmed** (4/8 wins; post-hoc 4/4 on existing models, confounded with origin; HL $+0.044$ $[-0.126, +0.177]$, one-sided $p_{\mathrm{Holm}} = 0.922$) | None | §5.2 Tables 5–6; §6.3 Table 7; Table 9; Table S28b |
 | Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2c** *(primary)*: MQTT p95 (S3$_{\mathrm{transit}}$ vs. S2) | **Not confirmed** (3/8 wins, HL $-0.011$ $[-0.095, +0.073]$, one-sided $p_{\mathrm{Holm}} = 1.000$) | None | §5.2 Tables 5–6; §6.3 Table 7; Table 9; Table S28b |
 | Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2d** *(primary)*: MQTT p95 (S3$_{\mathrm{transit}}$ vs. S3$_{\mathrm{abstain}}$) | **Not confirmed** (3/8 wins, HL $-0.001$ $[-0.098, +0.111]$, one-sided $p_{\mathrm{Holm}} = 1.000$) | None | §5.2 Tables 5–6; §6.3 Table 7; Table 9; Table S28b |
-| Confirmatory (Part V) | `f27323d7` | 12 (60/60 valid) | **C-H3a** *(primary)*: Drift same-session FP & tol floor | **Confirmed** (`0/12` FP, 95% CI `[0.0%, 26.5%]`; med p50 tol `25.0%` vs. raw `56.0%`, one-sided $p = 0.00024$) | None | §5.2 Tables 5–6; §6.2; Table 9; Table 10; Table S28c |
-| Confirmatory (Part V) | `f27323d7` | 12 (60/60 valid) | **C-H3b** *(primary)*: Drift $1.50\times$ latency recall | **Confirmed** (`12/12` recall, 95% CI `[73.5%, 100%]`, one-sided $p_{\mathrm{binom}} = 0.00024$) | None | §5.2 Tables 5–6; §6.2; Table 9; Table 10; Table S28c |
+| Confirmatory (Part V) | `f27323d7` | 12 (60/60 valid) | **C-H3a** *(primary)*: Drift same-session FP & tol floor | **Confirmed** (`0/12` FP, 95% CI `[0.0%, 26.5%]`; med p50 tol `25.0%` vs. raw `56.0%`, one-sided $p = 0.00024$) | None | §5.2 Tables 5–6; §6.2; Table 9; Table S28c |
+| Confirmatory (Part V) | `f27323d7` | 12 (60/60 valid) | **C-H3b** *(primary)*: Drift $1.50\times$ latency recall | **Confirmed** (`12/12` recall, 95% CI `[73.5%, 100%]`, one-sided $p_{\mathrm{binom}} = 0.00024$) | None | §5.2 Tables 5–6; §6.2; Table 9; Table S28c |
 | Follow-up (Part VI)† | `d02f6400` (frozen 2026-12-16; `dirty: False`) | 8 (32/32 valid) | **H1a** *(primary, descriptive)*: DDS 1-core p50 (`S1` vs. `S2_FIFO`) | **`S2_FIFO` degrades p50** (0/8 wins, med `0.251 → 0.778`, HL `−0.548` `[−0.795, −0.329]`, two-sided $p_{\mathrm{Holm}} = 0.0313$, raw `0.0078`) | None in execution (AST-blinded, SHA-256 sealed); designed after Part V and re-used its 16 topologies; pushed post-run; 3/8 existing H1 hosts at ~101% `peak_cpu_p95` | §5.2 (Table 5, study history); Table S5c *(descriptive only)* |
 | Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H1b** *(primary, descriptive)*: DDS 1-core p95 (`S1` vs. `S2_FIFO`) | **`S2_FIFO` degrades p95** (0/8 wins, med `0.264 → 0.726`, HL `−0.421` `[−1.116, −0.121]`, two-sided $p_{\mathrm{Holm}} = 0.0313$, raw `0.0078`) | Same as above | §5.2 (Table 5, study history); Table S5c *(descriptive only)* |
 | Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H1c** *(primary, descriptive)*: DDS 1-core p50 (`S2_PS < S2_FIFO`) | **Not confirmed** (4/8 wins, med `0.682` vs. `0.778`, HL `−0.006` `[−0.185, +0.178]`, one-sided $p_{\mathrm{Holm}} = 0.594$) | Same as above | §5.2 (Table 5, study history); Table S5c *(descriptive only)* |
@@ -244,7 +256,7 @@ Generated deterministically outside the committed v1 corpus (`data/scenarios/MAN
 
 | Req. | Invariant | Checks |
 |---|---|---:|
-| R1/R2 | Metamodel well-formedness WF1 (complete vertex/edge typing), WF2 (identity), and WF3 (`uses` acyclicity, `trigger`/`trigger_policy` syntax, numeric bounds) enforced at import across all 25 committed scenario/network JSON files (20,207 structural edges) plus negative tests and E3 `trigger_policy` regression (`tests/test_wf1_typing.py`) | 12 |
+| R1/R2 | Metamodel well-formedness WF1 (complete vertex/edge typing), WF2 (identity), and WF3 (`uses` acyclicity, `trigger`/`trigger_policy` syntax, numeric bounds) enforced at import across all 25 committed scenario/network JSON files (20,207 structural edges) plus negative tests and `trigger_policy` regression (standalone DDS pipeline) (`tests/test_wf1_typing.py`) | 12 |
 | R2 | Simulator re-derivation of `depends_on` from raw relations matches the repository arc for arc and weight for weight, rule by rule (Rules 1–7); ignores failed edges; a topic reachable directly and via a library is counted once (the former Rule 1 double count, now fixed) | 15 |
 | R2 | In-memory and graph-database repositories agree on derived edges for all rules | 3 |
 | R3 | Simulation code never imports analysis/prediction packages and never reads derived edges | 1 |
@@ -255,7 +267,7 @@ Generated deterministically outside the committed v1 corpus (`data/scenarios/MAN
 | R5/R7 | Post-partition rediscovery lag model & S2M estimator abstention (`tests/test_partition_rediscovery.py`) and noise-calibrated family-split drift detection (`tests/test_calibrated_drift.py`) | 4 |
 | R6 | Faithful blinded H2.1 replication safeguards: protocol freeze guard, AST top-level blinding check, seeded interleaving schedule, validity/rerun audit, and sealed-manifest analysis (`tests/test_h2_1_faithful_replication.py`) | 6 |
 | R6/R7 | Fidelity-control and audit helpers: Clopper–Pearson exact CIs, pre-specified CPU-saturation exclusion decision rule, and dedicated P-core `cpuset` pinning (`tests/test_fidelity_controls_and_audits.py`) | 3 |
-| R6/R7 | M1 `deployment_model="brokers"` ablation parity, M3 deduplicated scenario-level drift CIs, and `H2.3-rep` blinding/schedule guards (`tests/test_ablation_and_drift_stats.py`) | 4 |
+| R6/R7 | `deployment_model="brokers"` ablation parity, deduplicated scenario-level drift CIs, and `H2.3-rep` blinding/schedule guards (`tests/test_ablation_and_drift_stats.py`) | 4 |
 | R7 | Baseline-relative (bias-corrected) drift tolerance calibration and moderate-slowdown detection (`tests/test_baseline_relative_drift.py`) | 3 |
 | R4/R5 | Native MQTT 5.0 / Mosquitto M2S P1–P3 checks (plan preservation, `auto` transport selection, QoS mapping, deterministic caveats, compose & native-broker chaos caveats, wire envelope round-trip) and S2M black-box broker transit M/M/1 inversion vs. abstention (`tests/test_mqtt_testbed.py`) | 10 |
 | R1/R6/R7 | Final cross-middleware confirmatory study guards: unified protocol freeze check, AST blinding check, 124-job disjoint/same-session schedule validation, unsealed manifest refusal, WF1–WF3 & true Docker `cpus: 1` assertions across all 8 unseen confirmatory topologies (`data/scenarios_confirmatory/`), and non-empty gzip archive round-trip (`tests/test_confirmatory_study.py`) | 6 |
@@ -449,7 +461,7 @@ Standalone 4-container Cyclone DDS robotics pipeline (`examples/independent_dds_
 | Host crashes (`docker kill`, 2 reps each, $n = 3$) | `H_sensor` / `H_perception` / `H_planner` ($I_{\mathrm{obs}}$ vs. $I_{\mathrm{dyn}}$) | `0.993 vs. 0.997` ($J=1.0$) / `0.498 vs. 0.498` ($J=1.0$) / `0.200 vs. 0.200` ($J=1.0$) |
 | S2M policy inference (`infer_policies=True`) | Inferred from `H_perception` crash trace | `planner → all_of`, `sensor → periodic` |
 | 10 s `tc` partition isolating `H_perception` (2 reps) | Obs. rediscovery lag / eff. outage | `2.257 s` / `11.68 s` |
-| Partition closed-loop (out-of-sample $\hat\tau = 0.592\text{ s}$ from E1) | Cross-loss err / outage err ($\tau=0 \to \hat\tau$) | `0.0567 → 0.0367` / `1.70 s → 1.10 s` |
+| Partition closed-loop (out-of-sample $\hat\tau = 0.592\text{ s}$ from Table S13) | Cross-loss err / outage err ($\tau=0 \to \hat\tau$) | `0.0567 → 0.0367` / `1.70 s → 1.10 s` |
 
 ### Table S16: Faithful Blinded Replication of H2.1 (`[S2-rep]`, Commit `b8143b02`, 39/39 Valid Archived Runs, 47.4 min)
 
@@ -483,12 +495,12 @@ Programmatic audit via `python3 reproduce/fidelity_controls_and_audits.py code-d
 |---|---:|---|---|
 | `saag/adapters/realworld_adapter.py` | `+15 / −10` | Documentation | None (docstrings/comments only) |
 | `saag/core/graph_io.py` | `+45 / −2` | Follow-up (WF1) | None (import-time typing check; graph attributes unchanged) |
-| `saag/simulation/calibration.py` | `+78 / −1` | Follow-up (E1) | None (`estimate_rediscovery_lag` unused by S0/S2) |
-| `saag/simulation/message_flow_simulator.py` | `+7 / −0` | Follow-up (E1, inert) | None (optional `rediscovery_delay_s` defaults to `0.0`) |
-| `saag/simulation/models.py` | `+3 / −0` | Follow-up (E1) | None (optional `RuntimeTelemetryProfile.rediscovery_delay_s = None`) |
-| `saag/simulation/runtime/faults.py` | `+66 / −9` | Follow-up (E1, inert) | None (`deterministic` `LINK_FLAP` & `_rediscover_until` inert when `faults=[]`, `fabric=None`, `rediscovery_delay_s=0.0`) |
-| `saag/testbed/chaos.py` | `+3 / −0` | Follow-up (E1) | None (deterministic flap helper unused in fault-free runs) |
-| `saag/validation/fidelity.py` | `+48 / −0` | Follow-up (E2) | None (`calibrate_tolerances` & family flags; `compare_steady_state` untouched) |
+| `saag/simulation/calibration.py` | `+78 / −1` | Partition follow-up (Table S13) | None (`estimate_rediscovery_lag` unused by S0/S2) |
+| `saag/simulation/message_flow_simulator.py` | `+7 / −0` | Partition follow-up (inert, Table S13) | None (optional `rediscovery_delay_s` defaults to `0.0`) |
+| `saag/simulation/models.py` | `+3 / −0` | Partition follow-up (Table S13) | None (optional `RuntimeTelemetryProfile.rediscovery_delay_s = None`) |
+| `saag/simulation/runtime/faults.py` | `+66 / −9` | Partition follow-up (inert, Table S13) | None (`deterministic` `LINK_FLAP` & `_rediscover_until` inert when `faults=[]`, `fabric=None`, `rediscovery_delay_s=0.0`) |
+| `saag/testbed/chaos.py` | `+3 / −0` | Partition follow-up (Table S13) | None (deterministic flap helper unused in fault-free runs) |
+| `saag/validation/fidelity.py` | `+48 / −0` | Calibrated-drift follow-up (Table S14) | None (`calibrate_tolerances` & family flags; `compare_steady_state` untouched) |
 
 *Bit-exact `git worktree` numerical regression (`0bbe06af` vs. `b8143b02`, `seed=42`, `60 s`, `warmup=5 s`):* `atm` S0 (161,972 events) & S2 (202,609 events) and `microservices` S0 (78,436 events) & S2 (92,968 events) all produced **`0.000000 ms` maximum absolute p50/p95 latency difference** (`bit_exact = true`).
 
@@ -688,7 +700,7 @@ Independently authored 7-container smart-building IoT mesh (`examples/independen
 
 ### Table S28: Pre-Registered Cross-Middleware Confirmatory Study (`results/confirmatory_study_v1_20261214/summary.json`, 124/124 Valid Blinded Runs, 95.3 min)
 
-Protocol: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Part V, frozen 14 Dec 2026). Full report: [../fidelity/CONFIRMATORY_RESULTS.md](../fidelity/CONFIRMATORY_RESULTS.md). Eight brand-new unseen confirmatory topologies live in `data/scenarios_confirmatory/` (strictly separate from the frozen v1 corpus manifest). Sealed `2026-12-14T21:38:08Z`, 124/124 valid, 0 exclusions, 5-seed simulator medians (`SIM_SEEDS = (42, 123, 456, 789, 2024)`), 35 s duration, 5 s warm-up.
+Protocol: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Part V, pre-specified locally 14 Dec 2026; committed post-run in `f27323d7`, Table S5c). Full report: [../fidelity/CONFIRMATORY_RESULTS.md](../fidelity/CONFIRMATORY_RESULTS.md). Eight brand-new unseen confirmatory topologies live in `data/scenarios_confirmatory/` (strictly separate from the frozen v1 corpus manifest). Sealed `2026-12-14T21:38:08Z`, 124/124 valid, 0 exclusions, 5-seed simulator medians (`SIM_SEEDS = (42, 123, 456, 789, 2024)`), 35 s duration, 5 s warm-up.
 
 #### Table S28a: C-H1 — Brokerless Single-Core CPU-Capped Cyclone DDS ($n = 8$, 32 Runs, Docker `cpus: 1`, `service_work="cpu"`)
 
@@ -793,28 +805,28 @@ python3 reproduce/fidelity_controls_and_audits.py drift-audit --mode docker
 python3 reproduce/fidelity_controls_and_audits.py pinned-cores --mode docker
 python3 reproduce/fidelity_controls_and_audits.py middleware-only --mode docker
 
-# M1 five-arm H2.1-rep causal ablation & Docker CPU-bound contention control (Table S21)
+# Five-arm H2.1-rep causal ablation & Docker CPU-bound contention control (Table S21)
 python3 reproduce/h2_1_ablation_and_cpu_control.py all --mode docker
 
-# M3 calibrated tolerance disclosure, scenario-level CIs & drift sensitivity curve (Tables S14b, S19)
+# Calibrated tolerance disclosure, scenario-level CIs & drift sensitivity curve (Tables S14b, S19)
 python3 reproduce/drift_sensitivity_and_cis.py all --mode docker
 
-# M5 faithful blinded replication of H2.3 across 14 topologies (34.9 min, Table S20)
+# Faithful blinded replication of H2.3 across 14 topologies (34.9 min, Table S20)
 python3 reproduce/h2_3_faithful_replication.py sweep --mode docker
 python3 reproduce/h2_3_faithful_replication.py analyze
 
-# R2 analyses: H2.1 regression diagnosis, C1-vs-observed, baseline-relative drift, brokerless DDS & 6-topo drift (Tables S22-S24)
+# Follow-up analyses: H2.1 regression diagnosis, C1-vs-observed, baseline-relative drift, brokerless DDS & 6-topo drift (Tables S22-S24)
 python3 reproduce/sosym_r2_analyses.py zero-docker
 python3 reproduce/sosym_r2_analyses.py brokerless-dds-control --mode docker
 python3 reproduce/sosym_r2_analyses.py drift-dose-high-tol --mode docker
 
-# R2 standalone 7-container non-linear branching/fan-in Cyclone DDS mesh (Table S25)
+# Standalone 7-container non-linear branching/fan-in Cyclone DDS mesh (Table S25)
 python3 reproduce/independent_dds_mesh_eval.py
 
-# Option A native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation (Table S26)
+# Native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation (Table S26)
 python3 reproduce/mqtt_backend_eval.py --duration 35 --warmup 5 --ss-reps 3 --fault-reps 2
 
-# Option A standalone 7-container native eclipse-mosquitto:2.0 IoT mesh (Table S27)
+# Standalone 7-container native eclipse-mosquitto:2.0 IoT mesh (Table S27)
 python3 reproduce/independent_mqtt_iot_eval.py --duration 35 --warmup 5
 
 # Final 124-run cross-middleware confirmatory study C-H1, C-H2, C-H3 (95.3 min, Table S28)
