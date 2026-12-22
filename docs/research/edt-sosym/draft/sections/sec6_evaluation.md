@@ -1,6 +1,6 @@
 ## Evaluation
 
-Our byte-reproducible corpus [15] comprises 33 unique WF1–WF3-validated architectural models and three independently written applications: a synthetic 74-component ATM model with its two-tier switch variant (`atm_two_tier`) and 5-member scale family (29–444 components); eleven generated domain topologies and five hand-curated OSS-inspired models (Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices; §7.3); eight unseen confirmatory topologies (four brokerless DDS and four brokered MQTT in `data/scenarios_confirmatory/`); and three standalone DDS and Mosquitto applications (§6.3).
+Our byte-reproducible corpus [17] comprises 33 unique WF1–WF3-validated architectural models and three independently written applications: a synthetic 74-component ATM model with its two-tier switch variant (`atm_two_tier`) and 5-member scale family (29–444 components); eleven generated domain topologies and five hand-curated OSS-inspired models (Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices; §7.3); eight unseen confirmatory topologies (four brokerless DDS and four brokered MQTT in `data/scenarios_confirmatory/`); and three standalone DDS and Mosquitto applications (§6.3).
 
 ### RQ1: Consistency across twin artefacts
 

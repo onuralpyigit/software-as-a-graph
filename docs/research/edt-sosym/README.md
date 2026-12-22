@@ -5,7 +5,7 @@
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
 - **Framework:** [Software-as-a-Graph (SaG)](../../../README.md) — Unified study protocols in [PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Parts I–VI; commit-vs.-run timeline in [SUPPLEMENT.md](SUPPLEMENT.md) Table S5c); sealed 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`) plus native Mosquitto MQTT 5.0 back-end and three standalone applications.
-- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **27 pages**, 11pt Times, 1.5 line spacing, PDF 1.5; 231-word abstract, 8 sections, 4 vector figures, 10 tables, 62 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S28). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
+- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **28 pages**, 11pt Times, 1.5 line spacing, PDF 1.5; 244-word abstract, 8 sections, 4 vector figures, 10 tables, 62 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S28). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
 
 ---
 
@@ -18,16 +18,17 @@ This paper develops a model-driven round-trip method centred on **one typed grap
 2. a **raw structural view** ($G_{\mathrm{struct}}$) feeding four failure and change simulators ($I^*, I_{\mathrm{comp}}, I_M, I_{\mathrm{dyn}}$), paired with closed-form structural references ($\mathbf{R}, \mathbf{R}_{\mathrm{infra}}$); and
 3. via a deterministic model-to-system (M2S) compiler, a **containerised emulated counterpart** running on **Docker + Cyclone DDS 11.0.1** (peer-to-peer brokerless or legacy relay-emulated) or **native Eclipse Mosquitto 2.0.21 (MQTT 5.0)** for brokered topologies.
 
-In the reverse direction, a system-to-model (S2M) calibrator maps an OpenTelemetry-shaped JSONL trace schema back to discrete-event simulator parameters ($I_{\mathrm{dyn}}$), abstaining on unidentifiable parameters (with opt-in M/M/1-inverted transit calibration for black-box MQTT brokers) and monitoring regressions via nominal-relative drift detection. Following Grieves & Vickers and ISO 23247-1, the built prototype operates at a **batch digital-shadow** level against its emulated counterpart—complemented by three independently authored DDS and Mosquitto applications—while four core artefacts (metamodel, shared OTel trace schema, S2M calibrator/drift monitor, and independence-bounded validation protocol) are designed to carry over to a deployed digital twin instance (DTI) without architectural redesign.
+In the reverse direction, a system-to-model (S2M) calibrator maps an OpenTelemetry-shaped JSONL trace schema back to discrete-event simulator parameters ($I_{\mathrm{dyn}}$), abstaining on unidentifiable parameters (with opt-in M/M/1-inverted transit calibration for black-box MQTT brokers) and monitoring regressions via nominal-relative drift detection. Following Grieves & Vickers and ISO 23247-1, the built prototype operates at a **batch digital-shadow** level against its emulated counterpart—complemented by three independently authored DDS and Mosquitto applications—while four core artefacts (metamodel, shared OTel trace schema, S2M calibrator/drift monitor, and independence-aware fidelity assessment protocol) are designed to carry over to a deployed digital twin instance (DTI) without architectural redesign.
 
 ---
 
 ## Contributions
 
-1. **Formalised Multi-View Graph Metamodel (C1):** Enforces WF1–WF3 at import across all 33 unique JSON models (25 unique committed models across 49 JSON files with 20,207 unique structural edges plus 8 unseen confirmatory topologies in `data/scenarios_confirmatory/`), separates raw structural relations ($G_{\mathrm{struct}}$) from derived `depends_on` edges ($G_{\mathrm{an}}$, 7 formalised rules), and verifies parity through 156 automated tests.
-2. **Dual-Middleware M2S Generator and Unified Fault Vocabulary (C2):** Compiles one model into `deployment.json` and a pinned Docker bundle on Cyclone DDS 11.0.1 or native Mosquitto 2.0.21 with trace links by construction, four tested correctness properties (P1–P4), and machine-readable caveats for unsupported faults.
-3. **S2M Calibration, Identifiability and Nominal-Relative Drift (C3):** Maps shared traces to simulator parameters under a tolerance-based consistency relation $\mathrm{Cons}(\theta, \tau; \varepsilon)$, abstains when identifying signal is absent, supports M/M/1-inverted black-box broker calibration, and monitors runtime regressions against nominal observed baselines so constant simulator bias does not inflate drift tolerances.
-4. **Independence-Bounded Validation (C4):** Classifies each counterpart mechanism as independent of or shared with the model before trace comparison, benchmarks crash rankings against closed-form structural references, and evaluates claims through a blinded, SHA-256-sealed 124-run cross-middleware confirmatory study plus three standalone applications.
+This paper makes three contributions, culminating in an independence-aware method for judging how far agreement between a pre-deployment DTP and its generated counterpart qualifies as fidelity evidence:
+
+1. **Unified Model-Based Engineering of Architectural DTPs (C1):** One typed graph metamodel with import-time well-formedness rules (WF1–WF3) across all 33 unique JSON models (25 unique committed models across 49 JSON files with 20,207 unique structural edges plus 8 unseen confirmatory topologies in `data/scenarios_confirmatory/`) provides both the raw structural view ($G_{\mathrm{struct}}$) for four failure and change simulators and the derived dependency view ($G_{\mathrm{an}}$, 7 formalised rules) for static analysis, verified through 156 automated tests.
+2. **Model-to-System Generation and System-to-Model Calibration (C2):** The same model compiles deterministically into executable Cyclone DDS 11.0.1 or native Eclipse Mosquitto 2.0.21 (MQTT 5.0) counterparts driven by one fault vocabulary with trace links by construction, four tested correctness properties (P1–P4) and explicit caveats; in the reverse direction, an abstaining statistical calibrator fits discrete-event parameters from shared OpenTelemetry-shaped traces under a tolerance-based consistency relation $\mathrm{Cons}(\theta, \tau; \varepsilon)$ and monitors regressions via nominal-relative drift detection.
+3. **Independence-Aware Fidelity Assessment (C3 — Central Methodological Contribution):** Makes shared-construction circularity explicit by classifying counterpart mechanisms upfront as *independent*, *shared* or *stubbed*, counting only agreement on independent mechanisms as fidelity evidence, and testing crash-related agreement against closed-form structural baselines ($\mathbf{R}, \mathbf{R}_{\mathrm{infra}}$). Evaluated across a blinded, SHA-256-sealed 124-run cross-middleware confirmatory study alongside earlier sweeps, partition tests and three standalone applications.
 
 ---
 
@@ -50,12 +51,12 @@ In the reverse direction, a system-to-model (S2M) calibrator maps an OpenTelemet
 
 | File | Description |
 |---|---|
-| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 27-page SoSyM review PDF (11pt Times, 1.5 line spacing, PDF 1.5; 231-word abstract, 8 sections, 4 vector figures, 10 tables, 62 numbered references) |
+| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 28-page SoSyM review PDF (11pt Times, 1.5 line spacing, PDF 1.5; 244-word abstract, 8 sections, 4 vector figures, 10 tables, 62 numbered references) |
 | [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.5; production notes for `sn-jnl`) |
 | [latex/sections/](latex/sections/) | Modular LaTeX source files for the abstract, §§1–8 and declarations |
 | [latex/refs.bib](latex/refs.bib) | Bibliography (62 cited published entries, numbered square-bracket citations) |
 | [latex/export_markdown.py](latex/export_markdown.py) | LaTeX-to-Markdown exporter generating synchronized KaTeX-safe mirrors from `manuscript.aux`, `manuscript.bbl` and `latex/sections/*.tex` |
-| [draft.md](draft.md) | Single-file KaTeX-safe Markdown mirror synchronized with the 27-page LaTeX manuscript |
+| [draft.md](draft.md) | Single-file KaTeX-safe Markdown mirror synchronized with the 28-page LaTeX manuscript |
 | [draft/sections/](draft/sections/) | Per-section Markdown mirrors (`abstract.md`, `sec1_introduction.md`–`sec8_conclusion.md`, `declarations.md`) |
 | [draft/references.md](draft/references.md) | Numbered Markdown bibliography (62 entries generated from `latex/manuscript.bbl`) |
 | [figures/](figures/) | High-resolution PNG renders of manuscript figures used by the Markdown mirror |

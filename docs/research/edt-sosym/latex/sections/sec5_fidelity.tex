@@ -1,7 +1,7 @@
-\section{Fidelity Assessment and Empirical Design}
+\section{Independence-Aware Fidelity Assessment and Empirical Design}
 \label{sec:fidelity}
 
-We assess fidelity along three trace dimensions (\S\ref{sec:dimensions}), separate independent evidence from shared construction before comparing traces (\S\ref{sec:independence}), and evaluate $\Idyn$ through a blinded cross-middleware confirmatory study alongside earlier sweeps, partition tests, crash-tier benchmarks and three standalone applications (\S\ref{sec:protocol}).
+This section presents our central methodological contribution (\textbf{C3}): an independence-aware method for judging how far agreement between a pre-deployment DTP and its model-generated counterpart qualifies as fidelity evidence rather than agreement by shared construction. We define three trace-level fidelity dimensions (\S\ref{sec:dimensions}), classify counterpart mechanisms upfront as \emph{independent}, \emph{shared} or \emph{stubbed} (\S\ref{sec:independence}), and evaluate $\Idyn$ through a blinded cross-middleware confirmatory study alongside earlier sweeps, partition tests, crash-tier benchmarks and three standalone applications (\S\ref{sec:protocol}).
 
 \subsection{Fidelity dimensions and independence analysis}
 \label{sec:dimensions}
@@ -14,21 +14,21 @@ Each advisory report compares one simulated ($\Idyn$) trace with one observed co
   \item \textbf{Middleware status:} On Cyclone DDS, counts of entities reporting non-zero liveliness, deadline or sample-loss events (excluding legacy \texttt{BrokerRelay} processes). Native Mosquitto exposes no equivalent per-entity counters (only agent-side deadline and cache counters are emitted; disconnects are not logged as status events), so this dimension is evaluated on DDS only.
 \end{enumerate}
 
-Because the emulated counterpart is compiled from $\mathcal{G}$, treating agreement that holds by construction as ``fidelity'' would be circular~\citep{sargent2013verification}. Table~\ref{tab:independence} therefore partitions counterpart mechanisms before any trace comparison. Only the independent row qualifies as fidelity evidence, and every \texttt{hybrid-verify} report records this boundary.
+Because the emulated counterpart is compiled from $\mathcal{G}$, treating agreement that holds by construction as ``fidelity'' would be circular~\citep{sargent2013verification}. Table~\ref{tab:independence} therefore classifies each counterpart mechanism as \emph{independent}, \emph{shared} or \emph{stubbed} before any trace comparison. Only the independent row qualifies as fidelity evidence, crash rankings are additionally checked against the closed-form structural baselines ($\mathbf{R}, \mathbf{R}_{\mathrm{infra}}$, Eq.~\eqref{eq:rinfra}), and every \texttt{hybrid-verify} report records this boundary.
 
 \begin{table}[t]
 \centering
-\caption{Independence classification of the emulated counterpart. Only the independent row counts as fidelity evidence}
+\caption{Independence-aware classification of the emulated counterpart (C3). Only the \emph{Independent} row qualifies as fidelity evidence; \emph{Shared} rows reflect agreement by shared construction}
 \label{tab:independence}
 \small
 \begin{tabularx}{\textwidth}{@{}Y l Y >{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
 \toprule
-Counterpart part & Independent? & Consequence & Evaluated by \\
+Counterpart part & Classification & Consequence & Evaluated by \\
 \midrule
-DDS delivery, discovery and liveliness; native Mosquitto TCP forwarding, QoS~0/1 and reconnect; Linux bridge and CFS scheduling; elapsed time; kills and \texttt{tc} partitions & yes & what fidelity results can speak to & Confirmatory C-H1, C-H2, C-H3; native MQTT crashes; partitions; standalone apps \\
-Topic rates, service times, legacy DDS broker relays, queue bounds, failover rule, placement & no (same plan) & not independent fidelity evidence & Crash consistency ($\mathbf{R}_{\mathrm{infra}}$); perturbation recovery round trip \\
-Trigger policies and late-drop handling & no (shared config) & reactive stub agreement is circular & Non-stub apps in \S\ref{sec:rq3} \\
-Application logic & no (stubs) & excludes real business logic & Non-stub apps in \S\ref{sec:rq3} \\
+DDS delivery, discovery and liveliness; native Mosquitto TCP forwarding, QoS~0/1 and reconnect; Linux bridge and CFS scheduling; elapsed time; kills and \texttt{tc} partitions & Independent & fidelity evidence (what fidelity claims can speak to) & Confirmatory C-H1, C-H2, C-H3; native MQTT crashes; partitions; standalone apps \\
+Topic rates, service times, legacy DDS broker relays, queue bounds, failover rule, placement & Shared (same plan) & agreement by shared construction; not fidelity evidence & Crash consistency ($\mathbf{R}_{\mathrm{infra}}$); perturbation recovery round trip \\
+Trigger policies and late-drop handling & Shared (same config) & reactive stub agreement is circular & Non-stub apps in \S\ref{sec:rq3} \\
+Application logic & Stubbed & excludes real business logic & Non-stub apps in \S\ref{sec:rq3} \\
 \bottomrule
 \end{tabularx}
 \end{table}
