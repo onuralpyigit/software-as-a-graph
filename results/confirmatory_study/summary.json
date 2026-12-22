@@ -1,0 +1,2616 @@
+{
+  "analyzed_utc": "2026-12-15T23:03:47.334672+00:00",
+  "manifest_sealed_utc": "2026-12-15T23:03:46.486550+00:00",
+  "git": {
+    "commit": "d02f6400cc0d7e1735e66bea13e37e0984815f17",
+    "dirty": false
+  },
+  "n_total_jobs": 160,
+  "n_valid_jobs": 160,
+  "ch1": {
+    "n": 8,
+    "medians_p50": {
+      "S1": 0.2506,
+      "S2_FIFO": 0.7775,
+      "S2_PS": 0.6816,
+      "S3_S1": 0.1688,
+      "S3_S2_FIFO": 0.7127,
+      "S3_S2_PS": 0.678
+    },
+    "medians_p95": {
+      "S1": 0.2636,
+      "S2_FIFO": 0.7261,
+      "S2_PS": 0.554,
+      "S3_S1": 0.1691,
+      "S3_S2_FIFO": 0.8374,
+      "S3_S2_PS": 0.7426
+    },
+    "medians_ratio_p50": {
+      "S1": 0.802,
+      "S2_FIFO": 1.778,
+      "S2_PS": 1.681,
+      "S3_S1": 0.929,
+      "S3_S2_FIFO": 1.615,
+      "S3_S2_PS": 1.678
+    },
+    "medians_ratio_p95": {
+      "S1": 0.767,
+      "S2_FIFO": 1.632,
+      "S2_PS": 1.554,
+      "S3_S1": 0.955,
+      "S3_S2_FIFO": 1.837,
+      "S3_S2_PS": 1.743
+    },
+    "h1a_S1_vs_S2FIFO_p50": {
+      "wins": 0,
+      "n": 8,
+      "hl": -0.5483,
+      "ci95": [
+        -0.7952,
+        -0.3285
+      ],
+      "p_raw": 0.007812,
+      "p_holm": 0.03125
+    },
+    "h1b_S1_vs_S2FIFO_p95": {
+      "wins": 0,
+      "n": 8,
+      "hl": -0.4208,
+      "ci95": [
+        -1.116,
+        -0.1211
+      ],
+      "p_raw": 0.007812,
+      "p_holm": 0.03125
+    },
+    "h1c_S2PS_lt_S2FIFO_p50": {
+      "wins": 4,
+      "n": 8,
+      "hl": -0.0059,
+      "ci95": [
+        -0.1852,
+        0.1783
+      ],
+      "p_raw": 0.59375,
+      "p_holm": 0.59375
+    },
+    "h1d_S2PS_lt_S2FIFO_p95": {
+      "wins": 5,
+      "n": 8,
+      "hl": 0.1762,
+      "ci95": [
+        -0.0553,
+        0.5724
+      ],
+      "p_raw": 0.074219,
+      "p_holm": 0.148438
+    },
+    "secondary": {
+      "S1_vs_S2PS_p50": {
+        "wins": 0,
+        "n": 8,
+        "hl": -0.541,
+        "ci95": [
+          -0.8206,
+          -0.3004
+        ],
+        "p_raw": 0.007812
+      },
+      "S1_vs_S2PS_p95": {
+        "wins": 2,
+        "n": 8,
+        "hl": -0.3444,
+        "ci95": [
+          -0.6884,
+          0.0769
+        ],
+        "p_raw": 0.109375
+      },
+      "S1_vs_S3S1_p50": {
+        "wins": 7,
+        "n": 8,
+        "hl": 0.0627,
+        "ci95": [
+          0.0159,
+          0.1053
+        ],
+        "p_raw": 0.015625
+      },
+      "S1_vs_S3S1_p95": {
+        "wins": 8,
+        "n": 8,
+        "hl": 0.0983,
+        "ci95": [
+          0.0385,
+          0.26
+        ],
+        "p_raw": 0.007812
+      },
+      "S3S1_vs_S3S2PS_p50": {
+        "wins": 0,
+        "n": 8,
+        "hl": -0.4629,
+        "ci95": [
+          -0.6405,
+          -0.2408
+        ],
+        "p_raw": 0.007812
+      },
+      "S3S1_vs_S3S2PS_p95": {
+        "wins": 0,
+        "n": 8,
+        "hl": -0.4862,
+        "ci95": [
+          -0.8427,
+          -0.0983
+        ],
+        "p_raw": 0.007812
+      },
+      "S3S2PS_lt_S3S2FIFO_p50": {
+        "wins": 4,
+        "n": 8,
+        "hl": 0.0249,
+        "ci95": [
+          -0.0586,
+          0.107
+        ],
+        "p_raw": 0.15625
+      },
+      "S3S2PS_lt_S3S2FIFO_p95": {
+        "wins": 7,
+        "n": 8,
+        "hl": 0.1968,
+        "ci95": [
+          0.0091,
+          0.4446
+        ],
+        "p_raw": 0.011719
+      }
+    },
+    "per_scenario": {
+      "conf_dds_robotics": {
+        "target_utilization": 0.0813,
+        "ch1_kappa": 0.1739,
+        "peak_cpu_p95": 55.7,
+        "S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.1848,
+          "latency_p95": 0.1485
+        },
+        "S1_ratio": {
+          "latency_p50": 0.829,
+          "latency_p95": 0.891
+        },
+        "S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.5585,
+          "latency_p95": 0.5356
+        },
+        "S2_FIFO_ratio": {
+          "latency_p50": 1.559,
+          "latency_p95": 1.536
+        },
+        "S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.4852,
+          "latency_p95": 0.5249
+        },
+        "S2_PS_ratio": {
+          "latency_p50": 1.485,
+          "latency_p95": 1.525
+        },
+        "S3_S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.1246,
+          "latency_p95": 0.1232
+        },
+        "S3_S1_ratio": {
+          "latency_p50": 0.924,
+          "latency_p95": 0.984
+        },
+        "S3_S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.7263,
+          "latency_p95": 1.1813
+        },
+        "S3_S2_FIFO_ratio": {
+          "latency_p50": 1.726,
+          "latency_p95": 2.181
+        },
+        "S3_S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.6451,
+          "latency_p95": 0.8391
+        },
+        "S3_S2_PS_ratio": {
+          "latency_p50": 1.645,
+          "latency_p95": 1.839
+        }
+      },
+      "conf_dds_avionics": {
+        "target_utilization": 0.0929,
+        "ch1_kappa": 0.2114,
+        "peak_cpu_p95": 77.5,
+        "S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.1722,
+          "latency_p95": 0.1596
+        },
+        "S1_ratio": {
+          "latency_p50": 0.828,
+          "latency_p95": 0.842
+        },
+        "S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.8719,
+          "latency_p95": 0.7277
+        },
+        "S2_FIFO_ratio": {
+          "latency_p50": 1.872,
+          "latency_p95": 1.728
+        },
+        "S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.7374,
+          "latency_p95": 0.849
+        },
+        "S2_PS_ratio": {
+          "latency_p50": 1.737,
+          "latency_p95": 1.849
+        },
+        "S3_S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.0808,
+          "latency_p95": 0.1053
+        },
+        "S3_S1_ratio": {
+          "latency_p50": 0.993,
+          "latency_p95": 1.046
+        },
+        "S3_S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.8542,
+          "latency_p95": 1.2009
+        },
+        "S3_S2_FIFO_ratio": {
+          "latency_p50": 1.854,
+          "latency_p95": 2.201
+        },
+        "S3_S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.7213,
+          "latency_p95": 1.1373
+        },
+        "S3_S2_PS_ratio": {
+          "latency_p50": 1.721,
+          "latency_p95": 2.137
+        }
+      },
+      "conf_dds_telemetry": {
+        "target_utilization": 0.0813,
+        "ch1_kappa": 0.2914,
+        "peak_cpu_p95": 73.5,
+        "S1": {
+          "topic_rate": 0.0041,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.1802,
+          "latency_p95": 0.1812
+        },
+        "S1_ratio": {
+          "latency_p50": 0.82,
+          "latency_p95": 0.826
+        },
+        "S2_FIFO": {
+          "topic_rate": 0.0041,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.8985,
+          "latency_p95": 0.8875
+        },
+        "S2_FIFO_ratio": {
+          "latency_p50": 1.899,
+          "latency_p95": 1.887
+        },
+        "S2_PS": {
+          "topic_rate": 0.0041,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.5775,
+          "latency_p95": 0.5831
+        },
+        "S2_PS_ratio": {
+          "latency_p50": 1.577,
+          "latency_p95": 1.583
+        },
+        "S3_S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.1158,
+          "latency_p95": 0.1016
+        },
+        "S3_S1_ratio": {
+          "latency_p50": 0.935,
+          "latency_p95": 0.993
+        },
+        "S3_S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.9046,
+          "latency_p95": 0.955
+        },
+        "S3_S2_FIFO_ratio": {
+          "latency_p50": 1.905,
+          "latency_p95": 1.955
+        },
+        "S3_S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.7951,
+          "latency_p95": 0.8016
+        },
+        "S3_S2_PS_ratio": {
+          "latency_p50": 1.795,
+          "latency_p95": 1.802
+        }
+      },
+      "conf_dds_factory": {
+        "target_utilization": 0.0929,
+        "ch1_kappa": 0.3467,
+        "peak_cpu_p95": 74.1,
+        "S1": {
+          "topic_rate": 0.0066,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.1224,
+          "latency_p95": 0.1502
+        },
+        "S1_ratio": {
+          "latency_p50": 0.898,
+          "latency_p95": 0.872
+        },
+        "S2_FIFO": {
+          "topic_rate": 0.0066,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.6614,
+          "latency_p95": 0.7533
+        },
+        "S2_FIFO_ratio": {
+          "latency_p50": 1.661,
+          "latency_p95": 1.753
+        },
+        "S2_PS": {
+          "topic_rate": 0.0066,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.6258,
+          "latency_p95": 0.7621
+        },
+        "S2_PS_ratio": {
+          "latency_p50": 1.626,
+          "latency_p95": 1.762
+        },
+        "S3_S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.0876,
+          "latency_p95": 0.1275
+        },
+        "S3_S1_ratio": {
+          "latency_p50": 1.0,
+          "latency_p95": 0.986
+        },
+        "S3_S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.7897,
+          "latency_p95": 0.7198
+        },
+        "S3_S2_FIFO_ratio": {
+          "latency_p50": 1.79,
+          "latency_p95": 1.72
+        },
+        "S3_S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.7108,
+          "latency_p95": 0.6835
+        },
+        "S3_S2_PS_ratio": {
+          "latency_p50": 1.711,
+          "latency_p95": 1.684
+        }
+      },
+      "atm_brokerless": {
+        "target_utilization": 0.1083,
+        "ch1_kappa": 0.0578,
+        "peak_cpu_p95": 57.9,
+        "S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.3164,
+          "latency_p95": 0.3586
+        },
+        "S1_ratio": {
+          "latency_p50": 0.739,
+          "latency_p95": 0.673
+        },
+        "S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 1.0892,
+          "latency_p95": 0.4319
+        },
+        "S2_FIFO_ratio": {
+          "latency_p50": 2.089,
+          "latency_p95": 1.405
+        },
+        "S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 1.2475,
+          "latency_p95": 0.4363
+        },
+        "S2_PS_ratio": {
+          "latency_p50": 2.247,
+          "latency_p95": 1.436
+        },
+        "S3_S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.2129,
+          "latency_p95": 0.2343
+        },
+        "S3_S1_ratio": {
+          "latency_p50": 0.885,
+          "latency_p95": 0.883
+        },
+        "S3_S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.5043,
+          "latency_p95": 0.2815
+        },
+        "S3_S2_FIFO_ratio": {
+          "latency_p50": 1.504,
+          "latency_p95": 1.216
+        },
+        "S3_S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.5823,
+          "latency_p95": 0.327
+        },
+        "S3_S2_PS_ratio": {
+          "latency_p50": 1.582,
+          "latency_p95": 1.327
+        }
+      },
+      "realworld_autoware_ros2_brokerless": {
+        "target_utilization": 0.065,
+        "ch1_kappa": 0.2167,
+        "peak_cpu_p95": 101.6,
+        "S1": {
+          "topic_rate": 0.0041,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.3552,
+          "latency_p95": 0.3459
+        },
+        "S1_ratio": {
+          "latency_p50": 0.707,
+          "latency_p95": 0.708
+        },
+        "S2_FIFO": {
+          "topic_rate": 0.0041,
+          "delivery_rate": 0.0,
+          "latency_p50": 1.2459,
+          "latency_p95": 2.0098
+        },
+        "S2_FIFO_ratio": {
+          "latency_p50": 2.246,
+          "latency_p95": 3.01
+        },
+        "S2_PS": {
+          "topic_rate": 0.0041,
+          "delivery_rate": 0.0,
+          "latency_p50": 1.4311,
+          "latency_p95": 1.1108
+        },
+        "S2_PS_ratio": {
+          "latency_p50": 2.431,
+          "latency_p95": 2.111
+        },
+        "S3_S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0023,
+          "latency_p50": 0.3393,
+          "latency_p95": 0.2108
+        },
+        "S3_S1_ratio": {
+          "latency_p50": 0.822,
+          "latency_p95": 0.926
+        },
+        "S3_S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0015,
+          "latency_p50": 0.699,
+          "latency_p95": 1.5999
+        },
+        "S3_S2_FIFO_ratio": {
+          "latency_p50": 1.485,
+          "latency_p95": 2.6
+        },
+        "S3_S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0008,
+          "latency_p50": 0.74,
+          "latency_p95": 0.8642
+        },
+        "S3_S2_PS_ratio": {
+          "latency_p50": 1.74,
+          "latency_p95": 1.864
+        }
+      },
+      "realworld_edgex_brokerless": {
+        "target_utilization": 0.0813,
+        "ch1_kappa": 0.3354,
+        "peak_cpu_p95": 101.3,
+        "S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0012,
+          "latency_p50": 0.3547,
+          "latency_p95": 0.4566
+        },
+        "S1_ratio": {
+          "latency_p50": 0.784,
+          "latency_p95": 0.595
+        },
+        "S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0015,
+          "latency_p50": 0.6832,
+          "latency_p95": 0.6254
+        },
+        "S2_FIFO_ratio": {
+          "latency_p50": 1.683,
+          "latency_p95": 1.437
+        },
+        "S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0012,
+          "latency_p50": 0.9084,
+          "latency_p95": 0.3797
+        },
+        "S2_PS_ratio": {
+          "latency_p50": 1.908,
+          "latency_p95": 1.138
+        },
+        "S3_S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.3651,
+          "latency_p95": 0.3066
+        },
+        "S3_S1_ratio": {
+          "latency_p50": 0.906,
+          "latency_p95": 0.858
+        },
+        "S3_S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0079,
+          "latency_p50": 0.4157,
+          "latency_p95": 0.5296
+        },
+        "S3_S2_FIFO_ratio": {
+          "latency_p50": 1.416,
+          "latency_p95": 1.285
+        },
+        "S3_S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0,
+          "latency_p50": 0.446,
+          "latency_p95": 0.4815
+        },
+        "S3_S2_PS_ratio": {
+          "latency_p50": 1.271,
+          "latency_p95": 1.025
+        }
+      },
+      "realworld_homeassistant_brokerless": {
+        "target_utilization": 0.0591,
+        "ch1_kappa": 0.1182,
+        "peak_cpu_p95": 101.2,
+        "S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0056,
+          "latency_p50": 0.3703,
+          "latency_p95": 0.6228
+        },
+        "S1_ratio": {
+          "latency_p50": 0.638,
+          "latency_p95": 0.377
+        },
+        "S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0056,
+          "latency_p50": 0.5345,
+          "latency_p95": 0.7245
+        },
+        "S2_FIFO_ratio": {
+          "latency_p50": 1.416,
+          "latency_p95": 1.149
+        },
+        "S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0056,
+          "latency_p50": 0.5345,
+          "latency_p95": 0.2136
+        },
+        "S2_PS_ratio": {
+          "latency_p50": 1.534,
+          "latency_p95": 1.104
+        },
+        "S3_S1": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0028,
+          "latency_p50": 0.2242,
+          "latency_p95": 0.2272
+        },
+        "S3_S1_ratio": {
+          "latency_p50": 0.969,
+          "latency_p95": 0.786
+        },
+        "S3_S2_FIFO": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0028,
+          "latency_p50": 0.4556,
+          "latency_p95": 0.6914
+        },
+        "S3_S2_FIFO_ratio": {
+          "latency_p50": 1.264,
+          "latency_p95": 1.035
+        },
+        "S3_S2_PS": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0028,
+          "latency_p50": 0.5142,
+          "latency_p95": 0.249
+        },
+        "S3_S2_PS_ratio": {
+          "latency_p50": 1.514,
+          "latency_p95": 1.163
+        }
+      }
+    }
+  },
+  "ch2": {
+    "stratum_a_nominal": {
+      "n": 8,
+      "med_delivery_err_S3_transit": 0.0103,
+      "med_delivery_err_S3_delay": 0.0103,
+      "medians_p50": {
+        "S0": 0.3563,
+        "S2": 0.3583,
+        "S3_abstain": 0.3446,
+        "S3_transit": 0.2893,
+        "S3_delay": 0.3736
+      },
+      "medians_p95": {
+        "S0": 0.2327,
+        "S2": 0.2903,
+        "S3_abstain": 0.2883,
+        "S3_transit": 0.3102,
+        "S3_delay": 0.3057
+      },
+      "medians_ratio_p50": {
+        "S0": 0.69,
+        "S2": 0.917,
+        "S3_abstain": 0.89,
+        "S3_transit": 0.71,
+        "S3_delay": 0.627
+      },
+      "medians_ratio_p95": {
+        "S0": 0.79,
+        "S2": 0.788,
+        "S3_abstain": 0.796,
+        "S3_transit": 0.73,
+        "S3_delay": 0.726
+      },
+      "S3_transit_family": {
+        "vs_S2_p50": {
+          "wins": 4,
+          "n": 8,
+          "hl": 0.0771,
+          "ci95": [
+            -0.1033,
+            0.2681
+          ],
+          "p_raw": 0.15625,
+          "p_holm": 0.625,
+          "decision": "not_confirmed"
+        },
+        "vs_S3abs_p50": {
+          "wins": 4,
+          "n": 8,
+          "hl": 0.0655,
+          "ci95": [
+            -0.1055,
+            0.2571
+          ],
+          "p_raw": 0.230469,
+          "p_holm": 0.691406,
+          "decision": "not_confirmed"
+        },
+        "vs_S2_p95": {
+          "wins": 3,
+          "n": 8,
+          "hl": -0.005,
+          "ci95": [
+            -0.0687,
+            0.1078
+          ],
+          "p_raw": 0.578125,
+          "p_holm": 1.0,
+          "decision": "not_confirmed"
+        },
+        "vs_S3abs_p95": {
+          "wins": 3,
+          "n": 8,
+          "hl": -0.0023,
+          "ci95": [
+            -0.0862,
+            0.0897
+          ],
+          "p_raw": 0.578125,
+          "p_holm": 1.0,
+          "decision": "not_confirmed"
+        }
+      },
+      "S3_delay_family": {
+        "vs_S2_p50": {
+          "wins": 4,
+          "n": 8,
+          "hl": 0.0152,
+          "ci95": [
+            -0.2168,
+            0.2743
+          ],
+          "p_raw": 0.472656,
+          "p_holm": 1.0,
+          "decision": "not_confirmed"
+        },
+        "vs_S3abs_p50": {
+          "wins": 4,
+          "n": 8,
+          "hl": 0.006,
+          "ci95": [
+            -0.2157,
+            0.2607
+          ],
+          "p_raw": 0.527344,
+          "p_holm": 1.0,
+          "decision": "not_confirmed"
+        },
+        "vs_S2_p95": {
+          "wins": 2,
+          "n": 8,
+          "hl": -0.0314,
+          "ci95": [
+            -0.1454,
+            0.1539
+          ],
+          "p_raw": 0.808594,
+          "p_holm": 1.0,
+          "decision": "not_confirmed"
+        },
+        "vs_S3abs_p95": {
+          "wins": 3,
+          "n": 8,
+          "hl": -0.0326,
+          "ci95": [
+            -0.1413,
+            0.0921
+          ],
+          "p_raw": 0.726562,
+          "p_holm": 1.0,
+          "decision": "not_confirmed"
+        }
+      },
+      "S3_delay_vs_S3_transit": {
+        "p50": {
+          "wins": 2,
+          "n": 8,
+          "hl": -0.0685,
+          "ci95": [
+            -0.151,
+            0.0295
+          ],
+          "p_raw": 0.148438
+        },
+        "p95": {
+          "wins": 1,
+          "n": 8,
+          "hl": -0.0376,
+          "ci95": [
+            -0.0637,
+            0.0283
+          ],
+          "p_raw": 0.195312
+        }
+      },
+      "per_scenario": {
+        "conf_mqtt_building": {
+          "peak_cpu_p95": 19.4,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.0,
+          "plan_broker_ms": {
+            "B0": 9.33,
+            "B1": 5.02
+          },
+          "obs_transit_mean_ms": {
+            "B0": 15.41,
+            "B1": 16.31
+          },
+          "obs_transit_med_ms": {
+            "B0": 11.9,
+            "B1": 11.21
+          },
+          "mm1_svc_ms": {
+            "B0": 7.41,
+            "B1": 6.48
+          },
+          "S0": {
+            "topic_rate": 0.0031,
+            "delivery_rate": 0.0026,
+            "latency_p50": 0.5188,
+            "latency_p95": 0.25
+          },
+          "S0_ratio": {
+            "latency_p50": 0.481,
+            "latency_p95": 0.75
+          },
+          "S2": {
+            "topic_rate": 0.0031,
+            "delivery_rate": 0.0026,
+            "latency_p50": 0.2795,
+            "latency_p95": 0.3212
+          },
+          "S2_ratio": {
+            "latency_p50": 0.721,
+            "latency_p95": 0.679
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0026,
+            "delivery_rate": 0.0044,
+            "latency_p50": 0.2915,
+            "latency_p95": 0.2829
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.709,
+            "latency_p95": 0.717
+          },
+          "S3_transit": {
+            "topic_rate": 0.0026,
+            "delivery_rate": 0.0044,
+            "latency_p50": 0.3785,
+            "latency_p95": 0.3376
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.621,
+            "latency_p95": 0.662
+          },
+          "S3_delay": {
+            "topic_rate": 0.0026,
+            "delivery_rate": 0.0044,
+            "latency_p50": 0.3742,
+            "latency_p95": 0.3755
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.626,
+            "latency_p95": 0.624
+          }
+        },
+        "conf_mqtt_grid": {
+          "peak_cpu_p95": 13.6,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.0,
+          "plan_broker_ms": {
+            "B0": 9.75,
+            "B1": 9.31,
+            "B2": 9.52
+          },
+          "obs_transit_mean_ms": {
+            "B0": 13.01,
+            "B1": 6.65,
+            "B2": 10.43
+          },
+          "obs_transit_med_ms": {
+            "B0": 5.41,
+            "B1": 1.18,
+            "B2": 1.47
+          },
+          "mm1_svc_ms": {
+            "B0": 6.94,
+            "B1": 4.82,
+            "B2": 7.74
+          },
+          "S0": {
+            "topic_rate": 0.0078,
+            "delivery_rate": 0.005,
+            "latency_p50": 0.3209,
+            "latency_p95": 0.1768
+          },
+          "S0_ratio": {
+            "latency_p50": 0.679,
+            "latency_p95": 0.841
+          },
+          "S2": {
+            "topic_rate": 0.0078,
+            "delivery_rate": 0.0046,
+            "latency_p50": 0.2723,
+            "latency_p95": 0.1973
+          },
+          "S2_ratio": {
+            "latency_p50": 1.085,
+            "latency_p95": 0.837
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0046,
+            "latency_p50": 0.2777,
+            "latency_p95": 0.1921
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 1.086,
+            "latency_p95": 0.851
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0046,
+            "latency_p50": 0.2973,
+            "latency_p95": 0.3183
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.703,
+            "latency_p95": 0.682
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0046,
+            "latency_p50": 0.468,
+            "latency_p95": 0.382
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.532,
+            "latency_p95": 0.618
+          }
+        },
+        "conf_mqtt_warehouse": {
+          "peak_cpu_p95": 17.9,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.0,
+          "plan_broker_ms": {
+            "B0": 6.13,
+            "B1": 10.92
+          },
+          "obs_transit_mean_ms": {
+            "B0": 15.39,
+            "B1": 8.84
+          },
+          "obs_transit_med_ms": {
+            "B0": 9.68,
+            "B1": 1.41
+          },
+          "mm1_svc_ms": {
+            "B0": 5.82,
+            "B1": 6.19
+          },
+          "S0": {
+            "topic_rate": 0.008,
+            "delivery_rate": 0.0038,
+            "latency_p50": 0.3916,
+            "latency_p95": 0.2154
+          },
+          "S0_ratio": {
+            "latency_p50": 0.608,
+            "latency_p95": 0.785
+          },
+          "S2": {
+            "topic_rate": 0.008,
+            "delivery_rate": 0.0037,
+            "latency_p50": 0.1771,
+            "latency_p95": 0.195
+          },
+          "S2_ratio": {
+            "latency_p50": 0.83,
+            "latency_p95": 0.81
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0066,
+            "latency_p50": 0.1988,
+            "latency_p95": 0.1979
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.823,
+            "latency_p95": 0.815
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0075,
+            "latency_p50": 0.2597,
+            "latency_p95": 0.2441
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.74,
+            "latency_p95": 0.756
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0075,
+            "latency_p50": 0.3911,
+            "latency_p95": 0.307
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.609,
+            "latency_p95": 0.693
+          }
+        },
+        "conf_mqtt_clinic": {
+          "peak_cpu_p95": 14.3,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.0,
+          "plan_broker_ms": {
+            "B0": 9.48,
+            "B1": 11.28,
+            "B2": 11.34
+          },
+          "obs_transit_mean_ms": {
+            "B0": 12.65,
+            "B1": 6.59,
+            "B2": 10.69
+          },
+          "obs_transit_med_ms": {
+            "B0": 5.06,
+            "B1": 1.27,
+            "B2": 1.41
+          },
+          "mm1_svc_ms": {
+            "B0": 6.74,
+            "B1": 5.62,
+            "B2": 6.92
+          },
+          "S0": {
+            "topic_rate": 0.0083,
+            "delivery_rate": 0.0064,
+            "latency_p50": 0.2681,
+            "latency_p95": 0.2054
+          },
+          "S0_ratio": {
+            "latency_p50": 0.732,
+            "latency_p95": 0.796
+          },
+          "S2": {
+            "topic_rate": 0.0083,
+            "delivery_rate": 0.0064,
+            "latency_p50": 0.109,
+            "latency_p95": 0.2827
+          },
+          "S2_ratio": {
+            "latency_p50": 1.005,
+            "latency_p95": 0.766
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0064,
+            "latency_p50": 0.0992,
+            "latency_p95": 0.2974
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.958,
+            "latency_p95": 0.767
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0064,
+            "latency_p50": 0.2906,
+            "latency_p95": 0.3441
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.709,
+            "latency_p95": 0.664
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0064,
+            "latency_p50": 0.4479,
+            "latency_p95": 0.4281
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.552,
+            "latency_p95": 0.596
+          }
+        },
+        "realworld_homeassistant": {
+          "peak_cpu_p95": 37.9,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.0,
+          "plan_broker_ms": {
+            "B0": 2.06,
+            "B1": 4.15,
+            "B2": 6.07
+          },
+          "obs_transit_mean_ms": {
+            "B0": 10.36,
+            "B1": 2.54
+          },
+          "obs_transit_med_ms": {
+            "B0": 6.37,
+            "B1": 0.89
+          },
+          "mm1_svc_ms": {
+            "B0": 2.41,
+            "B1": 1.81
+          },
+          "S0": {
+            "topic_rate": 0.0131,
+            "delivery_rate": 0.0113,
+            "latency_p50": 0.2397,
+            "latency_p95": 0.4336
+          },
+          "S0_ratio": {
+            "latency_p50": 0.76,
+            "latency_p95": 0.569
+          },
+          "S2": {
+            "topic_rate": 0.0131,
+            "delivery_rate": 0.004,
+            "latency_p50": 0.5188,
+            "latency_p95": 0.2978
+          },
+          "S2_ratio": {
+            "latency_p50": 0.594,
+            "latency_p95": 0.745
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0132,
+            "latency_p50": 0.3977,
+            "latency_p95": 0.2938
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.61,
+            "latency_p95": 0.777
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0132,
+            "latency_p50": 0.2766,
+            "latency_p95": 0.3021
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.723,
+            "latency_p95": 0.762
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0132,
+            "latency_p50": 0.373,
+            "latency_p95": 0.3045
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.627,
+            "latency_p95": 0.758
+          }
+        },
+        "realworld_edgex": {
+          "peak_cpu_p95": 49.3,
+          "n_caveats": 6,
+          "broker_prior_mult": 1.0,
+          "plan_broker_ms": {
+            "B0": 1.88,
+            "B1": 2.74,
+            "B2": 7.65
+          },
+          "obs_transit_mean_ms": {
+            "B0": 25.43,
+            "B1": 35.41,
+            "B2": 1.15
+          },
+          "obs_transit_med_ms": {
+            "B0": 25.04,
+            "B1": 33.76,
+            "B2": 1.08
+          },
+          "mm1_svc_ms": {
+            "B0": 2.24,
+            "B1": 3.46,
+            "B2": 1.11
+          },
+          "S0": {
+            "topic_rate": 0.0164,
+            "delivery_rate": 0.0081,
+            "latency_p50": 0.7766,
+            "latency_p95": 0.7433
+          },
+          "S0_ratio": {
+            "latency_p50": 0.223,
+            "latency_p95": 0.258
+          },
+          "S2": {
+            "topic_rate": 0.0164,
+            "delivery_rate": 0.004,
+            "latency_p50": 0.6971,
+            "latency_p95": 0.6007
+          },
+          "S2_ratio": {
+            "latency_p50": 0.642,
+            "latency_p95": 0.585
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0136,
+            "latency_p50": 0.6816,
+            "latency_p95": 0.4302
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.688,
+            "latency_p95": 0.701
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0135,
+            "latency_p50": 0.396,
+            "latency_p95": 0.3808
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.639,
+            "latency_p95": 0.703
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0136,
+            "latency_p50": 0.2942,
+            "latency_p95": 0.2863
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.83,
+            "latency_p95": 0.758
+          }
+        },
+        "healthcare": {
+          "peak_cpu_p95": 6.9,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.0,
+          "plan_broker_ms": {
+            "B0": 59.09,
+            "B1": 59.09,
+            "B2": 50.0
+          },
+          "obs_transit_mean_ms": {
+            "B0": 12.02,
+            "B1": 13.99,
+            "B2": 9.56
+          },
+          "obs_transit_med_ms": {
+            "B0": 3.01,
+            "B1": 3.05,
+            "B2": 1.19
+          },
+          "mm1_svc_ms": {
+            "B0": 10.58,
+            "B1": 12.22,
+            "B2": 9.2
+          },
+          "S0": {
+            "topic_rate": 0.0323,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.2607,
+            "latency_p95": 0.1709
+          },
+          "S0_ratio": {
+            "latency_p50": 1.032,
+            "latency_p95": 0.915
+          },
+          "S2": {
+            "topic_rate": 0.0323,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.4371,
+            "latency_p95": 0.2276
+          },
+          "S2_ratio": {
+            "latency_p50": 1.365,
+            "latency_p95": 1.127
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.5359,
+            "latency_p95": 0.241
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 1.536,
+            "latency_p95": 1.228
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.1986,
+            "latency_p95": 0.19
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.938,
+            "latency_p95": 0.902
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.2019,
+            "latency_p95": 0.2327
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.841,
+            "latency_p95": 0.894
+          }
+        },
+        "integration_hub_migration": {
+          "peak_cpu_p95": 14.6,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.0,
+          "plan_broker_ms": {
+            "B0": 6.25,
+            "B1": 5.75,
+            "B2": 11.61,
+            "B3": 6.13
+          },
+          "obs_transit_mean_ms": {
+            "B0": 6.92,
+            "B1": 2.68,
+            "B2": 12.78,
+            "B3": 5.69
+          },
+          "obs_transit_med_ms": {
+            "B0": 1.36,
+            "B1": 1.23,
+            "B2": 1.54,
+            "B3": 1.09
+          },
+          "mm1_svc_ms": {
+            "B0": 4.01,
+            "B1": 2.28,
+            "B2": 12.13,
+            "B3": 4.34
+          },
+          "S0": {
+            "topic_rate": 0.0323,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.3916,
+            "latency_p95": 0.2578
+          },
+          "S0_ratio": {
+            "latency_p50": 0.7,
+            "latency_p95": 0.897
+          },
+          "S2": {
+            "topic_rate": 0.0323,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.5233,
+            "latency_p95": 0.349
+          },
+          "S2_ratio": {
+            "latency_p50": 1.306,
+            "latency_p95": 1.15
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.4649,
+            "latency_p95": 0.444
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 1.351,
+            "latency_p95": 1.388
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.2881,
+            "latency_p95": 0.2563
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.712,
+            "latency_p95": 1.052
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.3309,
+            "latency_p95": 0.2682
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.669,
+            "latency_p95": 1.044
+          }
+        }
+      }
+    },
+    "stratum_b_misspecified": {
+      "n": 8,
+      "med_delivery_err_S3_transit": 0.0103,
+      "med_delivery_err_S3_delay": 0.0103,
+      "medians_p50": {
+        "S0": 0.3563,
+        "S2": 0.4395,
+        "S3_abstain": 0.3707,
+        "S3_transit": 0.2893,
+        "S3_delay": 0.3736
+      },
+      "medians_p95": {
+        "S0": 0.2327,
+        "S2": 0.2709,
+        "S3_abstain": 0.3468,
+        "S3_transit": 0.3112,
+        "S3_delay": 0.3057
+      },
+      "medians_ratio_p50": {
+        "S0": 0.69,
+        "S2": 0.684,
+        "S3_abstain": 0.712,
+        "S3_transit": 0.71,
+        "S3_delay": 0.627
+      },
+      "medians_ratio_p95": {
+        "S0": 0.79,
+        "S2": 0.826,
+        "S3_abstain": 0.895,
+        "S3_transit": 0.73,
+        "S3_delay": 0.726
+      },
+      "S3_transit_family": {
+        "vs_S2_p50": {
+          "wins": 6,
+          "n": 8,
+          "hl": 0.1116,
+          "ci95": [
+            -0.0058,
+            0.2883
+          ],
+          "p_raw": 0.039062,
+          "p_holm": 0.15625,
+          "decision": "not_confirmed"
+        },
+        "vs_S3abs_p50": {
+          "wins": 6,
+          "n": 8,
+          "hl": 0.0772,
+          "ci95": [
+            -0.0092,
+            0.3794
+          ],
+          "p_raw": 0.039062,
+          "p_holm": 0.15625,
+          "decision": "not_confirmed"
+        },
+        "vs_S2_p95": {
+          "wins": 4,
+          "n": 8,
+          "hl": 0.0089,
+          "ci95": [
+            -0.0732,
+            0.0883
+          ],
+          "p_raw": 0.320312,
+          "p_holm": 0.320312,
+          "decision": "not_confirmed"
+        },
+        "vs_S3abs_p95": {
+          "wins": 6,
+          "n": 8,
+          "hl": 0.0328,
+          "ci95": [
+            -0.0363,
+            0.1645
+          ],
+          "p_raw": 0.15625,
+          "p_holm": 0.3125,
+          "decision": "not_confirmed"
+        }
+      },
+      "S3_delay_family": {
+        "vs_S2_p50": {
+          "wins": 6,
+          "n": 8,
+          "hl": 0.0512,
+          "ci95": [
+            -0.0783,
+            0.222
+          ],
+          "p_raw": 0.15625,
+          "p_holm": 0.625,
+          "decision": "not_confirmed"
+        },
+        "vs_S3abs_p50": {
+          "wins": 4,
+          "n": 8,
+          "hl": 0.0004,
+          "ci95": [
+            -0.0592,
+            0.3564
+          ],
+          "p_raw": 0.53125,
+          "p_holm": 1.0,
+          "decision": "not_confirmed"
+        },
+        "vs_S2_p95": {
+          "wins": 3,
+          "n": 8,
+          "hl": -0.0268,
+          "ci95": [
+            -0.1028,
+            0.0924
+          ],
+          "p_raw": 0.769531,
+          "p_holm": 1.0,
+          "decision": "not_confirmed"
+        },
+        "vs_S3abs_p95": {
+          "wins": 5,
+          "n": 8,
+          "hl": 0.0044,
+          "ci95": [
+            -0.0617,
+            0.1255
+          ],
+          "p_raw": 0.320312,
+          "p_holm": 0.960938,
+          "decision": "not_confirmed"
+        }
+      },
+      "S3_delay_vs_S3_transit": {
+        "p50": {
+          "wins": 2,
+          "n": 8,
+          "hl": -0.067,
+          "ci95": [
+            -0.151,
+            0.0295
+          ],
+          "p_raw": 0.148438
+        },
+        "p95": {
+          "wins": 1,
+          "n": 8,
+          "hl": -0.0376,
+          "ci95": [
+            -0.0637,
+            0.0283
+          ],
+          "p_raw": 0.195312
+        }
+      },
+      "per_scenario": {
+        "conf_mqtt_building": {
+          "peak_cpu_p95": 19.4,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.3538461538461537,
+          "plan_broker_ms": {
+            "B0": 12.63,
+            "B1": 6.8
+          },
+          "obs_transit_mean_ms": {
+            "B0": 15.41,
+            "B1": 16.31
+          },
+          "obs_transit_med_ms": {
+            "B0": 11.9,
+            "B1": 11.21
+          },
+          "mm1_svc_ms": {
+            "B0": 7.41,
+            "B1": 6.48
+          },
+          "S0": {
+            "topic_rate": 0.0031,
+            "delivery_rate": 0.0026,
+            "latency_p50": 0.5188,
+            "latency_p95": 0.25
+          },
+          "S0_ratio": {
+            "latency_p50": 0.481,
+            "latency_p95": 0.75
+          },
+          "S2": {
+            "topic_rate": 0.0031,
+            "delivery_rate": 0.0026,
+            "latency_p50": 0.34,
+            "latency_p95": 0.2501
+          },
+          "S2_ratio": {
+            "latency_p50": 0.735,
+            "latency_p95": 0.8
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0026,
+            "delivery_rate": 0.0044,
+            "latency_p50": 0.3599,
+            "latency_p95": 0.2547
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.752,
+            "latency_p95": 0.849
+          },
+          "S3_transit": {
+            "topic_rate": 0.0026,
+            "delivery_rate": 0.0044,
+            "latency_p50": 0.3785,
+            "latency_p95": 0.3376
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.621,
+            "latency_p95": 0.662
+          },
+          "S3_delay": {
+            "topic_rate": 0.0026,
+            "delivery_rate": 0.0044,
+            "latency_p50": 0.3742,
+            "latency_p95": 0.3755
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.626,
+            "latency_p95": 0.624
+          }
+        },
+        "conf_mqtt_grid": {
+          "peak_cpu_p95": 13.6,
+          "n_caveats": 5,
+          "broker_prior_mult": 0.2,
+          "plan_broker_ms": {
+            "B0": 1.95,
+            "B1": 1.86,
+            "B2": 1.9
+          },
+          "obs_transit_mean_ms": {
+            "B0": 13.01,
+            "B1": 6.65,
+            "B2": 10.43
+          },
+          "obs_transit_med_ms": {
+            "B0": 5.41,
+            "B1": 1.18,
+            "B2": 1.47
+          },
+          "mm1_svc_ms": {
+            "B0": 6.94,
+            "B1": 4.82,
+            "B2": 7.74
+          },
+          "S0": {
+            "topic_rate": 0.0078,
+            "delivery_rate": 0.005,
+            "latency_p50": 0.3209,
+            "latency_p95": 0.1768
+          },
+          "S0_ratio": {
+            "latency_p50": 0.679,
+            "latency_p95": 0.841
+          },
+          "S2": {
+            "topic_rate": 0.0078,
+            "delivery_rate": 0.0049,
+            "latency_p50": 0.4684,
+            "latency_p95": 0.3905
+          },
+          "S2_ratio": {
+            "latency_p50": 0.532,
+            "latency_p95": 0.61
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0046,
+            "latency_p50": 0.468,
+            "latency_p95": 0.3793
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.532,
+            "latency_p95": 0.621
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0046,
+            "latency_p50": 0.2973,
+            "latency_p95": 0.3183
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.703,
+            "latency_p95": 0.682
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0046,
+            "latency_p50": 0.468,
+            "latency_p95": 0.382
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.532,
+            "latency_p95": 0.618
+          }
+        },
+        "conf_mqtt_warehouse": {
+          "peak_cpu_p95": 17.9,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.3538461538461537,
+          "plan_broker_ms": {
+            "B0": 8.3,
+            "B1": 14.79
+          },
+          "obs_transit_mean_ms": {
+            "B0": 15.39,
+            "B1": 8.84
+          },
+          "obs_transit_med_ms": {
+            "B0": 9.68,
+            "B1": 1.41
+          },
+          "mm1_svc_ms": {
+            "B0": 5.82,
+            "B1": 6.19
+          },
+          "S0": {
+            "topic_rate": 0.008,
+            "delivery_rate": 0.0038,
+            "latency_p50": 0.3916,
+            "latency_p95": 0.2154
+          },
+          "S0_ratio": {
+            "latency_p50": 0.608,
+            "latency_p95": 0.785
+          },
+          "S2": {
+            "topic_rate": 0.008,
+            "delivery_rate": 0.004,
+            "latency_p50": 0.2264,
+            "latency_p95": 0.1851
+          },
+          "S2_ratio": {
+            "latency_p50": 1.226,
+            "latency_p95": 1.041
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0073,
+            "latency_p50": 0.2869,
+            "latency_p95": 0.1921
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 1.287,
+            "latency_p95": 1.026
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0075,
+            "latency_p50": 0.2597,
+            "latency_p95": 0.2441
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.74,
+            "latency_p95": 0.756
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0075,
+            "latency_p50": 0.3911,
+            "latency_p95": 0.307
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.609,
+            "latency_p95": 0.693
+          }
+        },
+        "conf_mqtt_clinic": {
+          "peak_cpu_p95": 14.3,
+          "n_caveats": 5,
+          "broker_prior_mult": 0.2,
+          "plan_broker_ms": {
+            "B0": 1.9,
+            "B1": 2.26,
+            "B2": 2.27
+          },
+          "obs_transit_mean_ms": {
+            "B0": 12.65,
+            "B1": 6.59,
+            "B2": 10.69
+          },
+          "obs_transit_med_ms": {
+            "B0": 5.06,
+            "B1": 1.27,
+            "B2": 1.41
+          },
+          "mm1_svc_ms": {
+            "B0": 6.74,
+            "B1": 5.62,
+            "B2": 6.92
+          },
+          "S0": {
+            "topic_rate": 0.0083,
+            "delivery_rate": 0.0064,
+            "latency_p50": 0.2681,
+            "latency_p95": 0.2054
+          },
+          "S0_ratio": {
+            "latency_p50": 0.732,
+            "latency_p95": 0.796
+          },
+          "S2": {
+            "topic_rate": 0.0083,
+            "delivery_rate": 0.0062,
+            "latency_p50": 0.4561,
+            "latency_p95": 0.4191
+          },
+          "S2_ratio": {
+            "latency_p50": 0.544,
+            "latency_p95": 0.581
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0064,
+            "latency_p50": 0.4576,
+            "latency_p95": 0.4284
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.542,
+            "latency_p95": 0.581
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0064,
+            "latency_p50": 0.2906,
+            "latency_p95": 0.3441
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.709,
+            "latency_p95": 0.664
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0064,
+            "latency_p50": 0.4479,
+            "latency_p95": 0.4281
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.552,
+            "latency_p95": 0.596
+          }
+        },
+        "realworld_homeassistant": {
+          "peak_cpu_p95": 37.9,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.3538461538461537,
+          "plan_broker_ms": {
+            "B0": 2.79,
+            "B1": 5.62,
+            "B2": 8.22
+          },
+          "obs_transit_mean_ms": {
+            "B0": 10.36,
+            "B1": 2.54
+          },
+          "obs_transit_med_ms": {
+            "B0": 6.37,
+            "B1": 0.89
+          },
+          "mm1_svc_ms": {
+            "B0": 2.41,
+            "B1": 1.81
+          },
+          "S0": {
+            "topic_rate": 0.0131,
+            "delivery_rate": 0.0113,
+            "latency_p50": 0.2397,
+            "latency_p95": 0.4336
+          },
+          "S0_ratio": {
+            "latency_p50": 0.76,
+            "latency_p95": 0.569
+          },
+          "S2": {
+            "topic_rate": 0.0131,
+            "delivery_rate": 0.004,
+            "latency_p50": 0.5176,
+            "latency_p95": 0.2243
+          },
+          "S2_ratio": {
+            "latency_p50": 0.802,
+            "latency_p95": 0.891
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0133,
+            "latency_p50": 0.2827,
+            "latency_p95": 0.3144
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.965,
+            "latency_p95": 0.942
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0132,
+            "latency_p50": 0.2826,
+            "latency_p95": 0.3041
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.717,
+            "latency_p95": 0.76
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0132,
+            "latency_p50": 0.373,
+            "latency_p95": 0.3045
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.627,
+            "latency_p95": 0.758
+          }
+        },
+        "realworld_edgex": {
+          "peak_cpu_p95": 49.3,
+          "n_caveats": 6,
+          "broker_prior_mult": 0.2,
+          "plan_broker_ms": {
+            "B0": 0.38,
+            "B1": 0.55,
+            "B2": 1.53
+          },
+          "obs_transit_mean_ms": {
+            "B0": 25.43,
+            "B1": 35.41,
+            "B2": 1.15
+          },
+          "obs_transit_med_ms": {
+            "B0": 25.04,
+            "B1": 33.76,
+            "B2": 1.08
+          },
+          "mm1_svc_ms": {
+            "B0": 2.24,
+            "B1": 3.46,
+            "B2": 1.11
+          },
+          "S0": {
+            "topic_rate": 0.0164,
+            "delivery_rate": 0.0081,
+            "latency_p50": 0.7766,
+            "latency_p95": 0.7433
+          },
+          "S0_ratio": {
+            "latency_p50": 0.223,
+            "latency_p95": 0.258
+          },
+          "S2": {
+            "topic_rate": 0.0164,
+            "delivery_rate": 0.004,
+            "latency_p50": 0.4228,
+            "latency_p95": 0.4801
+          },
+          "S2_ratio": {
+            "latency_p50": 0.589,
+            "latency_p95": 0.574
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0138,
+            "latency_p50": 0.3815,
+            "latency_p95": 0.4259
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.671,
+            "latency_p95": 0.654
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0135,
+            "latency_p50": 0.396,
+            "latency_p95": 0.3808
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.639,
+            "latency_p95": 0.703
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0136,
+            "latency_p50": 0.2942,
+            "latency_p95": 0.2863
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.83,
+            "latency_p95": 0.758
+          }
+        },
+        "healthcare": {
+          "peak_cpu_p95": 6.9,
+          "n_caveats": 5,
+          "broker_prior_mult": 1.3538461538461537,
+          "plan_broker_ms": {
+            "B0": 80.0,
+            "B1": 80.0,
+            "B2": 67.69
+          },
+          "obs_transit_mean_ms": {
+            "B0": 12.02,
+            "B1": 13.99,
+            "B2": 9.56
+          },
+          "obs_transit_med_ms": {
+            "B0": 3.01,
+            "B1": 3.05,
+            "B2": 1.19
+          },
+          "mm1_svc_ms": {
+            "B0": 10.58,
+            "B1": 12.22,
+            "B2": 9.2
+          },
+          "S0": {
+            "topic_rate": 0.0323,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.2607,
+            "latency_p95": 0.1709
+          },
+          "S0_ratio": {
+            "latency_p50": 1.032,
+            "latency_p95": 0.915
+          },
+          "S2": {
+            "topic_rate": 0.0323,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.6096,
+            "latency_p95": 0.2917
+          },
+          "S2_ratio": {
+            "latency_p50": 1.61,
+            "latency_p95": 1.233
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.9129,
+            "latency_p95": 0.4739
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 1.913,
+            "latency_p95": 1.474
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.1986,
+            "latency_p95": 0.19
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.938,
+            "latency_p95": 0.902
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.2019,
+            "latency_p95": 0.2327
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.841,
+            "latency_p95": 0.894
+          }
+        },
+        "integration_hub_migration": {
+          "peak_cpu_p95": 14.6,
+          "n_caveats": 5,
+          "broker_prior_mult": 0.2,
+          "plan_broker_ms": {
+            "B0": 1.25,
+            "B1": 1.15,
+            "B2": 2.32,
+            "B3": 1.23
+          },
+          "obs_transit_mean_ms": {
+            "B0": 6.92,
+            "B1": 2.68,
+            "B2": 12.78,
+            "B3": 5.69
+          },
+          "obs_transit_med_ms": {
+            "B0": 1.36,
+            "B1": 1.23,
+            "B2": 1.54,
+            "B3": 1.09
+          },
+          "mm1_svc_ms": {
+            "B0": 4.01,
+            "B1": 2.28,
+            "B2": 12.13,
+            "B3": 4.34
+          },
+          "S0": {
+            "topic_rate": 0.0323,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.3916,
+            "latency_p95": 0.2578
+          },
+          "S0_ratio": {
+            "latency_p50": 0.7,
+            "latency_p95": 0.897
+          },
+          "S2": {
+            "topic_rate": 0.0323,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.3673,
+            "latency_p95": 0.2327
+          },
+          "S2_ratio": {
+            "latency_p50": 0.633,
+            "latency_p95": 0.852
+          },
+          "S3_abstain": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.3326,
+            "latency_p95": 0.2709
+          },
+          "S3_abstain_ratio": {
+            "latency_p50": 0.667,
+            "latency_p95": 1.043
+          },
+          "S3_transit": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.2881,
+            "latency_p95": 0.2563
+          },
+          "S3_transit_ratio": {
+            "latency_p50": 0.712,
+            "latency_p95": 1.052
+          },
+          "S3_delay": {
+            "topic_rate": 0.0,
+            "delivery_rate": 0.0323,
+            "latency_p50": 0.3309,
+            "latency_p95": 0.2682
+          },
+          "S3_delay_ratio": {
+            "latency_p50": 0.669,
+            "latency_p95": 1.044
+          }
+        }
+      }
+    }
+  },
+  "ch3": {
+    "n": 12,
+    "n_fp_runs": 24,
+    "rel_nom_fp_scenario": {
+      "k": 0,
+      "n": 12,
+      "cp95": [
+        0.0,
+        0.2646
+      ]
+    },
+    "raw_nom_fp_scenario": {
+      "k": 0,
+      "n": 12,
+      "cp95": [
+        0.0,
+        0.2646
+      ]
+    },
+    "rel_nom_fp_run": {
+      "k": 0,
+      "n": 24,
+      "cp95": [
+        0.0,
+        0.1425
+      ]
+    },
+    "raw_nom_fp_run": {
+      "k": 0,
+      "n": 24,
+      "cp95": [
+        0.0,
+        0.1425
+      ]
+    },
+    "slow_150_host": {
+      "rel_k": 12,
+      "raw_k": 10,
+      "rel_lat_only_k": 12,
+      "n": 12,
+      "rel_cp95": [
+        0.7354,
+        1.0
+      ],
+      "raw_cp95": [
+        0.5159,
+        0.9791
+      ],
+      "p_binom_gt_0.5": 0.000244,
+      "discordant_rel_only": 2,
+      "discordant_raw_only": 0,
+      "p_mcnemar_one_sided": 0.25
+    },
+    "slow_150_global": {
+      "rel_k": 12,
+      "raw_k": 12,
+      "rel_lat_only_k": 12,
+      "n": 12,
+      "rel_cp95": [
+        0.7354,
+        1.0
+      ],
+      "raw_cp95": [
+        0.7354,
+        1.0
+      ],
+      "p_binom_gt_0.5": 0.000244,
+      "discordant_rel_only": 0,
+      "discordant_raw_only": 0,
+      "p_mcnemar_one_sided": 1.0
+    },
+    "slow_125_global": {
+      "rel_k": 12,
+      "raw_k": 10,
+      "rel_lat_only_k": 12,
+      "n": 12,
+      "rel_cp95": [
+        0.7354,
+        1.0
+      ],
+      "raw_cp95": [
+        0.5159,
+        0.9791
+      ],
+      "p_binom_gt_0.5": 0.000244,
+      "discordant_rel_only": 2,
+      "discordant_raw_only": 0,
+      "p_mcnemar_one_sided": 0.25
+    },
+    "med_rel_p50_tol": 0.25,
+    "med_raw_p50_tol": 0.5942,
+    "p_tol_narrower_wilcoxon": 0.000244,
+    "h3a_decision": "confirmed",
+    "h3b_decision": "confirmed",
+    "per_scenario": {
+      "conf_dds_robotics": {
+        "transport": "dds",
+        "busiest_host": "N3",
+        "raw_p50_tol": 0.5029,
+        "raw_p95_tol": 0.6325,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": true,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": true,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "conf_dds_avionics": {
+        "transport": "dds",
+        "busiest_host": "N1",
+        "raw_p50_tol": 0.6556,
+        "raw_p95_tol": 0.5721,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": true,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": true,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "conf_dds_telemetry": {
+        "transport": "dds",
+        "busiest_host": "N0",
+        "raw_p50_tol": 0.615,
+        "raw_p95_tol": 0.6491,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": true,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": true,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "conf_dds_factory": {
+        "transport": "dds",
+        "busiest_host": "N5",
+        "raw_p50_tol": 0.4739,
+        "raw_p95_tol": 0.4978,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": true,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": true,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "atm_brokerless": {
+        "transport": "dds",
+        "busiest_host": "N1",
+        "raw_p50_tol": 0.5734,
+        "raw_p95_tol": 0.7237,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": false,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": true,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "realworld_autoware_ros2_brokerless": {
+        "transport": "dds",
+        "busiest_host": "N0",
+        "raw_p50_tol": 0.7462,
+        "raw_p95_tol": 0.8019,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": true,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": false,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "conf_mqtt_building": {
+        "transport": "mqtt",
+        "busiest_host": "N4",
+        "raw_p50_tol": 0.4869,
+        "raw_p95_tol": 0.605,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": true,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": true,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "conf_mqtt_grid": {
+        "transport": "mqtt",
+        "busiest_host": "N2",
+        "raw_p50_tol": 0.5136,
+        "raw_p95_tol": 0.5748,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": true,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": true,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "conf_mqtt_warehouse": {
+        "transport": "mqtt",
+        "busiest_host": "N0",
+        "raw_p50_tol": 0.3824,
+        "raw_p95_tol": 0.4808,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": true,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": true,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "conf_mqtt_clinic": {
+        "transport": "mqtt",
+        "busiest_host": "N0",
+        "raw_p50_tol": 0.6993,
+        "raw_p95_tol": 0.5887,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": true,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": true,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "realworld_homeassistant": {
+        "transport": "mqtt",
+        "busiest_host": "N0",
+        "raw_p50_tol": 0.6963,
+        "raw_p95_tol": 0.6063,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": true,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": true,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      },
+      "healthcare": {
+        "transport": "mqtt",
+        "busiest_host": "N1",
+        "raw_p50_tol": 1.9725,
+        "raw_p95_tol": 0.6996,
+        "rel_p50_tol": 0.25,
+        "rel_p95_tol": 0.35,
+        "raw_nom_fps": [
+          false,
+          false
+        ],
+        "rel_nom_fps": [
+          false,
+          false
+        ],
+        "raw_nom_fp_any": false,
+        "rel_nom_fp_any": false,
+        "raw_150_host_lat": false,
+        "rel_150_host_lat": true,
+        "rel_150_host_lat_only": true,
+        "raw_150_global_lat": true,
+        "rel_150_global_lat": true,
+        "rel_150_global_lat_only": true,
+        "raw_125_global_lat": false,
+        "rel_125_global_lat": true,
+        "rel_125_global_lat_only": true
+      }
+    }
+  }
+}
