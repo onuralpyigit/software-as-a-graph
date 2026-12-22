@@ -5,7 +5,7 @@
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
 - **Framework:** [Software-as-a-Graph (SaG)](../../../README.md) — Unified study protocols in [PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Parts I–VI; commit-vs.-run timeline in [SUPPLEMENT.md](SUPPLEMENT.md) Table S5c); sealed 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`) plus native Mosquitto MQTT 5.0 back-end and three standalone applications.
-- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **28 pages**, 11pt Times, 1.5 line spacing, PDF 1.5; 244-word abstract, 8 sections, 4 vector figures, 10 tables, 62 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S28). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
+- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **26 pages**, 11pt Times, 1.5 line spacing, PDF 1.5; 241-word abstract, 8 sections, 4 vector figures, 10 tables, 63 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S28). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
 
 ---
 
@@ -18,32 +18,34 @@ This paper develops a model-driven round-trip method centred on **one typed grap
 2. a **raw structural view** ($G_{\mathrm{struct}}$) feeding four failure and change simulators ($I^*, I_{\mathrm{comp}}, I_M, I_{\mathrm{dyn}}$), paired with closed-form structural references ($\mathbf{R}, \mathbf{R}_{\mathrm{infra}}$); and
 3. via a deterministic model-to-system (M2S) compiler, a **containerised emulated counterpart** running on **Docker + Cyclone DDS 11.0.1** (peer-to-peer brokerless or legacy relay-emulated) or **native Eclipse Mosquitto 2.0.21 (MQTT 5.0)** for brokered topologies.
 
-In the reverse direction, a system-to-model (S2M) calibrator maps an OpenTelemetry-shaped JSONL trace schema back to discrete-event simulator parameters ($I_{\mathrm{dyn}}$), abstaining on unidentifiable parameters (with opt-in M/M/1-inverted transit calibration for black-box MQTT brokers) and monitoring regressions via nominal-relative drift detection. Following Grieves & Vickers and ISO 23247-1, the built prototype operates at a **batch digital-shadow** level against its emulated counterpart—complemented by three independently authored DDS and Mosquitto applications—while four core artefacts (metamodel, shared OTel trace schema, S2M calibrator/drift monitor, and independence-aware fidelity assessment protocol) are designed to carry over to a deployed digital twin instance (DTI) without architectural redesign.
+In the reverse direction, a system-to-model (S2M) calibrator maps an OpenTelemetry-shaped JSONL trace schema back to discrete-event simulator parameters ($I_{\mathrm{dyn}}$), abstaining on unidentifiable parameters (with opt-in M/M/1-inverted transit calibration for black-box MQTT brokers) and monitoring regressions via nominal-relative drift detection. Following Grieves & Vickers and ISO 23247-1, the built prototype operates at a **batch digital-shadow** level against its emulated counterpart—complemented by three standalone DDS and Mosquitto applications written by the authors. Four artefacts (metamodel, trace schema, calibrator with drift detector, and assessment method) are intended for reuse in a deployed digital twin instance (DTI); this transfer has not been tested.
 
 ---
 
 ## Contributions
 
-This paper makes three contributions, culminating in an independence-aware method for judging how far agreement between a pre-deployment DTP and its generated counterpart qualifies as fidelity evidence:
+The paper makes three contributions, culminating in a method for judging how far agreement between a pre-deployment DTP and its generated counterpart can be trusted as evidence of fidelity:
 
-1. **Unified Model-Based Engineering of Architectural DTPs (C1):** One typed graph metamodel with import-time well-formedness rules (WF1–WF3) across all 33 unique JSON models (25 unique committed models across 49 JSON files with 20,207 unique structural edges plus 8 unseen confirmatory topologies in `data/scenarios_confirmatory/`) provides both the raw structural view ($G_{\mathrm{struct}}$) for four failure and change simulators and the derived dependency view ($G_{\mathrm{an}}$, 7 formalised rules) for static analysis, verified through 156 automated tests.
-2. **Model-to-System Generation and System-to-Model Calibration (C2):** The same model compiles deterministically into executable Cyclone DDS 11.0.1 or native Eclipse Mosquitto 2.0.21 (MQTT 5.0) counterparts driven by one fault vocabulary with trace links by construction, four tested correctness properties (P1–P4) and explicit caveats; in the reverse direction, an abstaining statistical calibrator fits discrete-event parameters from shared OpenTelemetry-shaped traces under a tolerance-based consistency relation $\mathrm{Cons}(\theta, \tau; \varepsilon)$ and monitors regressions via nominal-relative drift detection.
-3. **Independence-Aware Fidelity Assessment (C3 — Central Methodological Contribution):** Makes shared-construction circularity explicit by classifying counterpart mechanisms upfront as *independent*, *shared* or *stubbed*, counting only agreement on independent mechanisms as fidelity evidence, and testing crash-related agreement against closed-form structural baselines ($\mathbf{R}, \mathbf{R}_{\mathrm{infra}}$). Evaluated across a blinded, SHA-256-sealed 124-run cross-middleware confirmatory study alongside earlier sweeps, partition tests and three standalone applications.
+1. **C1: Unified model-based engineering of architectural DTPs.** One typed graph metamodel with well-formedness rules (WF1–WF3) provides the structural view for simulation and the derived dependency view for analysis.
+2. **C2: Model-to-System generation and System-to-Model calibration.** The model is compiled into DDS or MQTT counterparts. Simulator parameters are estimated from their traces, with abstention when they are not identifiable, and a nominal-relative drift detector monitors changes.
+3. **C3: Independence-aware fidelity assessment (main contribution).** Mechanisms are classified as independent, shared or stubbed. Only agreement on independent mechanisms counts as fidelity evidence, and crash agreement is tested against closed-form baselines ($\mathbf{R}, \mathbf{R}_{\mathrm{infra}}$).
 
 ---
 
 ## Summary of Results
 
-- **Consistency (RQ1):** 156 automated pytest checks (Table S6) verify WF1–WF3 across all 33 unique models, rule-by-rule parity across simulator and repositories, substrate separation, M2S P1–P4 across DDS and MQTT (44 tests), `hybrid-verify` contracts, nominal-relative drift, and two-phase AST blinding, schedule/path isolation and single-core `cpus: 1` assertions across both confirmatory runners (9 tests). Three silent defects—incomplete $I_M$ re-derivation, Rule 1 double-counting ($\Delta w = 0.374$), and a `trigger_policy` schema fallback on the linear standalone DDS pipeline—were caught and pinned.
-- **Calibration and Drift Accuracy (RQ2):**
-  - *Identifiability and blinded recovery:* S2M recovers synthetic ATM topic rates within 3%, service means/CVs within 1%, and observable trigger policies at 100%, abstaining on unidentifiable parameters. Under $+50\%/-35\%$ rate shifts and $2\times$ service slowdowns, blinded `H2.3-rep` (28/28 valid runs, Table S20) reduces disjoint delivery error on 14/14 topologies (`6.2% -> 1.8%`, HL `+0.078`, $p = 0.00012$).
-  - *Confirmatory C-H3 (Nominal-relative drift across 6 DDS + 6 MQTT topologies, 60/60 valid runs; Table S28c):* Confirmed both pre-specified criteria—**0/12** same-session false positives (95% CI `[0.0%, 26.5%]`: 0/6 DDS, 0/6 MQTT) while holding exact declared **25.0% / 35.0%** tolerance floors versus raw noise-calibrated median **56.0%** (`46.5–184.9%`, single-seed S2 `seed=42`, Wilcoxon $p = 0.000244$; verified against a 5-seed raw comparator in Part VI: `25.0%` vs. `59.4%`), and **12/12 (100%)** latency recall at pure global $1.50\times$ slowdowns (95% CI `[73.5%, 100%]`, binomial $p = 0.000244$; 11/12 latency-only; raw tolerances also reached 12/12). Exploratory/descriptive sweeps at milder shifts caught `4/6` vs. `2/6` at $1.25\times$ on DDS (Table S24) and `12/12` vs. `10/12` at $1.25\times$ and localized $1.50\times$ in Part VI (McNemar $p = 0.25$).
-- **Independent Fidelity and Divergences (RQ3):**
-  - *Confirmatory C-H1 (Brokerless single-core CPU-capped DDS, $n = 8$, 32/32 valid runs; Table S28a):* Under verified Docker `cpus: 1` and GIL-releasing CPU work, non-preemptive SimPy host-CPU pools (`S2`) did not improve p50 over independent stations (`S1`) (`1/8` wins, med `0.349 -> 0.677`, $p_{\mathrm{Holm}} = 0.980$) and **statistically significantly degraded p95** (`0/8` wins, med `0.244 -> 0.861`, HL `-0.650`, $p_{\mathrm{Holm}} = 0.0156$) relative to single-core Linux CFS containers. Calibrated independent stations (`S3_S1`) kept `7/8` tails inside 35% (med p95 `0.119`, while med p50 remained `0.286`), whereas calibrated host pools (`S3_S2`) amplified the divergence (`1.193` p50 / `1.727` p95); in the descriptive Part VI follow-up (Table S5b), exact preemptive processor sharing (`S2_PS`) also did not close the gap against independent stations.
-  - *Confirmatory C-H2 (Native Mosquitto MQTT 5.0 M/M/1 transit calibration, $n = 8$, 32/32 valid runs; Table S28b):* Preserved $\rho < 1$ queue stability across all 8 topologies (median delivery error `0.007 <= 0.05`) and achieved the lowest overall median p50 (`0.300` vs. `S2 0.351`, `S3_abstain 0.358`), while 4-way Holm tests were **not confirmed** (`4/8` p50 wins, $p_{\mathrm{Holm}} = 0.922$; `3/8` p95 wins, $p_{\mathrm{Holm}} = 1.000$). In a post-hoc inspection not in the protocol, `S3_transit` lowered p50 only on the four existing models (`homeassistant`, `edgex`, `healthcare`, `integration_hub`) and not on the four unseen generated models, which cannot separate plan misspecification from model origin. Native Mosquitto crash probes (44 runs, Table S26) matched `13/13` stall sets ($J = 1.000$) while exposing standby-broker calibration blindness (`homeassistant` `B2`) and generator-induced 20-replica split-brain (`healthcare` `B0`/`N7`).
-  - *Partitions & model-tier crash benchmarks:* 10 s `tc` cuts exposed parallel discovery/buffering trade-offs on DDS (SPDP `0.21–4.39 s` + RTPS replay) and Mosquitto (TCP reconnect `0.68–2.14 s` + QoS 1 replay). Against observed crashes ($n = 8$, Table S23), static/graph tiers ($\rho = 0.40$–$0.65$) rank QoS criticality while closed-form $\mathbf{R}_{\mathrm{infra}}$ matches or beats `S2` (6/8 rankings, 8/8 stalls).
-  - *Three standalone non-stub applications (Tables S15, S25, S27):* 4-container DDS pipeline (p95 `9.6%`, `3/3` stalls, `planner -> all_of`), 7-container DDS mesh ($\rho = 1.000$, `6/6` stalls, both `all_of` & `any_of` recovered), and 7-container native `eclipse-mosquitto:2.0` IoT mesh (`S3_transit` p50 `21.4%` / p95 `23.8%` inside 25%/35%, $\rho = 1.000$, `6/6` stalls $\le 0.007$, OOS $\hat\tau_{\mathrm{mqtt}} = 0.89\text{ s}$ cuts partition outage error `0.86 -> 0.03 s`).
-- **Cost Ladder (RQ4):** Sub-second commit gating (`0.01–1.01 s`, 29–444 components), seconds-per-fault $I_{\mathrm{dyn}}$ screening (`1.5–4.3 s`), shortlisted Docker `hybrid-verify` (`107.4 min` on `atm`), and periodic counterpart sweeps (`95.3 min` 124-run confirmatory suite, `36.4 min` MQTT fault sweep, `12.9 min` standalone IoT mesh).
+Full numbers are in Section 6 of the paper and in [SUPPLEMENT.md](SUPPLEMENT.md) (Tables S5b and S28).
+
+| RQ | Result | What it shows |
+|---|---|---|
+| RQ1 | 156 automated tests pass on 33 models; three silent defects found and fixed | Consistency of the artefacts |
+| RQ2 | H2.3-rep: calibration reduced delivery error on 14/14 topologies (`6.2% → 1.8%`) | Parameter recovery, not fidelity |
+| RQ2 | C-H3 (confirmed): 0/12 false alarms; 12/12 global `1.50×` slowdowns; p50 tolerance `25.0%` vs. raw `56.0%` | Performance of the drift monitor (C2), not fidelity |
+| RQ3 | C-H1 (not confirmed): shared host-CPU pools improved p50 on 1/8 topologies and worsened p95 on 8/8 | Simulator fidelity limit on single-core DDS |
+| RQ3 | C-H2 (not confirmed): transit calibration improved p50 on 4/8 and p95 on 3/8 topologies | Simulator fidelity limit on Mosquitto |
+| RQ3 | Closed-form baselines matched the simulator on open-loop crashes | Agreement by shared construction |
+| RQ3 | Three standalone applications written by the authors: 15/15 stall sets matched | Correct execution of declared policies; design-dependent |
+| RQ4 | Under 1.01 s for change gating; 107.4 min for hybrid verification on `atm`; 95.3 min for the 124-run study | Cost |
 
 ---
 
@@ -51,14 +53,14 @@ This paper makes three contributions, culminating in an independence-aware metho
 
 | File | Description |
 |---|---|
-| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 28-page SoSyM review PDF (11pt Times, 1.5 line spacing, PDF 1.5; 244-word abstract, 8 sections, 4 vector figures, 10 tables, 62 numbered references) |
+| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 26-page SoSyM review PDF (11pt Times, 1.5 line spacing, PDF 1.5; 241-word abstract, 8 sections, 4 vector figures, 10 tables, 63 numbered references) |
 | [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.5; production notes for `sn-jnl`) |
 | [latex/sections/](latex/sections/) | Modular LaTeX source files for the abstract, §§1–8 and declarations |
-| [latex/refs.bib](latex/refs.bib) | Bibliography (62 cited published entries, numbered square-bracket citations) |
+| [latex/refs.bib](latex/refs.bib) | Bibliography (63 cited entries, numbered square-bracket citations) |
 | [latex/export_markdown.py](latex/export_markdown.py) | LaTeX-to-Markdown exporter generating synchronized KaTeX-safe mirrors from `manuscript.aux`, `manuscript.bbl` and `latex/sections/*.tex` |
-| [draft.md](draft.md) | Single-file KaTeX-safe Markdown mirror synchronized with the 28-page LaTeX manuscript |
+| [draft.md](draft.md) | Single-file KaTeX-safe Markdown mirror synchronized with the 26-page LaTeX manuscript |
 | [draft/sections/](draft/sections/) | Per-section Markdown mirrors (`abstract.md`, `sec1_introduction.md`–`sec8_conclusion.md`, `declarations.md`) |
-| [draft/references.md](draft/references.md) | Numbered Markdown bibliography (62 entries generated from `latex/manuscript.bbl`) |
+| [draft/references.md](draft/references.md) | Numbered Markdown bibliography (63 entries generated from `latex/manuscript.bbl`) |
 | [figures/](figures/) | High-resolution PNG renders of manuscript figures used by the Markdown mirror |
 | [SUPPLEMENT.md](SUPPLEMENT.md) | Online Resource 1: metamodel, QoS and chaos mappings, trace schema, claim table, per-scenario results, ablations, controls, nominal-relative drift, native MQTT evaluation, standalone apps, and final 124-run confirmatory matrices (Tables S1–S28) |
 | [cover_letter.md](cover_letter.md) | Submission cover letter for the SoSyM EDTConf Theme Section |
@@ -116,6 +118,6 @@ $S hybrid-verify --input data/scenarios/tiny_system.json \
 
 ## Relation to Companion Works
 
-- **IEEE RASSE 2025 (published):** Introduced a smaller subset of the graph-based dependency derivation, cited and extended in §3.1 (0.00% verbatim 8-gram overlap).
-- **Journal of Systems and Software (under review):** Uses the failure simulators as ranking oracles for learned criticality prediction without sharing results (0.00% overlap).
-- **SoSyM Tool Paper (in preparation):** Covers modelling, quality diagnosis and refactoring without sharing the twin method, testbed, calibration or fidelity evaluation reported here (0.09% overlap).
+- **IEEE RASSE 2025 (published):** introduced the basic graph model and the application-level form of Rule 1.
+- **Journal of Systems and Software (under review):** asks when graph learning ranks critical components better than simple formulas, using the simulators as given labels. Shared background: the graph model, Rules 1–6, topic weights, basic versions of $I^*$, $I_{\mathrm{comp}}$ and $I_{\mathrm{dyn}}$, the baseline $\mathbf{R}$ (JSS rate-weighted reference), and models from the same corpus. Only here: Rule 7, counterpart generation, calibration, drift detection, the fidelity assessment method and all container experiments. The comparison table is in [cover_letter.md](cover_letter.md).
+- **SoSyM Tool Paper (in preparation):** covers modelling, quality diagnosis and refactoring, without the twin method, testbed, calibration or fidelity evaluation.

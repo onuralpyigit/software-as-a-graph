@@ -1,6 +1,6 @@
 # Faithful Replication Results: H2.1 Steady-State Latency (`[S2-rep]`)
 
-- **Protocol:** `docs/research/fidelity/PREREGISTRATION_H2_1.md` (freeze commit `b8143b02`, dirty=False)
+- **Protocol:** `docs/research/fidelity/PREREGISTRATION.md`, Part III (freeze commit `b8143b02`, dirty=False; the standalone file `PREREGISTRATION_H2_1.md` was later merged into it)
 - **Sweep window (UTC):** `2026-12-01T19:06:35.967878+00:00` → `2026-12-01T19:54:47.377832+00:00` (total run time: 2845.2 s)
 - **Audit:** 39/39 valid jobs, 0 reruns (39 total Docker attempts), 0 excluded jobs.
 - **Simulator seeds (primary):** `[42, 123, 456, 789, 2024]`
