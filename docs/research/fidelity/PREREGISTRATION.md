@@ -406,6 +406,8 @@ Settled by the study's author before freezing:
 
 **Status: FROZEN (2026-12-14)** — Committed prior to executing `reproduce/confirmatory_study.py sweep`. No simulator comparison or statistical test runs until all scheduled runs are finalized, validity-checked, SHA-256 gzip-archived, and sealed in `results/confirmatory_study/manifest.json`.
 
+> **Repository mapping (post-Part-VI archival note):** On `main`, this exact 124-run Part V runner (restored verbatim from commit `f27323d7`) is preserved as `reproduce/confirmatory_study_part5.py`, reading/writing the archived Part V directory `results/confirmatory_study_v1_20261214/` and `docs/research/fidelity/CONFIRMATORY_RESULTS.md`. The later Part VI exploratory follow-up (160 runs) resides in `reproduce/confirmatory_study.py`.
+
 ## 1. Motivation & Design Principles
 
 Preliminary studies (Parts I–IV and post-hoc ablations) revealed that emulating `Broker` vertices over brokerless Cyclone DDS via `BrokerRelay` sleep stubs drove 97% of sleep-stub latency gains, while exposing three core independent research questions requiring clean, forward-designed confirmation on **unseen topologies, fresh seeds, and strictly disjoint calibration/evaluation runs**:
@@ -476,6 +478,8 @@ To keep the frozen corpus (`data/scenarios/MANIFEST.json`) untouched, **8 brand-
 # Part VI — Revised Cross-Middleware Confirmatory Study: H1, H2, H3 (Frozen 2026-12-16)
 
 **Status: FROZEN (2026-12-16)** — Committed on a clean git tree (`dirty: false`) prior to executing `reproduce/confirmatory_study.py sweep`. No simulator comparison or statistical test executes until all 160 scheduled Docker runs pass validity checks, are archived with SHA-256 checksums, and are sealed in `results/confirmatory_study/manifest.json`. Part V's earlier 124-run outputs are archived separately in `results/confirmatory_study_v1_20261214/`.
+
+> **Repository mapping (post-run reporting note):** Because Part VI was designed after Part V's outcomes were known and reused Part V's 16 topologies, the SoSyM manuscript reports Part VI only descriptively (Table S5b). Its runner `reproduce/confirmatory_study.py` writes its markdown summary to `docs/research/fidelity/CONFIRMATORY_RESULTS_PART6.md` so Part V's `CONFIRMATORY_RESULTS.md` is never overwritten.
 
 ## 1. Motivation & Revisions Over Part V
 

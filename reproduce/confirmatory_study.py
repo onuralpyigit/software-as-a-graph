@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """
-Revised Cross-Middleware Confirmatory Study Runner (H1, H2, H3).
+Exploratory Follow-Up Cross-Middleware Study Runner (Part VI: H1, H2, H3; 160 runs).
 
 Protocol: docs/research/fidelity/PREREGISTRATION.md (Part VI, FROZEN 2026-12-16).
+Note: The primary 124-run Part V confirmatory study reported in the SoSyM manuscript
+is reproduced by ``reproduce/confirmatory_study_part5.py`` (outputs archived in
+``results/confirmatory_study_v1_20261214/`` and ``CONFIRMATORY_RESULTS.md``).
 
 Strict safeguards:
   1. Register first on a clean git commit: refuses to run Docker sweeps unless
@@ -61,7 +64,7 @@ PREREG_PATH = ROOT / "docs" / "research" / "fidelity" / "PREREGISTRATION.md"
 FREEZE_MARKER = "**Status: FROZEN (2026-12-16)"
 CONF_DATA_DIR = ROOT / "data" / "scenarios_confirmatory"
 DEFAULT_OUT = ROOT / "results" / "confirmatory_study"
-RESULTS_MD = ROOT / "docs" / "research" / "fidelity" / "CONFIRMATORY_RESULTS.md"
+RESULTS_MD = ROOT / "docs" / "research" / "fidelity" / "CONFIRMATORY_RESULTS_PART6.md"
 
 CONF_SEED = 20261216
 DURATION_S = 35.0

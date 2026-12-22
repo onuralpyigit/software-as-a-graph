@@ -204,3 +204,46 @@ def test_archive_telemetry_round_trip_non_empty(tmp_path: Path) -> None:
     tr = load_archived(gz, 100.0, 10.0)
     assert len(tr.events) == 1
     assert tr.events[0]["t"] == pytest.approx(0.5)
+
+
+def test_part5_runner_blinding_schedule_and_path_isolation() -> None:
+    """Part V (124-run primary study) and Part VI (160-run follow-up) stay blinded and isolated."""
+    from reproduce import confirmatory_study_part5 as cs5
+
+    # Freeze marker & AST blinding guard on Part V runner
+    cs5.require_frozen()
+    tree = ast.parse(Path(cs5.__file__).read_text(encoding="utf-8"))
+    forbidden = {
+        "MessageFlowSimulator",
+        "TelemetryCalibrator",
+        "compare_steady_state",
+        "detect_drift",
+        "detect_baseline_relative_drift",
+        "exact_wilcoxon",
+        "hodges_lehmann_ci",
+        "scipy",
+    }
+    top = set()
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                top.add(a.name.split(".")[0])
+        elif isinstance(node, ast.ImportFrom):
+            if node.module:
+                top.add(node.module.split(".")[0])
+            for a in node.names:
+                top.add(a.name)
+    assert not (top & forbidden), f"Part V blinding violation: {top & forbidden}"
+
+    # 124-job schedule with disjoint seeds and contiguous 5-run C-H3 blocks
+    sched = cs5.build_schedule(("ch1", "ch2", "ch3"))
+    assert len(sched) == 32 + 32 + 60 == 124
+    assert len({j["job_id"] for j in sched}) == 124
+    assert len({j["key_seed"] for j in sched}) == 124
+
+    # Strict output & report path isolation from Part VI
+    assert cs5.DEFAULT_OUT.name == "confirmatory_study_v1_20261214"
+    assert cs5.DEFAULT_OUT != cs.DEFAULT_OUT
+    assert cs5.RESULTS_MD.name == "CONFIRMATORY_RESULTS.md"
+    assert cs.RESULTS_MD.name == "CONFIRMATORY_RESULTS_PART6.md"
+    assert cs5.RESULTS_MD != cs.RESULTS_MD

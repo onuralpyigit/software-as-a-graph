@@ -3,9 +3,9 @@
 **Article:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Containerised Counterpart*  
 **Journal:** Software and Systems Modeling (Theme Section on Engineering Digital Twins)  
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
-**Corresponding author:** Ibrahim Onuralp Yigit, `[AFFILIATION]`, `[E-MAIL]`
+**Corresponding author:** Ibrahim Onuralp Yigit, Department of Computer Engineering, Istanbul Technical University, 34469 Istanbul, Turkey (`yigiti@itu.edu.tr`)
 
-This resource accompanies the 26-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`; Tables S1–S28), together with exact reproduction commands.
+This resource accompanies the 27-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`; Tables S1–S28), together with exact reproduction commands.
 
 ### Reading Guide: Provenance Tags & Legacy Paths
 
@@ -252,26 +252,26 @@ Generated deterministically outside the committed v1 corpus (`data/scenarios/MAN
 
 ## S5. Detailed Evaluation Tables (§6)
 
-### Table S6: Executable Consistency Invariants (151 pytest Checks)
+### Table S6: Executable Consistency Invariants (156 pytest Checks)
 
 | Req. | Invariant | Checks |
 |---|---|---:|
-| R1/R2 | Metamodel well-formedness WF1 (complete vertex/edge typing), WF2 (identity), and WF3 (`uses` acyclicity, `trigger`/`trigger_policy` syntax, numeric bounds) enforced at import across all 25 committed scenario/network JSON files (20,207 structural edges) plus negative tests and `trigger_policy` regression (standalone DDS pipeline) (`tests/test_wf1_typing.py`) | 12 |
-| R2 | Simulator re-derivation of `depends_on` from raw relations matches the repository arc for arc and weight for weight, rule by rule (Rules 1–7); ignores failed edges; a topic reachable directly and via a library is counted once (the former Rule 1 double count, now fixed) | 15 |
-| R2 | In-memory and graph-database repositories agree on derived edges for all rules | 3 |
-| R3 | Simulation code never imports analysis/prediction packages and never reads derived edges | 1 |
-| R3 | Labelling simulator and validation simulator are never substituted within a pipeline stage | 8 |
-| R1 | Every committed scenario regenerates byte-identically from its configuration and matches manifest | 21 |
-| R4 | M2S properties P1–P4: plan preservation, QoS mapping, compose file and chaos compilation (with network gating), in-process counterpart cascade and DDS-status parity against the simulator | 34 |
-| R4/R6 | Hybrid two-tiered verification contracts: calibrated Tier-1 sweeps, deterministic shortlisting, pre-flight fault parity & caveats, in-process runs, health schema | 21 |
-| R5/R7 | Post-partition rediscovery lag model & S2M estimator abstention (`tests/test_partition_rediscovery.py`) and noise-calibrated family-split drift detection (`tests/test_calibrated_drift.py`) | 4 |
+| R1/R2 | Metamodel well-formedness WF1 (complete vertex/edge typing), WF2 (identity), and WF3 (`uses` acyclicity, `trigger`/`trigger_policy` syntax, numeric bounds) enforced at import across all 25 unique committed scenario/network models (49 JSON files including legacy filename aliases; 20,207 unique structural edges) plus negative tests and `trigger_policy` regression (`tests/test_wf1_typing.py`) | 12 |
+| R2 | Simulator re-derivation of `depends_on` from raw relations matches the repository arc for arc and weight for weight, rule by rule (Rules 1–7); ignores failed edges; a topic reachable directly and via a library is counted once (`tests/test_simulation_dependency_derivation.py`) | 15 |
+| R2 | In-memory and graph-database repositories agree on derived edges, statistics schema, and Rule 1 multi-path unions (`tests/test_repository_fidelity_parity.py`) | 6 |
+| R3 | Feature/label leakage guards and non-substitution of simulation labels (`tests/test_no_simulation_leakage.py`) | 6 |
+| R3 | Prediction modules and use cases never import simulation packages (`tests/test_predict_simulate_separation.py`) | 2 |
+| R1 | Every committed scenario regenerates byte-identically from its configuration and matches manifest (`tests/test_scenario_corpus.py`) | 21 |
+| R4 | M2S properties P1–P4: plan preservation, QoS mapping, compose file and chaos compilation (with network gating), in-process counterpart cascade and DDS-status parity against the simulator (`tests/test_testbed.py`; 1 optional host-DDS round-trip test skips when host `cyclonedds` is absent) | 34 |
+| R4/R6 | Hybrid two-tiered verification contracts and operational health summary schema (`tests/test_hybrid_protocol.py` [12] + `tests/test_health_summary.py` [9]) | 21 |
+| R5/R7 | Post-partition rediscovery lag model & S2M estimator abstention (`tests/test_partition_rediscovery.py` [3]) and noise-calibrated family-split drift detection (`tests/test_calibrated_drift.py` [1]) | 4 |
 | R6 | Faithful blinded H2.1 replication safeguards: protocol freeze guard, AST top-level blinding check, seeded interleaving schedule, validity/rerun audit, and sealed-manifest analysis (`tests/test_h2_1_faithful_replication.py`) | 6 |
 | R6/R7 | Fidelity-control and audit helpers: Clopper–Pearson exact CIs, pre-specified CPU-saturation exclusion decision rule, and dedicated P-core `cpuset` pinning (`tests/test_fidelity_controls_and_audits.py`) | 3 |
 | R6/R7 | `deployment_model="brokers"` ablation parity, deduplicated scenario-level drift CIs, and `H2.3-rep` blinding/schedule guards (`tests/test_ablation_and_drift_stats.py`) | 4 |
 | R7 | Baseline-relative (bias-corrected) drift tolerance calibration and moderate-slowdown detection (`tests/test_baseline_relative_drift.py`) | 3 |
 | R4/R5 | Native MQTT 5.0 / Mosquitto M2S P1–P3 checks (plan preservation, `auto` transport selection, QoS mapping, deterministic caveats, compose & native-broker chaos caveats, wire envelope round-trip) and S2M black-box broker transit M/M/1 inversion vs. abstention (`tests/test_mqtt_testbed.py`) | 10 |
-| R1/R6/R7 | Final cross-middleware confirmatory study guards: unified protocol freeze check, AST blinding check, 124-job disjoint/same-session schedule validation, unsealed manifest refusal, WF1–WF3 & true Docker `cpus: 1` assertions across all 8 unseen confirmatory topologies (`data/scenarios_confirmatory/`), and non-empty gzip archive round-trip (`tests/test_confirmatory_study.py`) | 6 |
-| **Total** | | **151** |
+| R1/R6/R7 | Cross-middleware confirmatory study guards: protocol freeze & clean-tree checks, AST blinding and schedule/path isolation for both Part V (124 jobs, `confirmatory_study_part5.py`) and Part VI (160 jobs, `confirmatory_study.py`), unsealed manifest refusal, WF1–WF3 & true Docker `cpus: 1` assertions across all 8 unseen confirmatory topologies (`data/scenarios_confirmatory/`), processor-sharing/delay unit checks, and gzip archive round-trip (`tests/test_confirmatory_study.py`) | 9 |
+| **Total** | | **156** |
 
 ### Table S7: Docker Smoke Test on `tiny_system` (Single Runs, `[P]`)
 
@@ -829,7 +829,11 @@ python3 reproduce/mqtt_backend_eval.py --duration 35 --warmup 5 --ss-reps 3 --fa
 # Standalone 7-container native eclipse-mosquitto:2.0 IoT mesh (Table S27)
 python3 reproduce/independent_mqtt_iot_eval.py --duration 35 --warmup 5
 
-# Final 124-run cross-middleware confirmatory study C-H1, C-H2, C-H3 (95.3 min, Table S28)
+# Final 124-run cross-middleware confirmatory study Part V: C-H1, C-H2, C-H3 (95.3 min, Table S28)
+python3 reproduce/confirmatory_study_part5.py sweep --mode docker
+python3 reproduce/confirmatory_study_part5.py analyze
+
+# Exploratory 160-run Part VI follow-up study: PS CPU, MQTT Strata A/B, multi-regime drift (Table S5b)
 python3 reproduce/confirmatory_study.py sweep --mode docker
 python3 reproduce/confirmatory_study.py analyze
 ```
