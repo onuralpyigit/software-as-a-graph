@@ -430,6 +430,10 @@ To keep the frozen corpus (`data/scenarios/MANIFEST.json`) untouched, **8 brand-
 5. **Validity checks with bounded reruns:** `returncode == 0`, host/container liveness, and median topic publication rate error $\le 10\%$; up to 2 retries (`MAX_ATTEMPTS = 3`) logged in `attempts.jsonl`.
 6. **Simulator aggregation:** 5-seed median (`SIM_SEEDS = (42, 123, 456, 789, 2024)`).
 
+> **Deviation note (2026-12-23):** The raw comparator in C-H3 was computed with `seed = 42` only (`reproduce/confirmatory_study_part5.py`, `calibrate_tolerances` call), not with the 5-seed median stated in item 6. C-H1 and C-H2 follow item 6. Part VI repeated the C-H3 raw comparison with five seeds and reached the same conclusion.
+
+> **Execution note (2026-12-23):** The reported Part V sweep (`2026-12-14T20:03:00Z`–`21:38:08Z`) is the second complete sweep. A first 124-run sweep (`18:12Z`–`20:01Z`, 115 valid) was discarded and deleted because a path error in the runner had written empty trace archives. Analysis stopped on the empty traces, so no simulator comparison was obtained. Before the repeat, the path error was fixed and the validity check in item 5 was changed: hosts that carry only native Mosquitto brokers and/or standby replicas are judged by container liveness (`standby_only_hosts()` in `saag/testbed/study.py`). The old rule had rejected all 9 runs of `conf_mqtt_clinic`. Hypotheses, arms, seeds and decision criteria were not changed. The "~1.9 h before first run" in the correction note above refers to the first reported run; the discarded runs began about one minute after the topologies were generated. Source: local session log, not independent evidence. Full timeline: `docs/research/edt-sosym/SUPPLEMENT.md`, Table S5c(f).
+
 ## 3. Hypotheses, Populations, Parameters & Decision Criteria
 
 ### C-H1: Brokerless Single-Core CPU-Capped Host-CPU Pools (Native Cyclone DDS)

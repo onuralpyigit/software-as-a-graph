@@ -1,6 +1,6 @@
 ## Model-to-System Generation and System-to-Model Calibration
 
-Our M2S generator and S2M calibrator are deliberately asymmetric. M2S compiles $\mathcal{G}$ one-way into a containerised counterpart, whereas S2M estimates a parameter profile $\hat\theta$ for $I_{\mathrm{dyn}}$ from observed traces without modifying $\mathcal{G}$. Because neither direction forms a classical bidirectional lens [35, 36], we claim no round-trip BX laws. Instead, we verify four correctness properties on M2S and bound S2M with a tolerance-based consistency relation and explicit abstention rules.
+This section presents **C2**. M2S compiles $\mathcal{G}$ into a containerised counterpart. S2M estimates a parameter profile $\hat\theta$ for $I_{\mathrm{dyn}}$ from observed traces and never modifies $\mathcal{G}$. The two directions do not form a bidirectional lens [36, 37], so we claim no round-trip laws. Instead, we test four correctness properties of M2S, and we bound S2M with a consistency relation and explicit abstention rules.
 
 ### Model to system (M2S): generating dual-middleware counterparts
 
@@ -9,7 +9,7 @@ M2S defines a deterministic compilation $\mathcal{M}: (\mathcal{G}, \mathcal{F})
 Compilation runs in three stages:
 
 1. **Plan resolution:** Topic rates, QoS settings, broker routes, replica roles, trigger policies and mean service times (sized to target utilisation $u = 0.65$) are computed once into $\mathcal{P}$ using the simulators' own resolution functions.
-2. **Middleware lowering:** Under `dds` (Cyclone DDS 11.0.1), brokerless models compile directly into peer-to-peer DDS participants; for backward compatibility when a model declares `Broker` vertices under `dds`, M2S creates ingress/egress relay workers (`BrokerRelay`) that sleep for the plan's broker `service_mean_s`, a synthetic mode isolated from native brokerless DDS in §6.3. Under `mqtt` (Eclipse Mosquitto 2.0.21, MQTT 5.0), each broker-hosting container launches one unmodified C `mosquitto` daemon on deterministic port $1883 + i$, removing synthetic relay sleeps while preserving Rule 6 shared host fate under kills and network cuts; clients connect via `paho-mqtt` 2.1.0, and DDS constructs without MQTT wire equivalents emit explicit caveats rather than failing silently. Across both stacks, multi-hosted applications run lowest-ID active and 1 s warm-standby replicas. Timing stubs replace application logic (using a DDS WaitSet poller or MQTT 5.0 client loop that avoids Python Global Interpreter Lock (GIL) callback stalls) in either sleep mode or GIL-releasing SHA-256 CPU-burn mode under Docker CPU caps matching `cpu_cores`.
+2. **Middleware lowering:** The plan is realised on one of two stacks. With *DDS* (Cyclone DDS 11.0.1), brokerless models become peer-to-peer participants. If a model declares `Broker` vertices, M2S emulates them with relay workers (`BrokerRelay`) that sleep for the planned broker service time. This emulated mode is not used in the confirmatory study (§5.2). With *MQTT* (Eclipse Mosquitto 2.0.21, MQTT 5.0), each modelled broker runs as one unmodified `mosquitto` daemon on port $1883 + i$, and clients use `paho-mqtt` 2.1.0. DDS features without an MQTT equivalent are reported as caveats. On both stacks, an application placed on several hosts runs one active replica (lowest host ID) and warm standbys with a 1 s lease. Timing stubs replace the application logic. They either sleep or burn CPU time with SHA-256 hashing, under Docker CPU limits that match `cpu_cores`.
 3. **Packaging and chaos compilation:** M2S packages $\mathcal{C}$ with separate DDS and MQTT Docker images and compiles $\mathcal{F}$ into timed chaos actions. Carrying modelled element IDs straight into containers, middleware topics and trace attributes establishes trace links by construction [11, 12].
 
 **Table 3.** M2S mappings from $\mathcal{G}$ and `FaultSpec` to Cyclone DDS 11.0.1, Eclipse Mosquitto 2.0.21 (MQTT 5.0) and Docker chaos actions (Online Resource 1, Tables S2–S3, S26)
@@ -26,7 +26,7 @@ Compilation runs in three stages:
 
 ### System to model (S2M): telemetry, calibration and identifiability
 
-$I_{\mathrm{dyn}}$ and both middleware counterparts emit one shared OpenTelemetry-shaped JSONL trace schema (`publish`, `deliver`, `deadline_miss`, `drop`, `forward`, `state`, `status`, `health`; Online Resource 1, §S3), preventing dual-parser drift. From post-warm-up traces, S2M fits six parameter groups into $\hat\theta$ (thresholds in §S3). Outage-robust rate estimators recover active publication frequencies by subtracting silence windows, while delivery, deadline-miss and forward events fit application and instrumented-broker service means and coefficients of variation (CVs). Rolling re-calibration updates are smoothed via an exponential moving average (EMA).
+$I_{\mathrm{dyn}}$ and both middleware counterparts emit one shared OpenTelemetry-shaped JSONL trace schema (`publish`, `deliver`, `deadline_miss`, `drop`, `forward`, `state`, `status`, `health`; Online Resource 1, §S3), preventing dual-parser drift. From post-warm-up traces, S2M fits six parameter groups into $\hat\theta$ (thresholds in §S3). Publication rates are estimated after silent periods have been removed. Delivery, deadline-miss and forward events give the means and coefficients of variation (CVs) of service times, for applications and for instrumented brokers. Repeated calibrations are smoothed with an exponential moving average.
 
 Three further parameter groups are fitted only when traces contain identifying signal:
 
@@ -34,13 +34,13 @@ Three further parameter groups are fitted only when traces contain identifying s
 - **Trigger policies:** infers *periodic*, *any-of*, *all-of* or `k_of_n:$K$` from discriminating input outages, abstaining on fault-free traces; and
 - **Post-partition recovery lag:** estimates `rediscovery_delay_s` only after a healed network partition.
 
-Parameters lacking trace signatures—staleness windows, latent burstiness, fault-free recovery lag and internal service times of unmodified black-box brokers that emit no `forward` events—remain abstained by default. For black-box MQTT brokers, an opt-in estimator reads client-observed publish-to-receive transit sojourn $\bar{W}_b$ (`transit_ms`, measured prior to subscriber queueing) and applies M/M/1 sojourn inversion over the calibrated broker arrival rate $\lambda_b$:
+S2M abstains by default on parameters that leave no signature in the traces. These include staleness windows, recovery lag without a fault, and the internal service time of an unmodified broker, which emits no `forward` events. For such brokers, an optional estimator uses the mean transit time $\bar{W}_b$ that clients observe between publishing and receiving, before any subscriber queueing. It treats the broker as an M/M/1 queue with arrival rate $\lambda_b$ and solves for the service time:
 
 $$
 S_b = \min\!\left(\frac{\bar{W}_b}{1 + \lambda_b \bar{W}_b},\; \frac{0.80}{\lambda_b}\right). \tag{3}
 $$
 
-Capping $\rho_b = \lambda_b S_b \le 0.80 < 1$ prevents the single-server queue blow-up triggered by naive substitution $S_b \leftarrow \bar{W}_b$ whenever $\lambda_b \bar{W}_b \ge 1$ (§6.3).
+The cap keeps utilisation $\rho_b = \lambda_b S_b$ at or below 0.80, so that the simulated queue stays stable. Using $\bar{W}_b$ directly as the service time would make the queue unstable whenever $\lambda_b \bar{W}_b \ge 1$.
 
 **Tolerance-based consistency and drift detection.** We judge simulator-to-trace agreement on four steady-state metrics $m \in \{\text{topic\_rate}, \text{delivery\_rate}, \text{latency\_p50}, \text{latency\_p95}\}$ and overall deadline-miss share. For each metric $m$, let $s_m(\sigma,\tau;\varepsilon_m) = |\mathcal{E}_m|^{-1}\sum_{k\in\mathcal{E}_m}\mathbb{I}[|s_k-o_k|/|o_k|\le\varepsilon_m]$ be the fraction of shared entities whose simulated value $s_k$ falls within relative tolerance $\varepsilon_m$ of observed value $o_k$ (defining relative error as $0$ when $s_k=o_k=0$ and $\infty$ when $o_k=0<s_k$). Consistency holds when at least 80% of shared entities pass every metric and deadline-miss share stays within $\varepsilon_{\mathrm{miss}}$:
 
@@ -50,4 +50,9 @@ $$
 
 Default tolerances are $\varepsilon^{\mathrm{def}} = (0.05, 0.10, 0.25, 0.35)$ and $\varepsilon_{\mathrm{miss}}^{\mathrm{def}} = 0.05$ (Table S4). Calibration fits $\hat\theta$ on $\tau_{\mathrm{cal}}$ and checks Eq. (4) on a disjoint trace $\tau_{\mathrm{eval}}$.
 
-When monitoring runtime regressions, constant single-host transport offsets push raw simulator-versus-observation latency errors past 25%, causing declared defaults to alarm on every nominal baseline. A *noise-calibrated* detector (`calibrate_tolerances`) avoids nominal false alarms by widening $\hat\varepsilon_m = \max(\varepsilon_m^{\mathrm{def}}, 1.25\,q_{0.85})$ over three nominal runs, at the cost of wide latency thresholds (§6.2). Our *nominal-relative drift detector* (`detect_baseline_relative_drift`) instead compares incoming runs directly against the per-entity median $\bar{o}_k$ of three nominal observed traces. Any constant simulator offset $\bar{o}_k - s_k$ cancels identically, keeping tolerances at the declared floors $\varepsilon^{\mathrm{def}}$ under leave-one-out jitter bounds. Equation (4) therefore audits simulator fidelity, whereas nominal-relative drift monitors live regressions to trigger S2M re-calibration.
+Drift detection asks a different question: has the running system changed? We compare two detectors:
+
+- The *raw* detector compares new runs with the simulator. A constant transport offset alone can exceed the default latency tolerance, so the tolerances are widened to $\hat\varepsilon_m = \max(\varepsilon_m^{\mathrm{def}}, 1.25\,q_{0.85})$, where $q_{0.85}$ is the 85th percentile of the errors in three nominal runs.
+- The *nominal-relative* detector compares new runs with the per-entity median $\bar{o}_k$ of three nominal observed runs. The simulator is not involved, so its constant offset plays no role. Tolerances stay at $\varepsilon^{\mathrm{def}}$ unless the variation between nominal runs requires more.
+
+Equation (4) thus assesses simulator fidelity, whereas the nominal-relative detector monitors the system and signals when S2M should recalibrate.

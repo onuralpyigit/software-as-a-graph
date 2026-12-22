@@ -1,6 +1,6 @@
 # Faithful Replication Results: H2.3 Perturbed-Counterpart S2M Calibration (`[S2-rep]`)
 
-- **Protocol:** `docs/research/fidelity/PREREGISTRATION_H2_3.md`
+- **Protocol:** `docs/research/fidelity/PREREGISTRATION.md`, Part IV (the standalone file `PREREGISTRATION_H2_3.md` was later merged into it)
 - **Audit:** 28/28 valid jobs, 0 reruns.
 - **Primary (5-seed median, n=14):** wins = 14/14, median delivery error S2 = `0.0622` -> S3 = `0.0179`, HL = `+0.0775` (`[+0.0209, +0.1741]`), two-sided exact Wilcoxon $p = 0.00012207$.
 
