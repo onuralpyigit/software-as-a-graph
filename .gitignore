@@ -149,6 +149,8 @@ test_ckpt/
 smart/node_modules/
 smart/.next/
 smart/out/
+# Local environment overrides (template lives in .env.example)
+.env
 smart/.env*
 
 # LaTeX build artifacts (manuscripts under docs/research/; *.log already covered above)

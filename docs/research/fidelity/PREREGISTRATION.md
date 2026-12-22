@@ -397,6 +397,8 @@ Settled by the study's author before freezing:
 
 **Status: FROZEN (2026-12-08)** — Runner `reproduce/h2_3_faithful_replication.py`, results `RESULTS_H2_3.md`.
 
+> **Provenance correction note (2026-12-22):** Git history shows that `H2.3-rep` was executed on dirty working tree `dbfab5bb` (`2026-12-08T21:53:09Z`–`22:28:01Z`, sealed `22:28:02Z`) and committed ~20.3 h post-run in `555e10ee` (`2026-12-09T18:53:36Z`); `555e10ee` is therefore a post-run commit rather than a pre-execution freeze commit, and no independent pre-execution timestamp exists (full timeline and `dbfab5bb..555e10ee` diff in `docs/research/edt-sosym/SUPPLEMENT.md`, Table S5c).
+
 - **Safeguards:** Global seeded random run order (`H23_SEED = 20261208`), 28 perturbed Docker + Cyclone DDS runs ($14 \times 2$ disjoint `cal` and `eval` runs under $+50\%/-35\%$ topic rate shifts on 40% of topics + $2\times$ busiest-host service time; `duration_s = 60.0`, `warmup_s = 5.0`), full validity checks, gzip + SHA-256 archiving, strict two-phase blinding, 5-seed simulator aggregation.
 - **Primary test (`H2.3-rep`):** Paired `S2` vs. `S3` per-reader delivery error on disjoint `eval` traces ($n = 14$, exact Wilcoxon + HL 95% CI). Scoped as a parameter-recovery round trip through real Cyclone DDS rather than independent fidelity.
 
@@ -406,6 +408,8 @@ Settled by the study's author before freezing:
 
 **Status: FROZEN (2026-12-14)** — Committed prior to executing `reproduce/confirmatory_study.py sweep`. No simulator comparison or statistical test runs until all scheduled runs are finalized, validity-checked, SHA-256 gzip-archived, and sealed in `results/confirmatory_study/manifest.json`.
 
+> **Provenance correction note (2026-12-22):** The original line above ("Committed prior to executing") is preserved unmodified for auditability, but Git history shows that Part V was executed on dirty working tree `b475250c` (`2026-12-14T20:03:00Z`–`21:38:08Z`, sealed `21:38:08Z`) and committed together with its 124-run results ~5.9 h post-run in `f27323d7` (`2026-12-15T03:34:27Z`; pushed `03:34:32Z`). Local `data/scenarios_confirmatory/MANIFEST.json` records `generated_at: 2026-12-14T18:10:35Z` (~1.9 h before first run), which is a local file timestamp rather than an independent pre-execution timestamp; see `docs/research/edt-sosym/SUPPLEMENT.md`, Table S5c for the full timeline and `b475250c..f27323d7` diff.
+>
 > **Repository mapping (post-Part-VI archival note):** On `main`, this exact 124-run Part V runner (restored verbatim from commit `f27323d7`) is preserved as `reproduce/confirmatory_study_part5.py`, reading/writing the archived Part V directory `results/confirmatory_study_v1_20261214/` and `docs/research/fidelity/CONFIRMATORY_RESULTS.md`. The later Part VI exploratory follow-up (160 runs) resides in `reproduce/confirmatory_study.py`.
 
 ## 1. Motivation & Design Principles
