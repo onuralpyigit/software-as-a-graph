@@ -1,0 +1,181 @@
+{
+  "application": "independent_mqtt_iot",
+  "mosquitto_image": "eclipse-mosquitto:2.0",
+  "containers": 7,
+  "brokers": [
+    "H_broker_ingest",
+    "H_broker_control"
+  ],
+  "crash_targets": 6,
+  "wall_time_s": 774.5,
+  "calibrated_rates_hz": {
+    "env_state": 8.0,
+    "hvac_cmd": 15.0,
+    "motion_events": 20.0,
+    "temp_readings": 10.0
+  },
+  "calibrated_app_service_ms": {
+    "building_actuator": 3.498,
+    "env_aggregator": 5.835,
+    "hvac_controller": 5.787
+  },
+  "calibrated_broker_transit_ms": {
+    "B_control": 1.13,
+    "B_ingest": 6.089
+  },
+  "steady_state": {
+    "uncalibrated_S2": {
+      "topic_rate": 0.0019,
+      "delivery_rate": 0.0,
+      "latency_p50": 7.8075,
+      "latency_p95": 3.8882
+    },
+    "calibrated_S3_abstain": {
+      "topic_rate": 0.0008,
+      "delivery_rate": 0.0,
+      "latency_p50": 3.4431,
+      "latency_p95": 1.7383
+    },
+    "calibrated_S3_transit": {
+      "topic_rate": 0.0008,
+      "delivery_rate": 0.0,
+      "latency_p50": 0.2137,
+      "latency_p95": 0.2375
+    }
+  },
+  "crashes": {
+    "H_broker_ingest": {
+      "kind": "broker_host",
+      "obs_impact": 0.9878,
+      "sim_impact": 0.9954,
+      "abs_impact_err": 0.0076,
+      "obs_stalled": [
+        "env_aggregator",
+        "hvac_controller"
+      ],
+      "sim_stalled": [
+        "env_aggregator",
+        "hvac_controller"
+      ],
+      "stall_jaccard": 1.0
+    },
+    "H_broker_control": {
+      "kind": "broker_host",
+      "obs_impact": 0.1636,
+      "sim_impact": 0.1648,
+      "abs_impact_err": 0.0011,
+      "obs_stalled": [],
+      "sim_stalled": [],
+      "stall_jaccard": 1.0
+    },
+    "H_temp": {
+      "kind": "app_host",
+      "obs_impact": 0.2614,
+      "sim_impact": 0.2622,
+      "abs_impact_err": 0.0008,
+      "obs_stalled": [
+        "hvac_controller",
+        "temp_sensor"
+      ],
+      "sim_stalled": [
+        "hvac_controller",
+        "temp_sensor"
+      ],
+      "stall_jaccard": 1.0
+    },
+    "H_motion": {
+      "kind": "app_host",
+      "obs_impact": 0.4391,
+      "sim_impact": 0.4393,
+      "abs_impact_err": 0.0001,
+      "obs_stalled": [
+        "motion_sensor"
+      ],
+      "sim_stalled": [
+        "motion_sensor"
+      ],
+      "stall_jaccard": 1.0
+    },
+    "H_aggregator": {
+      "kind": "app_host",
+      "obs_impact": 0.3436,
+      "sim_impact": 0.3465,
+      "abs_impact_err": 0.003,
+      "obs_stalled": [
+        "env_aggregator",
+        "hvac_controller"
+      ],
+      "sim_stalled": [
+        "env_aggregator",
+        "hvac_controller"
+      ],
+      "stall_jaccard": 1.0
+    },
+    "H_controller": {
+      "kind": "app_host",
+      "obs_impact": 0.2057,
+      "sim_impact": 0.2061,
+      "abs_impact_err": 0.0004,
+      "obs_stalled": [
+        "hvac_controller"
+      ],
+      "sim_stalled": [
+        "hvac_controller"
+      ],
+      "stall_jaccard": 1.0
+    }
+  },
+  "crash_summary": {
+    "n_targets": 6,
+    "spearman_rho": 1.0,
+    "median_stall_jaccard": 1.0,
+    "mean_stall_jaccard": 1.0,
+    "max_abs_impact_err": 0.0076
+  },
+  "inferred_trigger_policies": {
+    "H_broker_ingest": {
+      "motion_sensor": "periodic",
+      "temp_sensor": "periodic"
+    },
+    "H_broker_control": {
+      "motion_sensor": "periodic",
+      "temp_sensor": "periodic"
+    },
+    "H_temp": {
+      "hvac_controller": "all_of",
+      "motion_sensor": "periodic",
+      "temp_sensor": "periodic"
+    },
+    "H_motion": {
+      "motion_sensor": "periodic",
+      "temp_sensor": "periodic"
+    },
+    "H_aggregator": {
+      "hvac_controller": "all_of",
+      "motion_sensor": "periodic",
+      "temp_sensor": "periodic"
+    },
+    "H_controller": {
+      "motion_sensor": "periodic",
+      "temp_sensor": "periodic"
+    }
+  },
+  "partition": {
+    "isolated_broker_host": "H_broker_ingest",
+    "obs_median_reconnect_lag_s": 1.175,
+    "obs_reconnect_lags_s": [
+      1.158,
+      1.192
+    ],
+    "obs_rel_loss": 0.36294,
+    "obs_effective_outage_s": 10.888,
+    "sim_tau0": {
+      "rel_loss": 0.33421,
+      "effective_outage_s": 10.026
+    },
+    "sim_calibrated_tau": {
+      "rel_loss": 0.37368,
+      "effective_outage_s": 11.211
+    }
+  }
+}

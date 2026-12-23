@@ -1,0 +1,561 @@
+{
+  "mosquitto_version": "mosquitto version 2.0.21",
+  "paho_mqtt_version": "2.1.0",
+  "duration_s": 35.0,
+  "warmup_s": 5.0,
+  "ss_reps": 3,
+  "fault_reps": 2,
+  "wall_time_s": 2183.5,
+  "scenarios": {
+    "realworld_homeassistant": {
+      "scenario": "realworld_homeassistant",
+      "hosts": 6,
+      "apps": 24,
+      "brokers": [
+        "B0",
+        "B1",
+        "B2"
+      ],
+      "topics": 22,
+      "mqtt_caveats": [
+        {
+          "attribute": "transport_priority",
+          "count": 19,
+          "kind": "qos_unsupported_on_wire",
+          "reason": "MQTT 5.0 has no wire-level transport priority; enforced locally in subscriber stations."
+        },
+        {
+          "attribute": "deadline_ms",
+          "count": 16,
+          "kind": "qos_approximate",
+          "reason": "Mapped to MQTT 5.0 MessageExpiryInterval (1 s integer granularity); no native broker deadline status."
+        },
+        {
+          "attribute": "durability",
+          "count": 6,
+          "kind": "qos_approximate",
+          "reason": "Mapped to MQTT retain=True (retains only latest 1 sample per topic, not KeepLast(d) history)."
+        },
+        {
+          "attribute": "liveliness_lease_s",
+          "kind": "qos_approximate",
+          "reason": "Mapped to MQTT client-broker TCP keepalive (>=2 s), not peer-to-peer DDS liveliness."
+        },
+        {
+          "attribute": "saag.forward",
+          "kind": "telemetry_blackbox_broker",
+          "reason": "Unmodified native Mosquitto broker emits no internal saag.forward events; S2M abstains on internal broker service time unless black-box transit calibration is enabled."
+        }
+      ],
+      "plan_broker_service_ms": {
+        "B0": 2.063,
+        "B1": 4.153,
+        "B2": 6.075
+      },
+      "obs_mosquitto_transit_ms": {
+        "B0": 8.327,
+        "B1": 1.874
+      },
+      "mm1_inverted_broker_svc_ms": {
+        "B0": 2.289,
+        "B1": 1.447
+      },
+      "steady_state": {
+        "S0": {
+          "topic_rate": 0.0066,
+          "delivery_rate": 0.011,
+          "latency_p50": 0.382,
+          "latency_p95": 0.4076
+        },
+        "S2_uncal": {
+          "topic_rate": 0.0066,
+          "delivery_rate": 0.0033,
+          "latency_p50": 0.3528,
+          "latency_p95": 0.314
+        },
+        "S3_abstain": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0113,
+          "latency_p50": 0.3704,
+          "latency_p95": 0.2584
+        },
+        "S3_transit": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.011,
+          "latency_p50": 0.3171,
+          "latency_p95": 0.2221
+        },
+        "peak_cpu_p95_pct": 40.9,
+        "cal_cpu_p95_pct": 39.6
+      },
+      "crashes": {
+        "B0": {
+          "kind": "broker",
+          "obs_impact": 0.1793,
+          "sim_impact": 0.899,
+          "r_infra": 0.1799,
+          "abs_err_sim": 0.7197,
+          "abs_err_r_infra": 0.0006,
+          "obs_stalled": [],
+          "sim_stalled": [],
+          "stall_jaccard": 1.0
+        },
+        "B1": {
+          "kind": "broker",
+          "obs_impact": 0.0367,
+          "sim_impact": 0.0315,
+          "r_infra": 0.0283,
+          "abs_err_sim": 0.0052,
+          "abs_err_r_infra": 0.0084,
+          "obs_stalled": [],
+          "sim_stalled": [],
+          "stall_jaccard": 1.0
+        },
+        "B2": {
+          "kind": "broker",
+          "obs_impact": 0.0127,
+          "sim_impact": 0.0018,
+          "r_infra": 0.0,
+          "abs_err_sim": 0.0109,
+          "abs_err_r_infra": 0.0127,
+          "obs_stalled": [],
+          "sim_stalled": [],
+          "stall_jaccard": 1.0
+        },
+        "N0": {
+          "kind": "host",
+          "obs_impact": 0.9973,
+          "sim_impact": 1.0,
+          "r_infra": 1.0,
+          "abs_err_sim": 0.0027,
+          "abs_err_r_infra": 0.0027,
+          "obs_stalled": [
+            "A0",
+            "A1",
+            "A10",
+            "A12",
+            "A13",
+            "A14",
+            "A15",
+            "A2",
+            "A20",
+            "A21",
+            "A23",
+            "A3",
+            "A4",
+            "A5",
+            "A9"
+          ],
+          "sim_stalled": [
+            "A0",
+            "A1",
+            "A10",
+            "A12",
+            "A13",
+            "A14",
+            "A15",
+            "A2",
+            "A20",
+            "A21",
+            "A23",
+            "A3",
+            "A4",
+            "A5",
+            "A9"
+          ],
+          "stall_jaccard": 1.0
+        }
+      },
+      "partition": {
+        "isolated_broker_host": "N0",
+        "partition_s": [
+          15.0,
+          25.0
+        ],
+        "obs_median_reconnect_lag_s": 0.681,
+        "obs_reconnect_lags_s": [
+          0.683,
+          0.679
+        ],
+        "obs_cross_rel_loss": 0.30568,
+        "obs_effective_outage_s": 9.171,
+        "sim_tau0_cross_rel_loss": 0.32662,
+        "sim_tau0_effective_outage_s": 9.799,
+        "sim_calibrated_tau_outage_s": 10.476,
+        "resumed_streams": [
+          [
+            9,
+            9
+          ],
+          [
+            9,
+            9
+          ]
+        ]
+      }
+    },
+    "realworld_edgex": {
+      "scenario": "realworld_edgex",
+      "hosts": 6,
+      "apps": 21,
+      "brokers": [
+        "B0",
+        "B1",
+        "B2"
+      ],
+      "topics": 24,
+      "mqtt_caveats": [
+        {
+          "attribute": "transport_priority",
+          "count": 21,
+          "kind": "qos_unsupported_on_wire",
+          "reason": "MQTT 5.0 has no wire-level transport priority; enforced locally in subscriber stations."
+        },
+        {
+          "attribute": "deadline_ms",
+          "count": 15,
+          "kind": "qos_approximate",
+          "reason": "Mapped to MQTT 5.0 MessageExpiryInterval (1 s integer granularity); no native broker deadline status."
+        },
+        {
+          "attribute": "durability",
+          "count": 13,
+          "kind": "qos_approximate",
+          "reason": "Mapped to MQTT retain=True (retains only latest 1 sample per topic, not KeepLast(d) history)."
+        },
+        {
+          "attribute": "routers",
+          "default_broker": "B0",
+          "kind": "topology_fallback_route",
+          "reason": "Unrouted topics mapped to default MQTT broker B0.",
+          "topics": [
+            "T19",
+            "T20"
+          ]
+        },
+        {
+          "attribute": "liveliness_lease_s",
+          "kind": "qos_approximate",
+          "reason": "Mapped to MQTT client-broker TCP keepalive (>=2 s), not peer-to-peer DDS liveliness."
+        },
+        {
+          "attribute": "saag.forward",
+          "kind": "telemetry_blackbox_broker",
+          "reason": "Unmodified native Mosquitto broker emits no internal saag.forward events; S2M abstains on internal broker service time unless black-box transit calibration is enabled."
+        }
+      ],
+      "plan_broker_service_ms": {
+        "B0": 1.878,
+        "B1": 2.743,
+        "B2": 7.647
+      },
+      "obs_mosquitto_transit_ms": {
+        "B0": 24.818,
+        "B1": 35.939,
+        "B2": 1.206
+      },
+      "mm1_inverted_broker_svc_ms": {
+        "B0": 2.257,
+        "B1": 3.449,
+        "B2": 1.16
+      },
+      "steady_state": {
+        "S0": {
+          "topic_rate": 0.0132,
+          "delivery_rate": 0.0063,
+          "latency_p50": 0.7716,
+          "latency_p95": 0.7463
+        },
+        "S2_uncal": {
+          "topic_rate": 0.0132,
+          "delivery_rate": 0.0027,
+          "latency_p50": 0.7049,
+          "latency_p95": 0.6183
+        },
+        "S3_abstain": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0063,
+          "latency_p50": 0.6717,
+          "latency_p95": 0.5841
+        },
+        "S3_transit": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0065,
+          "latency_p50": 0.4198,
+          "latency_p95": 0.3911
+        },
+        "peak_cpu_p95_pct": 58.4,
+        "cal_cpu_p95_pct": 49.4
+      },
+      "crashes": {
+        "B0": {
+          "kind": "broker",
+          "obs_impact": 0.7064,
+          "sim_impact": 0.703,
+          "r_infra": 0.6936,
+          "abs_err_sim": 0.0034,
+          "abs_err_r_infra": 0.0127,
+          "obs_stalled": [],
+          "sim_stalled": [],
+          "stall_jaccard": 1.0
+        },
+        "B1": {
+          "kind": "broker",
+          "obs_impact": 0.21,
+          "sim_impact": 0.1997,
+          "r_infra": 0.1962,
+          "abs_err_sim": 0.0103,
+          "abs_err_r_infra": 0.0137,
+          "obs_stalled": [],
+          "sim_stalled": [],
+          "stall_jaccard": 1.0
+        },
+        "B2": {
+          "kind": "broker",
+          "obs_impact": 0.0262,
+          "sim_impact": 0.0097,
+          "r_infra": 0.0085,
+          "abs_err_sim": 0.0165,
+          "abs_err_r_infra": 0.0177,
+          "obs_stalled": [],
+          "sim_stalled": [],
+          "stall_jaccard": 1.0
+        },
+        "N0": {
+          "kind": "host",
+          "obs_impact": 0.9979,
+          "sim_impact": 1.001,
+          "r_infra": 1.0,
+          "abs_err_sim": 0.0032,
+          "abs_err_r_infra": 0.0021,
+          "obs_stalled": [
+            "A10",
+            "A11",
+            "A16",
+            "A20",
+            "A5",
+            "A6",
+            "A7",
+            "A8",
+            "A9"
+          ],
+          "sim_stalled": [
+            "A10",
+            "A11",
+            "A16",
+            "A20",
+            "A5",
+            "A6",
+            "A7",
+            "A8",
+            "A9"
+          ],
+          "stall_jaccard": 1.0
+        }
+      },
+      "partition": {
+        "isolated_broker_host": "N0",
+        "partition_s": [
+          15.0,
+          25.0
+        ],
+        "obs_median_reconnect_lag_s": 0.885,
+        "obs_reconnect_lags_s": [
+          1.042,
+          0.728
+        ],
+        "obs_cross_rel_loss": 0.33804,
+        "obs_effective_outage_s": 10.142,
+        "sim_tau0_cross_rel_loss": 0.33261,
+        "sim_tau0_effective_outage_s": 9.978,
+        "sim_calibrated_tau_outage_s": 10.883,
+        "resumed_streams": [
+          [
+            11,
+            11
+          ],
+          [
+            11,
+            11
+          ]
+        ]
+      }
+    },
+    "healthcare": {
+      "scenario": "healthcare",
+      "hosts": 9,
+      "apps": 61,
+      "brokers": [
+        "B0",
+        "B1",
+        "B2"
+      ],
+      "topics": 25,
+      "mqtt_caveats": [
+        {
+          "attribute": "transport_priority",
+          "count": 17,
+          "kind": "qos_unsupported_on_wire",
+          "reason": "MQTT 5.0 has no wire-level transport priority; enforced locally in subscriber stations."
+        },
+        {
+          "attribute": "deadline_ms",
+          "count": 23,
+          "kind": "qos_approximate",
+          "reason": "Mapped to MQTT 5.0 MessageExpiryInterval (1 s integer granularity); no native broker deadline status."
+        },
+        {
+          "attribute": "durability",
+          "count": 23,
+          "kind": "qos_approximate",
+          "reason": "Mapped to MQTT retain=True (retains only latest 1 sample per topic, not KeepLast(d) history)."
+        },
+        {
+          "attribute": "liveliness_lease_s",
+          "kind": "qos_approximate",
+          "reason": "Mapped to MQTT client-broker TCP keepalive (>=2 s), not peer-to-peer DDS liveliness."
+        },
+        {
+          "attribute": "saag.forward",
+          "kind": "telemetry_blackbox_broker",
+          "reason": "Unmodified native Mosquitto broker emits no internal saag.forward events; S2M abstains on internal broker service time unless black-box transit calibration is enabled."
+        }
+      ],
+      "plan_broker_service_ms": {
+        "B0": 59.091,
+        "B1": 59.091,
+        "B2": 50.0
+      },
+      "obs_mosquitto_transit_ms": {
+        "B0": 11.612,
+        "B1": 11.006,
+        "B2": 5.507
+      },
+      "mm1_inverted_broker_svc_ms": {
+        "B0": 10.258,
+        "B1": 9.879,
+        "B2": 5.384
+      },
+      "steady_state": {
+        "S0": {
+          "topic_rate": 0.0323,
+          "delivery_rate": 0.0323,
+          "latency_p50": 0.2904,
+          "latency_p95": 0.2592
+        },
+        "S2_uncal": {
+          "topic_rate": 0.0323,
+          "delivery_rate": 0.0323,
+          "latency_p50": 0.47,
+          "latency_p95": 0.2951
+        },
+        "S3_abstain": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0323,
+          "latency_p50": 0.5114,
+          "latency_p95": 0.3061
+        },
+        "S3_transit": {
+          "topic_rate": 0.0,
+          "delivery_rate": 0.0323,
+          "latency_p50": 0.309,
+          "latency_p95": 0.1961
+        },
+        "peak_cpu_p95_pct": 6.8,
+        "cal_cpu_p95_pct": 7.1
+      },
+      "crashes": {
+        "B0": {
+          "kind": "broker",
+          "obs_impact": -0.1422,
+          "sim_impact": 0.2351,
+          "r_infra": 0.1613,
+          "abs_err_sim": 0.3772,
+          "abs_err_r_infra": 0.3035,
+          "obs_stalled": [],
+          "sim_stalled": [],
+          "stall_jaccard": 1.0
+        },
+        "B1": {
+          "kind": "broker",
+          "obs_impact": 0.3333,
+          "sim_impact": 0.3533,
+          "r_infra": 0.3011,
+          "abs_err_sim": 0.02,
+          "abs_err_r_infra": 0.0323,
+          "obs_stalled": [],
+          "sim_stalled": [],
+          "stall_jaccard": 1.0
+        },
+        "B2": {
+          "kind": "broker",
+          "obs_impact": 0.1141,
+          "sim_impact": 0.1321,
+          "r_infra": 0.086,
+          "abs_err_sim": 0.018,
+          "abs_err_r_infra": 0.0281,
+          "obs_stalled": [],
+          "sim_stalled": [],
+          "stall_jaccard": 1.0
+        },
+        "N3": {
+          "kind": "host",
+          "obs_impact": 0.3756,
+          "sim_impact": 0.3863,
+          "r_infra": 0.3352,
+          "abs_err_sim": 0.0106,
+          "abs_err_r_infra": 0.0405,
+          "obs_stalled": [
+            "A48"
+          ],
+          "sim_stalled": [
+            "A48"
+          ],
+          "stall_jaccard": 1.0
+        },
+        "N7": {
+          "kind": "host",
+          "obs_impact": 0.3527,
+          "sim_impact": 0.5523,
+          "r_infra": 0.5699,
+          "abs_err_sim": 0.1996,
+          "abs_err_r_infra": 0.2172,
+          "obs_stalled": [
+            "A32"
+          ],
+          "sim_stalled": [
+            "A32"
+          ],
+          "stall_jaccard": 1.0
+        }
+      },
+      "partition": {
+        "isolated_broker_host": "N7",
+        "partition_s": [
+          15.0,
+          25.0
+        ],
+        "obs_median_reconnect_lag_s": 2.142,
+        "obs_reconnect_lags_s": [
+          2.29,
+          1.993
+        ],
+        "obs_cross_rel_loss": 0.20667,
+        "obs_effective_outage_s": 6.2,
+        "sim_tau0_cross_rel_loss": 0.25,
+        "sim_tau0_effective_outage_s": 7.5,
+        "sim_calibrated_tau_outage_s": 10.208,
+        "resumed_streams": [
+          [
+            18,
+            18
+          ],
+          [
+            18,
+            18
+          ]
+        ]
+      }
+    }
+  }
+}

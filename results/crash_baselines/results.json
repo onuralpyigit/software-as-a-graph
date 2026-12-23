@@ -1,0 +1,940 @@
+{
+  "_note": "Post-hoc, exploratory. r_infra_policies was defined after the results were known.",
+  "mosquitto": {
+    "per_target": {
+      "realworld_homeassistant": {
+        "B0": {
+          "obs_impact": 0.1793,
+          "obs_stalled": [],
+          "simulator": {
+            "impact": 0.899,
+            "abs_err": 0.7197,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.1799,
+            "abs_err": 0.0006,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          }
+        },
+        "B1": {
+          "obs_impact": 0.0367,
+          "obs_stalled": [],
+          "simulator": {
+            "impact": 0.0315,
+            "abs_err": 0.0052,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.0283,
+            "abs_err": 0.0084,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          }
+        },
+        "B2": {
+          "obs_impact": 0.0127,
+          "obs_stalled": [],
+          "simulator": {
+            "impact": 0.0018,
+            "abs_err": 0.0109,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.0,
+            "abs_err": 0.0127,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          }
+        },
+        "N0": {
+          "obs_impact": 0.9973,
+          "obs_stalled": [
+            "A0",
+            "A1",
+            "A10",
+            "A12",
+            "A13",
+            "A14",
+            "A15",
+            "A2",
+            "A20",
+            "A21",
+            "A23",
+            "A3",
+            "A4",
+            "A5",
+            "A9"
+          ],
+          "simulator": {
+            "impact": 1.0,
+            "abs_err": 0.0027,
+            "stalled": [
+              "A0",
+              "A1",
+              "A10",
+              "A12",
+              "A13",
+              "A14",
+              "A15",
+              "A2",
+              "A20",
+              "A21",
+              "A23",
+              "A3",
+              "A4",
+              "A5",
+              "A9"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 1.0,
+            "abs_err": 0.0027,
+            "stalled": [
+              "A0",
+              "A1",
+              "A10",
+              "A12",
+              "A13",
+              "A14",
+              "A15",
+              "A2",
+              "A20",
+              "A21",
+              "A23",
+              "A3",
+              "A4",
+              "A5",
+              "A9"
+            ],
+            "stall_jaccard": 1.0
+          }
+        }
+      },
+      "realworld_edgex": {
+        "B0": {
+          "obs_impact": 0.7064,
+          "obs_stalled": [],
+          "simulator": {
+            "impact": 0.703,
+            "abs_err": 0.0034,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.6936,
+            "abs_err": 0.0128,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          }
+        },
+        "B1": {
+          "obs_impact": 0.21,
+          "obs_stalled": [],
+          "simulator": {
+            "impact": 0.1997,
+            "abs_err": 0.0103,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.1962,
+            "abs_err": 0.0138,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          }
+        },
+        "B2": {
+          "obs_impact": 0.0262,
+          "obs_stalled": [],
+          "simulator": {
+            "impact": 0.0097,
+            "abs_err": 0.0165,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.0085,
+            "abs_err": 0.0177,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          }
+        },
+        "N0": {
+          "obs_impact": 0.9979,
+          "obs_stalled": [
+            "A10",
+            "A11",
+            "A16",
+            "A20",
+            "A5",
+            "A6",
+            "A7",
+            "A8",
+            "A9"
+          ],
+          "simulator": {
+            "impact": 1.001,
+            "abs_err": 0.0031,
+            "stalled": [
+              "A10",
+              "A11",
+              "A16",
+              "A20",
+              "A5",
+              "A6",
+              "A7",
+              "A8",
+              "A9"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 1.0,
+            "abs_err": 0.0021,
+            "stalled": [
+              "A10",
+              "A11",
+              "A16",
+              "A20",
+              "A5",
+              "A6",
+              "A7",
+              "A8",
+              "A9"
+            ],
+            "stall_jaccard": 1.0
+          }
+        }
+      },
+      "healthcare": {
+        "B0": {
+          "obs_impact": -0.1422,
+          "obs_stalled": [],
+          "simulator": {
+            "impact": 0.2351,
+            "abs_err": 0.3773,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.1613,
+            "abs_err": 0.3035,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          }
+        },
+        "B1": {
+          "obs_impact": 0.3333,
+          "obs_stalled": [],
+          "simulator": {
+            "impact": 0.3533,
+            "abs_err": 0.02,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.3011,
+            "abs_err": 0.0322,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          }
+        },
+        "B2": {
+          "obs_impact": 0.1141,
+          "obs_stalled": [],
+          "simulator": {
+            "impact": 0.1321,
+            "abs_err": 0.018,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.086,
+            "abs_err": 0.0281,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          }
+        },
+        "N3": {
+          "obs_impact": 0.3756,
+          "obs_stalled": [
+            "A48"
+          ],
+          "simulator": {
+            "impact": 0.3863,
+            "abs_err": 0.0107,
+            "stalled": [
+              "A48"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.3352,
+            "abs_err": 0.0404,
+            "stalled": [
+              "A48"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "N7": {
+          "obs_impact": 0.3527,
+          "obs_stalled": [
+            "A32"
+          ],
+          "simulator": {
+            "impact": 0.5523,
+            "abs_err": 0.1996,
+            "stalled": [
+              "A32"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.5699,
+            "abs_err": 0.2172,
+            "stalled": [
+              "A32"
+            ],
+            "stall_jaccard": 1.0
+          }
+        }
+      }
+    },
+    "summary": {
+      "n": 13,
+      "n_without_observed_stall": 9,
+      "simulator": {
+        "median_abs_err": 0.0109,
+        "max_abs_err": 0.7197,
+        "exact_stall_sets": 13
+      },
+      "r_infra": {
+        "median_abs_err": 0.0138,
+        "max_abs_err": 0.3035,
+        "exact_stall_sets": 13
+      }
+    }
+  },
+  "standalone": {
+    "per_target": {
+      "independent_dds_pipeline": {
+        "H_sensor": {
+          "obs_impact": 0.9932,
+          "obs_stalled": [
+            "perception",
+            "planner",
+            "sensor"
+          ],
+          "simulator": {
+            "impact": 0.9966,
+            "abs_err": 0.0034,
+            "stalled": [
+              "perception",
+              "planner",
+              "sensor"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.625,
+            "abs_err": 0.3682,
+            "stalled": [
+              "sensor"
+            ],
+            "stall_jaccard": 0.3333
+          },
+          "r_infra_policies": {
+            "impact": 1.0,
+            "abs_err": 0.0068,
+            "stalled": [
+              "perception",
+              "planner",
+              "sensor"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_perception": {
+          "obs_impact": 0.4979,
+          "obs_stalled": [
+            "perception",
+            "planner"
+          ],
+          "simulator": {
+            "impact": 0.4979,
+            "abs_err": 0.0,
+            "stalled": [
+              "perception",
+              "planner"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.4,
+            "abs_err": 0.0979,
+            "stalled": [
+              "perception"
+            ],
+            "stall_jaccard": 0.5
+          },
+          "r_infra_policies": {
+            "impact": 0.5,
+            "abs_err": 0.0021,
+            "stalled": [
+              "perception",
+              "planner"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_planner": {
+          "obs_impact": 0.1998,
+          "obs_stalled": [
+            "planner"
+          ],
+          "simulator": {
+            "impact": 0.2005,
+            "abs_err": 0.0007,
+            "stalled": [
+              "planner"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.2,
+            "abs_err": 0.0002,
+            "stalled": [
+              "planner"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra_policies": {
+            "impact": 0.2,
+            "abs_err": 0.0002,
+            "stalled": [
+              "planner"
+            ],
+            "stall_jaccard": 1.0
+          }
+        }
+      },
+      "independent_dds_mesh": {
+        "H_lidar": {
+          "obs_impact": 0.2443,
+          "obs_stalled": [
+            "lidar_node",
+            "planner_node",
+            "vision_node"
+          ],
+          "simulator": {
+            "impact": 0.2467,
+            "abs_err": 0.0024,
+            "stalled": [
+              "lidar_node",
+              "planner_node",
+              "vision_node"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.1818,
+            "abs_err": 0.0625,
+            "stalled": [
+              "lidar_node"
+            ],
+            "stall_jaccard": 0.3333
+          },
+          "r_infra_policies": {
+            "impact": 0.25,
+            "abs_err": 0.0057,
+            "stalled": [
+              "lidar_node",
+              "planner_node",
+              "vision_node"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_radar": {
+          "obs_impact": 0.1829,
+          "obs_stalled": [
+            "radar_node"
+          ],
+          "simulator": {
+            "impact": 0.1808,
+            "abs_err": 0.0021,
+            "stalled": [
+              "radar_node"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.1818,
+            "abs_err": 0.0011,
+            "stalled": [
+              "radar_node"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra_policies": {
+            "impact": 0.1818,
+            "abs_err": 0.0011,
+            "stalled": [
+              "radar_node"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_vision": {
+          "obs_impact": 0.1253,
+          "obs_stalled": [
+            "planner_node",
+            "vision_node"
+          ],
+          "simulator": {
+            "impact": 0.1242,
+            "abs_err": 0.0011,
+            "stalled": [
+              "planner_node",
+              "vision_node"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.1,
+            "abs_err": 0.0253,
+            "stalled": [
+              "vision_node"
+            ],
+            "stall_jaccard": 0.5
+          },
+          "r_infra_policies": {
+            "impact": 0.125,
+            "abs_err": 0.0003,
+            "stalled": [
+              "planner_node",
+              "vision_node"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_tracker": {
+          "obs_impact": 0.5795,
+          "obs_stalled": [
+            "planner_node",
+            "safety_node",
+            "tracker_node"
+          ],
+          "simulator": {
+            "impact": 0.5919,
+            "abs_err": 0.0124,
+            "stalled": [
+              "planner_node",
+              "safety_node",
+              "tracker_node"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.375,
+            "abs_err": 0.2045,
+            "stalled": [
+              "tracker_node"
+            ],
+            "stall_jaccard": 0.3333
+          },
+          "r_infra_policies": {
+            "impact": 0.6,
+            "abs_err": 0.0205,
+            "stalled": [
+              "planner_node",
+              "safety_node",
+              "tracker_node"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_planner": {
+          "obs_impact": 0.2223,
+          "obs_stalled": [
+            "planner_node"
+          ],
+          "simulator": {
+            "impact": 0.2221,
+            "abs_err": 0.0002,
+            "stalled": [
+              "planner_node"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.2222,
+            "abs_err": 0.0001,
+            "stalled": [
+              "planner_node"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra_policies": {
+            "impact": 0.2222,
+            "abs_err": 0.0001,
+            "stalled": [
+              "planner_node"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_safety": {
+          "obs_impact": 0.1123,
+          "obs_stalled": [
+            "safety_node"
+          ],
+          "simulator": {
+            "impact": 0.111,
+            "abs_err": 0.0013,
+            "stalled": [
+              "safety_node"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.1111,
+            "abs_err": 0.0012,
+            "stalled": [
+              "safety_node"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra_policies": {
+            "impact": 0.1111,
+            "abs_err": 0.0012,
+            "stalled": [
+              "safety_node"
+            ],
+            "stall_jaccard": 1.0
+          }
+        }
+      },
+      "independent_mqtt_iot": {
+        "H_broker_ingest": {
+          "obs_impact": 0.9878,
+          "obs_stalled": [
+            "env_aggregator",
+            "hvac_controller"
+          ],
+          "simulator": {
+            "impact": 0.9954,
+            "abs_err": 0.0076,
+            "stalled": [
+              "env_aggregator",
+              "hvac_controller"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.8352,
+            "abs_err": 0.1526,
+            "stalled": [],
+            "stall_jaccard": 0.0
+          },
+          "r_infra_policies": {
+            "impact": 1.0,
+            "abs_err": 0.0122,
+            "stalled": [
+              "env_aggregator",
+              "hvac_controller"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_broker_control": {
+          "obs_impact": 0.1636,
+          "obs_stalled": [],
+          "simulator": {
+            "impact": 0.1648,
+            "abs_err": 0.0012,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.1648,
+            "abs_err": 0.0012,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          },
+          "r_infra_policies": {
+            "impact": 0.1648,
+            "abs_err": 0.0012,
+            "stalled": [],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_temp": {
+          "obs_impact": 0.2614,
+          "obs_stalled": [
+            "hvac_controller",
+            "temp_sensor"
+          ],
+          "simulator": {
+            "impact": 0.2622,
+            "abs_err": 0.0008,
+            "stalled": [
+              "hvac_controller",
+              "temp_sensor"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.2198,
+            "abs_err": 0.0416,
+            "stalled": [
+              "temp_sensor"
+            ],
+            "stall_jaccard": 0.5
+          },
+          "r_infra_policies": {
+            "impact": 0.2632,
+            "abs_err": 0.0018,
+            "stalled": [
+              "hvac_controller",
+              "temp_sensor"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_motion": {
+          "obs_impact": 0.4391,
+          "obs_stalled": [
+            "motion_sensor"
+          ],
+          "simulator": {
+            "impact": 0.4393,
+            "abs_err": 0.0002,
+            "stalled": [
+              "motion_sensor"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.4396,
+            "abs_err": 0.0005,
+            "stalled": [
+              "motion_sensor"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra_policies": {
+            "impact": 0.4396,
+            "abs_err": 0.0005,
+            "stalled": [
+              "motion_sensor"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_aggregator": {
+          "obs_impact": 0.3436,
+          "obs_stalled": [
+            "env_aggregator",
+            "hvac_controller"
+          ],
+          "simulator": {
+            "impact": 0.3465,
+            "abs_err": 0.0029,
+            "stalled": [
+              "env_aggregator",
+              "hvac_controller"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.2623,
+            "abs_err": 0.0813,
+            "stalled": [
+              "env_aggregator"
+            ],
+            "stall_jaccard": 0.5
+          },
+          "r_infra_policies": {
+            "impact": 0.3478,
+            "abs_err": 0.0042,
+            "stalled": [
+              "env_aggregator",
+              "hvac_controller"
+            ],
+            "stall_jaccard": 1.0
+          }
+        },
+        "H_controller": {
+          "obs_impact": 0.2057,
+          "obs_stalled": [
+            "hvac_controller"
+          ],
+          "simulator": {
+            "impact": 0.2061,
+            "abs_err": 0.0004,
+            "stalled": [
+              "hvac_controller"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra": {
+            "impact": 0.2055,
+            "abs_err": 0.0002,
+            "stalled": [
+              "hvac_controller"
+            ],
+            "stall_jaccard": 1.0
+          },
+          "r_infra_policies": {
+            "impact": 0.2055,
+            "abs_err": 0.0002,
+            "stalled": [
+              "hvac_controller"
+            ],
+            "stall_jaccard": 1.0
+          }
+        }
+      }
+    },
+    "summary": {
+      "n": 15,
+      "n_without_observed_stall": 1,
+      "simulator": {
+        "median_abs_err": 0.0012,
+        "max_abs_err": 0.0124,
+        "exact_stall_sets": 15
+      },
+      "r_infra": {
+        "median_abs_err": 0.0253,
+        "max_abs_err": 0.3682,
+        "exact_stall_sets": 7
+      },
+      "r_infra_policies": {
+        "median_abs_err": 0.0012,
+        "max_abs_err": 0.0205,
+        "exact_stall_sets": 15
+      }
+    }
+  },
+  "study2": {
+    "per_scenario": {
+      "atm": {
+        "n_targets": 13,
+        "in_study1": true,
+        "rho_S2_obs": 0.978,
+        "rho_S2_r_infra": 0.9121,
+        "rho_r_infra_obs_lower_bound": 0.8065
+      },
+      "healthcare": {
+        "n_targets": 12,
+        "in_study1": true,
+        "rho_S2_obs": 0.979,
+        "rho_S2_r_infra": 0.9719,
+        "rho_r_infra_obs_lower_bound": 0.9034
+      },
+      "hub_and_spoke": {
+        "n_targets": 15,
+        "in_study1": true,
+        "rho_S2_obs": 0.9679,
+        "rho_S2_r_infra": 0.9607,
+        "rho_r_infra_obs_lower_bound": 0.86
+      },
+      "industrial_scada": {
+        "n_targets": 30,
+        "in_study1": false,
+        "rho_S2_obs": 0.9163,
+        "rho_S2_r_infra": 0.9941,
+        "rho_r_infra_obs_lower_bound": 0.8674
+      },
+      "iot_smart_city": {
+        "n_targets": 37,
+        "in_study1": true,
+        "rho_S2_obs": 0.9874,
+        "rho_S2_r_infra": 0.995,
+        "rho_r_infra_obs_lower_bound": 0.9667
+      },
+      "logistics_fleet": {
+        "n_targets": 26,
+        "in_study1": true,
+        "rho_S2_obs": 0.9979,
+        "rho_S2_r_infra": 0.9966,
+        "rho_r_infra_obs_lower_bound": 0.9892
+      },
+      "microservices": {
+        "n_targets": 22,
+        "in_study1": true,
+        "rho_S2_obs": 0.9955,
+        "rho_S2_r_infra": 0.9944,
+        "rho_r_infra_obs_lower_bound": 0.9797
+      },
+      "realtime_gaming": {
+        "n_targets": 18,
+        "in_study1": true,
+        "rho_S2_obs": 0.9954,
+        "rho_S2_r_infra": 0.9917,
+        "rho_r_infra_obs_lower_bound": 0.9747
+      },
+      "realworld_autoware_ros2": {
+        "n_targets": 9,
+        "in_study1": false,
+        "rho_S2_obs": 1.0,
+        "rho_S2_r_infra": 0.9958,
+        "rho_r_infra_obs_lower_bound": 0.9958
+      },
+      "realworld_cloud_microservices": {
+        "n_targets": 9,
+        "in_study1": false,
+        "rho_S2_obs": 0.95,
+        "rho_S2_r_infra": 0.8815,
+        "rho_r_infra_obs_lower_bound": 0.6899
+      },
+      "realworld_edgex": {
+        "n_targets": 9,
+        "in_study1": false,
+        "rho_S2_obs": 0.95,
+        "rho_S2_r_infra": 0.9958,
+        "rho_r_infra_obs_lower_bound": 0.9175
+      },
+      "realworld_homeassistant": {
+        "n_targets": 9,
+        "in_study1": false,
+        "rho_S2_obs": 0.9667,
+        "rho_S2_r_infra": 0.9791,
+        "rho_r_infra_obs_lower_bound": 0.8943
+      },
+      "realworld_trainticket": {
+        "n_targets": 9,
+        "in_study1": false,
+        "rho_S2_obs": 0.9916,
+        "rho_S2_r_infra": 1.0,
+        "rho_r_infra_obs_lower_bound": 0.9916
+      },
+      "telecom_ran": {
+        "n_targets": 29,
+        "in_study1": true,
+        "rho_S2_obs": 0.9522,
+        "rho_S2_r_infra": 0.9477,
+        "rho_r_infra_obs_lower_bound": 0.8048
+      }
+    },
+    "summary": {
+      "n_scenarios": 14,
+      "n_targets": 247,
+      "n_targets_in_study1": 172,
+      "median_rho_S2_obs": 0.9785,
+      "median_rho_S2_r_infra": 0.9929,
+      "median_rho_r_infra_obs_lower_bound": 0.9104,
+      "min_rho_S2_obs": 0.9163,
+      "min_rho_S2_r_infra": 0.8815,
+      "min_rho_r_infra_obs_lower_bound": 0.6899
+    }
+  }
+}

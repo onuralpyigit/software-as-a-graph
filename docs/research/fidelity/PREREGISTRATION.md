@@ -489,6 +489,8 @@ To keep the frozen corpus (`data/scenarios/MANIFEST.json`) untouched, **8 brand-
 
 > **Repository mapping (post-run reporting note):** Because Part VI was designed after Part V's outcomes were known and reused Part V's 16 topologies, the SoSyM manuscript reports Part VI only descriptively (Table S5b). Its runner `reproduce/confirmatory_study.py` writes its markdown summary to `docs/research/fidelity/CONFIRMATORY_RESULTS_PART6.md` so Part V's `CONFIRMATORY_RESULTS.md` is never overwritten.
 
+> **Clarification note (2026-12-23):** Item 1 below states that calibrated shared-CPU pools "double-count Linux CFS contention". This is a possible explanation, not an established cause. It can apply only to the calibrated pools (`S3_S2`), not to the uncalibrated `S2` arm of C-H1, which uses planned service times. See Table S29 of `docs/research/edt-sosym/SUPPLEMENT.md`.
+
 ## 1. Motivation & Revisions Over Part V
 
 Auditing Part V revealed three experimental confounds and one protocol-hygiene gap resolved here before final execution:

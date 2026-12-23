@@ -1,0 +1,504 @@
+{
+  "wall_s": 1941.56,
+  "margin": 1.25,
+  "quantile": 0.85,
+  "part1_study1_cv": {
+    "n_heldout_unperturbed": 16,
+    "n_perturbed": 8,
+    "default_tolerances": {
+      "fp_rate": 1.0,
+      "tp_rate": 1.0
+    },
+    "calibrated_tolerances": {
+      "fp_rate": 0.0,
+      "fp_delivery_rate": 0.0,
+      "fp_latency_rate": 0.0,
+      "tp_rate": 1.0,
+      "tp_delivery_rate": 1.0,
+      "tp_latency_rate": 0.5
+    },
+    "per_scenario": {
+      "iot_smart_city": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.067,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.8185,
+          "latency_p95": 0.621,
+          "deadline_miss_share": 0.05
+        },
+        "heldout_fp_flags": [
+          false,
+          false
+        ],
+        "study2_perturbed_tp_flag": true
+      },
+      "healthcare": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.05,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.9939,
+          "latency_p95": 0.6664,
+          "deadline_miss_share": 0.05
+        },
+        "heldout_fp_flags": [
+          false,
+          false
+        ],
+        "study2_perturbed_tp_flag": true
+      },
+      "hub_and_spoke": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.05,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.8225,
+          "latency_p95": 0.6624,
+          "deadline_miss_share": 0.05
+        },
+        "heldout_fp_flags": [
+          false,
+          false
+        ],
+        "study2_perturbed_tp_flag": true
+      },
+      "microservices": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.05,
+          "delivery_rate": 0.1,
+          "latency_p50": 1.0482,
+          "latency_p95": 0.6656,
+          "deadline_miss_share": 0.05
+        },
+        "heldout_fp_flags": [
+          false,
+          false
+        ],
+        "study2_perturbed_tp_flag": true
+      },
+      "telecom_ran": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.0647,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.6872,
+          "latency_p95": 0.8329,
+          "deadline_miss_share": 0.05
+        },
+        "heldout_fp_flags": [
+          false,
+          false
+        ],
+        "study2_perturbed_tp_flag": true
+      },
+      "realtime_gaming": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.05,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.6916,
+          "latency_p95": 0.6421,
+          "deadline_miss_share": 0.05
+        },
+        "heldout_fp_flags": [
+          false,
+          false
+        ],
+        "study2_perturbed_tp_flag": true
+      },
+      "logistics_fleet": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.05,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.6215,
+          "latency_p95": 0.6386,
+          "deadline_miss_share": 0.05
+        },
+        "heldout_fp_flags": [
+          false,
+          false
+        ],
+        "study2_perturbed_tp_flag": true
+      },
+      "atm": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.05,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.5956,
+          "latency_p95": 0.6465,
+          "deadline_miss_share": 0.05
+        },
+        "heldout_fp_flags": [
+          false,
+          false
+        ],
+        "study2_perturbed_tp_flag": true
+      }
+    }
+  },
+  "part2_fresh_docker": {
+    "n_heldout_unperturbed": 12,
+    "n_rate_shift": 8,
+    "n_latency_only": 8,
+    "rates": {
+      "fp_default": 1.0,
+      "fp_cal": 0.0,
+      "fp_cal_deliv": 0.0,
+      "fp_cal_lat": 0.0,
+      "tp_rate_default": 1.0,
+      "tp_rate_cal": 1.0,
+      "tp_rate_deliv": 1.0,
+      "tp_rate_lat": 0.75,
+      "tp_latonly_default": 1.0,
+      "tp_latonly_cal": 1.0,
+      "tp_latonly_deliv": 1.0,
+      "tp_latonly_lat": 1.0
+    },
+    "per_scenario": {
+      "tiny_system": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.05,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.6123,
+          "latency_p95": 0.448,
+          "deadline_miss_share": 0.05
+        },
+        "latency_only_meta": {
+          "target_hosts": [
+            "N1",
+            "N0"
+          ],
+          "shifted_apps": [
+            "A1",
+            "A11",
+            "A2",
+            "A3",
+            "A7",
+            "A8",
+            "A0",
+            "A11",
+            "A6",
+            "A9"
+          ],
+          "service_mult": 3.0
+        },
+        "heldout_unperturbed": [
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          },
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          },
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          }
+        ],
+        "rate_plus_service_drift": [
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate"
+            ]
+          },
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate"
+            ]
+          }
+        ],
+        "latency_only_drift": [
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate",
+              "latency_p95"
+            ]
+          },
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate",
+              "latency_p95"
+            ]
+          }
+        ]
+      },
+      "atm": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.05,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.7581,
+          "latency_p95": 0.5706,
+          "deadline_miss_share": 0.05
+        },
+        "latency_only_meta": {
+          "target_hosts": [
+            "N7",
+            "N1"
+          ],
+          "shifted_apps": [
+            "A1",
+            "A12",
+            "A21",
+            "A22",
+            "A23",
+            "A3",
+            "A4",
+            "A12",
+            "A14",
+            "A19",
+            "A5",
+            "A6",
+            "A7",
+            "A8"
+          ],
+          "service_mult": 3.0
+        },
+        "heldout_unperturbed": [
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          },
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          },
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          }
+        ],
+        "rate_plus_service_drift": [
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate",
+              "latency_p95"
+            ]
+          },
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate",
+              "latency_p95"
+            ]
+          }
+        ],
+        "latency_only_drift": [
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "delivery_rate",
+              "latency_p50",
+              "latency_p95"
+            ]
+          },
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "delivery_rate",
+              "latency_p50",
+              "latency_p95"
+            ]
+          }
+        ]
+      },
+      "realworld_autoware_ros2": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.05,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.7456,
+          "latency_p95": 0.8577,
+          "deadline_miss_share": 0.05
+        },
+        "latency_only_meta": {
+          "target_hosts": [
+            "N0",
+            "N3"
+          ],
+          "shifted_apps": [
+            "A10",
+            "A11",
+            "A12",
+            "A14",
+            "A15",
+            "A16",
+            "A17",
+            "A19",
+            "A20",
+            "A27",
+            "A22",
+            "A23",
+            "A24",
+            "A25",
+            "A26"
+          ],
+          "service_mult": 3.0
+        },
+        "heldout_unperturbed": [
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          },
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          },
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          }
+        ],
+        "rate_plus_service_drift": [
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate",
+              "latency_p50"
+            ]
+          },
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate",
+              "latency_p50"
+            ]
+          }
+        ],
+        "latency_only_drift": [
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "delivery_rate",
+              "latency_p50"
+            ]
+          },
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "delivery_rate",
+              "latency_p50"
+            ]
+          }
+        ]
+      },
+      "realworld_edgex": {
+        "calibrated_tolerances": {
+          "topic_rate": 0.0595,
+          "delivery_rate": 0.1,
+          "latency_p50": 0.57,
+          "latency_p95": 0.6559,
+          "deadline_miss_share": 0.05
+        },
+        "latency_only_meta": {
+          "target_hosts": [
+            "N0",
+            "N3"
+          ],
+          "shifted_apps": [
+            "A10",
+            "A11",
+            "A15",
+            "A18",
+            "A21",
+            "A5",
+            "A7",
+            "A9",
+            "A14"
+          ],
+          "service_mult": 3.0
+        },
+        "heldout_unperturbed": [
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          },
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          },
+          {
+            "default": true,
+            "calibrated": false,
+            "metrics": []
+          }
+        ],
+        "rate_plus_service_drift": [
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate",
+              "latency_p50",
+              "latency_p95"
+            ]
+          },
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate",
+              "latency_p50",
+              "latency_p95"
+            ]
+          }
+        ],
+        "latency_only_drift": [
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate",
+              "latency_p50",
+              "latency_p95"
+            ]
+          },
+          {
+            "default": true,
+            "calibrated": true,
+            "metrics": [
+              "topic_rate",
+              "delivery_rate",
+              "latency_p50",
+              "latency_p95"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

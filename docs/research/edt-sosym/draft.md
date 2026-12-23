@@ -45,7 +45,7 @@ All three are implemented in the open-source Software-as-a-Graph (SaG ) framewor
 - **RQ3:** Where does the queue-flow simulator agree with, or diverge from, independent middleware and operating-system behaviour?
 - **RQ4:** What do the twin services and the counterpart cost to run?
 
-Section 2 reviews related work. Sections 3, 4 and 5 present C1, C2 and C3. Section 7 discusses lessons and threats to validity, and Section 8 concludes. Detailed tables, study protocols and reproduction commands are in Online Resource 1 (Tables S1–S28) and [17].
+Section 2 reviews related work. Sections 3, 4 and 5 present C1, C2 and C3. Section 7 discusses lessons and threats to validity, and Section 8 concludes. Detailed tables, study protocols and reproduction commands are in Online Resource 1 (Tables S1–S30) and [17].
 
 ## Background and Related Work
 
@@ -121,7 +121,7 @@ Hosting multiplicities are intentional: `Library` vertices have no `runs_on` edg
 
 **Figure 2.** Abstract syntax of $\mathcal{G}$. Solid boxes: concrete types; dashed boxes: abstract groupings for WF1; arrows: structural edges in $E_s$ with many-to-many (`*') multiplicities (`connects_to` undirected). Elements carry weights in $[w_{\min}, 1]$
 
-**Criticality weights and derivation rules.** Weights $w_V, w_E \in [0.01, 1]$ capture normalised *dependency criticality* rather than failure probabilities. Each topic $t$ combines QoS policies $q(t) \in [0, 1]$ (reliability, durability, priority, deadline), normalised payload $\tilde{s}(t) = \min(1, \log_2(1 + \mathrm{bytes})/20)$ against a 1 MiB envelope, and normalised rate $\tilde{f}(t) = \min(1, \log_{10}(1 + \mathrm{Hz})/3)$ against 1 kHz:
+**Criticality weights and derivation rules.** Weights $w_V, w_E \in [0.01, 1]$ capture normalised *dependency criticality* rather than failure probabilities. Each topic $t$ combines QoS policies $q(t) \in [0, 1]$ (reliability, durability, priority), normalised payload $\tilde{s}(t) = \min(1, \log_2(1 + \mathrm{bytes})/20)$ against a 1 MiB envelope, and normalised rate $\tilde{f}(t) = \min(1, \log_{10}(1 + \mathrm{Hz})/3)$ against 1 kHz:
 
 $$
 w(t) = \mathrm{clamp}_{[0.01,1]}\!\big(\beta\,q(t) + \alpha\,\tilde{s}(t) + \psi\,\tilde{f}(t)\big), \qquad (\beta, \alpha, \psi) = (0.75, 0.15, 0.10).
@@ -251,9 +251,9 @@ Only agreement on independent mechanisms counts as fidelity evidence.
 
 | Counterpart part | Class | What agreement means | Evaluated by |
 | --- | --- | --- | --- |
-| DDS delivery, discovery and liveliness; Mosquitto forwarding, QoS 0/1 and reconnect; Linux bridge and Completely Fair Scheduler (CFS); elapsed time; kills and `tc` partitions | Independent | Fidelity evidence | C-H1, C-H2; native MQTT crashes; partitions; standalone applications |
-| Topic rates, service times, emulated DDS broker relays, queue bounds, failover rule, placement | Shared (same plan) | Agreement by shared construction | Crash benchmark ($\mathbf{R}_{\mathrm{infra}}$); parameter recovery |
-| Trigger policies and late-drop handling | Shared (same configuration) | Circular for reactive stubs | Standalone applications (§6.3) |
+| DDS delivery, discovery and liveliness; Mosquitto forwarding, QoS 0/1 and reconnect; Linux bridge and Completely Fair Scheduler (CFS); elapsed time; kills and `tc` partitions | Independent | Fidelity evidence | C-H1, C-H2; partitions; latency of the standalone applications |
+| Topic rates, service times, emulated DDS broker relays, queue bounds, failover rule, placement | Shared (same plan) | Agreement by shared construction | Crashes in Studies 1 and 2 and on Mosquitto ($\mathbf{R}_{\mathrm{infra}}$); parameter recovery |
+| Trigger policies and late-drop handling | Shared (same configuration) | Agreement by shared construction | Reactive cascades in the standalone applications (§6.3) |
 | Application logic | Stubbed | Real business logic is not tested | Standalone applications (§6.3) |
 
 **Step 2: compare one simulated and one observed trace.** Each report compares an $I_{\mathrm{dyn}}$ trace with a counterpart trace in three dimensions:
@@ -262,7 +262,7 @@ Only agreement on independent mechanisms counts as fidelity evidence.
 2. **Fault response:** observed impact $I_{\mathrm{obs}}(v)$ applies Eq. (1) to counterpart traces. Rankings are compared with Spearman's $\rho$ (only for $n \ge 5$ targets) and stall sets with Jaccard similarity $J$. A publisher counts as stalled when it stays silent until the end of the run for at least $\max(1\,\text{s}, 3/\hat r, 1.5\cdot\text{max pre-fault gap})$.
 3. **Middleware status:** the number of entities reporting liveliness, deadline or sample-loss events. Mosquitto exposes no equivalent per-entity counters, so this dimension is evaluated on DDS only.
 
-**Step 3: test crash agreement against closed-form baselines.** Crash rankings are also compared with the baselines $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eq. (2)), which use only the deployment plan. If a baseline predicts the observed crashes as well as the simulator does, the agreement is attributed to shared construction. Our companion manuscript uses related formulas to check whether a *ranker* merely restates a simulator [19]. Here, the question is whether the *simulator* adds anything beyond the plan when both are compared with an observed counterpart. Every `hybrid-verify` report records this boundary.
+**Step 3: test crash agreement against closed-form baselines.** Crash rankings are also compared with the baselines $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eq. (2)), which use only the deployment plan. If a baseline predicts the observed crashes as well as the simulator does, the agreement is attributed to shared construction. For applications with reactive triggers, we also apply the declared trigger policies to $\mathbf{R}_{\mathrm{infra}}$, because it ignores them otherwise. Our companion manuscript uses related formulas to check whether a *ranker* merely restates a simulator [19]. Here, the question is whether the *simulator* adds anything beyond the plan when both are compared with an observed counterpart. Every `hybrid-verify` report records this boundary.
 
 ### Empirical design
 
@@ -277,14 +277,14 @@ Table 5 lists all evidence used in this paper. Only Part V, the first row, tests
 | Automated tests (S6) | Verification | 33 models, 156 tests | RQ1 | consistency |
 | H2.3-rep: recovery of perturbed parameters (S20) | Replication | 14 topologies, 28 runs | RQ2 | parameter recovery |
 | Study 1: open-loop crashes (S9, S11, S23) | Preliminary, inconclusive | 8 topologies, 2,738 observed and 10,950 simulator runs | RQ3 | shared construction |
-| Study 2: larger DDS sweep (S10, S12) | Preliminary, 4 deviations | 14 topologies, 853 runs | — | superseded |
+| Study 2: larger DDS sweep (S10–S12) | Preliminary, 4 deviations | 14 topologies, 853 runs | RQ3 | superseded; crashes: not fidelity evidence |
 | H2.1-rep and ablation of emulated relays (S16, S21) | Replication | 13 topologies, 39 runs | RQ3 | confounded |
 | Part VI: follow-up designed after Part V (S5b, S5c) | Exploratory | 16 topologies, 160 runs | RQ2, RQ3 | descriptive only |
 | Iterative calibration; synthetic ATM (S8) | Exploratory | 3 topologies; synthetic ATM | RQ2 | parameter recovery |
 | DDS drift at $1.25\times$–$3.00\times$ (S19, S24) | Exploratory | 6 topologies, 5 levels | RQ2 | monitor performance (C2) |
 | DDS partitions and latency-floor controls (S13, S18) | Exploratory | 14 and 9 runs | RQ3 | fidelity (independent) |
-| Mosquitto faults and partitions (S26) | Exploratory | 3 topologies, 44 runs | RQ3 | independent and shared |
-| Three standalone applications (Table 8) | Exploratory | 4, 7 and 7 containers | RQ3 | independent and design-dependent |
+| Mosquitto faults and partitions (S26) | Exploratory | 3 topologies, 44 runs | RQ3 | latency, partitions: independent; crashes: shared |
+| Three standalone applications (Table 8) | Exploratory | 4, 7 and 7 containers | RQ3 | latency, partitions: independent; crashes: shared |
 
 **Simulator arms.** We compare four versions of the $I_{\mathrm{dyn}}$ simulator:
 
@@ -305,7 +305,7 @@ Table 5 lists all evidence used in this paper. Only Part V, the first row, tests
 
 One detail departs from the protocol. The protocol specifies five-seed simulator medians throughout, but the raw comparator in C-H3 was computed with seed 42 only. This affects the raw tolerances used for comparison in C-H3b, not the nominal-relative detector itself. Part VI repeated the comparison with five seeds and gave the same conclusion (§6.2).
 
-**Earlier and follow-up studies.** Study 1 was inconclusive on whether S2 ranks publisher crashes better than S0 (one-sided $p = 0.098$); its archived traces provide the crash benchmark in Fig. 4. Study 2 had four protocol deviations, so we repeated its two positive hypotheses with full safeguards as H2.1-rep and H2.3-rep. An ablation of H2.1-rep then showed that 97% of the apparent S2 latency gain came from sleep times in our emulated DDS broker relays, not from real middleware behaviour (Table S21). For this reason, Part V uses only brokerless DDS and native Mosquitto. Part VI was designed after the Part V results were known and reuses the same topologies, so we report it only descriptively. Table S5b lists every hypothesis and outcome, including the inconclusive and negative ones.
+**Earlier and follow-up studies.** Study 1 was inconclusive on whether S2 ranks publisher crashes better than S0 (one-sided $p = 0.098$); its archived traces provide the crash benchmark in Fig. 4. Study 2 had four protocol deviations. We repeated its latency and calibration hypotheses with full safeguards as H2.1-rep and H2.3-rep. Its crash hypotheses (H2.2) also met their thresholds, but we did not repeat them and do not count them as fidelity evidence (§6.3). An ablation of H2.1-rep then showed that 97% of the apparent S2 latency gain came from sleep times in our emulated DDS broker relays, not from real middleware behaviour (Table S21). For this reason, Part V uses only brokerless DDS and native Mosquitto. Part VI was designed after the Part V results were known and reuses the same topologies, so we report it only descriptively. Among other changes, it adds a version of S2 in which co-located applications share the CPU by exact processor sharing. Table S5b lists every hypothesis and outcome, including the inconclusive and negative ones.
 
 **Protocol registration.** All protocols are kept in one file in our public Git repository [17], not in an external registry. The scenario is the unit of analysis. H2.3-rep and Part V were specified locally before execution but committed only afterwards, about 20 hours and 6 hours after the runs. Neither therefore has an independent timestamp from before execution. The reported Part V sweep is also the second one. A first complete sweep of 124 runs was discarded because a path error had left all its trace archives empty. The analysis stopped on the empty traces, so no simulator comparison was obtained. Before repeating the sweep, we fixed the error and changed one validity rule, which had rejected all nine runs of one MQTT topology because native brokers write no trace records. Table S5c gives the full timeline, commits and file digests.
 
@@ -313,7 +313,7 @@ One detail departs from the protocol. The protocol specifies five-seed simulator
 
 ## Evaluation
 
-The evaluation uses 33 architecture models and three standalone applications [17]. The models are a synthetic 74-component ATM system with a two-tier switch variant (`atm_two_tier`) and a five-member scale family (29–444 components), eleven generated domain topologies, five hand-curated models inspired by open-source systems (Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices), and the eight topologies generated for Part V. We wrote the three standalone applications ourselves, without using the SaG code (§6.3).
+The evaluation uses 33 architecture models and three standalone applications [17]. The models are a synthetic ATM system at five sizes (29–444 components; 74 in the default version) and its two-tier switch variant (`atm_two_tier`), twelve generated domain topologies, two generated topologies for size tests (29 and 960 components), five hand-curated models inspired by open-source systems (Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices), and the eight topologies generated for Part V. We wrote the three standalone applications ourselves, without using the SaG code (§6.3).
 
 ### RQ1: Consistency across twin artefacts
 
@@ -338,7 +338,7 @@ Both criteria were met on the 12 topologies (60 of 60 runs valid; Table 9):
 - **C-H3a, false alarms:** none of the 12 held-out nominal runs raised an alarm (95% CI [0.0%, 26.5%]). The tolerances stayed at the declared 25% (p50) and 35% (p95) on every topology.
 - **C-H3b, detection:** all 12 global $1.50\times$ slowdowns were detected (95% CI [73.5%, 100%], one-sided binomial $p = 0.00024$). The p50 tolerances were narrower than the raw ones (25.0% vs. 56.0%, one-sided exact Wilcoxon $p = 0.00024$).
 
-Three limits apply. First, the raw detector also found all 12 slowdowns. C-H3 therefore confirms narrower tolerances at equal recall, not better recall. The raw tolerances come from a single simulator seed; with five seeds in Part VI, the raw median was 59.4% and the conclusion did not change. Second, evidence for milder or local slowdowns is only exploratory. In Part VI, the detector found 12 of 12 cases, against 10 of 12 for the raw detector, both for a $1.50\times$ slowdown of one host and for a global $1.25\times$ slowdown; the difference is not significant (McNemar $p = 0.25$). Third, the nominal runs must reflect the current host load. In one exploratory test, week-old nominal runs caused a false alarm on a saturated host (Table S24).
+Three limits apply. First, the raw detector also found all 12 slowdowns. C-H3 therefore confirms narrower tolerances at equal recall, not better recall. The raw tolerances come from a single simulator seed; with five seeds in Part VI, the raw median was 59.4% and the conclusion did not change. Second, evidence for milder or local slowdowns is only exploratory. In Part VI, the detector found 12 of 12 cases, against 10 of 12 for the raw detector, both for a $1.50\times$ slowdown of one host and for a global $1.25\times$ slowdown; the difference is not significant (one-sided McNemar $p = 0.25$). Third, the nominal runs must reflect the current host load. In one exploratory test, week-old nominal runs caused a false alarm on a saturated host (Table S24).
 
 ### RQ3: Agreement and divergence on independent behaviour
 
@@ -349,7 +349,11 @@ Three limits apply. First, the raw detector also found all 12 slowdowns. C-H3 th
 
 Calibration did not rescue the shared pools. Calibrated independent stations (S3$_{\mathrm{S1}}$) reached a median p95 error of 0.119, with 7 of 8 topologies inside the 35% tolerance. Their median p50 error remained 0.286, with only 4 of 8 inside 25%. Calibrated shared pools (S3$_{\mathrm{S2}}$) had larger median errors of 1.193 (p50) and 1.727 (p95).
 
-We have not established the cause. One possible explanation is that measured service times already contain the waiting caused by CPU contention, so that a shared pool counts it twice. In Part VI, we therefore fitted CPU time instead of elapsed time and replaced the non-preemptive pool with exact processor sharing. This did not improve significantly on the non-preemptive pool ($p_{\mathrm{Holm}} = 0.594$ for p50 and $0.148$ for p95; Table S5b) and remained worse than independent stations. In addition, the simulator does not model the DDS and operating-system transport floor of 0.65–3.36 ms (Table S18). We conclude only that the CPU-pool models tested here do not represent single-core container execution on this testbed.
+We have not established the cause. For the calibrated pools, one possible explanation is that measured service times already contain the waiting caused by CPU contention, so that a shared pool counts it twice. This cannot explain the C-H1 result itself, because S2 uses planned service times.
+
+In Part VI, we also tested exact processor sharing. With planned service times, it did not improve significantly on the non-preemptive pool ($p_{\mathrm{Holm}} = 0.594$ for p50 and $0.148$ for p95; Table S5b). With fitted CPU times, it reduced p95 error on 7 of 8 topologies (HL $+0.197$, uncorrected one-sided $p = 0.012$) but made no clear difference for p50 (4 of 8, $p = 0.156$). Its errors remained larger than those of S3$_{\mathrm{S1}}$ on all 8 topologies for both metrics. The comparisons with fitted CPU times are secondary analyses (Table S29).
+
+In addition, the simulator does not model the DDS and operating-system transport floor of 0.65–3.36 ms (Table S18). We conclude only that the CPU-pool models tested here do not represent single-core container execution on this testbed.
 
 ![Figure 3](figures/fig3_ch1_cpu.png)
 
@@ -357,7 +361,7 @@ We have not established the cause. One possible explanation is that measured ser
 
 **Can black-box broker times be calibrated on Mosquitto? (Confirmatory C-H2.)** Not reliably. S3$_{\mathrm{transit}}$ estimates the broker service time from observed transit times (Eq. (3)). On eight brokered topologies (32 of 32 runs valid; Table 7), it kept every simulated queue stable, with a median delivery error of 0.007, and had the lowest median p50 error (0.300, against 0.351 for S2 and 0.358 for S3$_{\mathrm{abstain}}$). It was not consistently better, however. It improved p50 on 4 of 8 topologies (HL $+0.044$, $p_{\mathrm{Holm}} = 0.922$) and p95 on 3 of 8 ($p_{\mathrm{Holm}} = 1.000$).
 
-After seeing these results, we noticed that all four p50 improvements were on existing models, whose declared broker times were further from the observed ones, and none on the four new models. This split was not planned. It also coincides exactly with model origin, so we cannot tell which of the two explains it. In Part VI, neither S3$_{\mathrm{transit}}$ nor a simpler fixed-delay estimate was confirmed, even when broker times were deliberately misspecified (Table S5b). We therefore keep abstention as the default and treat broker calibration as exploratory.
+After seeing these results, we noticed that all four p50 improvements were on existing models and none on the four new ones. We had not planned to compare these groups, and we cannot explain the difference. In Part VI, neither S3$_{\mathrm{transit}}$ nor a simpler fixed-delay estimate was confirmed, even when broker times were deliberately misspecified (Table S5b). We therefore keep abstention as the default and treat broker calibration as exploratory.
 
 **Table 7.** C-H2: relative latency errors on eight Mosquitto topologies (Online Resource 1, Table S28b). Bold marks the lowest error among S2, S3$_{\mathrm{abstain}}$ (abs) and S3$_{\mathrm{transit}}$ (trn)
 
@@ -375,14 +379,16 @@ After seeing these results, we noticed that all four p50 improvements were on ex
 
 *$^{\star}$Generated for Part V; the other four are existing models. S0 medians: 0.356 (p50) and 0.247 (p95). Delivery error is shown for S3$_{\mathrm{transit}}$.*
 
-**How does the simulator behave under Mosquitto broker and host crashes?** In 13 exploratory crash probes on three brokered topologies, simulated and observed stall sets matched exactly ($J = 1.000$; Table S26). Two cases nevertheless diverged in impact:
+**How does the simulator behave under Mosquitto broker and host crashes?** In 13 exploratory crash probes on three brokered topologies, simulated and observed stall sets matched exactly ($J = 1.000$; Table S26). The closed-form baseline $\mathbf{R}_{\mathrm{infra}}$ gave the same stall sets and predicted the observed impacts about as well (median absolute error 0.014, against 0.011 for the simulator). Under Step 3, we therefore do not count this agreement as fidelity evidence. The simulated impact diverged in two situations:
 
-- **Uncalibrated standby broker.** On `homeassistant`, killing the active broker moved traffic to a standby that had carried none before. S2M had therefore abstained on its service time. The planned value saturated the simulated queue (impact 0.899, against 0.179 observed).
-- **Replica split-brain.** On `healthcare`, replica heartbeats travel through the data broker. When it failed, all 20 standby replicas became active at once and duplicated deliveries (impact 0.235 simulated, $-0.142$ observed). This dependency comes from our generator, not from MQTT, and neither $\mathcal{G}$ nor $I_{\mathrm{dyn}}$ represents it.
+- **Uncalibrated standby broker.** On `homeassistant`, killing the active broker moved traffic to a standby that had carried none before. S2M had therefore abstained on its service time. The planned value saturated the simulated queue (impact 0.899, against 0.179 observed). The baseline, which has no queues, gave 0.180.
+- **Replica split-brain.** On `healthcare`, replica heartbeats travel through the data broker. When it failed, all 20 standby replicas became active at once and duplicated deliveries (impact 0.235 simulated, $-0.142$ observed). The impact also differed when the host of this broker failed (0.552 simulated, 0.353 observed). The baseline missed this effect as well (0.161 and 0.570). The heartbeat dependency comes from our generator, not from MQTT, and neither $\mathcal{G}$ nor $I_{\mathrm{dyn}}$ represents it.
 
-**What happens during network partitions?** We cut the network for ten seconds on ten topologies in exploratory tests (Tables S13, S26). Two effects worked in opposite directions. Reconnection added delay: 0.21–4.39 s median lag for peer rediscovery on DDS, and 0.68–2.14 s for reconnection on Mosquitto. Reliable delivery shortened outages, because buffered messages were replayed after the cut. Adding a single rediscovery delay of 0.59 s to $I_{\mathrm{dyn}}$ improved impact error on only 3 of 5 held-out topologies. A single delay is thus not sufficient; a model would need to combine rediscovery with buffering.
+**What happens during network partitions?** In exploratory tests, we cut the network for ten seconds on seven DDS topologies and, for three of them, also on Mosquitto (Tables S13, S26). Two effects worked in opposite directions. Reconnection added delay: 0.21–4.39 s median lag for peer rediscovery on DDS, and 0.68–2.14 s for reconnection on Mosquitto. Reliable delivery shortened outages, because buffered messages were replayed after the cut. Adding a single rediscovery delay of 0.59 s to $I_{\mathrm{dyn}}$ improved impact error on only 3 of 5 held-out topologies. A single delay is thus not sufficient; a model would need to combine rediscovery with buffering.
 
 **Is agreement on crash rankings fidelity evidence?** No. We compared all model tiers with the crashes observed in Study 1 ($n = 8$ topologies; 2,738 observed runs and 10,950 simulator runs; Table S23). For publisher crashes, the closed-form baseline $\mathbf{R}$ ranked impact about as well as the simulator (median $\rho = 0.931$ against 0.916 for S2). For infrastructure crashes, $\mathbf{R}_{\mathrm{infra}}$ matched or exceeded S2 on ranking in 6 of 8 topologies (median $\rho = 0.993$ against 0.984) and on stall sets in all 8 (median $J = 1.000$ against 0.939; Fig. 4). A formula that uses only the deployment plan thus explains these crashes as well as simulation does. Following Step 3 of our method, we classify the agreement as shared construction.
+
+Study 2 crashed all brokers and hosts on 14 topologies, including the eight of Study 1. S2 again ranked the impacts well (median $\rho = 0.979$; Table S10), but the observed impact of each target was not saved. We can therefore only bound the correlation between $\mathbf{R}_{\mathrm{infra}}$ and the observations: it is at least 0.910 at the median and at least 0.689 on every topology (Table S11b). This does not show that $\mathbf{R}_{\mathrm{infra}}$ is as accurate as S2. Because we cannot rule out shared construction, we do not count this agreement as fidelity evidence.
 
 Static and graph-based tiers correlated less with observed message loss ($\rho = 0.40$–$0.65$). They rank components by QoS-weighted criticality $w(t)$, whereas message loss depends on the raw rate $r_t$.
 
@@ -392,19 +398,21 @@ Static and graph-based tiers correlated less with observed message loss ($\rho =
 
 **Do the cascades hold in applications without generated stubs?** The generated stubs share their trigger logic with the simulator. To test cascades without them, we wrote two DDS robotics applications and one MQTT building-automation mesh. They use no SaG code and perform real CPU work (Table 8; Tables S15, S25, S27). The simulator predicted the stall set of all 15 injected crashes exactly. It also separated crashes that stop both branches of a pipeline from crashes that a redundant input survives.
 
-This agreement depends on the design, because we also wrote the models and declared the trigger policies in them. It shows that $I_{\mathrm{dyn}}$ executes declared policies correctly, not that it discovers them. A partial check comes from S2M, which does not read the declared policies. It recovered four of the five conjunctive or disjunctive policies from crash traces and abstained on the fifth.
+This agreement depends on the design, because we also wrote the models and declared the trigger policies in them. It shows that $I_{\mathrm{dyn}}$ executes declared policies correctly, not that it discovers them. Because the simulator and the applications follow the same declared policies, we classify this agreement as shared construction and do not count it as fidelity evidence. The closed-form baseline supports this. $\mathbf{R}_{\mathrm{infra}}$ alone ignores trigger policies and matched only 7 of the 15 stall sets (median absolute impact error 0.025, against 0.001 for the simulator). With the declared policies added, it matched all 15, with a median error of 0.001 (Table S30). We defined this extension after seeing the results.
+
+A partial check comes from S2M, which does not read the declared policies. The applications declare eight any-of or all-of policies. From crash traces, S2M recovered four of them and gave no result for three. For one all-of service with a single input, it returned any-of; with one input, the two policies are equivalent.
 
 Calibrated latency was mixed. The MQTT mesh reached both tolerances (p50 error 0.214, p95 error 0.238). The two DDS applications kept p50 errors of 0.368 and 0.468.
 
 **Table 8.** Exploratory results on three standalone applications written by the authors (Online Resource 1, Tables S15, S25 and S27). Arrows show errors before and after calibration, or before and after adding a reconnection delay
 
-| Application | Cal. error (deliv. / p50 / p95) | Crash $\rho$ | Stall $J$ (max res.) | Recovered policies | 10 s partition err |
+| Application | Cal. error (deliv. / p50 / p95) | Crash $\rho$ | Stall $J$ (max res.) | Recovered any-of / all-of policies | 10 s partition err |
 | --- | --- | --- | --- | --- | --- |
-| 4-container DDS pipeline (4 hosts, 3 faulted) | 0.000 / $20.3\!\to\!0.368$ / $28.9\!\to\!0.096$ | —<sup>a</sup> | 3/3, $1.000$ ($\le 0.004$) | `planner` $\to$ `all_of` | $1.70\!\to\!1.10$ s (lag 2.26 s) |
-| 7-container DDS mesh (7 hosts, 6 faulted) | 0.000 / $8.35\!\to\!0.468$ / $33.0\!\to\!0.389$ | **1.000** | **6/6, 1.000** ($\le 0.013$) | `planner_node` $\to$ `all_of`; `safety_node` $\to$ `any_of` | $1.37\!\to\!0.77$ s<sup>b</sup> (lag 2.46 s) |
-| 7-container MQTT IoT mesh (2 brokers + 5 app hosts, 6 faulted) | 0.000 / $7.81\!\to\!\mathbf{0.214}$ / $3.89\!\to\!\mathbf{0.238}$ | **1.000** | **6/6, 1.000** ($\le 0.007$) | `hvac_controller` $\to$ `all_of` (`env_aggregator` abstained<sup>c</sup>) | $0.86\!\to\!0.03$ s<sup>d</sup> (lag 1.18 s) |
+| 4-container DDS pipeline (4 hosts, 3 faulted) | 0.000 / $20.3\!\to\!0.368$ / $28.9\!\to\!0.096$ | —<sup>a</sup> | 3/3, $1.000$ ($\le 0.004$) | `planner` $\to$ `all_of` (1 of 2) | $1.70\!\to\!1.10$ s (lag 2.26 s) |
+| 7-container DDS mesh (7 hosts, 6 faulted) | 0.000 / $8.35\!\to\!0.468$ / $33.0\!\to\!0.389$ | **1.000** | **6/6, 1.000** ($\le 0.013$) | `planner_node` $\to$ `all_of`; `safety_node` $\to$ `any_of` (2 of 4)<sup>e</sup> | $1.37\!\to\!0.77$ s<sup>b</sup> (lag 2.46 s) |
+| 7-container MQTT IoT mesh (2 brokers + 5 app hosts, 6 faulted) | 0.000 / $7.81\!\to\!\mathbf{0.214}$ / $3.89\!\to\!\mathbf{0.238}$ | **1.000** | **6/6, 1.000** ($\le 0.008$) | `hvac_controller` $\to$ `all_of` (1 of 2; `env_aggregator` abstained<sup>c</sup>) | $0.86\!\to\!0.03$ s<sup>d</sup> (lag 1.18 s) |
 
-*<sup>a</sup>Spearman $\rho$ omitted for $n < 5$ (§5.1). <sup>b</sup>Cross-loss error drops $0.046 \to 0.026$. <sup>c</sup>No single crash enters both partial- and total-staleness states for `any_of`. <sup>d</sup>Out-of-sample transfer of 3-topology MQTT median lag ($\hat\tau_{\mathrm{mqtt}} = 0.89$ s; rel-loss error $0.029 \to 0.001$; in-sample $\hat\tau = 1.18$ s gives 0.32 s).*
+*<sup>a</sup>Spearman $\rho$ omitted for $n < 5$ (§5.1). <sup>b</sup>Cross-loss error drops $0.046 \to 0.026$. <sup>c</sup>No single crash enters both partial- and total-staleness states for `any_of`. <sup>d</sup>Out-of-sample transfer of 3-topology MQTT median lag ($\hat\tau_{\mathrm{mqtt}} = 0.89$ s; rel-loss error $0.029 \to 0.001$; in-sample $\hat\tau = 1.18$ s gives 0.32 s). <sup>e</sup>`vision_node`, an all-of service with one input, was inferred as `any_of`, which is equivalent; `tracker_node` gave no result.*
 
 Table 9 summarises the outcomes of Part V and H2.3-rep.
 
@@ -443,9 +451,9 @@ Costs range from under a second to many hours on one machine (Table 10). On `atm
 
 **Classifying mechanisms first changed our conclusions.** Without the classification and the closed-form baselines, the crash rankings would have looked like strong evidence of fidelity ($\rho > 0.9$). The method showed that the deployment plan alone explains them. Similarly, an ablation showed that most of an earlier latency improvement came from sleep times in our own emulated broker relays (§5.2). In both cases, agreement would have been over-interpreted if we had only compared traces.
 
-**When is discrete-event simulation worth its cost?** For open-loop crashes it is not needed, because $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ give equally good rankings at almost no cost. The simulator can add value only for dynamic behaviour, where our evidence differs by phenomenon:
+**When is discrete-event simulation worth its cost?** For open-loop crashes it was not needed, because $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ predicted them about as well at almost no cost. The simulator can add value only for dynamic behaviour, where our evidence differs by phenomenon:
 
-- **Reactive cascades:** matched in three single-host applications, given correctly declared trigger policies.
+- **Reactive cascades:** matched in three single-host applications, but by shared construction, because the simulator and the applications follow the same declared trigger policies. A closed-form baseline with these policies did about as well.
 - **Steady-state timing:** on single-core DDS hosts, calibrated independent stations tracked tail latency best among the arms we tested, but median latency remained inaccurate. Broker calibration on Mosquitto is unconfirmed.
 - **Network partitions:** only partly modelled, because a single delay does not capture reliable replay.
 - **Queue overflow and back-pressure:** not triggered in our nominal full-rate runs, and therefore not validated.
@@ -472,7 +480,7 @@ Four artefacts are intended for reuse in a deployed digital twin instance (DTI):
 
 Before deployment, a digital twin prototype can only be compared with a counterpart generated from the same architecture model. Agreement between the two is therefore not automatically evidence of fidelity. Our main contribution is an *independence-aware fidelity assessment method* (**C3**) that makes this distinction explicit. It classifies counterpart mechanisms as independent, shared or stubbed before any comparison, counts only agreement on independent mechanisms as fidelity evidence, and checks crash results against closed-form baselines. The method builds on one typed graph metamodel that feeds all analysis and simulation views (**C1**), and on the generation of DDS and MQTT counterparts with trace-based calibration (**C2**).
 
-Applying the method changed what we can claim. Crash rankings looked like strong agreement, but closed-form baselines explained them equally well, so we treat them as agreement by shared construction. On independent timing behaviour, neither simulator hypothesis was confirmed: shared host-CPU pools increased tail error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on Mosquitto. The nominal-relative drift detector met its criteria for same-session, global $1.50\times$ slowdowns on both middlewares. In three standalone applications that we wrote ourselves, the simulator reproduced the cascades implied by the declared trigger policies.
+Applying the method changed what we can claim. Crash rankings looked like strong agreement, but closed-form baselines explained them equally well, so we treat them as agreement by shared construction. On independent timing behaviour, neither simulator hypothesis was confirmed: shared host-CPU pools increased tail error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on Mosquitto. The nominal-relative drift detector met its criteria for same-session, global $1.50\times$ slowdowns on both middlewares. In three standalone applications that we wrote ourselves, the simulator reproduced the cascades implied by the declared trigger policies, but a closed-form baseline with the same policies did so about as well.
 
 These results come from one workstation and from generated or hand-curated models. Future work will address multi-host networks, host-CPU models beyond the queueing disciplines tested here, broker calibration under controlled conditions, partition models that combine rediscovery with reliable replay, further middleware back-ends, and the step from a prototype to a deployed twin instance (§7.2).
 

@@ -1,0 +1,299 @@
+{
+  "computed_utc": "2026-12-09T19:27:08.098105+00:00",
+  "wall_s": 138.61,
+  "study1_cv_n8_summary": {
+    "raw_p50_tol_range": [
+      0.5956,
+      0.755,
+      1.0482
+    ],
+    "rel_p50_tol_range": [
+      0.25,
+      0.25,
+      0.25
+    ],
+    "rel_p95_tol_range": [
+      0.35,
+      0.35,
+      0.35
+    ],
+    "raw_fp": {
+      "k": 0,
+      "n": 8,
+      "rate": 0.0,
+      "cp_95_ci": [
+        0.0,
+        0.3694
+      ]
+    },
+    "rel_fp": {
+      "k": 0,
+      "n": 8,
+      "rate": 0.0,
+      "cp_95_ci": [
+        0.0,
+        0.3694
+      ]
+    },
+    "raw_h23_tp": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "cp_95_ci": [
+        0.6306,
+        1.0
+      ]
+    },
+    "raw_h23_lat_tp": {
+      "k": 5,
+      "n": 8,
+      "rate": 0.625,
+      "cp_95_ci": [
+        0.2449,
+        0.9148
+      ]
+    },
+    "rel_h23_tp": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "cp_95_ci": [
+        0.6306,
+        1.0
+      ]
+    },
+    "rel_h23_lat_tp": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "cp_95_ci": [
+        0.6306,
+        1.0
+      ]
+    }
+  },
+  "per_scenario": {
+    "iot_smart_city": {
+      "raw_tolerances": {
+        "topic_rate": 0.067,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.8185,
+        "latency_p95": 0.621,
+        "deadline_miss_share": 0.05
+      },
+      "rel_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.25,
+        "latency_p95": 0.35,
+        "deadline_miss_share": 0.05
+      },
+      "raw_fp_any": false,
+      "rel_fp_any": false,
+      "raw_h23_tp": true,
+      "raw_h23_lat_tp": false,
+      "rel_h23_tp": true,
+      "rel_h23_lat_tp": true,
+      "rel_h23_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p95"
+      ]
+    },
+    "healthcare": {
+      "raw_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.9939,
+        "latency_p95": 0.6664,
+        "deadline_miss_share": 0.05
+      },
+      "rel_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.25,
+        "latency_p95": 0.35,
+        "deadline_miss_share": 0.05
+      },
+      "raw_fp_any": false,
+      "rel_fp_any": false,
+      "raw_h23_tp": true,
+      "raw_h23_lat_tp": false,
+      "rel_h23_tp": true,
+      "rel_h23_lat_tp": true,
+      "rel_h23_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p50",
+        "latency_p95"
+      ]
+    },
+    "hub_and_spoke": {
+      "raw_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.8225,
+        "latency_p95": 0.6624,
+        "deadline_miss_share": 0.05
+      },
+      "rel_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.25,
+        "latency_p95": 0.35,
+        "deadline_miss_share": 0.05
+      },
+      "raw_fp_any": false,
+      "rel_fp_any": false,
+      "raw_h23_tp": true,
+      "raw_h23_lat_tp": true,
+      "rel_h23_tp": true,
+      "rel_h23_lat_tp": true,
+      "rel_h23_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p50",
+        "latency_p95"
+      ]
+    },
+    "microservices": {
+      "raw_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 1.0482,
+        "latency_p95": 0.6656,
+        "deadline_miss_share": 0.05
+      },
+      "rel_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.25,
+        "latency_p95": 0.35,
+        "deadline_miss_share": 0.05
+      },
+      "raw_fp_any": false,
+      "rel_fp_any": false,
+      "raw_h23_tp": true,
+      "raw_h23_lat_tp": false,
+      "rel_h23_tp": true,
+      "rel_h23_lat_tp": true,
+      "rel_h23_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p95"
+      ]
+    },
+    "telecom_ran": {
+      "raw_tolerances": {
+        "topic_rate": 0.0647,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.6872,
+        "latency_p95": 0.8329,
+        "deadline_miss_share": 0.05
+      },
+      "rel_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.25,
+        "latency_p95": 0.35,
+        "deadline_miss_share": 0.05
+      },
+      "raw_fp_any": false,
+      "rel_fp_any": false,
+      "raw_h23_tp": true,
+      "raw_h23_lat_tp": true,
+      "rel_h23_tp": true,
+      "rel_h23_lat_tp": true,
+      "rel_h23_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p50",
+        "latency_p95"
+      ]
+    },
+    "realtime_gaming": {
+      "raw_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.6916,
+        "latency_p95": 0.6421,
+        "deadline_miss_share": 0.05
+      },
+      "rel_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.25,
+        "latency_p95": 0.35,
+        "deadline_miss_share": 0.05
+      },
+      "raw_fp_any": false,
+      "rel_fp_any": false,
+      "raw_h23_tp": true,
+      "raw_h23_lat_tp": true,
+      "rel_h23_tp": true,
+      "rel_h23_lat_tp": true,
+      "rel_h23_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p50",
+        "latency_p95"
+      ]
+    },
+    "logistics_fleet": {
+      "raw_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.6215,
+        "latency_p95": 0.6386,
+        "deadline_miss_share": 0.05
+      },
+      "rel_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.25,
+        "latency_p95": 0.35,
+        "deadline_miss_share": 0.05
+      },
+      "raw_fp_any": false,
+      "rel_fp_any": false,
+      "raw_h23_tp": true,
+      "raw_h23_lat_tp": true,
+      "rel_h23_tp": true,
+      "rel_h23_lat_tp": true,
+      "rel_h23_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p50",
+        "latency_p95"
+      ]
+    },
+    "atm": {
+      "raw_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.5956,
+        "latency_p95": 0.6465,
+        "deadline_miss_share": 0.05
+      },
+      "rel_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.25,
+        "latency_p95": 0.35,
+        "deadline_miss_share": 0.05
+      },
+      "raw_fp_any": false,
+      "rel_fp_any": false,
+      "raw_h23_tp": true,
+      "raw_h23_lat_tp": true,
+      "rel_h23_tp": true,
+      "rel_h23_lat_tp": true,
+      "rel_h23_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p50",
+        "latency_p95"
+      ]
+    }
+  }
+}

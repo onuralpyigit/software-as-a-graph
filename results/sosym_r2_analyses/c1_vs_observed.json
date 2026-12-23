@@ -1,0 +1,193 @@
+{
+  "computed_utc": "2026-12-09T19:27:49.160572+00:00",
+  "wall_s": 10.44,
+  "medians": {
+    "pub_rho": {
+      "I_star": 0.4851,
+      "I_comp_composite": 0.3206,
+      "I_comp_throughput": 0.4665,
+      "G_an_weighted_indeg": 0.3987,
+      "G_an_pagerank": 0.4407,
+      "I_dyn_S2": 0.9161,
+      "R_closed_form": 0.931
+    },
+    "infra_rho": {
+      "I_comp_composite": 0.4874,
+      "I_comp_throughput": 0.4927,
+      "G_an_weighted_indeg": 0.6488,
+      "G_an_pagerank": 0.6411,
+      "I_dyn_S2": 0.9836,
+      "R_infra_closed_form": 0.9931
+    }
+  },
+  "per_scenario": {
+    "iot_smart_city": {
+      "n_pub": 30,
+      "n_infra": 37,
+      "pub_rho": {
+        "I_star": 0.8843,
+        "I_comp_composite": 0.5884,
+        "I_comp_throughput": 0.6529,
+        "G_an_weighted_indeg": 0.6187,
+        "G_an_pagerank": 0.7682,
+        "I_dyn_S2": 0.8905,
+        "R_closed_form": 0.9146
+      },
+      "infra_rho": {
+        "I_comp_composite": 0.5869,
+        "I_comp_throughput": 0.5611,
+        "G_an_weighted_indeg": 0.7825,
+        "G_an_pagerank": 0.8142,
+        "I_dyn_S2": 0.9929,
+        "R_infra_closed_form": 0.9938
+      }
+    },
+    "healthcare": {
+      "n_pub": 30,
+      "n_infra": 12,
+      "pub_rho": {
+        "I_star": 0.7479,
+        "I_comp_composite": 0.7674,
+        "I_comp_throughput": 0.7946,
+        "G_an_weighted_indeg": 0.63,
+        "G_an_pagerank": 0.6544,
+        "I_dyn_S2": 0.9687,
+        "R_closed_form": 0.9744
+      },
+      "infra_rho": {
+        "I_comp_composite": 0.0727,
+        "I_comp_throughput": 0.0822,
+        "G_an_weighted_indeg": 0.7636,
+        "G_an_pagerank": 0.7727,
+        "I_dyn_S2": 0.972,
+        "R_infra_closed_form": 0.993
+      }
+    },
+    "hub_and_spoke": {
+      "n_pub": 30,
+      "n_infra": 15,
+      "pub_rho": {
+        "I_star": 0.1896,
+        "I_comp_composite": 0.318,
+        "I_comp_throughput": 0.2655,
+        "G_an_weighted_indeg": 0.3918,
+        "G_an_pagerank": 0.4118,
+        "I_dyn_S2": 0.7526,
+        "R_closed_form": 0.6138
+      },
+      "infra_rho": {
+        "I_comp_composite": 0.6484,
+        "I_comp_throughput": 0.7921,
+        "G_an_weighted_indeg": 0.6484,
+        "G_an_pagerank": 0.6484,
+        "I_dyn_S2": 0.9036,
+        "R_infra_closed_form": 0.9214
+      }
+    },
+    "microservices": {
+      "n_pub": 30,
+      "n_infra": 22,
+      "pub_rho": {
+        "I_star": 0.2017,
+        "I_comp_composite": 0.3086,
+        "I_comp_throughput": 0.308,
+        "G_an_weighted_indeg": 0.3197,
+        "G_an_pagerank": 0.366,
+        "I_dyn_S2": 0.875,
+        "R_closed_form": 0.8639
+      },
+      "infra_rho": {
+        "I_comp_composite": 0.6325,
+        "I_comp_throughput": 0.6935,
+        "G_an_weighted_indeg": 0.1883,
+        "G_an_pagerank": 0.2195,
+        "I_dyn_S2": 0.9955,
+        "R_infra_closed_form": 0.9966
+      }
+    },
+    "telecom_ran": {
+      "n_pub": 30,
+      "n_infra": 29,
+      "pub_rho": {
+        "I_star": 0.5026,
+        "I_comp_composite": 0.1973,
+        "I_comp_throughput": 0.4752,
+        "G_an_weighted_indeg": 0.5186,
+        "G_an_pagerank": 0.5333,
+        "I_dyn_S2": 0.8857,
+        "R_closed_form": 0.9025
+      },
+      "infra_rho": {
+        "I_comp_composite": 0.3574,
+        "I_comp_throughput": 0.4243,
+        "G_an_weighted_indeg": 0.4548,
+        "G_an_pagerank": 0.4242,
+        "I_dyn_S2": 0.9527,
+        "R_infra_closed_form": 0.989
+      }
+    },
+    "realtime_gaming": {
+      "n_pub": 30,
+      "n_infra": 18,
+      "pub_rho": {
+        "I_star": 0.4676,
+        "I_comp_composite": 0.342,
+        "I_comp_throughput": 0.4578,
+        "G_an_weighted_indeg": 0.4056,
+        "G_an_pagerank": 0.4696,
+        "I_dyn_S2": 0.976,
+        "R_closed_form": 0.9663
+      },
+      "infra_rho": {
+        "I_comp_composite": 0.7255,
+        "I_comp_throughput": 0.7647,
+        "G_an_weighted_indeg": 0.7255,
+        "G_an_pagerank": 0.7255,
+        "I_dyn_S2": 0.9892,
+        "R_infra_closed_form": 0.9933
+      }
+    },
+    "logistics_fleet": {
+      "n_pub": 30,
+      "n_infra": 26,
+      "pub_rho": {
+        "I_star": 0.142,
+        "I_comp_composite": 0.3232,
+        "I_comp_throughput": 0.5898,
+        "G_an_weighted_indeg": 0.1132,
+        "G_an_pagerank": 0.2512,
+        "I_dyn_S2": 0.9417,
+        "R_closed_form": 0.9475
+      },
+      "infra_rho": {
+        "I_comp_composite": 0.0592,
+        "I_comp_throughput": 0.2777,
+        "G_an_weighted_indeg": 0.6492,
+        "G_an_pagerank": 0.6338,
+        "I_dyn_S2": 0.9973,
+        "R_infra_closed_form": 0.9938
+      }
+    },
+    "atm": {
+      "n_pub": 21,
+      "n_infra": 13,
+      "pub_rho": {
+        "I_star": 0.5304,
+        "I_comp_composite": 0.1819,
+        "I_comp_throughput": 0.3897,
+        "G_an_weighted_indeg": 0.1273,
+        "G_an_pagerank": 0.2481,
+        "I_dyn_S2": 0.9974,
+        "R_closed_form": 0.9873
+      },
+      "infra_rho": {
+        "I_comp_composite": 0.3879,
+        "I_comp_throughput": 0.3149,
+        "G_an_weighted_indeg": 0.3846,
+        "G_an_pagerank": 0.3352,
+        "I_dyn_S2": 0.978,
+        "R_infra_closed_form": 0.9011
+      }
+    }
+  }
+}

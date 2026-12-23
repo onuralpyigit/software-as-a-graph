@@ -1,0 +1,677 @@
+{
+  "_note": "Post-hoc, exploratory; not part of either pre-registration.",
+  "a5_deviations": {
+    "planned": {
+      "runs": "300-360",
+      "machine_hours": "5-7"
+    },
+    "actual": {
+      "scenarios": 14,
+      "machine_hours": 17.95445833333333,
+      "runs": {
+        "latency": 42,
+        "infra": 741,
+        "perturbed": 28,
+        "omission": 42,
+        "total": 853
+      }
+    },
+    "not_executed": [
+      "multi-scenario partition rediscovery lag (descriptive)",
+      "R7 drift TP/FP on H2.3 runs (descriptive)",
+      "S0 p95 attainment / share within tolerance (descriptive)",
+      "infra instrument check (arm N)",
+      "per-run trace archiving"
+    ]
+  },
+  "a1_study1": {
+    "iot_smart_city": {
+      "n_targets": 37,
+      "n_brokers": 6,
+      "broker_targets_with_empty_observed_stall": 6,
+      "rho": {
+        "S2": 0.9928876244665717,
+        "R_infra": 0.9938359412043622
+      },
+      "stall_J_old_rule": {
+        "S2": 0.8981864981864982,
+        "R_infra": 0.9650900900900901
+      },
+      "rho_hosts_only": {
+        "S2": 0.9895161290322582,
+        "R_infra": 0.9903225806451613
+      },
+      "stall_J_current_rule": {
+        "S2": 0.8981864981864982,
+        "R_infra": 0.9650900900900901
+      }
+    },
+    "healthcare": {
+      "n_targets": 12,
+      "n_brokers": 3,
+      "broker_targets_with_empty_observed_stall": 3,
+      "rho": {
+        "S2": 0.9720279720279721,
+        "R_infra": 0.9929823694376382
+      },
+      "stall_J_old_rule": {
+        "S2": 0.28194444444444444,
+        "R_infra": 0.9880952380952381
+      },
+      "rho_hosts_only": {
+        "S2": 0.9500000000000001,
+        "R_infra": 0.9831920802501751
+      },
+      "stall_J_current_rule": {
+        "S2": 0.9047619047619048,
+        "R_infra": 0.9880952380952381
+      }
+    },
+    "hub_and_spoke": {
+      "n_targets": 15,
+      "n_brokers": 2,
+      "broker_targets_with_empty_observed_stall": 2,
+      "rho": {
+        "S2": 0.9035714285714285,
+        "R_infra": 0.9214285714285713
+      },
+      "stall_J_old_rule": {
+        "S2": 0.9333333333333333,
+        "R_infra": 1.0
+      },
+      "rho_hosts_only": {
+        "S2": 0.8791208791208791,
+        "R_infra": 0.8791208791208791
+      },
+      "stall_J_current_rule": {
+        "S2": 0.9333333333333333,
+        "R_infra": 1.0
+      }
+    },
+    "microservices": {
+      "n_targets": 22,
+      "n_brokers": 6,
+      "broker_targets_with_empty_observed_stall": 6,
+      "rho": {
+        "S2": 0.9954827780914738,
+        "R_infra": 0.9966120835686054
+      },
+      "stall_J_old_rule": {
+        "S2": 0.9545454545454546,
+        "R_infra": 1.0
+      },
+      "rho_hosts_only": {
+        "S2": 0.9941176470588234,
+        "R_infra": 0.9941176470588234
+      },
+      "stall_J_current_rule": {
+        "S2": 0.9545454545454546,
+        "R_infra": 1.0
+      }
+    },
+    "telecom_ran": {
+      "n_targets": 29,
+      "n_brokers": 8,
+      "broker_targets_with_empty_observed_stall": 8,
+      "rho": {
+        "S2": 0.9527093596059112,
+        "R_infra": 0.9890380663762605
+      },
+      "stall_J_old_rule": {
+        "S2": 0.9195402298850575,
+        "R_infra": 0.9816091954022989
+      },
+      "rho_hosts_only": {
+        "S2": 0.9883116883116884,
+        "R_infra": 0.9892822866677289
+      },
+      "stall_J_current_rule": {
+        "S2": 0.9195402298850575,
+        "R_infra": 0.9816091954022989
+      }
+    },
+    "realtime_gaming": {
+      "n_targets": 18,
+      "n_brokers": 5,
+      "broker_targets_with_empty_observed_stall": 5,
+      "rho": {
+        "S2": 0.989158624332809,
+        "R_infra": 0.9932887229730295
+      },
+      "stall_J_old_rule": {
+        "S2": 0.9444444444444444,
+        "R_infra": 1.0
+      },
+      "rho_hosts_only": {
+        "S2": 0.9835164835164836,
+        "R_infra": 0.989010989010989
+      },
+      "stall_J_current_rule": {
+        "S2": 0.9444444444444444,
+        "R_infra": 1.0
+      }
+    },
+    "logistics_fleet": {
+      "n_targets": 26,
+      "n_brokers": 7,
+      "broker_targets_with_empty_observed_stall": 7,
+      "rho": {
+        "S2": 0.9972649572649572,
+        "R_infra": 0.9938461538461537
+      },
+      "stall_J_old_rule": {
+        "S2": 0.9615384615384616,
+        "R_infra": 1.0
+      },
+      "rho_hosts_only": {
+        "S2": 0.9964912280701754,
+        "R_infra": 0.9929824561403509
+      },
+      "stall_J_current_rule": {
+        "S2": 0.9615384615384616,
+        "R_infra": 1.0
+      }
+    },
+    "atm": {
+      "n_targets": 13,
+      "n_brokers": 5,
+      "broker_targets_with_empty_observed_stall": 5,
+      "rho": {
+        "S2": 0.9780219780219779,
+        "R_infra": 0.901098901098901
+      },
+      "stall_J_old_rule": {
+        "S2": 1.0,
+        "R_infra": 1.0
+      },
+      "rho_hosts_only": {
+        "S2": 0.9761904761904763,
+        "R_infra": 0.9047619047619048
+      },
+      "stall_J_current_rule": {
+        "S2": 1.0,
+        "R_infra": 1.0
+      }
+    }
+  },
+  "a1_study2_sim": {
+    "atm": {
+      "n_targets": 13,
+      "n_brokers": 5,
+      "broker_targets_with_empty_S2_stall": 5,
+      "rho_S2_vs_R_infra": 0.9120879120879121,
+      "stall_J_S2_vs_R_infra": 1.0
+    },
+    "healthcare": {
+      "n_targets": 12,
+      "n_brokers": 3,
+      "broker_targets_with_empty_S2_stall": 3,
+      "rho_S2_vs_R_infra": 0.9718550849815182,
+      "stall_J_S2_vs_R_infra": 0.9166666666666666
+    },
+    "hub_and_spoke": {
+      "n_targets": 15,
+      "n_brokers": 2,
+      "broker_targets_with_empty_S2_stall": 2,
+      "rho_S2_vs_R_infra": 0.9607142857142855,
+      "stall_J_S2_vs_R_infra": 0.9333333333333333
+    },
+    "industrial_scada": {
+      "n_targets": 30,
+      "n_brokers": 4,
+      "broker_targets_with_empty_S2_stall": 4,
+      "rho_S2_vs_R_infra": 0.994089907751447,
+      "stall_J_S2_vs_R_infra": 0.9666666666666667
+    },
+    "iot_smart_city": {
+      "n_targets": 37,
+      "n_brokers": 6,
+      "broker_targets_with_empty_S2_stall": 6,
+      "rho_S2_vs_R_infra": 0.9950213371266002,
+      "stall_J_S2_vs_R_infra": 0.897060372060372
+    },
+    "logistics_fleet": {
+      "n_targets": 26,
+      "n_brokers": 7,
+      "broker_targets_with_empty_S2_stall": 7,
+      "rho_S2_vs_R_infra": 0.9965811965811966,
+      "stall_J_S2_vs_R_infra": 0.9615384615384616
+    },
+    "microservices": {
+      "n_targets": 22,
+      "n_brokers": 6,
+      "broker_targets_with_empty_S2_stall": 6,
+      "rho_S2_vs_R_infra": 0.9943534726143423,
+      "stall_J_S2_vs_R_infra": 0.9545454545454546
+    },
+    "realtime_gaming": {
+      "n_targets": 18,
+      "n_brokers": 5,
+      "broker_targets_with_empty_S2_stall": 5,
+      "rho_S2_vs_R_infra": 0.9917355371900827,
+      "stall_J_S2_vs_R_infra": 0.9444444444444444
+    },
+    "realworld_autoware_ros2": {
+      "n_targets": 9,
+      "n_brokers": 3,
+      "broker_targets_with_empty_S2_stall": 3,
+      "rho_S2_vs_R_infra": 0.9958246164193105,
+      "stall_J_S2_vs_R_infra": 0.9777777777777777
+    },
+    "realworld_cloud_microservices": {
+      "n_targets": 9,
+      "n_brokers": 4,
+      "broker_targets_with_empty_S2_stall": 4,
+      "rho_S2_vs_R_infra": 0.8814825547070536,
+      "stall_J_S2_vs_R_infra": 1.0
+    },
+    "realworld_edgex": {
+      "n_targets": 9,
+      "n_brokers": 3,
+      "broker_targets_with_empty_S2_stall": 3,
+      "rho_S2_vs_R_infra": 0.9958246164193105,
+      "stall_J_S2_vs_R_infra": 1.0
+    },
+    "realworld_homeassistant": {
+      "n_targets": 9,
+      "n_brokers": 3,
+      "broker_targets_with_empty_S2_stall": 3,
+      "rho_S2_vs_R_infra": 0.9790880682441959,
+      "stall_J_S2_vs_R_infra": 1.0
+    },
+    "realworld_trainticket": {
+      "n_targets": 9,
+      "n_brokers": 3,
+      "broker_targets_with_empty_S2_stall": 3,
+      "rho_S2_vs_R_infra": 1.0,
+      "stall_J_S2_vs_R_infra": 1.0
+    },
+    "telecom_ran": {
+      "n_targets": 29,
+      "n_brokers": 8,
+      "broker_targets_with_empty_S2_stall": 8,
+      "rho_S2_vs_R_infra": 0.9476536591156848,
+      "stall_J_S2_vs_R_infra": 0.9241379310344827
+    }
+  },
+  "a3_drift": {
+    "summary": {
+      "any": {
+        "fp_rate": 1.0,
+        "tp_rate": 1.0
+      },
+      "delivery": {
+        "fp_rate": 0.11627906976744186,
+        "tp_rate": 1.0
+      },
+      "latency": {
+        "fp_rate": 1.0,
+        "tp_rate": 1.0
+      },
+      "n_fp_runs": 43,
+      "n_tp_runs": 17
+    },
+    "detail": {
+      "fp": {
+        "study1/iot_smart_city": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study1/healthcare": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          }
+        ],
+        "study1/hub_and_spoke": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          }
+        ],
+        "study1/microservices": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          }
+        ],
+        "study1/telecom_ran": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          }
+        ],
+        "study1/realtime_gaming": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          }
+        ],
+        "study1/logistics_fleet": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          }
+        ],
+        "study1/atm": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          },
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          }
+        ],
+        "drift_eval/atm": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          }
+        ],
+        "drift_eval/realworld_autoware_ros2": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          }
+        ],
+        "drift_eval/tiny_system": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": false
+          }
+        ]
+      },
+      "tp": {
+        "drift_eval/atm": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "drift_eval/realworld_autoware_ros2": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "drift_eval/tiny_system": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/atm": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/healthcare": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/hub_and_spoke": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/industrial_scada": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/iot_smart_city": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/logistics_fleet": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/microservices": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/realtime_gaming": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/realworld_autoware_ros2": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/realworld_cloud_microservices": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/realworld_edgex": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/realworld_homeassistant": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/realworld_trainticket": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ],
+        "study2/telecom_ran": [
+          {
+            "any": true,
+            "latency": true,
+            "delivery": true
+          }
+        ]
+      }
+    }
+  }
+}

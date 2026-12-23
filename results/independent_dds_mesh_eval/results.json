@@ -1,0 +1,198 @@
+{
+  "wall_s": 788.93,
+  "n_containers": 7,
+  "n_crash_targets": 6,
+  "calibrated_profile": {
+    "msg_rate_per_sec": {
+      "fused_tracks": 10.033333333333333,
+      "lidar_scan": 10.0,
+      "motion_plan": 10.033333333333333,
+      "radar_scan": 20.0,
+      "safety_cmd": 10.033333333333333,
+      "vision_tracks": 10.033333333333333
+    },
+    "service_time_dist": {
+      "actuator_node": {
+        "dist": "lognormal",
+        "mean_s": 0.0005767472443914043,
+        "cv": 0.19544504311112718,
+        "n": 901
+      },
+      "planner_node": {
+        "dist": "lognormal",
+        "mean_s": 0.00182563968982157,
+        "cv": 0.17046263535861886,
+        "n": 601
+      },
+      "safety_node": {
+        "dist": "lognormal",
+        "mean_s": 0.0014803159653446242,
+        "cv": 0.15773665688387725,
+        "n": 601
+      },
+      "tracker_node": {
+        "dist": "lognormal",
+        "mean_s": 0.0015153270297580295,
+        "cv": 0.18894768928353234,
+        "n": 900
+      },
+      "vision_node": {
+        "dist": "lognormal",
+        "mean_s": 0.003876669406890869,
+        "cv": 0.14053538278675481,
+        "n": 300
+      }
+    }
+  },
+  "steady_state": {
+    "uncalibrated_S2": {
+      "topic_rate": 0.0066,
+      "delivery_rate": 0.0017,
+      "latency_p50": 8.3456,
+      "latency_p95": 33.0392
+    },
+    "calibrated_S3": {
+      "topic_rate": 0.0,
+      "delivery_rate": 0.0,
+      "latency_p50": 0.4683,
+      "latency_p95": 0.3889
+    }
+  },
+  "host_crashes": {
+    "n_targets": 6,
+    "spearman_rho": 1.0,
+    "median_stall_jaccard": 1.0,
+    "mean_stall_jaccard": 1.0,
+    "inferred_policies": {
+      "H_lidar": {
+        "lidar_node": "periodic",
+        "planner_node": "all_of",
+        "radar_node": "periodic",
+        "vision_node": "any_of"
+      },
+      "H_radar": {
+        "lidar_node": "periodic",
+        "radar_node": "periodic"
+      },
+      "H_vision": {
+        "lidar_node": "periodic",
+        "planner_node": "all_of",
+        "radar_node": "periodic",
+        "vision_node": "any_of"
+      },
+      "H_tracker": {
+        "lidar_node": "periodic",
+        "planner_node": "all_of",
+        "radar_node": "periodic",
+        "safety_node": "any_of"
+      },
+      "H_planner": {
+        "lidar_node": "periodic",
+        "radar_node": "periodic"
+      },
+      "H_safety": {
+        "lidar_node": "periodic",
+        "radar_node": "periodic"
+      }
+    },
+    "per_target": {
+      "H_lidar": {
+        "obs_impact": 0.2443,
+        "sim_impact": 0.2467,
+        "abs_impact_err": 0.0024,
+        "obs_stalled": [
+          "lidar_node",
+          "planner_node",
+          "vision_node"
+        ],
+        "sim_stalled": [
+          "lidar_node",
+          "planner_node",
+          "vision_node"
+        ],
+        "stall_jaccard": 1.0
+      },
+      "H_radar": {
+        "obs_impact": 0.1829,
+        "sim_impact": 0.1808,
+        "abs_impact_err": 0.0021,
+        "obs_stalled": [
+          "radar_node"
+        ],
+        "sim_stalled": [
+          "radar_node"
+        ],
+        "stall_jaccard": 1.0
+      },
+      "H_vision": {
+        "obs_impact": 0.1253,
+        "sim_impact": 0.1242,
+        "abs_impact_err": 0.0011,
+        "obs_stalled": [
+          "planner_node",
+          "vision_node"
+        ],
+        "sim_stalled": [
+          "planner_node",
+          "vision_node"
+        ],
+        "stall_jaccard": 1.0
+      },
+      "H_tracker": {
+        "obs_impact": 0.5795,
+        "sim_impact": 0.5919,
+        "abs_impact_err": 0.0124,
+        "obs_stalled": [
+          "planner_node",
+          "safety_node",
+          "tracker_node"
+        ],
+        "sim_stalled": [
+          "planner_node",
+          "safety_node",
+          "tracker_node"
+        ],
+        "stall_jaccard": 1.0
+      },
+      "H_planner": {
+        "obs_impact": 0.2223,
+        "sim_impact": 0.2221,
+        "abs_impact_err": 0.0002,
+        "obs_stalled": [
+          "planner_node"
+        ],
+        "sim_stalled": [
+          "planner_node"
+        ],
+        "stall_jaccard": 1.0
+      },
+      "H_safety": {
+        "obs_impact": 0.1123,
+        "sim_impact": 0.111,
+        "abs_impact_err": 0.0014,
+        "obs_stalled": [
+          "safety_node"
+        ],
+        "sim_stalled": [
+          "safety_node"
+        ],
+        "stall_jaccard": 1.0
+      }
+    }
+  },
+  "partition": {
+    "isolated_host": "H_tracker",
+    "tau_hat_from_E1_s": 0.592,
+    "obs_median_rediscovery_lag_s": 2.46,
+    "obs_cross_rel_loss": 0.37667,
+    "obs_effective_outage_s": 11.3,
+    "sim_unpatched_cross_rel_loss": 0.33111,
+    "sim_unpatched_outage_s": 9.933,
+    "sim_unpatched_abs_loss_err": 0.04556,
+    "sim_unpatched_abs_outage_err_s": 1.367,
+    "sim_closed_loop_cross_rel_loss": 0.35111,
+    "sim_closed_loop_outage_s": 10.533,
+    "sim_closed_loop_abs_loss_err": 0.02556,
+    "sim_closed_loop_abs_outage_err_s": 0.767
+  }
+}
