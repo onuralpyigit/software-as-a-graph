@@ -1,0 +1,354 @@
+{
+  "computed_utc": "2026-12-07T18:15:43.529101+00:00",
+  "wall_s": 682.95,
+  "mode": "docker",
+  "duration_s": 60.0,
+  "warmup_s": 5.0,
+  "margin": 1.25,
+  "quantile": 0.85,
+  "part1_study1_baselines_plus_followup_h23": {
+    "fp_default": {
+      "k": 16,
+      "n": 16,
+      "rate": 1.0,
+      "cp_95_ci": [
+        0.7941,
+        1.0
+      ]
+    },
+    "fp_calibrated": {
+      "k": 0,
+      "n": 16,
+      "rate": 0.0,
+      "cp_95_ci": [
+        0.0,
+        0.2059
+      ]
+    },
+    "tp_default": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "cp_95_ci": [
+        0.6306,
+        1.0
+      ]
+    },
+    "tp_calibrated": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "cp_95_ci": [
+        0.6306,
+        1.0
+      ]
+    },
+    "tp_delivery": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "cp_95_ci": [
+        0.6306,
+        1.0
+      ]
+    },
+    "tp_latency": {
+      "k": 5,
+      "n": 8,
+      "rate": 0.625,
+      "cp_95_ci": [
+        0.2449,
+        0.9148
+      ]
+    }
+  },
+  "part2_fresh_docker": {
+    "fp_calibrated": {
+      "k": 0,
+      "n": 12,
+      "rate": 0.0,
+      "cp_95_ci": [
+        0.0,
+        0.2646
+      ]
+    },
+    "tp_rate_plus_service": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "cp_95_ci": [
+        0.6306,
+        1.0
+      ]
+    },
+    "tp_latency_only_3x": {
+      "k": 8,
+      "n": 8,
+      "rate": 1.0,
+      "cp_95_ci": [
+        0.6306,
+        1.0
+      ]
+    }
+  },
+  "combined_heldout": {
+    "fp_calibrated": {
+      "k": 0,
+      "n": 28,
+      "rate": 0.0,
+      "cp_95_ci": [
+        0.0,
+        0.1234
+      ]
+    },
+    "tp_calibrated": {
+      "k": 24,
+      "n": 24,
+      "rate": 1.0,
+      "cp_95_ci": [
+        0.8575,
+        1.0
+      ]
+    }
+  },
+  "per_scenario": {
+    "iot_smart_city": {
+      "calibrated_tolerances": {
+        "topic_rate": 0.067,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.8185,
+        "latency_p95": 0.621,
+        "deadline_miss_share": 0.05
+      },
+      "q085_pooled_sample_counts": {
+        "topic_rate": 237,
+        "delivery_rate": 852,
+        "latency_p50": 219,
+        "latency_p95": 219,
+        "deadline_miss_share": 3
+      },
+      "heldout_fp_flags": [
+        false,
+        false
+      ],
+      "followup_h23_tp_flag": true,
+      "followup_h23_drifted_metrics": [
+        "topic_rate",
+        "delivery_rate"
+      ],
+      "trace_rel": "traces/iot_smart_city_h23_pert.jsonl.gz",
+      "trace_sha256": "157d5e0e26bf911871033c85c12075ed66ca906d111b8a1d107b7a8b261ba6d2",
+      "seed": 20261307,
+      "peak_cpu_p95": 9.193999999999999
+    },
+    "healthcare": {
+      "calibrated_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.9939,
+        "latency_p95": 0.6664,
+        "deadline_miss_share": 0.05
+      },
+      "q085_pooled_sample_counts": {
+        "topic_rate": 72,
+        "delivery_rate": 267,
+        "latency_p50": 66,
+        "latency_p95": 66,
+        "deadline_miss_share": 3
+      },
+      "heldout_fp_flags": [
+        false,
+        false
+      ],
+      "followup_h23_tp_flag": true,
+      "followup_h23_drifted_metrics": [
+        "topic_rate",
+        "delivery_rate"
+      ],
+      "trace_rel": "traces/healthcare_h23_pert.jsonl.gz",
+      "trace_sha256": "9598814ce091039ee8774574669c94be5947747084d0b7e49d251b3635ffc762",
+      "seed": 20261308,
+      "peak_cpu_p95": 7.081499999999999
+    },
+    "hub_and_spoke": {
+      "calibrated_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.8225,
+        "latency_p95": 0.6624,
+        "deadline_miss_share": 0.05
+      },
+      "q085_pooled_sample_counts": {
+        "topic_rate": 84,
+        "delivery_rate": 600,
+        "latency_p50": 84,
+        "latency_p95": 84,
+        "deadline_miss_share": 3
+      },
+      "heldout_fp_flags": [
+        false,
+        false
+      ],
+      "followup_h23_tp_flag": true,
+      "followup_h23_drifted_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p95"
+      ],
+      "trace_rel": "traces/hub_and_spoke_h23_pert.jsonl.gz",
+      "trace_sha256": "346a006545b1f35b96c70e0d9065d7c44386cde0eb1f0b68d3a09924973fad3d",
+      "seed": 20261309,
+      "peak_cpu_p95": 25.096
+    },
+    "microservices": {
+      "calibrated_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 1.0482,
+        "latency_p95": 0.6656,
+        "deadline_miss_share": 0.05
+      },
+      "q085_pooled_sample_counts": {
+        "topic_rate": 126,
+        "delivery_rate": 582,
+        "latency_p50": 126,
+        "latency_p95": 126,
+        "deadline_miss_share": 3
+      },
+      "heldout_fp_flags": [
+        false,
+        false
+      ],
+      "followup_h23_tp_flag": true,
+      "followup_h23_drifted_metrics": [
+        "topic_rate",
+        "delivery_rate"
+      ],
+      "trace_rel": "traces/microservices_h23_pert.jsonl.gz",
+      "trace_sha256": "3c7353afcfe98420e364d56eb2a9a9280458f948ef2d92004435ef3db2ddc6d8",
+      "seed": 20261310,
+      "peak_cpu_p95": 19.424
+    },
+    "telecom_ran": {
+      "calibrated_tolerances": {
+        "topic_rate": 0.0647,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.6872,
+        "latency_p95": 0.8329,
+        "deadline_miss_share": 0.05
+      },
+      "q085_pooled_sample_counts": {
+        "topic_rate": 162,
+        "delivery_rate": 579,
+        "latency_p50": 159,
+        "latency_p95": 159,
+        "deadline_miss_share": 3
+      },
+      "heldout_fp_flags": [
+        false,
+        false
+      ],
+      "followup_h23_tp_flag": true,
+      "followup_h23_drifted_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p50",
+        "latency_p95"
+      ],
+      "trace_rel": "traces/telecom_ran_h23_pert.jsonl.gz",
+      "trace_sha256": "1bd1ccf2ce47433c3d67bb23161549444f1e0ca2bb3c42e3106c32927738028d",
+      "seed": 20261311,
+      "peak_cpu_p95": 42.193999999999996
+    },
+    "realtime_gaming": {
+      "calibrated_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.6916,
+        "latency_p95": 0.6421,
+        "deadline_miss_share": 0.05
+      },
+      "q085_pooled_sample_counts": {
+        "topic_rate": 105,
+        "delivery_rate": 312,
+        "latency_p50": 102,
+        "latency_p95": 102,
+        "deadline_miss_share": 3
+      },
+      "heldout_fp_flags": [
+        false,
+        false
+      ],
+      "followup_h23_tp_flag": true,
+      "followup_h23_drifted_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p95"
+      ],
+      "trace_rel": "traces/realtime_gaming_h23_pert.jsonl.gz",
+      "trace_sha256": "a8a760a60a257c5091c65caa40f6e8fa08a9cdacafeb3527f4bf68c38f854a2c",
+      "seed": 20261312,
+      "peak_cpu_p95": 37.1565
+    },
+    "logistics_fleet": {
+      "calibrated_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.6215,
+        "latency_p95": 0.6386,
+        "deadline_miss_share": 0.05
+      },
+      "q085_pooled_sample_counts": {
+        "topic_rate": 147,
+        "delivery_rate": 597,
+        "latency_p50": 147,
+        "latency_p95": 147,
+        "deadline_miss_share": 3
+      },
+      "heldout_fp_flags": [
+        false,
+        false
+      ],
+      "followup_h23_tp_flag": true,
+      "followup_h23_drifted_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p95"
+      ],
+      "trace_rel": "traces/logistics_fleet_h23_pert.jsonl.gz",
+      "trace_sha256": "5d6e921d7197808c2beb073342c8fb6123a6df7ef03312fd8b1d64b9954f496f",
+      "seed": 20261313,
+      "peak_cpu_p95": 41.492
+    },
+    "atm": {
+      "calibrated_tolerances": {
+        "topic_rate": 0.05,
+        "delivery_rate": 0.1,
+        "latency_p50": 0.5956,
+        "latency_p95": 0.6465,
+        "deadline_miss_share": 0.05
+      },
+      "q085_pooled_sample_counts": {
+        "topic_rate": 60,
+        "delivery_rate": 177,
+        "latency_p50": 60,
+        "latency_p95": 60,
+        "deadline_miss_share": 3
+      },
+      "heldout_fp_flags": [
+        false,
+        false
+      ],
+      "followup_h23_tp_flag": true,
+      "followup_h23_drifted_metrics": [
+        "topic_rate",
+        "delivery_rate",
+        "latency_p95"
+      ],
+      "trace_rel": "traces/atm_h23_pert.jsonl.gz",
+      "trace_sha256": "d39817502b016c2d4f8467f3924dcdaac2ddfa28d4a85046582326e18d4961d0",
+      "seed": 20261314,
+      "peak_cpu_p95": 58.97
+    }
+  }
+}

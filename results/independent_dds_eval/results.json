@@ -1,0 +1,113 @@
+{
+  "wall_s": 523.18,
+  "calibrated_profile": {
+    "msg_rate_per_sec": {
+      "control_cmd": 10.0,
+      "imu_data": 20.0,
+      "lidar_scan": 10.0,
+      "object_tracks": 10.0
+    },
+    "service_time_dist": {
+      "monitor": {
+        "dist": "lognormal",
+        "mean_s": 0.0004132235050201416,
+        "cv": 0.30274365847660656,
+        "n": 600
+      },
+      "perception": {
+        "dist": "exponential",
+        "mean_s": 0.0017409176296657987,
+        "cv": 0.8481557099372588,
+        "n": 900
+      },
+      "planner": {
+        "dist": "exponential",
+        "mean_s": 0.0009957051277160644,
+        "cv": 0.7053076997773634,
+        "n": 900
+      }
+    }
+  },
+  "steady_state": {
+    "uncalibrated_S2": {
+      "topic_rate": 0.005,
+      "delivery_rate": 0.0017,
+      "latency_p50": 20.2641,
+      "latency_p95": 28.8609
+    },
+    "calibrated_S3": {
+      "topic_rate": 0.0033,
+      "delivery_rate": 0.0,
+      "latency_p50": 0.3679,
+      "latency_p95": 0.0955
+    }
+  },
+  "host_crashes": {
+    "n_targets": 3,
+    "spearman_rho": 1.0,
+    "median_stall_jaccard": 1.0,
+    "s2m_inferred_policies_from_h_perception_crash": {
+      "planner": "all_of",
+      "sensor": "periodic"
+    },
+    "per_target": {
+      "H_sensor": {
+        "obs_impact": 0.9932,
+        "sim_impact": 0.9966,
+        "abs_impact_err": 0.0034,
+        "obs_stalled": [
+          "perception",
+          "planner",
+          "sensor"
+        ],
+        "sim_stalled": [
+          "perception",
+          "planner",
+          "sensor"
+        ],
+        "stall_jaccard": 1.0
+      },
+      "H_perception": {
+        "obs_impact": 0.4979,
+        "sim_impact": 0.4979,
+        "abs_impact_err": 0.0,
+        "obs_stalled": [
+          "perception",
+          "planner"
+        ],
+        "sim_stalled": [
+          "perception",
+          "planner"
+        ],
+        "stall_jaccard": 1.0
+      },
+      "H_planner": {
+        "obs_impact": 0.1998,
+        "sim_impact": 0.2005,
+        "abs_impact_err": 0.0007,
+        "obs_stalled": [
+          "planner"
+        ],
+        "sim_stalled": [
+          "planner"
+        ],
+        "stall_jaccard": 1.0
+      }
+    }
+  },
+  "partition": {
+    "isolated_host": "H_perception",
+    "tau_hat_from_E1_s": 0.592,
+    "obs_median_rediscovery_lag_s": 2.257,
+    "obs_cross_rel_loss": 0.38933,
+    "obs_effective_outage_s": 11.68,
+    "sim_unpatched_cross_rel_loss": 0.33267,
+    "sim_unpatched_outage_s": 9.98,
+    "sim_unpatched_abs_loss_err": 0.05666,
+    "sim_unpatched_abs_outage_err_s": 1.7,
+    "sim_closed_loop_cross_rel_loss": 0.35267,
+    "sim_closed_loop_outage_s": 10.58,
+    "sim_closed_loop_abs_loss_err": 0.03666,
+    "sim_closed_loop_abs_outage_err_s": 1.1
+  }
+}

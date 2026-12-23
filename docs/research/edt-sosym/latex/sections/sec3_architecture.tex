@@ -153,7 +153,7 @@ We implement $\mathcal{G}$, WF1--WF3 and all transformations directly in Python 
 \end{figure}
 
 \paragraph{Criticality weights and derivation rules.}
-Weights $w_V, w_E \in [0.01, 1]$ capture normalised \emph{dependency criticality} rather than failure probabilities. Each topic $t$ combines QoS policies $q(t) \in [0, 1]$ (reliability, durability, priority, deadline), normalised payload $\tilde{s}(t) = \min(1, \log_2(1 + \mathrm{bytes})/20)$ against a 1\,MiB envelope, and normalised rate $\tilde{f}(t) = \min(1, \log_{10}(1 + \mathrm{Hz})/3)$ against 1\,kHz:
+Weights $w_V, w_E \in [0.01, 1]$ capture normalised \emph{dependency criticality} rather than failure probabilities. Each topic $t$ combines QoS policies $q(t) \in [0, 1]$ (reliability, durability, priority), normalised payload $\tilde{s}(t) = \min(1, \log_2(1 + \mathrm{bytes})/20)$ against a 1\,MiB envelope, and normalised rate $\tilde{f}(t) = \min(1, \log_{10}(1 + \mathrm{Hz})/3)$ against 1\,kHz:
 \begin{equation*}
   w(t) = \mathrm{clamp}_{[0.01,1]}\!\bigl(\beta\,q(t) + \alpha\,\tilde{s}(t) + \psi\,\tilde{f}(t)\bigr),
   \qquad (\beta, \alpha, \psi) = (0.75, 0.15, 0.10).

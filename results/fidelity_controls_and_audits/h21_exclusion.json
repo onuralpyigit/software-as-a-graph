@@ -1,0 +1,58 @@
+{
+  "rule": {
+    "cpu_threshold_pct": 80.0,
+    "narrow_if_p_sup_ge": 0.05,
+    "narrow_if_wins_lt": 8,
+    "narrow_if_hl_lt": 0.05
+  },
+  "excluded_scenarios": [
+    "realworld_autoware_ros2",
+    "realworld_edgex",
+    "realworld_homeassistant"
+  ],
+  "kept_scenarios": [
+    "iot_smart_city",
+    "healthcare",
+    "hub_and_spoke",
+    "microservices",
+    "telecom_ran",
+    "realtime_gaming",
+    "logistics_fleet",
+    "atm",
+    "industrial_scada",
+    "realworld_trainticket"
+  ],
+  "n": 10,
+  "wins": 8,
+  "median_S0_p50": 0.3790809794772382,
+  "median_S2_p50": 0.23693904135269955,
+  "S0_within_25pct": 0,
+  "S2_within_25pct": 6,
+  "median_S0_p95": 0.2752706568613288,
+  "median_S2_p95": 0.24221048925321287,
+  "S0_within_35pct": 10,
+  "S2_within_35pct": 10,
+  "hl": 0.14138577179547235,
+  "hl_ci": [
+    0.03982370102563529,
+    0.2272196208341638
+  ],
+  "rank_biserial": 0.8545454545454545,
+  "p_superiority": 0.0068359375,
+  "p_tost": 0.9677734375,
+  "p_two_sided": 0.013671875,
+  "seed42_sensitivity": {
+    "wins": 8,
+    "hl": 0.14909601427934294,
+    "hl_ci": [
+      0.06064960854162725,
+      0.2217434778772732
+    ],
+    "p_superiority": 0.0048828125
+  },
+  "narrow_claim": false,
+  "narrow_reasons": [],
+  "verdict": "RETAIN_H2_1_CLAIM_WITH_SATURATION_CAVEAT",
+  "source": "results/h2_1_faithful_replication/analysis.json",
+  "computed_utc": "2026-12-07T18:03:55.884765+00:00"
+}

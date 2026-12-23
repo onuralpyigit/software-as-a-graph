@@ -7,9 +7,9 @@
 Without the classification and the closed-form baselines, the crash rankings would have looked like strong evidence of fidelity ($\rho > 0.9$). The method showed that the deployment plan alone explains them. Similarly, an ablation showed that most of an earlier latency improvement came from sleep times in our own emulated broker relays (\S\ref{sec:protocol}). In both cases, agreement would have been over-interpreted if we had only compared traces.
 
 \paragraph{When is discrete-event simulation worth its cost?}
-For open-loop crashes it is not needed, because $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ give equally good rankings at almost no cost. The simulator can add value only for dynamic behaviour, where our evidence differs by phenomenon:
+For open-loop crashes it was not needed, because $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ predicted them about as well at almost no cost. The simulator can add value only for dynamic behaviour, where our evidence differs by phenomenon:
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Reactive cascades:} matched in three single-host applications, given correctly declared trigger policies.
+  \item \textbf{Reactive cascades:} matched in three single-host applications, but by shared construction, because the simulator and the applications follow the same declared trigger policies. A closed-form baseline with these policies did about as well.
   \item \textbf{Steady-state timing:} on single-core DDS hosts, calibrated independent stations tracked tail latency best among the arms we tested, but median latency remained inaccurate. Broker calibration on Mosquitto is unconfirmed.
   \item \textbf{Network partitions:} only partly modelled, because a single delay does not capture reliable replay.
   \item \textbf{Queue overflow and back-pressure:} not triggered in our nominal full-rate runs, and therefore not validated.

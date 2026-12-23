@@ -1,0 +1,591 @@
+{
+  "wall_s": 1262.78,
+  "train_scenarios": [
+    "tiny_system",
+    "atm"
+  ],
+  "heldout_scenarios": [
+    "atm_two_tier",
+    "healthcare",
+    "realworld_autoware_ros2",
+    "realworld_edgex",
+    "realworld_homeassistant"
+  ],
+  "tau_hat_s": 0.592,
+  "all_scenarios_median_lag_s": 0.977,
+  "all_scenarios_lag_range_s": [
+    0.206,
+    4.389
+  ],
+  "heldout_summary": {
+    "n_heldout": 5,
+    "improved_cross_loss": 2,
+    "median_cross_loss_err_unpatched": 0.05096,
+    "median_cross_loss_err_closed_loop": 0.04868,
+    "median_outage_err_s_unpatched": 1.784,
+    "median_outage_err_s_closed_loop": 1.704
+  },
+  "long_partition": {
+    "tiny_system": {
+      "scenario": "tiny_system",
+      "tag": "long_lease1s",
+      "target": "N1",
+      "isolated_hosts": [
+        "N1"
+      ],
+      "network_gating": false,
+      "liveliness_lease_s": 1.0,
+      "partition_start_s": 20.0,
+      "partition_dur_s": 10.0,
+      "partition_end_s": 30.0,
+      "duration_s": 55.0,
+      "reps": [
+        {
+          "rep": 0,
+          "rediscovery_lag_s": 0.5907800197601318,
+          "n_cross_streams_pre": 5,
+          "n_resumed": 5,
+          "min_lag_s": 0.5019261837005615,
+          "max_lag_s": 4.5267322063446045,
+          "i_obs": 0.24327,
+          "pre_rate_hz": 4.733,
+          "post_rate_hz": 4.143,
+          "cross_rel_loss": 0.12475,
+          "effective_outage_s": 4.366
+        },
+        {
+          "rep": 1,
+          "rediscovery_lag_s": 1.3629679679870605,
+          "n_cross_streams_pre": 5,
+          "n_resumed": 5,
+          "min_lag_s": 0.503119707107544,
+          "max_lag_s": 1.8311200141906738,
+          "i_obs": 0.27199,
+          "pre_rate_hz": 4.733,
+          "post_rate_hz": 3.771,
+          "cross_rel_loss": 0.20322,
+          "effective_outage_s": 7.113
+        }
+      ],
+      "median_lag_s": 0.977,
+      "median_cross_rel_loss": 0.16398,
+      "median_effective_outage_s": 5.739,
+      "median_i_obs": 0.25763
+    },
+    "atm": {
+      "scenario": "atm",
+      "tag": "long_lease1s",
+      "target": "N7",
+      "isolated_hosts": [
+        "N7"
+      ],
+      "network_gating": false,
+      "liveliness_lease_s": 1.0,
+      "partition_start_s": 20.0,
+      "partition_dur_s": 10.0,
+      "partition_end_s": 30.0,
+      "duration_s": 55.0,
+      "reps": [
+        {
+          "rep": 0,
+          "rediscovery_lag_s": 0.22988450527191162,
+          "n_cross_streams_pre": 6,
+          "n_resumed": 6,
+          "min_lag_s": 0.005047321319580078,
+          "max_lag_s": 1.9622776508331299,
+          "i_obs": 0.19496,
+          "pre_rate_hz": 600.0,
+          "post_rate_hz": 445.143,
+          "cross_rel_loss": 0.2581,
+          "effective_outage_s": 9.033
+        },
+        {
+          "rep": 1,
+          "rediscovery_lag_s": 0.1817852258682251,
+          "n_cross_streams_pre": 6,
+          "n_resumed": 6,
+          "min_lag_s": 0.030890703201293945,
+          "max_lag_s": 0.6123747825622559,
+          "i_obs": 0.19433,
+          "pre_rate_hz": 599.4,
+          "post_rate_hz": 444.686,
+          "cross_rel_loss": 0.25812,
+          "effective_outage_s": 9.034
+        }
+      ],
+      "median_lag_s": 0.206,
+      "median_cross_rel_loss": 0.25811,
+      "median_effective_outage_s": 9.034,
+      "median_i_obs": 0.19465
+    },
+    "atm_two_tier": {
+      "scenario": "atm_two_tier",
+      "tag": "long_lease1s",
+      "target": "SW0",
+      "isolated_hosts": [
+        "N0",
+        "N3",
+        "N5",
+        "N6"
+      ],
+      "network_gating": true,
+      "liveliness_lease_s": 1.0,
+      "partition_start_s": 20.0,
+      "partition_dur_s": 10.0,
+      "partition_end_s": 30.0,
+      "duration_s": 55.0,
+      "reps": [
+        {
+          "rep": 0,
+          "rediscovery_lag_s": 1.0116565227508545,
+          "n_cross_streams_pre": 33,
+          "n_resumed": 33,
+          "min_lag_s": 0.020251750946044922,
+          "max_lag_s": 3.475294351577759,
+          "i_obs": 0.24649,
+          "pre_rate_hz": 1082.733,
+          "post_rate_hz": 805.2,
+          "cross_rel_loss": 0.25633,
+          "effective_outage_s": 8.971
+        },
+        {
+          "rep": 1,
+          "rediscovery_lag_s": 0.8137481212615967,
+          "n_cross_streams_pre": 33,
+          "n_resumed": 33,
+          "min_lag_s": 0.023183584213256836,
+          "max_lag_s": 6.6303324699401855,
+          "i_obs": 0.24685,
+          "pre_rate_hz": 1083.267,
+          "post_rate_hz": 799.286,
+          "cross_rel_loss": 0.26215,
+          "effective_outage_s": 9.175
+        }
+      ],
+      "median_lag_s": 0.913,
+      "median_cross_rel_loss": 0.25924,
+      "median_effective_outage_s": 9.073,
+      "median_i_obs": 0.24667
+    },
+    "healthcare": {
+      "scenario": "healthcare",
+      "tag": "long_lease1s",
+      "target": "N7",
+      "isolated_hosts": [
+        "N7"
+      ],
+      "network_gating": false,
+      "liveliness_lease_s": 1.0,
+      "partition_start_s": 20.0,
+      "partition_dur_s": 10.0,
+      "partition_end_s": 30.0,
+      "duration_s": 55.0,
+      "reps": [
+        {
+          "rep": 0,
+          "rediscovery_lag_s": 6.1122119426727295,
+          "n_cross_streams_pre": 18,
+          "n_resumed": 18,
+          "min_lag_s": 0.2942056655883789,
+          "max_lag_s": 12.979136943817139,
+          "i_obs": 0.11668,
+          "pre_rate_hz": 5.0,
+          "post_rate_hz": 4.943,
+          "cross_rel_loss": 0.01143,
+          "effective_outage_s": 0.4
+        },
+        {
+          "rep": 1,
+          "rediscovery_lag_s": 2.665627360343933,
+          "n_cross_streams_pre": 18,
+          "n_resumed": 18,
+          "min_lag_s": 0.5769894123077393,
+          "max_lag_s": 10.293389558792114,
+          "i_obs": 0.0815,
+          "pre_rate_hz": 5.0,
+          "post_rate_hz": 4.771,
+          "cross_rel_loss": 0.04571,
+          "effective_outage_s": 1.6
+        }
+      ],
+      "median_lag_s": 4.389,
+      "median_cross_rel_loss": 0.02857,
+      "median_effective_outage_s": 1.0,
+      "median_i_obs": 0.09909
+    },
+    "realworld_autoware_ros2": {
+      "scenario": "realworld_autoware_ros2",
+      "tag": "long_lease1s",
+      "target": "N0",
+      "isolated_hosts": [
+        "N0"
+      ],
+      "network_gating": false,
+      "liveliness_lease_s": 1.0,
+      "partition_start_s": 20.0,
+      "partition_dur_s": 10.0,
+      "partition_end_s": 30.0,
+      "duration_s": 55.0,
+      "reps": [
+        {
+          "rep": 0,
+          "rediscovery_lag_s": 3.4068373441696167,
+          "n_cross_streams_pre": 10,
+          "n_resumed": 10,
+          "min_lag_s": 0.2251417636871338,
+          "max_lag_s": 4.552148818969727,
+          "i_obs": 0.15253,
+          "pre_rate_hz": 272.2,
+          "post_rate_hz": 173.343,
+          "cross_rel_loss": 0.36318,
+          "effective_outage_s": 12.711
+        },
+        {
+          "rep": 1,
+          "rediscovery_lag_s": 2.4454970359802246,
+          "n_cross_streams_pre": 10,
+          "n_resumed": 10,
+          "min_lag_s": 0.22488069534301758,
+          "max_lag_s": 5.267575263977051,
+          "i_obs": 0.15383,
+          "pre_rate_hz": 272.333,
+          "post_rate_hz": 173.143,
+          "cross_rel_loss": 0.36422,
+          "effective_outage_s": 12.748
+        }
+      ],
+      "median_lag_s": 2.926,
+      "median_cross_rel_loss": 0.3637,
+      "median_effective_outage_s": 12.729,
+      "median_i_obs": 0.15318
+    },
+    "realworld_edgex": {
+      "scenario": "realworld_edgex",
+      "tag": "long_lease1s",
+      "target": "N0",
+      "isolated_hosts": [
+        "N0"
+      ],
+      "network_gating": false,
+      "liveliness_lease_s": 1.0,
+      "partition_start_s": 20.0,
+      "partition_dur_s": 10.0,
+      "partition_end_s": 30.0,
+      "duration_s": 55.0,
+      "reps": [
+        {
+          "rep": 0,
+          "rediscovery_lag_s": 0.8439188003540039,
+          "n_cross_streams_pre": 11,
+          "n_resumed": 11,
+          "min_lag_s": 0.2341475486755371,
+          "max_lag_s": 5.671435117721558,
+          "i_obs": 0.1977,
+          "pre_rate_hz": 548.133,
+          "post_rate_hz": 364.229,
+          "cross_rel_loss": 0.33551,
+          "effective_outage_s": 11.743
+        },
+        {
+          "rep": 1,
+          "rediscovery_lag_s": 4.628306865692139,
+          "n_cross_streams_pre": 11,
+          "n_resumed": 11,
+          "min_lag_s": 0.2437286376953125,
+          "max_lag_s": 5.5264012813568115,
+          "i_obs": 0.19849,
+          "pre_rate_hz": 548.333,
+          "post_rate_hz": 363.143,
+          "cross_rel_loss": 0.33773,
+          "effective_outage_s": 11.821
+        }
+      ],
+      "median_lag_s": 2.736,
+      "median_cross_rel_loss": 0.33662,
+      "median_effective_outage_s": 11.782,
+      "median_i_obs": 0.19809
+    },
+    "realworld_homeassistant": {
+      "scenario": "realworld_homeassistant",
+      "tag": "long_lease1s",
+      "target": "N0",
+      "isolated_hosts": [
+        "N0"
+      ],
+      "network_gating": false,
+      "liveliness_lease_s": 1.0,
+      "partition_start_s": 20.0,
+      "partition_dur_s": 10.0,
+      "partition_end_s": 30.0,
+      "duration_s": 55.0,
+      "reps": [
+        {
+          "rep": 0,
+          "rediscovery_lag_s": 0.5183563232421875,
+          "n_cross_streams_pre": 9,
+          "n_resumed": 9,
+          "min_lag_s": 0.10758185386657715,
+          "max_lag_s": 0.901949405670166,
+          "i_obs": 0.16996,
+          "pre_rate_hz": 370.0,
+          "post_rate_hz": 276.114,
+          "cross_rel_loss": 0.25375,
+          "effective_outage_s": 8.881
+        },
+        {
+          "rep": 1,
+          "rediscovery_lag_s": 0.5164792537689209,
+          "n_cross_streams_pre": 9,
+          "n_resumed": 9,
+          "min_lag_s": 0.12913775444030762,
+          "max_lag_s": 0.9208712577819824,
+          "i_obs": 0.16944,
+          "pre_rate_hz": 370.0,
+          "post_rate_hz": 275.629,
+          "cross_rel_loss": 0.25506,
+          "effective_outage_s": 8.927
+        }
+      ],
+      "median_lag_s": 0.517,
+      "median_cross_rel_loss": 0.2544,
+      "median_effective_outage_s": 8.904,
+      "median_i_obs": 0.1697
+    }
+  },
+  "lease_mechanism_check": {
+    "tiny_system": {
+      "scenario": "tiny_system",
+      "tag": "short3s_lease10s",
+      "target": "N1",
+      "isolated_hosts": [
+        "N1"
+      ],
+      "network_gating": false,
+      "liveliness_lease_s": 10.0,
+      "partition_start_s": 20.0,
+      "partition_dur_s": 3.0,
+      "partition_end_s": 23.0,
+      "duration_s": 55.0,
+      "reps": [
+        {
+          "rep": 0,
+          "rediscovery_lag_s": 0.5732896327972412,
+          "n_cross_streams_pre": 5,
+          "n_resumed": 5,
+          "min_lag_s": 0.4385228157043457,
+          "max_lag_s": 0.919978141784668,
+          "i_obs": 0.06407,
+          "pre_rate_hz": 4.733,
+          "post_rate_hz": 4.829,
+          "cross_rel_loss": -0.02012,
+          "effective_outage_s": -0.704
+        },
+        {
+          "rep": 1,
+          "rediscovery_lag_s": 0.6331527233123779,
+          "n_cross_streams_pre": 5,
+          "n_resumed": 5,
+          "min_lag_s": 0.43918919563293457,
+          "max_lag_s": 1.427372932434082,
+          "i_obs": 0.06407,
+          "pre_rate_hz": 4.733,
+          "post_rate_hz": 4.829,
+          "cross_rel_loss": -0.02012,
+          "effective_outage_s": -0.704
+        }
+      ],
+      "median_lag_s": 0.603,
+      "median_cross_rel_loss": -0.02012,
+      "median_effective_outage_s": -0.704,
+      "median_i_obs": 0.06407
+    },
+    "atm": {
+      "scenario": "atm",
+      "tag": "short3s_lease10s",
+      "target": "N7",
+      "isolated_hosts": [
+        "N7"
+      ],
+      "network_gating": false,
+      "liveliness_lease_s": 10.0,
+      "partition_start_s": 20.0,
+      "partition_dur_s": 3.0,
+      "partition_end_s": 23.0,
+      "duration_s": 55.0,
+      "reps": [
+        {
+          "rep": 0,
+          "rediscovery_lag_s": 0.20861661434173584,
+          "n_cross_streams_pre": 6,
+          "n_resumed": 6,
+          "min_lag_s": 0.011711359024047852,
+          "max_lag_s": 0.21372580528259277,
+          "i_obs": 0.05577,
+          "pre_rate_hz": 599.333,
+          "post_rate_hz": 556.743,
+          "cross_rel_loss": 0.07106,
+          "effective_outage_s": 2.487
+        },
+        {
+          "rep": 1,
+          "rediscovery_lag_s": 0.21162903308868408,
+          "n_cross_streams_pre": 6,
+          "n_resumed": 6,
+          "min_lag_s": 0.004630565643310547,
+          "max_lag_s": 0.21413755416870117,
+          "i_obs": 0.05726,
+          "pre_rate_hz": 600.467,
+          "post_rate_hz": 555.629,
+          "cross_rel_loss": 0.07467,
+          "effective_outage_s": 2.614
+        }
+      ],
+      "median_lag_s": 0.21,
+      "median_cross_rel_loss": 0.07286,
+      "median_effective_outage_s": 2.55,
+      "median_i_obs": 0.05651
+    }
+  },
+  "closed_loop_eval": {
+    "tiny_system": {
+      "unpatched_tau0": {
+        "sim_lag_s": 0.583,
+        "sim_cross_rel_loss": 0.06955,
+        "sim_effective_outage_s": 2.434,
+        "sim_i_dyn": 0.19546,
+        "abs_cross_loss_err": 0.09443,
+        "abs_outage_err_s": 3.305,
+        "abs_i_dyn_err": 0.06217
+      },
+      "closed_loop_tau_hat": {
+        "sim_lag_s": 0.583,
+        "sim_cross_rel_loss": 0.08083,
+        "sim_effective_outage_s": 2.829,
+        "sim_i_dyn": 0.21451,
+        "abs_cross_loss_err": 0.08315,
+        "abs_outage_err_s": 2.91,
+        "abs_i_dyn_err": 0.04312
+      }
+    },
+    "atm": {
+      "unpatched_tau0": {
+        "sim_lag_s": 0.006,
+        "sim_cross_rel_loss": 0.28565,
+        "sim_effective_outage_s": 9.998,
+        "sim_i_dyn": 0.21917,
+        "abs_cross_loss_err": 0.02754,
+        "abs_outage_err_s": 0.964,
+        "abs_i_dyn_err": 0.02452
+      },
+      "closed_loop_tau_hat": {
+        "sim_lag_s": 0.605,
+        "sim_cross_rel_loss": 0.30256,
+        "sim_effective_outage_s": 10.59,
+        "sim_i_dyn": 0.23229,
+        "abs_cross_loss_err": 0.04445,
+        "abs_outage_err_s": 1.556,
+        "abs_i_dyn_err": 0.03764
+      }
+    },
+    "atm_two_tier": {
+      "unpatched_tau0": {
+        "sim_lag_s": 0.037,
+        "sim_cross_rel_loss": 0.28586,
+        "sim_effective_outage_s": 10.005,
+        "sim_i_dyn": 0.23122,
+        "abs_cross_loss_err": 0.02662,
+        "abs_outage_err_s": 0.932,
+        "abs_i_dyn_err": 0.01545
+      },
+      "closed_loop_tau_hat": {
+        "sim_lag_s": 0.626,
+        "sim_cross_rel_loss": 0.30289,
+        "sim_effective_outage_s": 10.601,
+        "sim_i_dyn": 0.24506,
+        "abs_cross_loss_err": 0.04365,
+        "abs_outage_err_s": 1.528,
+        "abs_i_dyn_err": 0.00161
+      }
+    },
+    "healthcare": {
+      "unpatched_tau0": {
+        "sim_lag_s": 2.607,
+        "sim_cross_rel_loss": 0.21739,
+        "sim_effective_outage_s": 7.609,
+        "sim_i_dyn": 0.15987,
+        "abs_cross_loss_err": 0.18882,
+        "abs_outage_err_s": 6.609,
+        "abs_i_dyn_err": 0.06078
+      },
+      "closed_loop_tau_hat": {
+        "sim_lag_s": 3.2,
+        "sim_cross_rel_loss": 0.23602,
+        "sim_effective_outage_s": 8.261,
+        "sim_i_dyn": 0.17207,
+        "abs_cross_loss_err": 0.20745,
+        "abs_outage_err_s": 7.261,
+        "abs_i_dyn_err": 0.07298
+      }
+    },
+    "realworld_autoware_ros2": {
+      "unpatched_tau0": {
+        "sim_lag_s": 0.036,
+        "sim_cross_rel_loss": 0.28815,
+        "sim_effective_outage_s": 10.085,
+        "sim_i_dyn": 0.13443,
+        "abs_cross_loss_err": 0.07555,
+        "abs_outage_err_s": 2.644,
+        "abs_i_dyn_err": 0.01875
+      },
+      "closed_loop_tau_hat": {
+        "sim_lag_s": 0.632,
+        "sim_cross_rel_loss": 0.30394,
+        "sim_effective_outage_s": 10.638,
+        "sim_i_dyn": 0.14188,
+        "abs_cross_loss_err": 0.05976,
+        "abs_outage_err_s": 2.091,
+        "abs_i_dyn_err": 0.0113
+      }
+    },
+    "realworld_edgex": {
+      "unpatched_tau0": {
+        "sim_lag_s": 0.025,
+        "sim_cross_rel_loss": 0.28566,
+        "sim_effective_outage_s": 9.998,
+        "sim_i_dyn": 0.13596,
+        "abs_cross_loss_err": 0.05096,
+        "abs_outage_err_s": 1.784,
+        "abs_i_dyn_err": 0.06213
+      },
+      "closed_loop_tau_hat": {
+        "sim_lag_s": 0.611,
+        "sim_cross_rel_loss": 0.30282,
+        "sim_effective_outage_s": 10.599,
+        "sim_i_dyn": 0.14412,
+        "abs_cross_loss_err": 0.0338,
+        "abs_outage_err_s": 1.183,
+        "abs_i_dyn_err": 0.05397
+      }
+    },
+    "realworld_homeassistant": {
+      "unpatched_tau0": {
+        "sim_lag_s": 0.028,
+        "sim_cross_rel_loss": 0.28672,
+        "sim_effective_outage_s": 10.035,
+        "sim_i_dyn": 0.17687,
+        "abs_cross_loss_err": 0.03232,
+        "abs_outage_err_s": 1.131,
+        "abs_i_dyn_err": 0.00717
+      },
+      "closed_loop_tau_hat": {
+        "sim_lag_s": 0.606,
+        "sim_cross_rel_loss": 0.30308,
+        "sim_effective_outage_s": 10.608,
+        "sim_i_dyn": 0.18707,
+        "abs_cross_loss_err": 0.04868,
+        "abs_outage_err_s": 1.704,
+        "abs_i_dyn_err": 0.01737
+      }
+    }
+  }
+}

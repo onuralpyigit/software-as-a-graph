@@ -31,4 +31,4 @@ All three are implemented in the open-source Software-as-a-Graph (SaG ) framewor
 - **RQ3:** Where does the queue-flow simulator agree with, or diverge from, independent middleware and operating-system behaviour?
 - **RQ4:** What do the twin services and the counterpart cost to run?
 
-Section 2 reviews related work. Sections 3, 4 and 5 present C1, C2 and C3. Section 7 discusses lessons and threats to validity, and Section 8 concludes. Detailed tables, study protocols and reproduction commands are in Online Resource 1 (Tables S1–S28) and [17].
+Section 2 reviews related work. Sections 3, 4 and 5 present C1, C2 and C3. Section 7 discusses lessons and threats to validity, and Section 8 concludes. Detailed tables, study protocols and reproduction commands are in Online Resource 1 (Tables S1–S30) and [17].

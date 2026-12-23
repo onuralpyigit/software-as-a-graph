@@ -1,0 +1,107 @@
+{
+  "base_commit": "0bbe06af",
+  "head_commit": "b8143b02",
+  "computed_utc": "2026-12-07T18:03:55.092860+00:00",
+  "saag_files_changed": 8,
+  "testbed_core_files_changed": [],
+  "diff_rows": [
+    {
+      "file": "saag/adapters/realworld_adapter.py",
+      "insertions": 15,
+      "deletions": 10,
+      "category": "documentation",
+      "impact_on_S0_S2_latency": "none",
+      "summary": "Docstrings/comments only; zero runtime topology changes."
+    },
+    {
+      "file": "saag/core/graph_io.py",
+      "insertions": 45,
+      "deletions": 2,
+      "category": "follow_up_WF1",
+      "impact_on_S0_S2_latency": "none",
+      "summary": "Added WF1_SIGNATURES & import-time validate_well_formedness; parsed graph attributes unchanged."
+    },
+    {
+      "file": "saag/simulation/calibration.py",
+      "insertions": 78,
+      "deletions": 1,
+      "category": "follow_up_E1",
+      "impact_on_S0_S2_latency": "none",
+      "summary": "Added S2M estimate_rediscovery_lag estimator (unused by S0/S2)."
+    },
+    {
+      "file": "saag/simulation/message_flow_simulator.py",
+      "insertions": 7,
+      "deletions": 0,
+      "category": "follow_up_E1_inert_in_S0_S2",
+      "impact_on_S0_S2_latency": "none",
+      "summary": "Added optional rediscovery_delay_s parameter (defaults to 0.0 when None); S0/S2 steady-state generation, stations, and latency paths untouched."
+    },
+    {
+      "file": "saag/simulation/models.py",
+      "insertions": 3,
+      "deletions": 0,
+      "category": "follow_up_E1",
+      "impact_on_S0_S2_latency": "none",
+      "summary": "Added optional RuntimeTelemetryProfile.rediscovery_delay_s (defaults to None; unused by S0/S2)."
+    },
+    {
+      "file": "saag/simulation/runtime/faults.py",
+      "insertions": 66,
+      "deletions": 9,
+      "category": "follow_up_E1_inert_in_S0_S2",
+      "impact_on_S0_S2_latency": "none",
+      "summary": "Added deterministic LINK_FLAP and _rediscover_until gating; completely inert when faults=[], fabric=None, rediscovery_delay_s=0.0."
+    },
+    {
+      "file": "saag/testbed/chaos.py",
+      "insertions": 3,
+      "deletions": 0,
+      "category": "follow_up_E1",
+      "impact_on_S0_S2_latency": "none",
+      "summary": "Added deterministic LINK_FLAP branch in _flap_periods (unused in fault-free runs)."
+    },
+    {
+      "file": "saag/validation/fidelity.py",
+      "insertions": 48,
+      "deletions": 0,
+      "category": "follow_up_E2",
+      "impact_on_S0_S2_latency": "none",
+      "summary": "Added calibrate_tolerances and family flags in detect_drift; compare_steady_state untouched."
+    }
+  ],
+  "numerical_invariance": {
+    "exact_match": true,
+    "max_abs_latency_diff_ms": 0.0,
+    "probes": {
+      "atm": {
+        "S0": {
+          "n_events_base": 161972,
+          "n_events_head": 161972,
+          "max_abs_latency_diff_ms": 0.0,
+          "bit_exact": true
+        },
+        "S2": {
+          "n_events_base": 202609,
+          "n_events_head": 202609,
+          "max_abs_latency_diff_ms": 0.0,
+          "bit_exact": true
+        }
+      },
+      "microservices": {
+        "S0": {
+          "n_events_base": 78436,
+          "n_events_head": 78436,
+          "max_abs_latency_diff_ms": 0.0,
+          "bit_exact": true
+        },
+        "S2": {
+          "n_events_base": 92968,
+          "n_events_head": 92968,
+          "max_abs_latency_diff_ms": 0.0,
+          "bit_exact": true
+        }
+      }
+    }
+  }
+}

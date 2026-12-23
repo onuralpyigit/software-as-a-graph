@@ -1,0 +1,194 @@
+{
+  "computed_utc": "2026-12-09T19:50:01.557368+00:00",
+  "wall_s": 1314.07,
+  "mode": "docker",
+  "duration_s": 35.0,
+  "warmup_s": 5.0,
+  "reps": 3,
+  "per_scenario": {
+    "atm": {
+      "sleep": {
+        "target_utilization": 0.65,
+        "max_apps_per_host": 9,
+        "peak_cpu_p95": 58.1,
+        "arms": {
+          "S0": {
+            "p50_err": 0.2318,
+            "p95_err": 0.2004,
+            "rate_err": 0.0099
+          },
+          "S1": {
+            "p50_err": 0.2185,
+            "p95_err": 0.2098,
+            "rate_err": 0.0099
+          },
+          "S2_full": {
+            "p50_err": 0.2623,
+            "p95_err": 0.2574,
+            "rate_err": 0.0099
+          }
+        }
+      },
+      "cpu": {
+        "target_utilization": 0.0833,
+        "max_apps_per_host": 9,
+        "peak_cpu_p95": 93.1,
+        "arms": {
+          "S0": {
+            "p50_err": 0.6894,
+            "p95_err": 0.5117,
+            "rate_err": 0.007
+          },
+          "S1": {
+            "p50_err": 0.6894,
+            "p95_err": 0.5117,
+            "rate_err": 0.007
+          },
+          "S2_full": {
+            "p50_err": 0.54,
+            "p95_err": 0.3277,
+            "rate_err": 0.007
+          }
+        }
+      }
+    },
+    "healthcare": {
+      "sleep": {
+        "target_utilization": 0.65,
+        "max_apps_per_host": 13,
+        "peak_cpu_p95": 5.0,
+        "arms": {
+          "S0": {
+            "p50_err": 0.2979,
+            "p95_err": 0.2275,
+            "rate_err": 0.0323
+          },
+          "S1": {
+            "p50_err": 0.2979,
+            "p95_err": 0.2372,
+            "rate_err": 0.0323
+          },
+          "S2_full": {
+            "p50_err": 0.2546,
+            "p95_err": 0.227,
+            "rate_err": 0.0323
+          }
+        }
+      },
+      "cpu": {
+        "target_utilization": 0.0577,
+        "max_apps_per_host": 13,
+        "peak_cpu_p95": 76.6,
+        "arms": {
+          "S0": {
+            "p50_err": 0.326,
+            "p95_err": 0.2829,
+            "rate_err": 0.0323
+          },
+          "S1": {
+            "p50_err": 0.326,
+            "p95_err": 0.2829,
+            "rate_err": 0.0323
+          },
+          "S2_full": {
+            "p50_err": 0.6971,
+            "p95_err": 0.585,
+            "rate_err": 0.0323
+          }
+        }
+      }
+    },
+    "iot_smart_city": {
+      "sleep": {
+        "target_utilization": 0.65,
+        "max_apps_per_host": 18,
+        "peak_cpu_p95": 7.2,
+        "arms": {
+          "S0": {
+            "p50_err": 0.2462,
+            "p95_err": 0.2527,
+            "rate_err": 0.0323
+          },
+          "S1": {
+            "p50_err": 0.2476,
+            "p95_err": 0.2471,
+            "rate_err": 0.0323
+          },
+          "S2_full": {
+            "p50_err": 0.2644,
+            "p95_err": 0.2854,
+            "rate_err": 0.0323
+          }
+        }
+      },
+      "cpu": {
+        "target_utilization": 0.0417,
+        "max_apps_per_host": 18,
+        "peak_cpu_p95": 54.9,
+        "arms": {
+          "S0": {
+            "p50_err": 0.7163,
+            "p95_err": 0.648,
+            "rate_err": 0.0323
+          },
+          "S1": {
+            "p50_err": 0.7163,
+            "p95_err": 0.648,
+            "rate_err": 0.0323
+          },
+          "S2_full": {
+            "p50_err": 0.3415,
+            "p95_err": 0.2681,
+            "rate_err": 0.0323
+          }
+        }
+      }
+    },
+    "realworld_edgex": {
+      "sleep": {
+        "target_utilization": 0.65,
+        "max_apps_per_host": 12,
+        "peak_cpu_p95": 102.4,
+        "arms": {
+          "S0": {
+            "p50_err": 0.29,
+            "p95_err": 0.3574,
+            "rate_err": 0.0323
+          },
+          "S1": {
+            "p50_err": 0.1639,
+            "p95_err": 0.2375,
+            "rate_err": 0.0323
+          },
+          "S2_full": {
+            "p50_err": 0.2864,
+            "p95_err": 0.2819,
+            "rate_err": 0.0323
+          }
+        }
+      },
+      "cpu": {
+        "target_utilization": 0.0625,
+        "max_apps_per_host": 12,
+        "peak_cpu_p95": 102.4,
+        "arms": {
+          "S0": {
+            "p50_err": 0.3368,
+            "p95_err": 0.2014,
+            "rate_err": 0.0132
+          },
+          "S1": {
+            "p50_err": 0.3368,
+            "p95_err": 0.1482,
+            "rate_err": 0.0132
+          },
+          "S2_full": {
+            "p50_err": 0.1853,
+            "p95_err": 1.9142,
+            "rate_err": 0.0132
+          }
+        }
+      }
+    }
+  }
+}

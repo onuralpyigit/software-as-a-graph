@@ -5,7 +5,7 @@
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
 - **Framework:** [Software-as-a-Graph (SaG)](../../../README.md) — Unified study protocols in [PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Parts I–VI; commit-vs.-run timeline in [SUPPLEMENT.md](SUPPLEMENT.md) Table S5c); sealed 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`) plus native Mosquitto MQTT 5.0 back-end and three standalone applications.
-- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **26 pages**, 11pt Times, 1.5 line spacing, PDF 1.5; 241-word abstract, 8 sections, 4 vector figures, 10 tables, 63 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S28). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
+- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **26 pages**, 11pt Times, 1.5 line spacing, PDF 1.5; 241-word abstract, 8 sections, 4 vector figures, 10 tables, 63 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S30). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
 
 ---
 
@@ -43,8 +43,8 @@ Full numbers are in Section 6 of the paper and in [SUPPLEMENT.md](SUPPLEMENT.md)
 | RQ2 | C-H3 (confirmed): 0/12 false alarms; 12/12 global `1.50×` slowdowns; p50 tolerance `25.0%` vs. raw `56.0%` | Performance of the drift monitor (C2), not fidelity |
 | RQ3 | C-H1 (not confirmed): shared host-CPU pools improved p50 on 1/8 topologies and worsened p95 on 8/8 | Simulator fidelity limit on single-core DDS |
 | RQ3 | C-H2 (not confirmed): transit calibration improved p50 on 4/8 and p95 on 3/8 topologies | Simulator fidelity limit on Mosquitto |
-| RQ3 | Closed-form baselines matched the simulator on open-loop crashes | Agreement by shared construction |
-| RQ3 | Three standalone applications written by the authors: 15/15 stall sets matched | Correct execution of declared policies; design-dependent |
+| RQ3 | Closed-form baselines predicted crashes about as well as the simulator (Study 1, Mosquitto). For Study 2, only a bound can be computed | Agreement by shared construction; Study 2 is not counted as fidelity evidence |
+| RQ3 | Three standalone applications written by the authors: 15/15 stall sets matched, also by a closed-form baseline with the declared trigger policies | Correct execution of declared policies; agreement by shared construction |
 | RQ4 | Under 1.01 s for change gating; 107.4 min for hybrid verification on `atm`; 95.3 min for the 124-run study | Cost |
 
 ---
@@ -62,11 +62,12 @@ Full numbers are in Section 6 of the paper and in [SUPPLEMENT.md](SUPPLEMENT.md)
 | [draft/sections/](draft/sections/) | Per-section Markdown mirrors (`abstract.md`, `sec1_introduction.md`–`sec8_conclusion.md`, `declarations.md`) |
 | [draft/references.md](draft/references.md) | Numbered Markdown bibliography (63 entries generated from `latex/manuscript.bbl`) |
 | [figures/](figures/) | High-resolution PNG renders of manuscript figures used by the Markdown mirror |
-| [SUPPLEMENT.md](SUPPLEMENT.md) | Online Resource 1: metamodel, QoS and chaos mappings, trace schema, claim table, per-scenario results, ablations, controls, nominal-relative drift, native MQTT evaluation, standalone apps, and final 124-run confirmatory matrices (Tables S1–S28) |
+| [SUPPLEMENT.md](SUPPLEMENT.md) | Online Resource 1: metamodel, QoS and chaos mappings, trace schema, claim table, per-scenario results, ablations, controls, nominal-relative drift, native MQTT evaluation, standalone apps, and final 124-run confirmatory matrices (Tables S1–S30) |
 | [cover_letter.md](cover_letter.md) | Submission cover letter for the SoSyM EDTConf Theme Section |
 | [PEER_REVIEW.md](PEER_REVIEW.md) | Historical internal mock referee report (2026-11-30) |
 | [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) | Unified study protocols (Parts I–VI: Study 1, Study 2, H2.1-rep, H2.3-rep, Confirmatory C-H1/C-H2/C-H3, and exploratory follow-up Part VI; timeline in Table S5c) |
 | [../fidelity/CONFIRMATORY_RESULTS.md](../fidelity/CONFIRMATORY_RESULTS.md) | Final 124-run blinded cross-middleware confirmatory study summary (`C-H1`, `C-H2`, `C-H3`) |
+| [../../../results/README.md](../../../results/README.md) | Map from result folders to studies and tables. Part V (confirmatory, reported in the paper) is in `results/confirmatory_study_v1_20261214/`; `results/confirmatory_study/` holds the exploratory Part VI |
 | [../fidelity/RESULTS.md](../fidelity/RESULTS.md) | Preliminary Study 1 results (2,738 counterpart runs, 10,950 simulator runs across 8 scenarios) |
 | [../fidelity/RESULTS_V2.md](../fidelity/RESULTS_V2.md) | Preliminary Study 2 results and deviation audit |
 | [../fidelity/RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md) | Blinded `H2.1-rep` results (39/39 valid archived runs) |
@@ -87,7 +88,7 @@ python3 docs/research/edt-sosym/latex/export_markdown.py
 python3 reproduce/confirmatory_study_part5.py sweep --mode docker
 python3 reproduce/confirmatory_study_part5.py analyze
 
-# Exploratory Part VI follow-up (160 runs; writes CONFIRMATORY_RESULTS_PART6.md)
+# Exploratory Part VI follow-up (160 runs; writes CONFIRMATORY_RESULTS_PART6.md, which is not committed: see Tables S5b and S29)
 python3 reproduce/confirmatory_study.py sweep --mode docker
 python3 reproduce/confirmatory_study.py analyze
 # Package SHA-256-verified Zenodo trace archive (Parts III-VI, 351 traces, 606 MiB; add --include-study1 for Study 1)

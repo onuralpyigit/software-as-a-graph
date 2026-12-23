@@ -1,0 +1,276 @@
+{
+  "computed_utc": "2026-12-07T18:27:08.600061+00:00",
+  "wall_s": 684.04,
+  "mode": "docker",
+  "duration_s": 60.0,
+  "warmup_s": 5.0,
+  "reps": 3,
+  "dedicated_p_cores": [
+    "0",
+    "2",
+    "4",
+    "6",
+    "8",
+    "10"
+  ],
+  "scenarios": {
+    "realworld_autoware_ros2": {
+      "cpuset_mapping": {
+        "saag-N0": "0",
+        "saag-N1": "2",
+        "saag-N2": "4",
+        "saag-N3": "6",
+        "saag-N4": "8",
+        "saag-N5": "10"
+      },
+      "valid_reps": 3,
+      "median_rate_error": 0.0,
+      "max_peak_cpu_p95": 101.15,
+      "latency_p50_err_S0": 0.3509862583564496,
+      "latency_p50_err_S2": 0.25642691285013436,
+      "diff_p50_S0_minus_S2": 0.09455934550631523,
+      "latency_p95_err_S0": 0.428533792570429,
+      "latency_p95_err_S2": 0.1966849918992375,
+      "reps": [
+        {
+          "rep": 0,
+          "seed": 1394941165,
+          "valid": true,
+          "validity_reason": null,
+          "median_rate_error": 0.0,
+          "peak_cpu_p95": 101.15,
+          "cpu_p95": {
+            "saag-N5": 101.15,
+            "saag-N1": 2.2030000000000003,
+            "saag-N0": 8.64,
+            "saag-N3": 2.55,
+            "saag-N2": 1.9049999999999998,
+            "saag-N4": 0.9739999999999999
+          },
+          "s0_p50": 0.3509862583564496,
+          "s2_p50": 0.25642691285013436,
+          "s0_p95": 0.4281146838716539,
+          "s2_p95": 0.1966849918992375,
+          "trace_rel": "traces/realworld_autoware_ros2_pinned_rep0.jsonl.gz",
+          "trace_sha256": "a32daf9a0bffdb5024e42abe0a1a01865c3e3a58dd8379312cc9e30b19fc415f"
+        },
+        {
+          "rep": 1,
+          "seed": 606219387,
+          "valid": true,
+          "validity_reason": null,
+          "median_rate_error": 0.0,
+          "peak_cpu_p95": 101.095,
+          "cpu_p95": {
+            "saag-N2": 2.0169999999999995,
+            "saag-N1": 2.2259999999999995,
+            "saag-N3": 2.564,
+            "saag-N5": 101.095,
+            "saag-N4": 0.9979999999999998,
+            "saag-N0": 8.854
+          },
+          "s0_p50": 0.3724995823944292,
+          "s2_p50": 0.26169922281194774,
+          "s0_p95": 0.428533792570429,
+          "s2_p95": 0.1968278249961209,
+          "trace_rel": "traces/realworld_autoware_ros2_pinned_rep1.jsonl.gz",
+          "trace_sha256": "3ef8b14bec7fee45ec530e2e286f610caeb3bb127a79682d8fed572a7c5e2ddd"
+        },
+        {
+          "rep": 2,
+          "seed": 1026260417,
+          "valid": true,
+          "validity_reason": null,
+          "median_rate_error": 0.0,
+          "peak_cpu_p95": 100.781,
+          "cpu_p95": {
+            "saag-N4": 1.02,
+            "saag-N5": 100.781,
+            "saag-N0": 8.767,
+            "saag-N3": 2.6,
+            "saag-N2": 1.8659999999999997,
+            "saag-N1": 2.263
+          },
+          "s0_p50": 0.3073570955098021,
+          "s2_p50": 0.24872271407106927,
+          "s0_p95": 0.42854769573760604,
+          "s2_p95": 0.17501970479940768,
+          "trace_rel": "traces/realworld_autoware_ros2_pinned_rep2.jsonl.gz",
+          "trace_sha256": "89e05c7e23f8b894d3acec246c00e4bc7daf0d35c181c66e7b5a7aa01f0d2a4b"
+        }
+      ]
+    },
+    "realworld_edgex": {
+      "cpuset_mapping": {
+        "saag-N0": "0",
+        "saag-N1": "2",
+        "saag-N2": "4",
+        "saag-N3": "6",
+        "saag-N4": "8",
+        "saag-N5": "10"
+      },
+      "valid_reps": 3,
+      "median_rate_error": 0.0,
+      "max_peak_cpu_p95": 101.24,
+      "latency_p50_err_S0": 0.5396581129213639,
+      "latency_p50_err_S2": 0.19891716806471962,
+      "diff_p50_S0_minus_S2": 0.3407409448566443,
+      "latency_p95_err_S0": 0.4633448489579607,
+      "latency_p95_err_S2": 0.13010213875870352,
+      "reps": [
+        {
+          "rep": 0,
+          "seed": 849236737,
+          "valid": true,
+          "validity_reason": null,
+          "median_rate_error": 0.0,
+          "peak_cpu_p95": 101.24,
+          "cpu_p95": {
+            "saag-N3": 2.9530000000000003,
+            "saag-N0": 10.687999999999999,
+            "saag-N4": 1.4909999999999999,
+            "saag-N5": 101.24,
+            "saag-N2": 1.1929999999999998,
+            "saag-N1": 1.6459999999999997
+          },
+          "s0_p50": 0.5407421069990568,
+          "s2_p50": 0.19891716806471962,
+          "s0_p95": 0.4633448489579607,
+          "s2_p95": 0.12680520560176706,
+          "trace_rel": "traces/realworld_edgex_pinned_rep0.jsonl.gz",
+          "trace_sha256": "c72040e74ba3687e26e5364ce91f62acd7e7fc08714f536affd6ed8218efb8a7"
+        },
+        {
+          "rep": 1,
+          "seed": 1167680407,
+          "valid": true,
+          "validity_reason": null,
+          "median_rate_error": 0.0,
+          "peak_cpu_p95": 101.15,
+          "cpu_p95": {
+            "saag-N0": 10.668,
+            "saag-N4": 1.511,
+            "saag-N5": 101.15,
+            "saag-N3": 3.01,
+            "saag-N2": 1.1609999999999998,
+            "saag-N1": 1.761
+          },
+          "s0_p50": 0.5384187597398576,
+          "s2_p50": 0.1941730434402636,
+          "s0_p95": 0.463355608632773,
+          "s2_p95": 0.13010213875870352,
+          "trace_rel": "traces/realworld_edgex_pinned_rep1.jsonl.gz",
+          "trace_sha256": "d6ee40855b3b79d91ff9dac784d19f301ceb5816518e59db95995651bafce433"
+        },
+        {
+          "rep": 2,
+          "seed": 1552953901,
+          "valid": true,
+          "validity_reason": null,
+          "median_rate_error": 0.0,
+          "peak_cpu_p95": 101.212,
+          "cpu_p95": {
+            "saag-N4": 1.521,
+            "saag-N2": 1.1909999999999998,
+            "saag-N0": 10.652000000000001,
+            "saag-N5": 101.212,
+            "saag-N1": 1.623,
+            "saag-N3": 3.053
+          },
+          "s0_p50": 0.5396581129213639,
+          "s2_p50": 0.20457615064953594,
+          "s0_p95": 0.4633249193933638,
+          "s2_p95": 0.1303035325772589,
+          "trace_rel": "traces/realworld_edgex_pinned_rep2.jsonl.gz",
+          "trace_sha256": "4b2e3ad12ecc87eed4386a659c50528d6c091d0090f4c88650d0a7985ae520b3"
+        }
+      ]
+    },
+    "realworld_homeassistant": {
+      "cpuset_mapping": {
+        "saag-N0": "0",
+        "saag-N1": "2",
+        "saag-N2": "4",
+        "saag-N3": "6",
+        "saag-N4": "8",
+        "saag-N5": "10"
+      },
+      "valid_reps": 3,
+      "median_rate_error": 0.0,
+      "max_peak_cpu_p95": 101.06400000000001,
+      "latency_p50_err_S0": 0.3584632904082691,
+      "latency_p50_err_S2": 0.279045317237606,
+      "diff_p50_S0_minus_S2": 0.07941797317066307,
+      "latency_p95_err_S0": 0.24654302171205783,
+      "latency_p95_err_S2": 0.2374286533777929,
+      "reps": [
+        {
+          "rep": 0,
+          "seed": 1521190867,
+          "valid": true,
+          "validity_reason": null,
+          "median_rate_error": 0.0,
+          "peak_cpu_p95": 101.06400000000001,
+          "cpu_p95": {
+            "saag-N3": 3.63,
+            "saag-N5": 1.93,
+            "saag-N0": 8.966999999999999,
+            "saag-N2": 100.955,
+            "saag-N1": 101.054,
+            "saag-N4": 101.06400000000001
+          },
+          "s0_p50": 0.3478943195274118,
+          "s2_p50": 0.279045317237606,
+          "s0_p95": 0.24654302171205783,
+          "s2_p95": 0.2374286533777929,
+          "trace_rel": "traces/realworld_homeassistant_pinned_rep0.jsonl.gz",
+          "trace_sha256": "89b9a0263224b5cc407d32614584e4bd932ac3229e372cee6c174822affc8b65"
+        },
+        {
+          "rep": 1,
+          "seed": 766293829,
+          "valid": true,
+          "validity_reason": null,
+          "median_rate_error": 0.0,
+          "peak_cpu_p95": 100.76,
+          "cpu_p95": {
+            "saag-N5": 2.0119999999999996,
+            "saag-N4": 100.76,
+            "saag-N0": 9.141,
+            "saag-N1": 100.74499999999999,
+            "saag-N2": 100.694,
+            "saag-N3": 3.65
+          },
+          "s0_p50": 0.3610111647526999,
+          "s2_p50": 0.274033779259378,
+          "s0_p95": 0.24591935909635965,
+          "s2_p95": 0.23845291622616294,
+          "trace_rel": "traces/realworld_homeassistant_pinned_rep1.jsonl.gz",
+          "trace_sha256": "60dba3e7d95d6a7b07cf93474e078d26ef936c208f8c19f585e6bbc0823f0f90"
+        },
+        {
+          "rep": 2,
+          "seed": 883287807,
+          "valid": true,
+          "validity_reason": null,
+          "median_rate_error": 0.0,
+          "peak_cpu_p95": 100.809,
+          "cpu_p95": {
+            "saag-N1": 100.809,
+            "saag-N3": 3.61,
+            "saag-N0": 9.318999999999999,
+            "saag-N4": 100.79,
+            "saag-N2": 100.79100000000001,
+            "saag-N5": 1.9879999999999998
+          },
+          "s0_p50": 0.3584632904082691,
+          "s2_p50": 0.27983078468602035,
+          "s0_p95": 0.27191733936261675,
+          "s2_p95": 0.19575552720666325,
+          "trace_rel": "traces/realworld_homeassistant_pinned_rep2.jsonl.gz",
+          "trace_sha256": "34b82af30c1aeea3cc5a0c73512a4533c753735af862ee1608e0ffde7eff85ec"
+        }
+      ]
+    }
+  }
+}
