@@ -36,7 +36,9 @@ def test_any_of_survives_one_lost_input(mesh):
 
 def test_matches_r_infra_without_a_cascade(mesh):
     for host in ("H_radar", "H_planner", "H_safety"):
-        assert r_infra_policies(mesh, host) == pytest.approx(r_infra(mesh, host))
+        a, b = r_infra(mesh, host), r_infra_policies(mesh, host)
+        assert a["stalled"] == b["stalled"]
+        assert a["impact"] == pytest.approx(b["impact"])
 
 
 def test_open_loop_plan_is_unchanged():
