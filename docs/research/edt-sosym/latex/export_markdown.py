@@ -549,7 +549,7 @@ def main() -> None:
     page_str = f"{n_pages}-page manuscript" if n_pages else "manuscript"
 
     full_parts = [
-        "# Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Containerised Counterpart",
+        "# Independence-Aware Fidelity Assessment of Digital Twin Prototypes: A Model-Driven Approach for Publish–Subscribe Systems",
         "**Authors:** Ibrahim Onuralp Yigit and Feza Buzluca  \n"
         "**Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins*  \n"
         f"*KaTeX-safe Markdown mirror generated directly from `latex/sections/*.tex` ({page_str}, {n_figs} figures, {n_tabs} tables, {n_refs} references).*",
@@ -562,7 +562,7 @@ def main() -> None:
         # Single-file draft.md (images live at figures/)
         md_full = convert_section_tex(tex, labels, bib, img_prefix="figures/")
         if sec_id == "abstract":
-            kw = "**Keywords:** Digital twin engineering; Model-driven engineering; Multi-view modelling; Publish–subscribe middleware; Simulation fidelity; Calibration"
+            kw = "**Keywords:** Digital twin engineering; Model-driven engineering; Multi-view modelling; Publish–subscribe middleware; Fidelity assessment; Calibration"
             md_sec = "## Abstract\n\n" + md_sec.strip() + "\n\n" + kw + "\n"
             md_full = "## Abstract\n\n" + md_full.strip() + "\n\n" + kw + "\n"
 

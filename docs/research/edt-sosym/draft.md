@@ -1,4 +1,4 @@
-# Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Containerised Counterpart
+# Independence-Aware Fidelity Assessment of Digital Twin Prototypes: A Model-Driven Approach for Publish–Subscribe Systems
 
 ---
 
@@ -10,7 +10,7 @@
 
 Publish–subscribe middleware decouples components but can hide failure cascades that appear only at runtime. Before deployment, no physical system is available against which a digital twin prototype (DTP) can be compared. An executable counterpart can be generated from the same architecture model, but agreement between the two may then merely reflect shared modelling assumptions. From a single typed graph model, our approach derives analysis and simulation views and generates an executable containerised counterpart on Data Distribution Service (DDS) or Message Queuing Telemetry Transport (MQTT) middleware. As our main contribution, we propose an independence-aware method for assessing the fidelity of DTPs, distinguishing fidelity evidence from agreement caused by shared modelling assumptions. The method classifies counterpart mechanisms as independent, shared or stubbed, counts only agreement on independent mechanisms as fidelity evidence, and checks crash results against closed-form baselines. These baselines predicted observed crashes about as well as the simulator did, so we do not count crash agreement as fidelity evidence. In a blinded study of 124 runs on 16 topologies, neither simulator timing hypothesis was confirmed: shared host-CPU pools increased tail-latency error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on MQTT. A drift detector that compares new runs with nominal runs met its criteria, with no false alarms on 12 topologies and all 12 global $1.5\times$ slowdowns detected. The method thus makes explicit which simulator results are supported by fidelity evidence before deployment and which are not.
 
-**Keywords:** Digital twin engineering; Model-driven engineering; Multi-view modelling; Publish–subscribe middleware; Simulation fidelity; Calibration
+**Keywords:** Digital twin engineering; Model-driven engineering; Multi-view modelling; Publish–subscribe middleware; Fidelity assessment; Calibration
 
 ## Introduction
 
@@ -42,7 +42,7 @@ All three are implemented in the open-source Software-as-a-Graph (SaG ) framewor
 
 - **RQ1:** Are the twin artefacts consistent with each other?
 - **RQ2:** Which simulator parameters can be recovered from traces, and how accurately is drift detected?
-- **RQ3:** Where does the queue-flow simulator agree with, or diverge from, independent middleware and operating-system behaviour?
+- **RQ3:** Where does the simulator agree with, or diverge from, independent middleware and operating-system behaviour, and which agreement is explained by shared construction?
 - **RQ4:** What do the twin services and the counterpart cost to run?
 
 Section 2 reviews related work. Sections 3, 4 and 5 present C1, C2 and C3. Section 7 discusses lessons and threats to validity, and Section 8 concludes. Detailed tables, study protocols and reproduction commands are in Online Resource 1 (Tables S1–S30) and [17].
@@ -340,7 +340,7 @@ Both criteria were met on the 12 topologies (60 of 60 runs valid; Table 9):
 
 Three limits apply. First, the raw detector also found all 12 slowdowns. C-H3 therefore confirms narrower tolerances at equal recall, not better recall. The raw tolerances come from a single simulator seed; with five seeds in Part VI, the raw median was 59.4% and the conclusion did not change. Second, evidence for milder or local slowdowns is only exploratory. In Part VI, the detector found 12 of 12 cases, against 10 of 12 for the raw detector, both for a $1.50\times$ slowdown of one host and for a global $1.25\times$ slowdown; the difference is not significant (one-sided McNemar $p = 0.25$). Third, the nominal runs must reflect the current host load. In one exploratory test, week-old nominal runs caused a false alarm on a saturated host (Table S24).
 
-### RQ3: Agreement and divergence on independent behaviour
+### RQ3: Agreement, divergence and shared construction
 
 **Do shared host-CPU pools improve timing on DDS? (Confirmatory C-H1.)** No. We expected S2, which lets co-located applications compete for one CPU pool, to reduce median latency error compared with the independent stations of S1. The opposite trend appeared on eight brokerless topologies with one CPU core per host (32 of 32 runs valid; Fig. 3, Table S28a):
 
