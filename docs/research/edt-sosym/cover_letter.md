@@ -2,7 +2,7 @@
 
 Dear Editors of the EDTConf Theme Section,
 
-We submit our manuscript, *"Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Containerised Counterpart"*, for consideration as a Theme Section Paper in *Software and Systems Modeling*.
+We submit our manuscript, *"Independence-Aware Fidelity Assessment of Digital Twin Prototypes: A Model-Driven Approach for Publish–Subscribe Systems"*, for consideration as a Theme Section Paper in *Software and Systems Modeling*.
 
 **Problem.** Before deployment, no physical system is available against which a digital twin prototype (DTP) can be compared. An executable counterpart can be generated from the same architecture model, but agreement between the two may then merely reflect shared modelling assumptions. We call this *agreement by shared construction*.
 

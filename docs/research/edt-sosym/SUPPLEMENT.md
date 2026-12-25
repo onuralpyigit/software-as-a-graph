@@ -1,6 +1,6 @@
 # Online Resource 1
 
-**Article:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Containerised Counterpart*  
+**Article:** *Independence-Aware Fidelity Assessment of Digital Twin Prototypes: A Model-Driven Approach for Publish–Subscribe Systems*  
 **Journal:** Software and Systems Modeling (Theme Section on Engineering Digital Twins)  
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, Department of Computer Engineering, Istanbul Technical University, 34469 Istanbul, Turkey (`yigiti@itu.edu.tr`)
@@ -44,7 +44,7 @@ This resource accompanies the 26-page manuscript ([manuscript.pdf](latex/manuscr
 
 ### Opt-in Simulator Arms & Pre-Deployment Uncertainty Sweeps
 Beyond the default queue-flow oracle ($I_{\mathrm{dyn}}$), the framework provides two opt-in runtime-realism arms and an uncertainty-quantification mode:
-- **Queued physical links:** Per-hop serialization queues derived from `capacity_mbps` and propagation latency over undirected `connects_to` edges.
+- **Queued physical links:** Per-hop serialisation queues derived from `capacity_mbps` and propagation latency over undirected `connects_to` edges.
 - **DDS latency-SLA reactive degradation:** Refreshes input freshness only for deliveries meeting `deadline_ms`, allowing gray slowdowns and link congestion to propagate under non-dropping DDS semantics.
 - **Pre-deployment uncertainty sweeps:** Samples uncertain runtime parameters via Latin Hypercube or scrambled Sobol designs, reporting upper-tail CVaR risk rankings alongside mean impact and attributing impact variance via Spearman $\rho$ (numeric) and $\eta^2$ (categorical).
 
@@ -85,7 +85,7 @@ Application-level faults reach a process inside a container via a control file p
 - **WaitSet poller (avoiding GIL stalls):** Samples are taken by a poller thread blocked on a DDS WaitSet rather than middleware listener callbacks, because a Python listener executes on Cyclone DDS's receive thread while holding the reader's lock and waiting for the GIL, stalling reception under load.
 - **Opt-in build options:**
   - *CPU-bound service (`--service-work cpu`):* Burns service time on CPU instead of sleeping, capping each container at its plan CPU count and refusing to run if total demand exceeds host cores.
-  - *Payload carrying (`--carry-payload`):* Puts each topic's declared payload size on the wire ($\approx 12\text{ ns/byte}$ serialization cost, $\approx 0.4\text{ ms}$ for 32 KiB).
+  - *Payload carrying (`--carry-payload`):* Puts each topic's declared payload size on the wire ($\approx 12\text{ ns/byte}$ serialisation cost, $\approx 0.4\text{ ms}$ for 32 KiB).
 - **Network gating (`--network-gating`):** Removes cut links and crashed hosts/devices from `connects_to` using the exact same shared reachability module as the simulator, partitioning disconnected host pairs before traffic starts.
 
 ---
@@ -205,7 +205,7 @@ All protocols in this study are consolidated in our public Git repository (**not
 
 **(a) Protocol commit dates, run timestamps, and SHA-256 digests across all six studies (Parts I–VI):**
 
-| Study (Part) | Execution Git (`dirty`) | Commit date (local / UTC) | GitHub push UTC | First run start (UTC) | Last run end (UTC) | Sealed / Analyzed (UTC) | Runs | Digest (SHA-256) | Status in manuscript |
+| Study (Part) | Execution Git (`dirty`) | Commit date (local / UTC) | GitHub push UTC | First run start (UTC) | Last run end (UTC) | Sealed / Analysed (UTC) | Runs | Digest (SHA-256) | Status in manuscript |
 |---|---|---|---|---|---|---|---:|---|---|
 | **Part I** (Study 1) | *(no per-run manifest)* | `9f84aad9`: 2026-11-16T06:26:13+03:00 (`03:26:13Z`); sim `d4d5ca05` (`03:33:34Z`); Amend. 1 `ede23272` (`2026-11-21T15:48:13Z`); Amend. 2 `777a716e`/`d324a21a` (`2026-11-22T11:01:48Z`/`11:25:41Z`) | not queried | `2026-11-17T20:01:47Z` *(session 1)* | `2026-11-22T11:21:11Z` *(session 11)* | `n/a` / `2026-11-22T12:36:46Z` *(`analysis.json` mtime)* | 2,738 obs / 10,950 sim | `30c05c35d95d29034778431fdade1f2b4e64c4eab1cb5ac62351096cee49590c` *(`analysis_summary.json`)* | Preliminary (§5.2, Fig. 4, Tables S9/S23) |
 | **Part II** (Study 2) | *(no per-run manifest)* | `0bbe06af`: 2026-11-24T21:04:12+03:00 (`18:04:12Z`) | not queried | `2026-11-24T20:34:12Z` *(earliest `run.json` mtime)* | `2026-11-25T12:01:29Z` *(latest `run.json` mtime)* | `n/a` / `2026-11-25T12:01:47Z` *(`analysis_v2.json` mtime)* | 853 | `4d35f4452d9c8b73f231dd6daeb530dd3f2d7aa8b507fe758c0ef50967962fa7` *(`summary.json`)* | Superseded; 4 deviations (Tables S10, S12) |

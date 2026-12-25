@@ -27,7 +27,7 @@ Both criteria were met on the 12 topologies (60 of 60 runs valid; Table 9):
 
 Three limits apply. First, the raw detector also found all 12 slowdowns. C-H3 therefore confirms narrower tolerances at equal recall, not better recall. The raw tolerances come from a single simulator seed; with five seeds in Part VI, the raw median was 59.4% and the conclusion did not change. Second, evidence for milder or local slowdowns is only exploratory. In Part VI, the detector found 12 of 12 cases, against 10 of 12 for the raw detector, both for a $1.50\times$ slowdown of one host and for a global $1.25\times$ slowdown; the difference is not significant (one-sided McNemar $p = 0.25$). Third, the nominal runs must reflect the current host load. In one exploratory test, week-old nominal runs caused a false alarm on a saturated host (Table S24).
 
-### RQ3: Agreement and divergence on independent behaviour
+### RQ3: Agreement, divergence and shared construction
 
 **Do shared host-CPU pools improve timing on DDS? (Confirmatory C-H1.)** No. We expected S2, which lets co-located applications compete for one CPU pool, to reduce median latency error compared with the independent stations of S1. The opposite trend appeared on eight brokerless topologies with one CPU core per host (32 of 32 runs valid; Fig. 3, Table S28a):
 

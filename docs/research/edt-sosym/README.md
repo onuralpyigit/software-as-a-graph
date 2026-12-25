@@ -1,6 +1,6 @@
-# Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems
+# Independence-Aware Fidelity Assessment of Digital Twin Prototypes
 
-**Full Title:** *Engineering an Architectural Digital Twin Prototype for Distributed Publish–Subscribe Systems: One Graph Model for Analysis, Simulation and a Generated Containerised Counterpart*
+**Full Title:** *Independence-Aware Fidelity Assessment of Digital Twin Prototypes: A Model-Driven Approach for Publish–Subscribe Systems*
 
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
