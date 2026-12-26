@@ -2,17 +2,17 @@
 \label{sec:architecture}
 \label{sec:requirements}
 
-This section presents \textbf{C1}. Figure~\ref{fig:architecture} shows how every artefact in the prototype originates from one architecture model $\mathcal{G}$. The design follows requirements from publish--subscribe dependability~\citep{eugster2003faces,rathfelder2014event} and from MDE for digital twins~\citep{bordeleau2020towards,lehner2025mde,michael2025mde}. It enforces five invariants:
+This section presents \textbf{C1}. The idea is simple: one architecture model $\mathcal{G}$ is the only source for every other artefact (Fig.~\ref{fig:architecture}). The design follows requirements from publish--subscribe dependability~\citep{eugster2003faces,rathfelder2014event} and from MDE for digital twins~\citep{bordeleau2020towards,lehner2025mde,michael2025mde}. It enforces five invariants:
 \begin{enumerate}[leftmargin=*,nosep]
-  \item one well-formed model feeds all views, simulators and generated artefacts;
-  \item derived dependencies ($\Ga$) are parity-checked across implementations, whereas failure simulators read only raw structural relations ($\Gs$);
-  \item $\mathcal{G}$ compiles deterministically into a containerised counterpart driven by one fault vocabulary;
-  \item calibration abstains whenever traces lack identifying signal; and
-  \item advisory fidelity reports never rewrite $\mathcal{G}$ silently.
+  \item One well-formed model feeds all views, simulators and generated artefacts.
+  \item Failure simulators read only raw structural relations ($\Gs$). Derived dependencies ($\Ga$) serve analysis only and are checked for agreement across implementations.
+  \item $\mathcal{G}$ compiles deterministically into a containerised counterpart, and one fault vocabulary drives both sides.
+  \item Calibration abstains whenever traces lack identifying signal.
+  \item Fidelity reports are advisory and never change $\mathcal{G}$ silently.
 \end{enumerate}
-Because the counterpart is compiled from $\mathcal{G}$, we also declare in advance which mechanisms are independent (\S\ref{sec:independence}) and keep calibration traces separate from evaluation traces (\S\ref{sec:protocol}).
 
-As a running example, consider a four-container robotics pipeline (\texttt{sensor} $\to$ \texttt{perception} $\to$ \texttt{planner} $\to$ \texttt{monitor}) deployed across four hosts. Each service is an \textsf{Application} running on a \textsf{Node} and exchanging messages through \textsf{Topic} vertices. From these raw relations alone, the twin derives end-to-end dependencies, simulates faults and compiles runnable Cyclone DDS containers.
+\paragraph{Running example.}
+We use a small robotics pipeline throughout the paper. It has four services on four hosts. The \texttt{sensor} publishes \texttt{lidar\_scan} (10\,Hz) and \texttt{imu\_data} (20\,Hz). The \texttt{perception} service reads both and publishes \texttt{object\_tracks} (10\,Hz). The \texttt{planner} reads \texttt{object\_tracks} and \texttt{imu\_data} and publishes \texttt{control\_cmd} (10\,Hz). The \texttt{monitor} reads \texttt{object\_tracks} and \texttt{control\_cmd}. In the model, each service is an \textsf{Application} that runs on a \textsf{Node} and exchanges messages through \textsf{Topic} vertices. From these raw relations, the twin derives dependencies, simulates faults and generates runnable DDS containers.
 
 \begin{figure}[t]
 \centering
@@ -83,6 +83,8 @@ As a running example, consider a four-container robotics pipeline (\texttt{senso
 \subsection{Multi-view metamodel, well-formedness and derivation rules}
 \label{sec:metamodel}
 
+An architecture model is a graph whose vertices are software and infrastructure elements and whose edges are the relations between them. Both carry types, attributes and weights.
+
 \begin{definition}[Architecture model]
 An architecture model is a typed attributed graph $\mathcal{G} = (V,\allowbreak E,\allowbreak \tau_V,\allowbreak \tau_E,\allowbreak \alpha_V,\allowbreak \alpha_E,\allowbreak w_V,\allowbreak w_E)$ with vertex types $\tau_V : V \to \mathcal{T}_V = \{\textsf{Application},\allowbreak \textsf{Library},\allowbreak \textsf{Topic},\allowbreak \textsf{Broker},\allowbreak \textsf{Node},\allowbreak \textsf{NetworkDevice}\}$; edges $E \subseteq V \times V \times \mathcal{T}_E$ partitioned into raw structural edges $E_s$ over $\mathcal{T}_s = \{\textsc{publishes\_to},\allowbreak \textsc{subscribes\_to},\allowbreak \textsc{routes},\allowbreak \textsc{runs\_on},\allowbreak \textsc{connects\_to},\allowbreak \textsc{uses}\}$ and derived \textsc{depends\_on} edges $E_d$; typed attribute maps $\alpha_V, \alpha_E$ (QoS, rates, host capacities, trigger policies and code metrics; Online Resource~1, Table~S1); and normalised criticality weights $w_V, w_E \in [w_{\min}, 1]$ ($w_{\min} = 0.01$) keeping products and harmonic means well defined.
 \end{definition}
@@ -96,7 +98,7 @@ Figure~\ref{fig:metamodel} depicts the abstract syntax of $\mathcal{G}$. Both gr
 Hosting multiplicities are intentional: \textsf{Library} vertices have no \textsc{runs\_on} edge, placing an \textsf{Application} or \textsf{Broker} on $k > 1$ hosts models active/warm-standby replication (lowest host ID active), and unhosted applications receive a logical host during plan resolution.
 
 \paragraph{Lightweight executable MDE realisation.}
-We implement $\mathcal{G}$, WF1--WF3 and all transformations directly in Python and JSON rather than on Eclipse/EMF tooling, similar to recent Python-based DT frameworks such as CoFMPy~\citep{friedrich2025cofmpy}. Modelling, graph analysis, simulation, code generation and calibration then share one runtime, with no conversion between tools. The usual MDE concepts still apply. WF1--WF3 play the role of OCL invariants on Fig.~\ref{fig:metamodel}, Rules~1--7 form a declarative model-to-model transformation, and M2S is a model-to-text and deployment generator. The price is the loss of EMF's graphical editors and OCL provers. We compensate in part by publishing the abstract syntax (Fig.~\ref{fig:metamodel}, Table~S1) and by checking the transformations with automated tests (RQ1).
+We implement $\mathcal{G}$, WF1--WF3 and all transformations in Python and JSON rather than on Eclipse/EMF tooling, similar to CoFMPy~\citep{friedrich2025cofmpy}. All steps then share one runtime. The usual MDE concepts still apply: WF1--WF3 play the role of OCL invariants, Rules~1--7 form a declarative model-to-model transformation, and the generation of counterparts (M2S) is a model-to-text transformation. The price is the loss of EMF's graphical editors and OCL provers. We compensate in part by publishing the abstract syntax (Fig.~\ref{fig:metamodel}, Table~S1) and by testing the transformations automatically (RQ1).
 
 \begin{figure}[t]
 \centering
@@ -153,14 +155,16 @@ We implement $\mathcal{G}$, WF1--WF3 and all transformations directly in Python 
 \end{figure}
 
 \paragraph{Criticality weights and derivation rules.}
-Weights $w_V, w_E \in [0.01, 1]$ capture normalised \emph{dependency criticality} rather than failure probabilities. Each topic $t$ combines QoS policies $q(t) \in [0, 1]$ (reliability, durability, priority), normalised payload $\tilde{s}(t) = \min(1, \log_2(1 + \mathrm{bytes})/20)$ against a 1\,MiB envelope, and normalised rate $\tilde{f}(t) = \min(1, \log_{10}(1 + \mathrm{Hz})/3)$ against 1\,kHz:
-\begin{equation*}
-  w(t) = \mathrm{clamp}_{[0.01,1]}\!\bigl(\beta\,q(t) + \alpha\,\tilde{s}(t) + \psi\,\tilde{f}(t)\bigr),
-  \qquad (\beta, \alpha, \psi) = (0.75, 0.15, 0.10).
-\end{equation*}
-Incident publish, subscribe and route edges inherit $w(t)$. Across the 375 topics of the seven core domain topologies, shifting $(\beta, \alpha, \psi)$ from QoS-only $(1,0,0)$ to equal weights $(1/3,1/3,1/3)$ preserves topic rankings at Spearman $\rho \in [0.85, 0.97]$.
+Weights express how critical a dependency is, not how likely it is to fail. The weight $w(t)$ of a topic combines its QoS settings, payload size and rate, and its publish, subscribe and route edges inherit it. The formula and a sensitivity check are in Online Resource~1 (\S S1). The weights matter only for the analysis view and the graph simulators. The assessment of $\Idyn$ does not use them.
 
-From $\Gs$, the analysis view $\Ga(\ell)$ projects derived \textsc{depends\_on} edges onto a layer $\ell \in \{\text{app},\allowbreak \text{infra},\allowbreak \text{mw},\allowbreak \text{system}\}$ via seven graph-pattern rules (Table~\ref{tab:rules}). The application-level form of Rule~1 was introduced in~\citet{yigit2025graph}. Rules~1--6 and the topic weights are also described in our companion manuscript~\citep{yigit2026learning}; Rule~7 is new here. Rules~1 and~2 aggregate parallel mediating topics with noisy-OR while bounding transitive \textsc{uses} chains to three hops ($U^{\le 3}$). Rules~3, 4 and~7 lift dependencies onto hosts and $(h_1, h_2)$-vertex separators in \textsc{connects\_to} by worst-case maxima; Rule~5 uses the harmonic mean to damp low-criticality library coupling; and Rule~6 links co-hosted brokers symmetrically for shared host fate, leaving workload contention and replica failover to dynamic simulation.
+Seven graph-pattern rules derive \textsc{depends\_on} edges from $\Gs$ (Table~\ref{tab:rules}). The resulting analysis view $\Ga(\ell)$ covers one layer $\ell \in \{\text{app},\allowbreak \text{infra},\allowbreak \text{mw},\allowbreak \text{system}\}$ at a time. In the running example, Rule~1 derives that the \texttt{planner} depends on \texttt{perception}, because it reads a topic that \texttt{perception} publishes. The rules combine weights in different ways:
+\begin{itemize}[leftmargin=*,nosep]
+  \item Rules~1 and~2 combine parallel topics with noisy-OR and follow at most three \textsc{uses} hops ($U^{\le 3}$).
+  \item Rules~3, 4 and~7 lift dependencies to hosts and to network devices that separate two hosts, and keep the maximum weight.
+  \item Rule~5 uses the harmonic mean, which damps the coupling to low-criticality libraries.
+  \item Rule~6 links brokers on the same host in both directions, because they share its fate.
+\end{itemize}
+The application-level form of Rule~1 was introduced in~\citet{yigit2025graph}. Rules~1--6 and the topic weights are also described in our companion manuscript~\citep{yigit2026learning}. Rule~7 is new here.
 
 \begin{table}[bp]
 \centering
@@ -186,26 +190,31 @@ Rule & Premise & Derived edge & Weight \\
 \label{sec:services}
 \label{sec:maturity}
 
-The twin offers four engineering services:
-\begin{itemize}[leftmargin=*,nosep]
-  \item what-if analysis of failures and changes;
-  \item verification of component placement against host crashes;
-  \item advisory change gating in continuous integration, which blocks only on structural defects; and
-  \item hybrid verification (\texttt{hybrid-verify}), which calibrates $\Idyn$, screens all candidate faults in simulation, and tests a shortlist on Docker.
-\end{itemize}
+The twin supports four engineering tasks: what-if analysis of failures and changes, checking component placement against host crashes, advisory change gating in continuous integration, and hybrid verification. The last (\texttt{hybrid-verify}) calibrates $\Idyn$, screens all candidate faults in simulation, and tests a shortlist on Docker.
 
-Four simulators read the raw relations $\Gs$ (Fig.~\ref{fig:architecture}). Three are fast graph simulators: $I^*$ propagates failures along publish--subscribe paths, $\Icomp$ adds the physical, network and library layers, and $I_M$ estimates how far a change ripples through dependencies. The fourth, $\Idyn$, is a discrete-event queue-flow simulator built on SimPy~\citep{simpy2023}. It models publication schedules, broker stations, host CPU pools, bounded queues, DDS QoS and timed faults (Online Resource~1, \S S1). It is the only simulator that emits message-level traces. Basic versions of $I^*$, $\Icomp$ and $\Idyn$ are also used in~\citep{yigit2026learning}; the broker stations, host CPU pools, reactive triggers, timed faults and traces of $\Idyn$ are specific to this paper.
+Four simulators read the raw relations $\Gs$. Three are fast graph simulators: $I^*$ propagates failures along publish--subscribe paths, $\Icomp$ adds the physical, network and library layers, and $I_M$ estimates how far a change ripples through dependencies. The fourth, $\Idyn$, is a discrete-event queue-flow simulator built on SimPy~\citep{simpy2023}. It models publication schedules, broker stations, host CPU pools, bounded queues, DDS QoS and timed faults (Online Resource~1, \S S1). Because only $\Idyn$ emits message-level traces, the fidelity assessment concerns $\Idyn$. The graph simulators appear only in one crash-ranking comparison (\S\ref{sec:rq3shared}). Basic versions of $I^*$, $\Icomp$ and $\Idyn$ are also used in~\citep{yigit2026learning}; the broker stations, host CPU pools, reactive triggers, timed faults and traces of $\Idyn$ are specific to this paper.
 
-For a fault $v$ injected at $t_f$ after warm-up $t_w$ over horizon $T$, $\Idyn$ measures the drop in the fraction of expected messages delivered on time to surviving readers:
+\paragraph{Measuring the impact of a fault.}
+The impact of a fault is the drop in the fraction of expected messages that surviving readers receive on time. For a fault $v$ injected at time $t_f$, after warm-up $t_w$ and with horizon $T$:
 \begin{equation}
-  \Idyn(v) = \frac{D_{\mathrm{pre}}}{E_{\mathrm{pre}}} - \frac{D_{\mathrm{post}}}{E_{\mathrm{post}}},
+  \Idyn(v) = \frac{D_{\mathrm{pre}}}{E_{\mathrm{pre}}} - \frac{D_{\mathrm{post}}}{E_{\mathrm{post}}}.
   \label{eq:idyn}
 \end{equation}
-where $D_w$ and $E_w$ count in-deadline and expected deliveries in $[t_w, t_f)$ and $[t_f, T]$, keeping scaled pre-fault demand of failed publishers in $E_{\mathrm{post}}$. Some crash effects follow from the deployment plan $\mathcal{P}$ alone and need no simulation. To identify them, we compare $\Idyn$ with two closed-form baselines (\S\ref{sec:rq3}). $\mathbf{R}(a)$ is the message rate lost by readers when publisher $a$ stops; it is the rate-weighted reference of~\citep{yigit2026learning}, without self-subscriptions. $\mathbf{R}_{\mathrm{infra}}(x)$ is the share of deliveries lost when an infrastructure crash $x$ removes the set $F(x)$, that is, all routing brokers or some publishers of a topic:
+Here, $D$ counts deliveries within their deadline and $E$ counts expected deliveries, before the fault ($[t_w, t_f)$) and after it ($[t_f, T]$). Messages that a failed publisher would have sent still count as expected.
+
+\paragraph{Two closed-form baselines.}
+Some crash effects follow from the deployment plan $\mathcal{P}$ alone and need no simulation. Two formulas capture them. The first, $\mathbf{R}(a)$, is the message rate that readers lose when publisher $a$ stops. It is the rate-weighted reference of~\citep{yigit2026learning}, without self-subscriptions:
+\begin{equation}
+  \mathbf{R}(a) = \sum_{t \in \mathrm{pub}(a)} \frac{r_t}{|\mathrm{pub}(t)|}\,|\mathrm{sub}(t)\setminus\{a\}|,
+  \label{eq:r}
+\end{equation}
+where $r_t$ is the rate of topic $t$, and $\mathrm{pub}(\cdot)$ and $\mathrm{sub}(\cdot)$ are its publishers and subscribers. The second, $\mathbf{R}_{\mathrm{infra}}(x)$, is the share of deliveries lost when a host or broker $x$ crashes and takes down the set of components $F(x)$:
 \begin{align}
-  \mathbf{R}(a) &= \sum_{t \in \mathrm{pub}(a)} \frac{r_t}{|\mathrm{pub}(t)|}\,|\mathrm{sub}(t)\setminus\{a\}|, \qquad
-  \mathbf{R}_{\mathrm{infra}}(x) = \frac{\sum_{t} r_t\,|\mathrm{sub}(t) \setminus F(x)| \cdot \ell_t(F(x))}{\sum_{t} r_t\,|\mathrm{sub}(t) \setminus F(x)|}, \nonumber\\
-  \ell_t(F) &= \begin{cases} 1 & \text{if } \mathrm{routers}(t)\neq\emptyset \wedge \mathrm{routers}(t)\subseteq F, \\ |\mathrm{pub}(t)\cap F|/|\mathrm{pub}(t)| & \text{otherwise,} \end{cases}
+  \mathbf{R}_{\mathrm{infra}}(x) &= \frac{\sum_{t} r_t\,|\mathrm{sub}(t) \setminus F(x)| \cdot \ell_t(F(x))}{\sum_{t} r_t\,|\mathrm{sub}(t) \setminus F(x)|}, \nonumber\\
+  \ell_t(F) &= \begin{cases} 1 & \text{if } \mathrm{routers}(t)\neq\emptyset \wedge \mathrm{routers}(t)\subseteq F, \\ |\mathrm{pub}(t)\cap F|/|\mathrm{pub}(t)| & \text{otherwise.} \end{cases}
   \label{eq:rinfra}
 \end{align}
-where $r_t$ is topic $t$'s rate, $\mathrm{pub}(\cdot)$ and $\mathrm{sub}(\cdot)$ are its publisher and subscriber sets, $\mathrm{routers}(t)$ are its routing brokers, and $S_{\mathrm{infra}}(x) = \{a \in F(x)\setminus\{x\} : \mathrm{pub}(a)\neq\emptyset\}$ is the structural stall set. The fidelity assessment in \S\ref{sec:fidelity} and \S\ref{sec:evaluation} concerns $\Idyn$. The other tiers are included only in the crash-ranking benchmark.
+The loss share $\ell_t$ is 1 when all brokers that route topic $t$ have failed. Otherwise, it is the fraction of the topic's publishers that have failed. The publishers in $F(x)$ form the predicted stall set.
+
+\paragraph{Worked example.}
+Suppose that the \texttt{perception} host crashes. The topic \texttt{object\_tracks} loses its only publisher, so its two readers lose $10 \times 2 = 20$ messages per second. The surviving readers expect 50 messages per second: 20 on \texttt{object\_tracks}, 20 on \texttt{imu\_data} and 10 on \texttt{control\_cmd}. Hence $\mathbf{R}_{\mathrm{infra}} = 20/50 = 0.40$. The observed impact was 0.498 (Table~S30). The difference is a cascade. The \texttt{planner} needs all of its inputs, so it falls silent too, and no message on \texttt{control\_cmd} is expected any more. A baseline that also applies these declared trigger policies gives $20/40 = 0.50$.

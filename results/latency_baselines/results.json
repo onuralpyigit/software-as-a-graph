@@ -1,0 +1,551 @@
+{
+  "_note": "Post-hoc. Baseline, margin and decision rule were fixed before computation, but after the Part V results were known. ch2 is descriptive only.",
+  "margin": 0.05,
+  "alpha": 0.05,
+  "arm_counts": {
+    "ch1": {
+      "all": {
+        "n": 8,
+        "S1": {
+          "latency_p50": 1,
+          "latency_p95": 5
+        },
+        "S2": {
+          "latency_p50": 1,
+          "latency_p95": 0
+        },
+        "S3_S1": {
+          "latency_p50": 4,
+          "latency_p95": 7
+        },
+        "S3_S2": {
+          "latency_p50": 0,
+          "latency_p95": 0
+        }
+      },
+      "saturated": {
+        "n": 3,
+        "S1": {
+          "latency_p50": 0,
+          "latency_p95": 0
+        },
+        "S2": {
+          "latency_p50": 0,
+          "latency_p95": 0
+        },
+        "S3_S1": {
+          "latency_p50": 1,
+          "latency_p95": 2
+        },
+        "S3_S2": {
+          "latency_p50": 0,
+          "latency_p95": 0
+        }
+      },
+      "unsaturated": {
+        "n": 5,
+        "S1": {
+          "latency_p50": 1,
+          "latency_p95": 5
+        },
+        "S2": {
+          "latency_p50": 1,
+          "latency_p95": 0
+        },
+        "S3_S1": {
+          "latency_p50": 3,
+          "latency_p95": 5
+        },
+        "S3_S2": {
+          "latency_p50": 0,
+          "latency_p95": 0
+        }
+      }
+    },
+    "ch2": {
+      "all": {
+        "n": 8,
+        "S0": {
+          "latency_p50": 2,
+          "latency_p95": 6
+        },
+        "S2": {
+          "latency_p50": 2,
+          "latency_p95": 7
+        },
+        "S3_abstain": {
+          "latency_p50": 3,
+          "latency_p95": 6
+        },
+        "S3_transit": {
+          "latency_p50": 3,
+          "latency_p95": 5
+        }
+      }
+    }
+  },
+  "ch1": {
+    "per_scenario": {
+      "conf_dds_robotics": {
+        "service_cal": {
+          "latency_p50": 0.3547,
+          "latency_p95": 0.1308
+        },
+        "service_plan": {
+          "latency_p50": 0.4755,
+          "latency_p95": 0.2922
+        },
+        "cal_run": {
+          "latency_p50": 0.0171,
+          "latency_p95": 0.0175
+        },
+        "n_topics": {
+          "service_cal": 11,
+          "service_plan": 11,
+          "cal_run": 11,
+          "observed": 11
+        }
+      },
+      "conf_dds_avionics": {
+        "service_cal": {
+          "latency_p50": 0.3167,
+          "latency_p95": 0.1607
+        },
+        "service_plan": {
+          "latency_p50": 0.4347,
+          "latency_p95": 0.2808
+        },
+        "cal_run": {
+          "latency_p50": 0.0145,
+          "latency_p95": 0.0177
+        },
+        "n_topics": {
+          "service_cal": 14,
+          "service_plan": 14,
+          "cal_run": 14,
+          "observed": 14
+        }
+      },
+      "conf_dds_telemetry": {
+        "service_cal": {
+          "latency_p50": 0.2459,
+          "latency_p95": 0.1194
+        },
+        "service_plan": {
+          "latency_p50": 0.3563,
+          "latency_p95": 0.2737
+        },
+        "cal_run": {
+          "latency_p50": 0.0213,
+          "latency_p95": 0.0374
+        },
+        "n_topics": {
+          "service_cal": 18,
+          "service_plan": 18,
+          "cal_run": 18,
+          "observed": 18
+        }
+      },
+      "conf_dds_factory": {
+        "service_cal": {
+          "latency_p50": 0.2006,
+          "latency_p95": 0.1094
+        },
+        "service_plan": {
+          "latency_p50": 0.2828,
+          "latency_p95": 0.1512
+        },
+        "cal_run": {
+          "latency_p50": 0.0133,
+          "latency_p95": 0.0145
+        },
+        "n_topics": {
+          "service_cal": 19,
+          "service_plan": 19,
+          "cal_run": 19,
+          "observed": 19
+        }
+      },
+      "atm_brokerless": {
+        "service_cal": {
+          "latency_p50": 0.5761,
+          "latency_p95": 0.2387
+        },
+        "service_plan": {
+          "latency_p50": 0.6701,
+          "latency_p95": 0.4315
+        },
+        "cal_run": {
+          "latency_p50": 0.1171,
+          "latency_p95": 0.0571
+        },
+        "n_topics": {
+          "service_cal": 20,
+          "service_plan": 20,
+          "cal_run": 20,
+          "observed": 20
+        }
+      },
+      "realworld_autoware_ros2_brokerless": {
+        "service_cal": {
+          "latency_p50": 0.4721,
+          "latency_p95": 0.171
+        },
+        "service_plan": {
+          "latency_p50": 0.5648,
+          "latency_p95": 0.5193
+        },
+        "cal_run": {
+          "latency_p50": 0.0507,
+          "latency_p95": 0.0533
+        },
+        "n_topics": {
+          "service_cal": 17,
+          "service_plan": 17,
+          "cal_run": 17,
+          "observed": 17
+        }
+      },
+      "realworld_edgex_brokerless": {
+        "service_cal": {
+          "latency_p50": 0.6438,
+          "latency_p95": 0.4209
+        },
+        "service_plan": {
+          "latency_p50": 0.5656,
+          "latency_p95": 0.4282
+        },
+        "cal_run": {
+          "latency_p50": 0.0454,
+          "latency_p95": 0.14
+        },
+        "n_topics": {
+          "service_cal": 11,
+          "service_plan": 11,
+          "cal_run": 11,
+          "observed": 11
+        }
+      },
+      "realworld_homeassistant_brokerless": {
+        "service_cal": {
+          "latency_p50": 0.4464,
+          "latency_p95": 0.2853
+        },
+        "service_plan": {
+          "latency_p50": 0.486,
+          "latency_p95": 0.6144
+        },
+        "cal_run": {
+          "latency_p50": 0.0529,
+          "latency_p95": 0.0852
+        },
+        "n_topics": {
+          "service_cal": 11,
+          "service_plan": 11,
+          "cal_run": 11,
+          "observed": 11
+        }
+      }
+    },
+    "comparisons": {
+      "service_cal_vs_S3_S1:latency_p50": {
+        "simulator_wins": 8,
+        "n": 8,
+        "median_baseline": 0.4006,
+        "median_simulator": 0.2864,
+        "hl": 0.0768,
+        "ci95": [
+          0.0493,
+          0.1376
+        ],
+        "p_one_sided": 0.003906,
+        "decision": "simulator_adds_value"
+      },
+      "service_cal_vs_S3_S1:latency_p95": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.1658,
+        "median_simulator": 0.1189,
+        "hl": 0.0396,
+        "ci95": [
+          0.0166,
+          0.0641
+        ],
+        "p_one_sided": 0.007812,
+        "decision": "explained_by_baseline"
+      },
+      "service_plan_vs_S1:latency_p50": {
+        "simulator_wins": 8,
+        "n": 8,
+        "median_baseline": 0.4808,
+        "median_simulator": 0.3494,
+        "hl": 0.1304,
+        "ci95": [
+          0.0547,
+          0.2088
+        ],
+        "p_one_sided": 0.003906,
+        "decision": "simulator_adds_value"
+      },
+      "service_plan_vs_S1:latency_p95": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.3602,
+        "median_simulator": 0.2439,
+        "hl": 0.0528,
+        "ci95": [
+          -0.0182,
+          0.118
+        ],
+        "p_one_sided": 0.054688,
+        "decision": "inconclusive"
+      }
+    },
+    "within_tolerance": {
+      "service_cal": {
+        "latency_p50": 2,
+        "latency_p95": 7
+      },
+      "service_plan": {
+        "latency_p50": 0,
+        "latency_p95": 4
+      },
+      "cal_run": {
+        "latency_p50": 8,
+        "latency_p95": 8
+      }
+    }
+  },
+  "ch2": {
+    "per_scenario": {
+      "conf_mqtt_building": {
+        "service_cal": {
+          "latency_p50": 0.7277,
+          "latency_p95": 0.5547
+        },
+        "service_plan": {
+          "latency_p50": 0.7262,
+          "latency_p95": 0.551
+        },
+        "cal_run": {
+          "latency_p50": 0.0168,
+          "latency_p95": 0.0196
+        },
+        "n_topics": {
+          "service_cal": 13,
+          "service_plan": 13,
+          "cal_run": 13,
+          "observed": 13
+        }
+      },
+      "conf_mqtt_grid": {
+        "service_cal": {
+          "latency_p50": 0.6036,
+          "latency_p95": 0.4328
+        },
+        "service_plan": {
+          "latency_p50": 0.6115,
+          "latency_p95": 0.4347
+        },
+        "cal_run": {
+          "latency_p50": 0.0119,
+          "latency_p95": 0.0119
+        },
+        "n_topics": {
+          "service_cal": 19,
+          "service_plan": 19,
+          "cal_run": 19,
+          "observed": 19
+        }
+      },
+      "conf_mqtt_warehouse": {
+        "service_cal": {
+          "latency_p50": 0.6129,
+          "latency_p95": 0.4546
+        },
+        "service_plan": {
+          "latency_p50": 0.6171,
+          "latency_p95": 0.4508
+        },
+        "cal_run": {
+          "latency_p50": 0.021,
+          "latency_p95": 0.0286
+        },
+        "n_topics": {
+          "service_cal": 16,
+          "service_plan": 16,
+          "cal_run": 16,
+          "observed": 16
+        }
+      },
+      "conf_mqtt_clinic": {
+        "service_cal": {
+          "latency_p50": 0.582,
+          "latency_p95": 0.4648
+        },
+        "service_plan": {
+          "latency_p50": 0.5936,
+          "latency_p95": 0.481
+        },
+        "cal_run": {
+          "latency_p50": 0.018,
+          "latency_p95": 0.0155
+        },
+        "n_topics": {
+          "service_cal": 21,
+          "service_plan": 21,
+          "cal_run": 21,
+          "observed": 21
+        }
+      },
+      "realworld_homeassistant": {
+        "service_cal": {
+          "latency_p50": 0.535,
+          "latency_p95": 0.54
+        },
+        "service_plan": {
+          "latency_p50": 0.5452,
+          "latency_p95": 0.5447
+        },
+        "cal_run": {
+          "latency_p50": 0.0137,
+          "latency_p95": 0.0047
+        },
+        "n_topics": {
+          "service_cal": 11,
+          "service_plan": 11,
+          "cal_run": 11,
+          "observed": 11
+        }
+      },
+      "realworld_edgex": {
+        "service_cal": {
+          "latency_p50": 0.6493,
+          "latency_p95": 0.3828
+        },
+        "service_plan": {
+          "latency_p50": 0.6666,
+          "latency_p95": 0.4131
+        },
+        "cal_run": {
+          "latency_p50": 0.0506,
+          "latency_p95": 0.0098
+        },
+        "n_topics": {
+          "service_cal": 11,
+          "service_plan": 11,
+          "cal_run": 11,
+          "observed": 11
+        }
+      },
+      "healthcare": {
+        "service_cal": {
+          "latency_p50": 0.7197,
+          "latency_p95": 0.4005
+        },
+        "service_plan": {
+          "latency_p50": 0.7193,
+          "latency_p95": 0.431
+        },
+        "cal_run": {
+          "latency_p50": 0.0202,
+          "latency_p95": 0.0057
+        },
+        "n_topics": {
+          "service_cal": 22,
+          "service_plan": 22,
+          "cal_run": 22,
+          "observed": 22
+        }
+      },
+      "integration_hub_migration": {
+        "service_cal": {
+          "latency_p50": 0.5124,
+          "latency_p95": 0.3221
+        },
+        "service_plan": {
+          "latency_p50": 0.5037,
+          "latency_p95": 0.3796
+        },
+        "cal_run": {
+          "latency_p50": 0.0181,
+          "latency_p95": 0.0156
+        },
+        "n_topics": {
+          "service_cal": 14,
+          "service_plan": 14,
+          "cal_run": 14,
+          "observed": 14
+        }
+      }
+    },
+    "comparisons": {
+      "service_cal_vs_S3_abstain:latency_p50": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.6082,
+        "median_simulator": 0.3581,
+        "hl": 0.2713,
+        "ci95": [
+          0.0976,
+          0.4302
+        ],
+        "p_one_sided": 0.007812,
+        "decision": "simulator_adds_value"
+      },
+      "service_cal_vs_S3_abstain:latency_p95": {
+        "simulator_wins": 6,
+        "n": 8,
+        "median_baseline": 0.4437,
+        "median_simulator": 0.2871,
+        "hl": 0.1868,
+        "ci95": [
+          -0.0421,
+          0.2564
+        ],
+        "p_one_sided": 0.027344,
+        "decision": "simulator_adds_value"
+      },
+      "service_plan_vs_S2:latency_p50": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.6143,
+        "median_simulator": 0.351,
+        "hl": 0.2699,
+        "ci95": [
+          0.0961,
+          0.4395
+        ],
+        "p_one_sided": 0.007812,
+        "decision": "simulator_adds_value"
+      },
+      "service_plan_vs_S2:latency_p95": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.4427,
+        "median_simulator": 0.2779,
+        "hl": 0.1957,
+        "ci95": [
+          0.0459,
+          0.2564
+        ],
+        "p_one_sided": 0.011719,
+        "decision": "simulator_adds_value"
+      }
+    },
+    "within_tolerance": {
+      "service_cal": {
+        "latency_p50": 0,
+        "latency_p95": 1
+      },
+      "service_plan": {
+        "latency_p50": 0,
+        "latency_p95": 0
+      },
+      "cal_run": {
+        "latency_p50": 8,
+        "latency_p95": 8
+      }
+    }
+  }
+}

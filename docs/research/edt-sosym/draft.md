@@ -4,71 +4,82 @@
 
 **Authors:** Ibrahim Onuralp Yigit and Feza Buzluca  
 **Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins*  
-*KaTeX-safe Markdown mirror generated directly from `latex/sections/*.tex` (27-page manuscript, 4 figures, 10 tables, 63 references).*
+*KaTeX-safe Markdown mirror generated directly from `latex/sections/*.tex` (27-page manuscript, 5 figures, 10 tables, 63 references).*
 
 ## Abstract
 
-Publish–subscribe middleware decouples components but can hide failure cascades that appear only at runtime. Assessing a digital twin prototype (DTP) before deployment is challenging because no physical system is available for comparison. Moreover, agreement between a simulator and an executable counterpart generated from the same architecture model may reflect shared assumptions rather than fidelity. This paper presents a model-driven approach that uses a single typed graph model to derive analysis and simulation views, generate container-based counterparts on Data Distribution Service (DDS) or Message Queuing Telemetry Transport (MQTT) middleware, and calibrate the simulator from their traces. Its main contribution is an independence-aware method for assessing DTP fidelity. The method classifies counterpart mechanisms as independent, shared or stubbed, counts agreement only on independent mechanisms as fidelity evidence, and checks crash results against closed-form baselines. These baselines predicted observed crashes about as well as the simulator did, so we do not count crash agreement as fidelity evidence. In a blinded study of 124 runs across 16 topologies, neither simulator-timing hypothesis was confirmed: a shared-CPU model increased tail-latency error in the tested single-core DDS configurations, and transit-based broker calibration did not reliably reduce MQTT latency error. In a secondary analysis, calibrated independent stations reproduced tail latency within 35% on 7 of 8 DDS topologies. Separately, a drift detector for monitoring raised no false alarms on 12 topologies and detected all tested global $1.5\times$ slowdowns. These results show how independence-aware assessment makes the evidential limits of pre-deployment DTP validation explicit.
+Before a publish–subscribe system is deployed, a digital twin prototype (DTP) can only be compared with an executable counterpart generated from the same architecture model. Agreement between the two may then reflect shared assumptions rather than fidelity. This paper presents an independence-aware method that separates the two cases. It classifies each counterpart mechanism as independent of the model, shared with it, or stubbed. It accepts only agreement on independent mechanisms as fidelity evidence, and it checks simulator results against closed-form baselines. A model-driven toolchain supports the method: one graph model yields the simulators and containerised counterparts on Data Distribution Service (DDS) or Message Queuing Telemetry Transport (MQTT) middleware, whose traces calibrate the simulator. Applying the method changed our conclusions. Closed-form baselines predicted crashes about as well as the simulator did. The calibrated simulator reproduced tail latency within 35% on 7 of 8 DDS topologies, but so did a formula that uses only service times. We therefore count neither result as fidelity evidence. In a blinded study of 124 container runs, neither proposed timing improvement was confirmed: modelling shared CPUs increased tail-latency error, and broker calibration gave no reliable gain. Separately, a drift detector for monitoring raised no false alarms on 12 topologies and detected all 12 tested slowdowns. Comparing a twin with its own generated counterpart can thus overstate fidelity unless independence is checked first.
 
 **Keywords:** Digital twin engineering; Model-driven engineering; Multi-view modelling; Publish–subscribe middleware; Fidelity assessment; Calibration
 
 ## Introduction
 
-Mission-critical systems in air traffic management (ATM), autonomous driving and industrial control rely on publish–subscribe middleware such as OMG DDS [1], ROS 2 [2], Kafka [3] and MQTT [4]. Decoupling producers from consumers in space, time and synchronisation eases system evolution [5], but it also hides failure cascades that surface only at runtime. Teams rarely maintain a full staging environment for every change [6], so architectural risk is often judged without executable evidence.
+Suppose that a simulator predicts which components stop when a host fails, and that a containerised copy of the system confirms the prediction. This looks like evidence that the simulator is faithful. If both were generated from the same deployment plan, however, they would agree on component placement whether or not the simulator captures runtime behaviour. The agreement is built in.
 
-Digital twins address this gap by pairing a virtual model with a physical counterpart [7, 8]. Mapping studies nevertheless report three recurring weaknesses: twin engineering remains ad hoc [9, 10], synchronisation between model and system is rarely formalised [11, 12], and fidelity claims are seldom bounded [13, 14]. This paper addresses the third weakness by asking which agreement between a twin and its counterpart can be accepted as evidence of fidelity. This question matters for model-driven engineering in particular, because generators make it easy to derive both sides of the comparison from a single model.
+This situation is typical before deployment. Mission-critical systems in air traffic management (ATM), autonomous driving and industrial control rely on publish–subscribe middleware such as OMG DDS [1], ROS 2 [2], Kafka [3] and MQTT [4]. Decoupling producers from consumers eases system evolution [5], but it also hides failure cascades that surface only at runtime. Teams rarely maintain a full staging environment for every change [6], so architectural risk is often judged without executable evidence.
 
-**The problem: agreement by shared construction.** Before deployment, no physical system is available against which a digital twin prototype (DTP) can be compared. An executable counterpart can be generated from the same architecture model, but agreement between the two may then merely reflect shared assumptions. For example, if both take component placement from the same deployment plan, they will largely agree on which components stop when a host fails, whether or not the simulator captures runtime behaviour. We refer to this as *agreement by shared construction*. To address this problem, we propose an *independence-aware method* for assessing the fidelity of DTPs. It distinguishes such agreement from *fidelity evidence*, that is, agreement on behaviour that the model does not prescribe, such as middleware delivery and operating-system scheduling.
+Digital twins address this gap by pairing a virtual model with a physical counterpart [7, 8]. Mapping studies report three recurring weaknesses: twin engineering remains ad hoc [9, 10], synchronisation between model and system is rarely formalised [11, 12], and fidelity claims are seldom bounded [13, 14]. This paper addresses the third weakness.
 
-**Scope.** We do not claim a deployed digital twin instance (DTI) [7, 15]. We assess a pre-deployment architectural DTP against a generated, containerised counterpart that takes the physical role. The counterpart runs on real middleware (Cyclone DDS and Eclipse Mosquitto) and a real operating system. It thus exposes mechanisms that the architecture model does not prescribe, such as middleware discovery, message forwarding and operating-system scheduling. This setup does not validate production business logic or wide-area network behaviour.
+**The problem: agreement by shared construction.** Before deployment, a digital twin prototype (DTP) has no physical system to be compared with. An executable counterpart can be generated from the same architecture model, but their agreement may then merely reflect shared assumptions. We call this *agreement by shared construction* and distinguish it from *fidelity evidence*, that is, agreement on behaviour that the model does not prescribe, such as middleware delivery and operating-system scheduling. The distinction matters for model-driven engineering in particular, because generators make it easy to derive both sides of a comparison from one model.
 
-**Contributions.** This paper makes three contributions, culminating in a method for judging how far agreement between a pre-deployment DTP and its generated counterpart can be trusted as evidence of fidelity:
+**Scope.** We assess a pre-deployment architectural DTP against a generated, containerised counterpart that takes the physical role. We do not claim a deployed digital twin instance (DTI) [7, 15]. The counterpart runs on real middleware (Cyclone DDS and Eclipse Mosquitto) and a real operating system. This setup does not validate production business logic or wide-area network behaviour.
 
-- **C1: Unified model-based engineering of architectural DTPs (§3).** One typed graph metamodel with well-formedness rules provides both the structural view used for simulation and the derived dependency view used for analysis. Both views therefore stay traceable to a single architecture model. This paper adds network devices, the well-formedness rules and Rule 7 to the two views and Rules 1–6 of our earlier work [16, 17].
-- **C2: Model-to-System generation and System-to-Model calibration (§4).** The same model is compiled into executable DDS or MQTT counterparts. Simulator parameters are estimated from their traces, with explicit abstention when they are not identifiable, and a drift detector compares new runs with nominal ones. This provides an executable counterpart before any physical system exists.
-- **C3: Independence-aware fidelity assessment (§5).** We propose a method that classifies mechanisms as independent, shared or stubbed, counts only agreement on independent mechanisms as fidelity evidence, and tests crash-related agreement against closed-form baselines. This is the central contribution of the paper; C1 and C2 provide the basis on which it is built and evaluated.
+**Contributions.** The paper makes three contributions, all implemented in the open-source Software-as-a-Graph (SaG ) framework [16]. C3 is the central one; C1 and C2 provide the basis on which it is built and evaluated.
 
-All three are implemented in the open-source Software-as-a-Graph (SaG ) framework [18].
+- **C1: Unified model-based engineering of architectural DTPs (§3).** One typed graph metamodel with well-formedness rules provides both the structural view used for simulation and the derived dependency view used for analysis. New here, compared with our earlier work [17, 18], are network devices, the well-formedness rules and dependency Rule 7.
+- **C2: Model-to-System generation and System-to-Model calibration (§4).** The same model is compiled into executable DDS or MQTT counterparts. Simulator parameters are estimated from their traces, with explicit abstention when they are not identifiable. A drift detector compares new runs with nominal ones.
+- **C3: Independence-aware fidelity assessment (§5).** The method classifies mechanisms as independent, shared or stubbed, accepts only agreement on independent mechanisms as fidelity evidence, and tests simulator results against closed-form baselines.
 
-**Main findings.** We applied the method in a blinded study of 124 container runs on 16 topologies, together with earlier crash experiments and exploratory tests.
+**Main findings.** We applied the method in a blinded study of 124 container runs, together with earlier crash experiments and exploratory tests.
 
-- **Crash agreement is not fidelity evidence here.** Closed-form baselines computed from the deployment plan predicted observed crash impact about as well as the simulator did.
-- **Neither simulator timing hypothesis was confirmed.** Shared host-CPU pools did not reduce median latency error on single-core DDS hosts and increased tail error. Queueing-based broker calibration did not reliably reduce error on Mosquitto.
-- **Tail latency gave the clearest fidelity evidence.** In a secondary analysis, calibrated independent stations reproduced p95 latency within 35% on 7 of 8 DDS topologies, but median latency within 25% on only 4 of 8.
-- **The drift detector met its criteria.** It raised no false alarm on 12 topologies and detected all 12 global $1.50\times$ slowdowns, with narrower tolerances than a detector based on simulator residuals. This result concerns monitoring, not simulator fidelity.
+- **Crashes:** closed-form baselines predicted them about as well as the simulator did, so crash agreement is not fidelity evidence here.
+- **Tail latency:** the calibrated simulator came within 35% on 7 of 8 DDS topologies, but a formula that uses only service times did so as well. This is not fidelity evidence either.
+- **Median latency:** the simulator beat that formula on all 8 topologies, but came within 25% on only 4.
+- **Proposed improvements:** neither shared CPU pools on DDS nor broker calibration on MQTT was confirmed.
+- **Monitoring:** the drift detector raised no false alarm on 12 topologies and detected all 12 tested slowdowns. This does not concern simulator fidelity.
 
-**Relation to our other work.** Two of our other papers use the same modelling framework. A conference paper introduced the basic publish–subscribe graph and its first dependency rule [16]. A companion manuscript, under review at the Journal of Systems and Software (JSS), asks a different question: when does graph learning rank critical components better than simple formulas? [17]. There, the simulators $I^*$, $I_{\mathrm{comp}}$ and $I_{\mathrm{dyn}}$ serve as given reference labels. Unlike that work, this paper investigates when agreement between a simulator and its executable counterpart is evidence of fidelity. The two manuscripts share background: the graph model and its two views, dependency Rules 1–6, the topic weights, basic versions of these three simulators, the publisher baseline $\mathbf{R}$, and models from the same corpus. We restate this background only as far as needed. The generated DDS and MQTT counterparts, trace calibration, drift detection, the independence-aware assessment method and all container experiments appear only here. No learned model is used in this paper, and no experimental result is reported in both.
+**Relation to our other work.** A conference paper introduced the basic publish–subscribe graph and its first dependency rule [17]. A companion manuscript, under review at the Journal of Systems and Software, asks when graph learning ranks critical components better than simple formulas, and uses our simulators as given reference labels [18]. Here, the simulator itself is under test. The two manuscripts share background, which we restate only as far as needed: the graph model and its two views, dependency Rules 1–6, the topic weights, basic versions of three simulators, the publisher baseline $\mathbf{R}$, and models from the same corpus. No experimental result is reported in both, and no learned model is used here.
 
-**Research questions and structure.** Section 6 answers four questions:
+**Research questions and structure.** Section 7 answers four questions:
 
 - **RQ1:** Are the generated twin artefacts consistent with the architecture model and with each other, as far as automated tests can check?
 - **RQ2:** Which simulator parameters can be recovered from traces, and how accurately is drift detected?
 - **RQ3:** Where does the simulator agree with, or diverge from, independent middleware and operating-system behaviour, and which agreement is explained by shared construction?
 - **RQ4:** What do the twin services and the counterpart cost to run?
 
-Section 2 reviews related work. Sections 3, 4 and 5 present C1, C2 and C3. Section 7 discusses lessons and threats to validity, and Section 8 concludes. Detailed tables, study protocols and reproduction commands are in Online Resource 1 (Tables S1–S30) and [18].
+Section 2 reviews related work. Sections 3, 4 and 5 present C1, C2 and C3. Section 6 describes the study design. Section 8 discusses implications and threats to validity, and Section 9 concludes. Detailed tables, study protocols and reproduction commands are in Online Resource 1 (Tables S1–S32) and [16].
 
 ## Background and Related Work
 
 ### Digital twins, model-driven engineering and co-simulation
 
-Grieves & Vickers [7] separate digital twins into three forms: the pre-deployment *prototype* (DTP), the deployed *instance* (DTI) and the *aggregate* (DTA). Along a complementary integration axis, Kritzinger et al. [19] distinguish a *digital model* (manual exchange), a *digital shadow* (automated observation) and a *digital twin* (automated actuation). In these terms, our implementation is a *batch digital shadow* of an emulated counterpart: traces flow automatically from the counterpart to the simulator, but they are processed after each run, and live actuation is designed but not implemented. Across these taxonomies, Wright & Davidson [14], Jones et al. [13] and ISO 23247-1 [15] converge on two requirements: a twin needs an independent counterpart and explicitly bounded fidelity. Pre-deployment twins are already established in manufacturing, where virtual commissioning validates real control software against a simulated plant before physical installation [20]. Our setting inverts these roles. We run real middleware and operating-system mechanisms with stubbed application logic, in order to measure the fidelity limits of the architectural simulator itself.
+Grieves & Vickers [7] separate digital twins into three forms: the pre-deployment *prototype* (DTP), the deployed *instance* (DTI) and the *aggregate* (DTA). Along a complementary integration axis, Kritzinger et al. [19] distinguish a *digital model* (manual exchange), a *digital shadow* (automated observation) and a *digital twin* (automated actuation). In these terms, our implementation is a *batch digital shadow* of an emulated counterpart. Traces flow automatically from the counterpart to the simulator, but they are processed after each run, and live actuation is not implemented. Across these taxonomies, Wright & Davidson [14], Jones et al. [13] and ISO 23247-1 [15] converge on two requirements: a twin needs an independent counterpart and explicitly bounded fidelity. Pre-deployment twins are already established in manufacturing, where virtual commissioning validates real control software against a simulated plant before physical installation [20]. Our setting inverts these roles: we run real middleware and operating-system mechanisms with stubbed application logic to measure the limits of the simulator itself.
 
-Model-driven engineering (MDE) coordinates heterogeneous artefacts through metamodels and transformations [21]. Surveys of MDE for digital twins highlight four persistent challenges: multi-view consistency, formalised synchronisation, uncertainty handling and quantified fidelity [9–12, 22, 23]. Existing MDE-for-DT frameworks—including MontiArc and UML/P synthesis [24, 25], TwinOps [26], the incubator reference study [27], Asset Administration Shell (AAS) architectures [28] and DarTwin [29]—generally attach to deployed cyber-physical systems (CPS), alongside work on coupled co-simulation [30] and uncertainty-aware modelling [31, 32]. Recent EDTConf contributions likewise target cost-aware DT deployment (Twin2Clouds [33]), explicit continuous reporting (DTInsight [34]) and reliable composable interfaces (BRIC-DT [35]).
+Model-driven engineering (MDE) coordinates heterogeneous artefacts through metamodels and transformations [21]. Surveys of MDE for digital twins highlight four persistent challenges: multi-view consistency, formalised synchronisation, uncertainty handling and quantified fidelity [9–12, 22, 23]. Existing work falls into three groups:
 
-Because no physical deployment exists yet in our pre-deployment setting, MDE must generate both the analysis views and an executable counterpart. Unlike symmetric bidirectional transformation (BX) lenses [36, 37], our two directions are deliberately asymmetric. M2S compiles $\mathcal{G}$ into containers and chaos actions. S2M only fits simulator parameters and never changes the topology (§4).
+- *Twin synthesis and evolution* generates or evolves twins of deployed cyber-physical systems, for example with MontiArc and UML/P [24, 25], TwinOps [26], the incubator study [27], Asset Administration Shells (AAS) [28] or DarTwin [29].
+- *Co-simulation and uncertainty modelling* couple several simulators [30] or represent uncertainty explicitly [31, 32].
+- *Twin operation* covers cost-aware deployment [33], continuous reporting [34] and composable interfaces [35].
+
+Our two transformations are not a symmetric bidirectional transformation [36, 37]: calibration only fits simulator parameters and never changes the model (§4).
+
+*Gap.* These approaches generally assume a deployed system. Before deployment, the counterpart must itself be generated, and the question becomes what agreement with such a counterpart proves.
 
 ### Architectural dependability, DDS/ROS 2 timing and calibration
 
 Unlike *models@run.time* approaches designed for online adaptation [38, 39], SaG targets offline architectural verification and batch calibration. Classical dependability and performance notations span architecture-based reliability prediction [40], AADL Error Model Annex v2 (EMV2) [41], UML MARTE [42], Palladio [43] and static ROS extractors such as ROSDiscover [44] and HAROS [45]. Closest to our domain, Rathfelder et al. [46] extend Palladio for event-based publish–subscribe performance prediction, though without compiling a middleware counterpart or validating live faults.
 
-Empirical timing studies of ROS 2 and OMG DDS [1, 2] trace end-to-end latency to executor scheduling, WaitSet polling, serialisation and transport overhead. These studies range from QoS benchmarks [47, 48] to analytical response-time bounds on fixed chains [49, 50]. Our discrete-event simulator ($I_{\mathrm{dyn}}$) instead models delivery loss, cascades and latency for the full topology. Our experiments examine where it diverges from real transport, rediscovery and retransmission (§6.3). On calibration, Walter et al. [51] extract performance models from operational logs and Continuous Integration of Performance Models (CIPM) [52] updates Palladio models from production traces. Our counterpart is generated from the model. S2M therefore abstains when a parameter is not identifiable (§4.2), and our assessment method guards against circular fidelity claims (§5.1).
+Empirical timing studies of ROS 2 and OMG DDS [1, 2] trace end-to-end latency to executor scheduling, WaitSet polling, serialisation and transport overhead. These studies range from QoS benchmarks [47, 48] to analytical response-time bounds on fixed chains [49, 50]. Our discrete-event simulator ($I_{\mathrm{dyn}}$) instead models delivery loss, cascades and latency for the full topology. Our experiments examine where it diverges from real transport, rediscovery and retransmission (§7.4). On calibration, Walter et al. [51] extract performance models from operational logs and Continuous Integration of Performance Models (CIPM) [52] updates Palladio models from production traces.
+
+*Gap.* These approaches predict or calibrate performance, but they do not generate a middleware counterpart from the same model. Generating it raises two further questions: when calibration should abstain (§4.2), and how to avoid circular fidelity claims (§5).
 
 ### Emulation, fault injection and simulation fidelity
 
-Container testbeds such as Mininet [53] and Containernet [54] emulate networks on a single host, while chaos engineering [55] and Filibuster [56] inject faults into running services. Our M2S compiler bridges these two traditions by generating both containers and timed chaos actions from one typed graph and fault vocabulary.
+Container testbeds such as Mininet [53] and Containernet [54] emulate networks on a single host, while chaos engineering [55] and Filibuster [56] inject faults into running services. Our compiler combines the two by generating containers and timed fault actions from one typed graph.
 
-For fidelity assessment, Muñoz et al. [57] measure physical–digital similarity through behavioural trace alignments. Their measure shows how closely two traces agree. It does not ask whether the agreement was built in, which is the question that arises when the counterpart is generated from the same model. Drawing on simulation verification and validation [58, 59], we address that question by classifying mechanisms as independent or shared before comparison and by testing crash rankings against closed-form baselines. We report remaining divergence descriptively rather than fitting a Bayesian discrepancy model [60]. combemale2026duallens [61] similarly separate verification of the twin as software (our RQ1) from validation of how faithfully it represents its counterpart (our RQ3). Table 1 positions our work against representative approaches.
+For fidelity assessment, Muñoz et al. [57] measure physical–digital similarity through behavioural trace alignments. Drawing on simulation verification and validation [58, 59], we classify mechanisms as independent or shared before comparison and test simulator results against closed-form baselines. We report remaining divergence descriptively rather than fitting a Bayesian discrepancy model [60]. combemale2026duallens [61] similarly separate verification of the twin as software (our RQ1) from validation of how faithfully it represents its counterpart (our RQ3).
+
+*Gap.* Trace alignment shows how closely two traces agree. It does not show whether the agreement was built in, which is the question this paper asks. Table 1 positions our work against representative approaches. We chose its criteria from the needs of a pre-deployment DTP, so they favour our setting. The last column shows the main capability that our work lacks.
 
 **Table 1.** Comparison with representative related work across six pre-deployment DTP capabilities. *Views*: checked derived views; *M2S*: generated middleware counterpart; *Faults*: unified fault vocabulary; *S2M+Id*: calibration with identifiability limits; *Fidelity*: independence-aware assessment (independent vs. shared/stubbed); *Deployed*: live production/physical integration. $\bullet$ supported; $\circ$ partial; – not addressed
 
@@ -84,27 +95,27 @@ For fidelity assessment, Muñoz et al. [57] measure physical–digital similarit
 | Containernet / Filibuster [54, 56] | Container emulation; microservice fault injection | – | $\bullet$ | $\circ$ | – | – | $\bullet$ |
 | **This work (SaG )** | **Pre-deployment architectural DTP for pub–sub** | $\bullet$ | $\bullet$ | $\circ$<sup>b</sup> | $\bullet$ | $\bullet^{c}$ | –<sup>d</sup> |
 
-*<sup>a</sup>No identifiability bounds. <sup>b</sup>Unsupported faults logged as caveats. <sup>c</sup>Single-host emulation (DDS + MQTT) + three standalone applications. <sup>d</sup>Production multi-host DTI integration designed only (§7.2).*
+*<sup>a</sup>No identifiability bounds. <sup>b</sup>Unsupported faults logged as caveats. <sup>c</sup>Single-host emulation (DDS + MQTT) + three standalone applications. <sup>d</sup>Production multi-host DTI integration designed only (§8.3).*
 
 ## Metamodel and Twin Architecture
 
-This section presents **C1**. Figure 1 shows how every artefact in the prototype originates from one architecture model $\mathcal{G}$. The design follows requirements from publish–subscribe dependability [5, 46] and from MDE for digital twins [10–12]. It enforces five invariants:
+This section presents **C1**. The idea is simple: one architecture model $\mathcal{G}$ is the only source for every other artefact (Fig. 1). The design follows requirements from publish–subscribe dependability [5, 46] and from MDE for digital twins [10–12]. It enforces five invariants:
 
-1. one well-formed model feeds all views, simulators and generated artefacts;
-2. derived dependencies ($G_{\mathrm{an}}$) are parity-checked across implementations, whereas failure simulators read only raw structural relations ($G_{\mathrm{struct}}$);
-3. $\mathcal{G}$ compiles deterministically into a containerised counterpart driven by one fault vocabulary;
-4. calibration abstains whenever traces lack identifying signal; and
-5. advisory fidelity reports never rewrite $\mathcal{G}$ silently.
+1. One well-formed model feeds all views, simulators and generated artefacts.
+2. Failure simulators read only raw structural relations ($G_{\mathrm{struct}}$). Derived dependencies ($G_{\mathrm{an}}$) serve analysis only and are checked for agreement across implementations.
+3. $\mathcal{G}$ compiles deterministically into a containerised counterpart, and one fault vocabulary drives both sides.
+4. Calibration abstains whenever traces lack identifying signal.
+5. Fidelity reports are advisory and never change $\mathcal{G}$ silently.
 
-Because the counterpart is compiled from $\mathcal{G}$, we also declare in advance which mechanisms are independent (§5.1) and keep calibration traces separate from evaluation traces (§5.2).
-
-As a running example, consider a four-container robotics pipeline (`sensor` $\to$ `perception` $\to$ `planner` $\to$ `monitor`) deployed across four hosts. Each service is an `Application` running on a `Node` and exchanging messages through `Topic` vertices. From these raw relations alone, the twin derives end-to-end dependencies, simulates faults and compiles runnable Cyclone DDS containers.
+**Running example.** We use a small robotics pipeline throughout the paper. It has four services on four hosts. The `sensor` publishes `lidar_scan` (10 Hz) and `imu_data` (20 Hz). The `perception` service reads both and publishes `object_tracks` (10 Hz). The `planner` reads `object_tracks` and `imu_data` and publishes `control_cmd` (10 Hz). The `monitor` reads `object_tracks` and `control_cmd`. In the model, each service is an `Application` that runs on a `Node` and exchanges messages through `Topic` vertices. From these raw relations, the twin derives dependencies, simulates faults and generates runnable DDS containers.
 
 ![Figure 1](figures/fig1_architecture.png)
 
 **Figure 1.** Artefacts and transformations of the architectural digital twin prototype. Left: emulated counterpart (dashed); right: virtual side. Double border: single model; thick border: services. Calibration and fidelity comparison involve only $I_{\mathrm{dyn}}$
 
 ### Multi-view metamodel, well-formedness and derivation rules
+
+An architecture model is a graph whose vertices are software and infrastructure elements and whose edges are the relations between them. Both carry types, attributes and weights.
 
 > **Definition 1 (Architecture model).** An architecture model is a typed attributed graph $\mathcal{G} = (V, E, \tau_V, \tau_E, \alpha_V, \alpha_E, w_V, w_E)$ with vertex types $\tau_V : V \to \mathcal{T}_V = \{\mathsf{Application}, \mathsf{Library}, \mathsf{Topic}, \mathsf{Broker}, \mathsf{Node}, \mathsf{NetworkDevice}\}$; edges $E \subseteq V \times V \times \mathcal{T}_E$ partitioned into raw structural edges $E_s$ over $\mathcal{T}_s = \{\text{PUBLISHES\_TO}, \text{SUBSCRIBES\_TO}, \text{ROUTES}, \text{RUNS\_ON}, \text{CONNECTS\_TO}, \text{USES}\}$ and derived `depends_on` edges $E_d$; typed attribute maps $\alpha_V, \alpha_E$ (QoS, rates, host capacities, trigger policies and code metrics; Online Resource 1, Table S1); and normalised criticality weights $w_V, w_E \in [w_{\min}, 1]$ ($w_{\min} = 0.01$) keeping products and harmonic means well defined.
 
@@ -116,21 +127,22 @@ Figure 2 depicts the abstract syntax of $\mathcal{G}$. Both graph loaders check 
 
 Hosting multiplicities are intentional: `Library` vertices have no `runs_on` edge, placing an `Application` or `Broker` on $k > 1$ hosts models active/warm-standby replication (lowest host ID active), and unhosted applications receive a logical host during plan resolution.
 
-**Lightweight executable MDE realisation.** We implement $\mathcal{G}$, WF1–WF3 and all transformations directly in Python and JSON rather than on Eclipse/EMF tooling, similar to recent Python-based DT frameworks such as CoFMPy [62]. Modelling, graph analysis, simulation, code generation and calibration then share one runtime, with no conversion between tools. The usual MDE concepts still apply. WF1–WF3 play the role of OCL invariants on Fig. 2, Rules 1–7 form a declarative model-to-model transformation, and M2S is a model-to-text and deployment generator. The price is the loss of EMF's graphical editors and OCL provers. We compensate in part by publishing the abstract syntax (Fig. 2, Table S1) and by checking the transformations with automated tests (RQ1).
+**Lightweight executable MDE realisation.** We implement $\mathcal{G}$, WF1–WF3 and all transformations in Python and JSON rather than on Eclipse/EMF tooling, similar to CoFMPy [62]. All steps then share one runtime. The usual MDE concepts still apply: WF1–WF3 play the role of OCL invariants, Rules 1–7 form a declarative model-to-model transformation, and the generation of counterparts (M2S) is a model-to-text transformation. The price is the loss of EMF's graphical editors and OCL provers. We compensate in part by publishing the abstract syntax (Fig. 2, Table S1) and by testing the transformations automatically (RQ1).
 
 ![Figure 2](figures/fig2_metamodel.png)
 
 **Figure 2.** Abstract syntax of $\mathcal{G}$. Solid boxes: concrete types; dashed boxes: abstract groupings for WF1; arrows: structural edges in $E_s$ with many-to-many (`*') multiplicities (`connects_to` undirected). Elements carry weights in $[w_{\min}, 1]$
 
-**Criticality weights and derivation rules.** Weights $w_V, w_E \in [0.01, 1]$ capture normalised *dependency criticality* rather than failure probabilities. Each topic $t$ combines QoS policies $q(t) \in [0, 1]$ (reliability, durability, priority), normalised payload $\tilde{s}(t) = \min(1, \log_2(1 + \mathrm{bytes})/20)$ against a 1 MiB envelope, and normalised rate $\tilde{f}(t) = \min(1, \log_{10}(1 + \mathrm{Hz})/3)$ against 1 kHz:
+**Criticality weights and derivation rules.** Weights express how critical a dependency is, not how likely it is to fail. The weight $w(t)$ of a topic combines its QoS settings, payload size and rate, and its publish, subscribe and route edges inherit it. The formula and a sensitivity check are in Online Resource 1 (§S1). The weights matter only for the analysis view and the graph simulators. The assessment of $I_{\mathrm{dyn}}$ does not use them.
 
-$$
-w(t) = \mathrm{clamp}_{[0.01,1]}\!\big(\beta\,q(t) + \alpha\,\tilde{s}(t) + \psi\,\tilde{f}(t)\big), \qquad (\beta, \alpha, \psi) = (0.75, 0.15, 0.10).
-$$
+Seven graph-pattern rules derive `depends_on` edges from $G_{\mathrm{struct}}$ (Table 2). The resulting analysis view $G_{\mathrm{an}}(\ell)$ covers one layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$ at a time. In the running example, Rule 1 derives that the `planner` depends on `perception`, because it reads a topic that `perception` publishes. The rules combine weights in different ways:
 
-Incident publish, subscribe and route edges inherit $w(t)$. Across the 375 topics of the seven core domain topologies, shifting $(\beta, \alpha, \psi)$ from QoS-only $(1,0,0)$ to equal weights $(1/3,1/3,1/3)$ preserves topic rankings at Spearman $\rho \in [0.85, 0.97]$.
+- Rules 1 and 2 combine parallel topics with noisy-OR and follow at most three `uses` hops ($U^{\le 3}$).
+- Rules 3, 4 and 7 lift dependencies to hosts and to network devices that separate two hosts, and keep the maximum weight.
+- Rule 5 uses the harmonic mean, which damps the coupling to low-criticality libraries.
+- Rule 6 links brokers on the same host in both directions, because they share its fate.
 
-From $G_{\mathrm{struct}}$, the analysis view $G_{\mathrm{an}}(\ell)$ projects derived `depends_on` edges onto a layer $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$ via seven graph-pattern rules (Table 2). The application-level form of Rule 1 was introduced in Yigit & Buzluca [16]. Rules 1–6 and the topic weights are also described in our companion manuscript [17]; Rule 7 is new here. Rules 1 and 2 aggregate parallel mediating topics with noisy-OR while bounding transitive `uses` chains to three hops ($U^{\le 3}$). Rules 3, 4 and 7 lift dependencies onto hosts and $(h_1, h_2)$-vertex separators in `connects_to` by worst-case maxima; Rule 5 uses the harmonic mean to damp low-criticality library coupling; and Rule 6 links co-hosted brokers symmetrically for shared host fate, leaving workload contention and replica failover to dynamic simulation.
+The application-level form of Rule 1 was introduced in Yigit & Buzluca [17]. Rules 1–6 and the topic weights are also described in our companion manuscript [18]. Rule 7 is new here.
 
 **Table 2.** The seven `depends_on` derivation rules as graph patterns. $\xrightarrow{U^{\le 3}}$: up to three `uses` hops; $T_{uv}$: topics mediating $(u,v)$; $D_{xy}$: lower-level dependencies lifted to $(x,y)$
 
@@ -146,46 +158,54 @@ From $G_{\mathrm{struct}}$, the analysis view $G_{\mathrm{an}}(\ell)$ projects d
 
 ### Twin services, failure simulators and closed-form baselines
 
-The twin offers four engineering services:
+The twin supports four engineering tasks: what-if analysis of failures and changes, checking component placement against host crashes, advisory change gating in continuous integration, and hybrid verification. The last (`hybrid-verify`) calibrates $I_{\mathrm{dyn}}$, screens all candidate faults in simulation, and tests a shortlist on Docker.
 
-- what-if analysis of failures and changes;
-- verification of component placement against host crashes;
-- advisory change gating in continuous integration, which blocks only on structural defects; and
-- hybrid verification (`hybrid-verify`), which calibrates $I_{\mathrm{dyn}}$, screens all candidate faults in simulation, and tests a shortlist on Docker.
+Four simulators read the raw relations $G_{\mathrm{struct}}$. Three are fast graph simulators: $I^*$ propagates failures along publish–subscribe paths, $I_{\mathrm{comp}}$ adds the physical, network and library layers, and $I_M$ estimates how far a change ripples through dependencies. The fourth, $I_{\mathrm{dyn}}$, is a discrete-event queue-flow simulator built on SimPy [63]. It models publication schedules, broker stations, host CPU pools, bounded queues, DDS QoS and timed faults (Online Resource 1, §S1). Because only $I_{\mathrm{dyn}}$ emits message-level traces, the fidelity assessment concerns $I_{\mathrm{dyn}}$. The graph simulators appear only in one crash-ranking comparison (§7.5). Basic versions of $I^*$, $I_{\mathrm{comp}}$ and $I_{\mathrm{dyn}}$ are also used in [18]; the broker stations, host CPU pools, reactive triggers, timed faults and traces of $I_{\mathrm{dyn}}$ are specific to this paper.
 
-Four simulators read the raw relations $G_{\mathrm{struct}}$ (Fig. 1). Three are fast graph simulators: $I^*$ propagates failures along publish–subscribe paths, $I_{\mathrm{comp}}$ adds the physical, network and library layers, and $I_M$ estimates how far a change ripples through dependencies. The fourth, $I_{\mathrm{dyn}}$, is a discrete-event queue-flow simulator built on SimPy [63]. It models publication schedules, broker stations, host CPU pools, bounded queues, DDS QoS and timed faults (Online Resource 1, §S1). It is the only simulator that emits message-level traces. Basic versions of $I^*$, $I_{\mathrm{comp}}$ and $I_{\mathrm{dyn}}$ are also used in [17]; the broker stations, host CPU pools, reactive triggers, timed faults and traces of $I_{\mathrm{dyn}}$ are specific to this paper.
-
-For a fault $v$ injected at $t_f$ after warm-up $t_w$ over horizon $T$, $I_{\mathrm{dyn}}$ measures the drop in the fraction of expected messages delivered on time to surviving readers:
+**Measuring the impact of a fault.** The impact of a fault is the drop in the fraction of expected messages that surviving readers receive on time. For a fault $v$ injected at time $t_f$, after warm-up $t_w$ and with horizon $T$:
 
 $$
-I_{\mathrm{dyn}}(v) = \frac{D_{\mathrm{pre}}}{E_{\mathrm{pre}}} - \frac{D_{\mathrm{post}}}{E_{\mathrm{post}}}, \tag{1}
+I_{\mathrm{dyn}}(v) = \frac{D_{\mathrm{pre}}}{E_{\mathrm{pre}}} - \frac{D_{\mathrm{post}}}{E_{\mathrm{post}}}. \tag{1}
 $$
 
-where $D_w$ and $E_w$ count in-deadline and expected deliveries in $[t_w, t_f)$ and $[t_f, T]$, keeping scaled pre-fault demand of failed publishers in $E_{\mathrm{post}}$. Some crash effects follow from the deployment plan $\mathcal{P}$ alone and need no simulation. To identify them, we compare $I_{\mathrm{dyn}}$ with two closed-form baselines (§6.3). $\mathbf{R}(a)$ is the message rate lost by readers when publisher $a$ stops; it is the rate-weighted reference of [17], without self-subscriptions. $\mathbf{R}_{\mathrm{infra}}(x)$ is the share of deliveries lost when an infrastructure crash $x$ removes the set $F(x)$, that is, all routing brokers or some publishers of a topic:
+Here, $D$ counts deliveries within their deadline and $E$ counts expected deliveries, before the fault ($[t_w, t_f)$) and after it ($[t_f, T]$). Messages that a failed publisher would have sent still count as expected.
+
+**Two closed-form baselines.** Some crash effects follow from the deployment plan $\mathcal{P}$ alone and need no simulation. Two formulas capture them. The first, $\mathbf{R}(a)$, is the message rate that readers lose when publisher $a$ stops. It is the rate-weighted reference of [18], without self-subscriptions:
+
+$$
+\mathbf{R}(a) = \sum_{t \in \mathrm{pub}(a)} \frac{r_t}{|\mathrm{pub}(t)|}\,|\mathrm{sub}(t)\setminus\{a\}|, \tag{2}
+$$
+
+where $r_t$ is the rate of topic $t$, and $\mathrm{pub}(\cdot)$ and $\mathrm{sub}(\cdot)$ are its publishers and subscribers. The second, $\mathbf{R}_{\mathrm{infra}}(x)$, is the share of deliveries lost when a host or broker $x$ crashes and takes down the set of components $F(x)$:
 
 $$
 \begin{aligned}
-\mathbf{R}(a) &= \sum_{t \in \mathrm{pub}(a)} \frac{r_t}{|\mathrm{pub}(t)|}\,|\mathrm{sub}(t)\setminus\{a\}|, \qquad
-  \mathbf{R}_{\mathrm{infra}}(x) = \frac{\sum_{t} r_t\,|\mathrm{sub}(t) \setminus F(x)| \cdot \ell_t(F(x))}{\sum_{t} r_t\,|\mathrm{sub}(t) \setminus F(x)|}, \\
-  \ell_t(F) &= \begin{cases} 1 & \text{if } \mathrm{routers}(t)\neq\emptyset \wedge \mathrm{routers}(t)\subseteq F, \\ |\mathrm{pub}(t)\cap F|/|\mathrm{pub}(t)| & \text{otherwise,} \end{cases}
-\end{aligned} \tag{2}
+\mathbf{R}_{\mathrm{infra}}(x) &= \frac{\sum_{t} r_t\,|\mathrm{sub}(t) \setminus F(x)| \cdot \ell_t(F(x))}{\sum_{t} r_t\,|\mathrm{sub}(t) \setminus F(x)|}, \\
+  \ell_t(F) &= \begin{cases} 1 & \text{if } \mathrm{routers}(t)\neq\emptyset \wedge \mathrm{routers}(t)\subseteq F, \\ |\mathrm{pub}(t)\cap F|/|\mathrm{pub}(t)| & \text{otherwise.} \end{cases}
+\end{aligned} \tag{3}
 $$
 
-where $r_t$ is topic $t$'s rate, $\mathrm{pub}(\cdot)$ and $\mathrm{sub}(\cdot)$ are its publisher and subscriber sets, $\mathrm{routers}(t)$ are its routing brokers, and $S_{\mathrm{infra}}(x) = \{a \in F(x)\setminus\{x\} : \mathrm{pub}(a)\neq\emptyset\}$ is the structural stall set. The fidelity assessment in §5 and §6 concerns $I_{\mathrm{dyn}}$. The other tiers are included only in the crash-ranking benchmark.
+The loss share $\ell_t$ is 1 when all brokers that route topic $t$ have failed. Otherwise, it is the fraction of the topic's publishers that have failed. The publishers in $F(x)$ form the predicted stall set.
+
+**Worked example.** Suppose that the `perception` host crashes. The topic `object_tracks` loses its only publisher, so its two readers lose $10 \times 2 = 20$ messages per second. The surviving readers expect 50 messages per second: 20 on `object_tracks`, 20 on `imu_data` and 10 on `control_cmd`. Hence $\mathbf{R}_{\mathrm{infra}} = 20/50 = 0.40$. The observed impact was 0.498 (Table S30). The difference is a cascade. The `planner` needs all of its inputs, so it falls silent too, and no message on `control_cmd` is expected any more. A baseline that also applies these declared trigger policies gives $20/40 = 0.50$.
 
 ## Model-to-System Generation and System-to-Model Calibration
 
-This section presents **C2**. M2S compiles $\mathcal{G}$ into a containerised counterpart. S2M estimates a parameter profile $\hat\theta$ for $I_{\mathrm{dyn}}$ from observed traces and never modifies $\mathcal{G}$. The two directions do not form a bidirectional lens [36, 37], so we claim no round-trip laws. Instead, we test four correctness properties of M2S, and we bound S2M with a consistency relation and explicit abstention rules.
+This section presents **C2**, two transformations that connect the model to a running counterpart. *Model to system* (M2S) compiles $\mathcal{G}$ into containers. *System to model* (S2M) estimates a parameter profile $\hat\theta$ for $I_{\mathrm{dyn}}$ from observed traces and never modifies $\mathcal{G}$. Because the two directions do not form a bidirectional lens, we claim no round-trip laws. Instead, we test four properties of M2S and state when S2M must abstain.
 
 ### Model to system (M2S): generating dual-middleware counterparts
 
-M2S defines a deterministic compilation $\mathcal{M}: (\mathcal{G}, \mathcal{F}) \mapsto (\mathcal{P}, \mathcal{C}, \mathcal{A})$. Given a well-formed graph $\mathcal{G}$, a unified fault list $\mathcal{F}$ and a transport mode (`dds`, `mqtt` or `auto`, which selects MQTT when `Broker` vertices exist and peer-to-peer DDS otherwise), it emits a resolved deployment plan $\mathcal{P}$ (`deployment.json`), a Docker bundle $\mathcal{C}$ with one container per modelled host on a shared bridge, and timed chaos actions plus machine-readable caveats $\mathcal{A}$ (Table 3; Online Resource 1, Tables S2–S3).
+M2S takes a well-formed model $\mathcal{G}$, a fault list $\mathcal{F}$ and a transport mode. The mode is `dds`, `mqtt` or `auto`, which selects MQTT when the model has `Broker` vertices and peer-to-peer DDS otherwise. M2S deterministically produces three artefacts, $\mathcal{M}: (\mathcal{G}, \mathcal{F}) \mapsto (\mathcal{P}, \mathcal{C}, \mathcal{A})$:
+
+- a resolved deployment plan $\mathcal{P}$ (`deployment.json`);
+- a Docker bundle $\mathcal{C}$ with one container per modelled host on a shared bridge; and
+- timed fault actions $\mathcal{A}$, with machine-readable caveats for features that the middleware cannot reproduce (Table 3; Online Resource 1, Tables S2–S3).
 
 Compilation runs in three stages:
 
-1. **Plan resolution:** Topic rates, QoS settings, broker routes, replica roles, trigger policies and mean service times (sized to target utilisation $u = 0.65$) are computed once into $\mathcal{P}$ using the simulators' own resolution functions.
-2. **Middleware lowering:** The plan is realised on one of two stacks. With *DDS* (Cyclone DDS 11.0.1), brokerless models become peer-to-peer participants. If a model declares `Broker` vertices, M2S emulates them with relay workers (`BrokerRelay`) that sleep for the planned broker service time. This emulated mode is not used in the confirmatory study (§5.2). With *MQTT* (Eclipse Mosquitto 2.0.21, MQTT 5.0), each modelled broker runs as one unmodified `mosquitto` daemon on port $1883 + i$, and clients use `paho-mqtt` 2.1.0. DDS features without an MQTT equivalent are reported as caveats. On both stacks, an application placed on several hosts runs one active replica (lowest host ID) and warm standbys with a 1 s lease. Timing stubs replace the application logic. They either sleep or burn CPU time with SHA-256 hashing, under Docker CPU limits that match `cpu_cores`.
-3. **Packaging and chaos compilation:** M2S packages $\mathcal{C}$ with separate DDS and MQTT Docker images and compiles $\mathcal{F}$ into timed chaos actions. Carrying modelled element IDs straight into containers, middleware topics and trace attributes establishes trace links by construction [11, 12].
+1. **Plan resolution:** Topic rates, QoS settings, broker routes, replica roles, trigger policies and mean service times (sized to target utilisation $u = 0.65$) are computed once into $\mathcal{P}$, using the simulators' own resolution functions. These values are therefore shared by both sides (§5).
+2. **Middleware lowering:** The plan is realised on one of two stacks. With *DDS* (Cyclone DDS 11.0.1), brokerless models become peer-to-peer participants. If a model declares `Broker` vertices, M2S emulates them with relay workers (`BrokerRelay`) that sleep for the planned broker service time. This emulated mode is not used in the confirmatory study. With *MQTT* (Eclipse Mosquitto 2.0.21, MQTT 5.0), each modelled broker runs as one unmodified `mosquitto` daemon on port $1883 + i$, and clients use `paho-mqtt` 2.1.0. DDS features without an MQTT equivalent are reported as caveats. On both stacks, an application placed on several hosts runs one active replica (lowest host ID) and warm standbys with a 1 s lease. Timing stubs replace the application logic. They either sleep or burn CPU time with SHA-256 hashing, under Docker CPU limits that match `cpu_cores`.
+3. **Packaging and chaos compilation:** M2S builds separate DDS and MQTT Docker images and compiles $\mathcal{F}$ into timed fault actions. Containers, middleware topics and trace attributes keep the element IDs of the model, which provides trace links by construction [11, 12].
 
 **Table 3.** M2S mappings from $\mathcal{G}$ and `FaultSpec` to Cyclone DDS 11.0.1, Eclipse Mosquitto 2.0.21 (MQTT 5.0) and Docker chaos actions (Online Resource 1, Tables S2–S3, S26)
 
@@ -193,317 +213,357 @@ Compilation runs in three stages:
 | --- | --- | --- |
 | DDS QoS | `reliability`, `durability`, `history_depth`, `deadline`, `priority`, liveliness | `Reliable` (100 ms max blocking) / `BestEffort`; `Volatile`–`Persistent`; `KeepLast`($d$); `Deadline`; `TransportPriority` (0–3); `Liveliness.Automatic`(1 s) |
 | MQTT QoS | `reliability`, `durability`, `deadline`, liveliness | QoS 1 / QoS 0; `retain` (latest 1 sample); `MessageExpiryInterval` ($\ge 1$ s); TCP keepalive ($\ge 2$ s); `priority` and `KeepLast` enforced locally + logged as caveats |
-| Topology | Broker, replica, workload mode | Brokerless DDS peer-to-peer (or legacy `BrokerRelay`); MQTT native `mosquitto` C daemon per broker ($1883+i$); warm-standby replicas (1 s); `sleep` or CPU-capped `cpu` burn |
-| Faults | Host / app / broker / network faults | `docker kill`/`start`/`pause`; polled control files (0.1 s; `SIGKILL`/`SIGSTOP` on native `mosquitto` PIDs); `tc` ingress drops over disconnected `connects_to` pairs |
-| Caveats | Unsupported faults & QoS gaps | Buffer leak, redelivery storm, host omission, native-broker slowdown/omission/babbling, and MQTT QoS approximations logged as machine-readable `caveats` |
+| Topology | Broker, replica, workload mode | Peer-to-peer DDS or emulated `BrokerRelay`; one native `mosquitto` daemon per broker; warm-standby replicas; stubs that sleep or burn CPU time |
+| Faults | Host, application, broker and network faults | `docker kill`/`start`/`pause`; polled control files (0.1 s); `tc` ingress drops between disconnected hosts |
+| Caveats | Unsupported faults and QoS gaps | Logged as machine-readable `caveats`, never skipped silently |
 
-**Correctness properties.** Forty-four automated tests (34 DDS, 10 MQTT; Table S6) check four executable properties: **P1** (*plan preservation*: resolved topics, routes, residents and replicas match simulator resolution on both back-ends), **P2** (*QoS and caveat mapping*: data-only DDS/MQTT mappings match Table 3), **P3** (*fault compilation*: supported faults target identical elements and unsupported modes emit caveats), and **P4** (*in-process parity*: without Docker, the stub runtime reproduces simulator stall sets and DDS-status counters, leaving live middleware dynamics to §6).
+**Correctness properties.** Forty-four automated tests (34 DDS, 10 MQTT; Table S6) check four properties:
 
-### System to model (S2M): telemetry, calibration and identifiability
+- **P1, plan preservation:** resolved topics, routes, residents and replicas match the simulator's resolution on both stacks.
+- **P2, QoS and caveat mapping:** the generated settings match Table 3.
+- **P3, fault compilation:** supported faults target the same elements as in the model, and unsupported ones produce caveats.
+- **P4, in-process parity:** without Docker, the stub runtime reproduces the simulator's stall sets and DDS status counters.
 
-$I_{\mathrm{dyn}}$ and both middleware counterparts emit one shared OpenTelemetry-shaped JSONL trace schema (`publish`, `deliver`, `deadline_miss`, `drop`, `forward`, `state`, `status`, `health`; Online Resource 1, §S3), preventing dual-parser drift. From post-warm-up traces, S2M fits six parameter groups into $\hat\theta$ (thresholds in §S3). Publication rates are estimated after silent periods have been removed. Delivery, deadline-miss and forward events give the means and coefficients of variation (CVs) of service times, for applications and for instrumented brokers. Repeated calibrations are smoothed with an exponential moving average.
+### System to model (S2M): calibration and identifiability
 
-Three further parameter groups are fitted only when traces contain identifying signal:
+$I_{\mathrm{dyn}}$ and both counterparts write the same OpenTelemetry-shaped JSONL trace format (Online Resource 1, §S3), so one parser serves both sides. From traces after warm-up, S2M fits the parameters in Table 4. The guiding rule is that a parameter without a signature in the trace is not guessed: S2M abstains and keeps the planned value.
 
-- **Arrival burstiness:** classifies periodic, Poisson or two-state Markov-modulated Poisson process (MMPP) streams, abstaining on periodic runs;
-- **Trigger policies:** infers *periodic*, *any-of*, *all-of* or `k_of_n:$K$` from discriminating input outages, abstaining on fault-free traces; and
-- **Post-partition recovery lag:** estimates `rediscovery_delay_s` only after a healed network partition.
+**Table 4.** Parameters that S2M estimates, the signal each one needs, and when S2M abstains (thresholds: Online Resource 1, §S3)
 
-S2M abstains by default on parameters that leave no signature in the traces. These include staleness windows, recovery lag without a fault, and the internal service time of an unmodified broker, which emits no `forward` events. For such brokers, an optional estimator uses the mean transit time $\bar{W}_b$ that clients observe between publishing and receiving, before any subscriber queueing. It treats the broker as an M/M/1 queue with arrival rate $\lambda_b$ and solves for the service time:
+| Parameter | Signal used | Abstains when |
+| --- | --- | --- |
+| Publication rate | Publish events, after removing silent periods | No publish events |
+| Service time (mean, CV) of applications | Delivery and deadline-miss events | Too few samples |
+| Service time of instrumented brokers | Forward events | No forward events, as with unmodified brokers |
+| Arrival burstiness (Poisson or two-state MMPP) | Gaps between messages | The stream is periodic |
+| Trigger policy (periodic, any-of, all-of, $k$-of-$n$) | Input outages that discriminate between policies | The trace is fault-free |
+| Recovery lag after a partition | Resumed streams after a healed partition | No partition occurred |
+| Staleness windows | None | Always |
+
+**Optional estimate for unmodified brokers.** An unmodified broker does not report its internal service time. An optional estimator infers it from the mean transit time $\bar{W}_b$ that clients observe between publishing and receiving, before any subscriber queueing. It treats the broker as an M/M/1 queue with arrival rate $\lambda_b$ and solves for the service time:
 
 $$
-S_b = \min\!\left(\frac{\bar{W}_b}{1 + \lambda_b \bar{W}_b},\; \frac{0.80}{\lambda_b}\right). \tag{3}
+S_b = \min\!\left(\frac{\bar{W}_b}{1 + \lambda_b \bar{W}_b},\; \frac{0.80}{\lambda_b}\right). \tag{4}
 $$
 
 The cap keeps utilisation $\rho_b = \lambda_b S_b$ at or below 0.80, so that the simulated queue stays stable. Using $\bar{W}_b$ directly as the service time would make the queue unstable whenever $\lambda_b \bar{W}_b \ge 1$.
 
-**Tolerance-based consistency and drift detection.** We judge simulator-to-trace agreement on four steady-state metrics $m \in \{\text{topic\_rate}, \text{delivery\_rate}, \text{latency\_p50}, \text{latency\_p95}\}$ and overall deadline-miss share. For each metric $m$, let $s_m(\sigma,\tau;\varepsilon_m) = |\mathcal{E}_m|^{-1}\sum_{k\in\mathcal{E}_m}\mathbb{I}[|s_k-o_k|/|o_k|\le\varepsilon_m]$ be the fraction of shared entities whose simulated value $s_k$ falls within relative tolerance $\varepsilon_m$ of observed value $o_k$ (defining relative error as $0$ when $s_k=o_k=0$ and $\infty$ when $o_k=0<s_k$). Consistency holds when at least 80% of shared entities pass every metric and deadline-miss share stays within $\varepsilon_{\mathrm{miss}}$:
+**When do simulator and trace agree?** We compare four steady-state metrics per topic or reader: topic rate, delivery rate, median latency (p50) and tail latency (p95). In words, a simulated trace is consistent with an observed one if at least 80% of the entities fall within tolerance on every metric and the overall share of missed deadlines is similar:
 
 $$
-\mathrm{Cons}(\theta, \tau; \varepsilon) \iff \forall m:\ s_m\big(\sigma(\mathcal{G}, \theta), \tau; \varepsilon_m\big) \ge 0.8 \ \wedge\ |\mathrm{miss}_\sigma - \mathrm{miss}_\tau| \le \varepsilon_{\mathrm{miss}}. \tag{4}
+\mathrm{Cons}(\theta, \tau; \varepsilon) \iff \forall m:\ s_m\big(\sigma(\mathcal{G}, \theta), \tau; \varepsilon_m\big) \ge 0.8 \ \wedge\ |\mathrm{miss}_\sigma - \mathrm{miss}_\tau| \le \varepsilon_{\mathrm{miss}}. \tag{5}
 $$
 
-Default tolerances are $\varepsilon^{\mathrm{def}} = (0.05, 0.10, 0.25, 0.35)$ and $\varepsilon_{\mathrm{miss}}^{\mathrm{def}} = 0.05$ (Table S4). Calibration fits $\hat\theta$ on $\tau_{\mathrm{cal}}$ and checks Eq. (4) on a disjoint trace $\tau_{\mathrm{eval}}$.
+Here, $\sigma$ is the simulated trace, $\tau$ the observed one, and $s_m$ the fraction of shared entities whose relative error on metric $m$ is at most $\varepsilon_m$. The default tolerances are 5% (topic rate), 10% (delivery rate), 25% (p50), 35% (p95) and $\varepsilon_{\mathrm{miss}} = 0.05$ (Table S4). Calibration fits $\hat\theta$ on one trace and is always evaluated on a separate one.
+
+### Drift detection
 
 Drift detection asks a different question: has the running system changed? We compare two detectors:
 
-- The *raw* detector compares new runs with the simulator. A constant transport offset alone can exceed the default latency tolerance, so the tolerances are widened to $\hat\varepsilon_m = \max(\varepsilon_m^{\mathrm{def}}, 1.25\,q_{0.85})$, where $q_{0.85}$ is the 85th percentile of the errors in three nominal runs.
-- The *nominal-relative* detector compares new runs with the per-entity median $\bar{o}_k$ of three nominal observed runs. The simulator is not involved, so its constant offset plays no role. Tolerances stay at $\varepsilon^{\mathrm{def}}$ unless the variation between nominal runs requires more.
+- The *raw* detector compares new runs with the simulator. A constant transport offset alone can exceed the default latency tolerance. The tolerances are therefore widened to $\hat\varepsilon_m = \max(\varepsilon_m^{\mathrm{def}}, 1.25\,q_{0.85})$, where $q_{0.85}$ is the 85th percentile of the errors in three nominal runs.
+- The *nominal-relative* detector compares new runs with the per-entity median of three nominal observed runs. The simulator is not involved, so its constant offset plays no role. Tolerances stay at their defaults unless the variation between nominal runs requires more.
 
-Equation (4) thus assesses simulator fidelity, whereas the nominal-relative detector monitors the system and signals when S2M should recalibrate.
+Equation (5) thus assesses the simulator, whereas the nominal-relative detector monitors the system and signals when S2M should recalibrate.
 
-## Independence-Aware Fidelity Assessment and Empirical Design
+## Independence-Aware Fidelity Assessment
 
-This section presents our main contribution (**C3**): a method for deciding how much of the agreement between a DTP and its generated counterpart counts as fidelity evidence. Section 5.1 describes the method. Section 5.2 describes the experiments in which we apply it.
+This section presents our main contribution (**C3**): a method for deciding how much of the agreement between a DTP and its generated counterpart counts as fidelity evidence. Because the counterpart is compiled from $\mathcal{G}$, treating every agreement as fidelity would be circular [58]. The method asks three questions, one per step (Fig. 3). Only agreement that passes all three counts.
 
-### The assessment method
+![Figure 3](figures/fig3_decision.png)
 
-The counterpart is compiled from $\mathcal{G}$. Treating agreement that holds by construction as fidelity would therefore be circular [58]. The method avoids this in three steps.
+**Figure 3.** The assessment method as a decision path for one compared quantity, such as crash impact or p95 latency. Only agreement that passes all three steps counts as fidelity evidence
 
-**Step 1: classify mechanisms before comparing traces.** Each counterpart mechanism is assigned to one of three classes (Table 4):
+### Step 1: classify mechanisms before comparing traces
+
+Each counterpart mechanism is assigned to one of three classes (Table 5):
 
 - *Independent:* the behaviour comes from real middleware or the operating system, and the model does not prescribe it.
 - *Shared:* the simulator and the counterpart read the same value or rule from the deployment plan.
 - *Stubbed:* the counterpart replaces the real mechanism with a placeholder.
 
-Only agreement on independent mechanisms counts as fidelity evidence.
+Some quantities combine classes. Latency is the main case: scheduling and transport are independent, but service times come from the shared plan or from calibration. Agreement on such a quantity is only a candidate for fidelity evidence, and Step 3 decides.
 
-**Table 4.** Classification of counterpart mechanisms (C3). Only the *Independent* row can provide fidelity evidence
+**Table 5.** Classification of counterpart mechanisms (C3)
 
 | Counterpart part | Class | What agreement means | Evaluated by |
 | --- | --- | --- | --- |
-| DDS delivery, discovery and liveliness; Mosquitto forwarding, QoS 0/1 and reconnect; Linux bridge and Completely Fair Scheduler (CFS); elapsed time; kills and `tc` partitions | Independent | Fidelity evidence | C-H1, C-H2; partitions; latency of the standalone applications |
-| Topic rates, service times, emulated DDS broker relays, queue bounds, failover rule, placement | Shared (same plan) | Agreement by shared construction | Crashes in Studies 1 and 2 and on Mosquitto ($\mathbf{R}_{\mathrm{infra}}$); parameter recovery |
-| Trigger policies and late-drop handling | Shared (same configuration) | Agreement by shared construction | Reactive cascades in the standalone applications (§6.3) |
-| Application logic | Stubbed | Real business logic is not tested | Standalone applications (§6.3) |
+| Middleware delivery, discovery, liveliness, forwarding and reconnection; Linux networking and CPU scheduling; elapsed time; process kills and network cuts | Independent | Candidate for fidelity evidence | C-H1, C-H2, partitions |
+| Topic rates, service times, emulated DDS broker relays, queue bounds, failover rule, placement | Shared (same plan) | Agreement by shared construction | Crashes; parameter recovery |
+| Trigger policies and handling of late messages | Shared (same configuration) | Agreement by shared construction | Cascades in the standalone applications |
+| Application logic | Stubbed | Nothing: real business logic is not tested | Standalone applications, in part |
+| End-to-end latency | Independent and shared | Candidate, subject to Step 3 | C-H1, C-H2, latency baseline |
 
-**Step 2: compare one simulated and one observed trace.** Each report compares an $I_{\mathrm{dyn}}$ trace with a counterpart trace in three dimensions:
+### Step 2: compare one simulated and one observed trace
 
-1. **Steady state:** per-entity relative errors, checked against the consistency relation in Eq. (4).
-2. **Fault response:** observed impact $I_{\mathrm{obs}}(v)$ applies Eq. (1) to counterpart traces. Rankings are compared with Spearman's $\rho$ (only for $n \ge 5$ targets) and stall sets with Jaccard similarity $J$. A publisher counts as stalled when it stays silent until the end of the run for at least $\max(1\,\text{s}, 3/\hat r, 1.5\cdot\text{max pre-fault gap})$.
-3. **Middleware status:** the number of entities reporting liveliness, deadline or sample-loss events. Mosquitto exposes no equivalent per-entity counters, so this dimension is evaluated on DDS only.
+Each report compares an $I_{\mathrm{dyn}}$ trace with a counterpart trace in three dimensions:
 
-**Step 3: test crash agreement against closed-form baselines.** Crash rankings are also compared with the baselines $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eq. (2)). A baseline may use only information declared in the deployment plan, and no simulated time, queues or observed traces. If a baseline predicts the observed crashes about as well as the simulator does, the agreement is attributed to shared construction. For applications with reactive triggers, we also apply the declared trigger policies to $\mathbf{R}_{\mathrm{infra}}$ (added after seeing the results, §6.3), because it ignores them otherwise. Our companion manuscript uses related formulas to check whether a *ranker* merely restates a simulator [17]. Here, the question is whether the *simulator* adds anything beyond the plan when both are compared with an observed counterpart. Every `hybrid-verify` report records this boundary.
+1. **Steady state:** relative errors per topic or reader, checked against the tolerances of Eq. (5).
+2. **Fault response:** the observed impact $I_{\mathrm{obs}}(v)$ applies Eq. (1) to counterpart traces. Rankings are compared with Spearman's $\rho$ (only for $n \ge 5$ targets). The sets of publishers that fall silent, called stall sets, are compared with Jaccard similarity $J$. A publisher counts as stalled when it stays silent until the end of the run for at least $\max(1\,\text{s}, 3/\hat r, 1.5\cdot\text{max pre-fault gap})$, where $\hat r$ is its own rate before the fault.
+3. **Middleware status:** the number of entities that report liveliness, deadline or sample-loss events. Mosquitto exposes no equivalent counters, so this dimension covers DDS only.
 
-### Empirical design
+### Step 3: test the agreement against closed-form baselines
 
-Table 5 lists all evidence used in this paper. Only Part V, the first row, tests confirmatory hypotheses. The other rows are verification, preliminary, replication or exploratory work.
+A closed-form baseline answers the question “could we have known this without simulating?” It may use the same inputs as the simulator version it is compared with, but no simulated time and no queues. If the baseline predicts the observations about as well as the simulator does, the agreement is not counted as fidelity evidence. We use one baseline per quantity:
 
-**Table 5.** Evidence sources, ordered from confirmatory to exploratory. Tables S*n* are in Online Resource 1
+- **Crashes:** $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eqs. (2) and (3)). For applications with reactive triggers, we also apply the declared trigger policies, which $\mathbf{R}_{\mathrm{infra}}$ ignores.
+- **Latency:** a *service-time baseline*. It predicts the p50 and p95 latency of a topic as quantiles of its subscribers' service-time distributions, weighted equally. It ignores queueing and transport.
+
+Both extensions, the trigger policies and the service-time baseline, were added after the main results were known.
+
+“About as well” needs a margin. For latency, we fixed the rule before computing the baseline. The simulator adds value only if it lowers the median relative error by more than 0.05 (Hodges–Lehmann estimate over topologies) and a one-sided exact Wilcoxon test gives $p < 0.05$. A difference of at most 0.05 counts as explained by the baseline. For crashes, we had set no margin, so the comparison there is our judgement. We recommend that future studies fix baselines and margins in their protocol. A margin should be small compared with the tolerance of Step 2.
+
+Our companion manuscript uses related formulas to check whether a *ranker* merely restates a simulator [18]. Here, the *simulator* itself is tested against observations.
+
+### The method applied to the running example
+
+Consider again the crash of the `perception` host. The simulator predicts an impact of 0.498, and 0.498 was observed. A plain comparison would call this excellent fidelity. Under our method, the crash result depends on placement and trigger policies, which are *shared* (Step 1). Step 3 confirms this: the baseline with the declared policies gives 0.500. The agreement shows that both sides execute the same plan, and no more.
+
+The latency of the same pipeline is a different case. After calibration, its p95 error was 0.096, well within the 35% tolerance (Step 2). Latency includes independent transport and scheduling, so it is a candidate (Step 1). For this application, however, we have not computed the service-time baseline. Until Step 3 has been applied, the result remains a candidate and is not counted.
+
+## Study Design
+
+Table 6 lists all evidence to which we apply the method. Only the first two rows, the confirmatory study, are reported as confirmatory.
+
+**Table 6.** Evidence sources. Tables S*n* are in Online Resource 1
 
 | Evidence source | Status | Scale | RQ | What it can show |
 | --- | --- | --- | --- | --- |
-| Part V, C-H1 and C-H2: DDS host CPU, MQTT calibration (Table 6) | Confirmatory | 16 topologies, 64 runs | RQ3 | fidelity (independent) |
-| Part V, C-H3: drift detection (Table 6) | Confirmatory | 12 topologies, 60 runs | RQ2 | monitor performance (C2) |
+| C-H1 and C-H2: DDS host CPU, MQTT calibration (Table 7) | Confirmatory | 16 topologies, 64 runs | RQ3 | simulator timing |
+| C-H3: drift detection (Table 7) | Confirmatory | 12 topologies, 60 runs | RQ2 | monitor performance |
 | Automated tests (S6) | Verification | 33 models, 156 tests | RQ1 | consistency |
 | H2.3-rep: recovery of perturbed parameters (S20) | Replication | 14 topologies, 28 runs | RQ2 | parameter recovery |
-| Study 1: open-loop crashes (S9, S11, S23) | Preliminary, inconclusive | 8 topologies, 2,738 observed and 10,950 simulator runs | RQ3 | shared construction |
-| Study 2: larger DDS sweep (S10–S12) | Preliminary, 4 deviations | 14 topologies, 853 runs | RQ3 | superseded; crashes: not fidelity evidence |
 | H2.1-rep and ablation of emulated relays (S16, S21) | Replication | 13 topologies, 39 runs | RQ3 | confounded |
-| Part VI: follow-up designed after Part V (S5b, S5c) | Exploratory | 16 topologies, 160 runs | RQ2, RQ3 | descriptive only |
-| Iterative calibration; synthetic ATM (S8) | Exploratory | 3 topologies; synthetic ATM | RQ2 | parameter recovery |
-| DDS drift at $1.25\times$–$3.00\times$ (S19, S24) | Exploratory | 6 topologies, 5 levels | RQ2 | monitor performance (C2) |
-| DDS partitions and latency-floor controls (S13, S18) | Exploratory | 14 and 9 runs | RQ3 | fidelity (independent) |
-| Mosquitto faults and partitions (S26) | Exploratory | 3 topologies, 44 runs | RQ3 | latency, partitions: independent; crashes: shared |
-| Three standalone applications (Table 8) | Exploratory | 4, 7 and 7 containers | RQ3 | latency, partitions: independent; crashes: shared |
+| Study 1: crashes (S9, S11, S23) | Preliminary, inconclusive | 8 topologies, 2,738 observed runs | RQ3 | shared construction |
+| Study 2: larger DDS sweep (S10–S12) | Preliminary, 4 deviations | 14 topologies, 853 runs | RQ3 | superseded |
+| Service-time baseline for latency (S31) | Post hoc | the 64 runs of C-H1 and C-H2 | RQ3 | Step 3 for latency |
+| Follow-up study (S5b, S5c, S29) | Exploratory | 16 topologies, 160 runs | RQ2, RQ3 | descriptive only |
+| DDS drift at $1.25\times$–$3.00\times$ (S19, S24) | Exploratory | 6 topologies, 5 levels | RQ2 | monitor performance |
+| Network partitions and latency floor (S13, S18, S26) | Exploratory | 7 DDS and 3 MQTT topologies | RQ3 | independent behaviour |
+| Mosquitto crashes (S26) | Exploratory | 3 topologies, 13 crashes | RQ3 | shared construction |
+| Three standalone applications (Table 10) | Exploratory | 4, 7 and 7 containers | RQ3 | crashes: shared; latency: candidate |
 
-**Simulator arms.** We compare four versions of the $I_{\mathrm{dyn}}$ simulator:
+### Versions of the simulator
 
-- **S0** is the baseline engine, without broker stations or host-CPU pools.
-- **S1** adds DDS deadline semantics and replica awareness. Each application is an independent service station.
-- **S2** adds broker stations and host-CPU pools shared by co-located applications. The pools are non-preemptive.
-- **S3** is calibrated on a separate counterpart trace. S3$_{\mathrm{S1}}$ and S3$_{\mathrm{S2}}$ calibrate S1 and S2. On MQTT, S3$_{\mathrm{abstain}}$ leaves the broker service time uncalibrated, whereas S3$_{\mathrm{transit}}$ estimates it with Eq. (3).
+We compare several versions of $I_{\mathrm{dyn}}$. The labels in parentheses are those used in the protocols and in Online Resource 1.
 
-**Confirmatory study (Part V).** Part V comprises 124 Docker runs on 16 topologies: eight generated for this study and not used during development, and eight existing ones run with fresh seeds. It has three blocks (Table 6). C-H1 and C-H2 test simulator timing on independent mechanisms. C-H3 tests the drift detector. The detector compares counterpart runs with other counterpart runs, so C-H3 evaluates our monitor (C2) and is not evidence of simulator fidelity.
+- **Baseline engine** (S0): no broker stations and no host-CPU model.
+- **Independent stations** (S1): adds DDS deadline semantics and replica awareness. Each application is served independently of the others on its host.
+- **Shared CPU pool** (S2): applications on one host compete for a non-preemptive CPU pool. Brokers are stations with their planned service time, so we call this version *planned broker times* in the MQTT experiments.
+- **Calibrated versions** (S3), fitted on a separate counterpart trace. On DDS, these are *calibrated independent stations* (S3$_{\mathrm{S1}}$) and the *calibrated shared pool* (S3$_{\mathrm{S2}}$). On MQTT, *abstaining calibration* (S3$_{\mathrm{abstain}}$) leaves the broker time at its planned value, whereas *transit calibration* (S3$_{\mathrm{transit}}$) estimates it with Eq. (4).
 
-**Table 6.** Confirmatory design (Part V). All runs last 35 s with a 5 s warm-up; calibration and evaluation runs are disjoint. C-H1 and C-H2 use the median of five simulator seeds; the raw comparator in C-H3 uses seed 42 only (see text). HL: Hodges–Lehmann estimate
+### Confirmatory study
+
+The confirmatory study (Part V of the protocol file) comprises 124 Docker runs in three blocks (Table 7). C-H1 and C-H2 test two proposed improvements of simulator timing. C-H3 tests the drift detector, which compares counterpart runs only and is therefore not evidence of simulator fidelity.
+
+**Topologies.** The study uses 16 topologies. Eight were generated for it and not used during development. The other eight are existing models that were run with fresh seeds. They come from only six base models, because EdgeX and Home Assistant appear both in C-H1 and in C-H2. For C-H1, we removed the brokers from the four existing models (ATM, Autoware, EdgeX and Home Assistant) so that they run as peer-to-peer DDS.
+
+**Table 7.** Design of the confirmatory study. All runs last 35 s with a 5 s warm-up. Calibration and evaluation runs are separate. HL: Hodges–Lehmann estimate
 
 | Block | Question | $n$ (runs) | Setup | Decision rule |
 | --- | --- | --- | --- | --- |
-| **C-H1** | Do shared host-CPU pools (S2) reduce latency error compared with independent stations (S1)? | 8 (32) | Brokerless DDS; CPU-burning stubs; one CPU core per host ($u \approx 0.75$); 1 calibration and 3 evaluation runs. Secondary: S3$_{\mathrm{S1}}$ vs. S3$_{\mathrm{S2}}$ | C-H1a (primary, p50, one-sided): Holm-adjusted $p < 0.05$, HL $> 0$ and $\ge 6/8$ wins. C-H1b (secondary, p95): two-sided. Exact Wilcoxon tests |
-| **C-H2** | Does transit-based broker calibration (S3$_{\mathrm{transit}}$) reduce latency error? | 8 (32) | Native Mosquitto; sleep stubs; 1 calibration and 3 evaluation runs. Compared with S2 and S3$_{\mathrm{abstain}}$ | Four one-sided exact Wilcoxon tests (p50 and p95): Holm-adjusted $p < 0.05$, HL $> 0$ and median delivery error $\le 0.05$ |
+| **C-H1** | Does a shared CPU pool reduce latency error compared with independent stations? | 8 (32) | Brokerless DDS; stubs that burn CPU time; one CPU core per host; planned load of the busiest host $u \approx 0.75$; 1 calibration and 3 evaluation runs | C-H1a (primary, p50, one-sided): Holm-adjusted $p < 0.05$, HL $> 0$ and $\ge 6/8$ wins. C-H1b (secondary, p95): two-sided. Exact Wilcoxon tests |
+| **C-H2** | Does transit calibration of the broker reduce latency error? | 8 (32) | Native Mosquitto; stubs that sleep; 1 calibration and 3 evaluation runs | Four one-sided exact Wilcoxon tests (p50 and p95, against planned broker times and abstaining calibration): Holm-adjusted $p < 0.05$, HL $> 0$ and median delivery error $\le 0.05$ |
 | **C-H3** | Does nominal-relative drift detection avoid false alarms and detect a global $1.50\times$ slowdown? | 12 (60) | 6 DDS and 6 MQTT topologies; per topology, 3 nominal fitting runs, 1 held-out nominal run and 1 run with all application service times slowed | C-H3a: false positives $\le 1/12$ and median p50 tolerance $\le 0.30$. C-H3b: recall $\ge 10/12$ (binomial $p < 0.02$ vs. 0.50), at least the raw recall, and p50 tolerances narrower than raw (Wilcoxon $p < 0.01$) |
 
-One detail departs from the protocol. The protocol specifies five-seed simulator medians throughout, but the raw comparator in C-H3 was computed with seed 42 only. This affects the raw tolerances used for comparison in C-H3b, not the nominal-relative detector itself. Part VI repeated the comparison with five seeds and gave the same conclusion (§6.2).
+**Blinding and testbed.** The program that ran the containers contains no simulator, calibration or statistics code, which a unit test checks. It shuffles the run order, but keeps the five C-H3 runs of each topology in one session. A run is valid only if its containers stay alive and its topic rates are within 10% of the plan. The analysis can start only after all traces have been sealed with SHA-256 checksums. Simulator results are medians over five seeds. All runs used one Linux workstation (Intel Core i7-1370P, 20 logical CPUs, 30 GiB RAM, Docker 29.1.3).
 
-**Earlier and follow-up studies.** Study 1 was inconclusive on whether S2 ranks publisher crashes better than S0 (one-sided $p = 0.098$); its archived traces provide the crash benchmark in Fig. 4. Study 2 had four protocol deviations. We repeated its latency and calibration hypotheses with full safeguards as H2.1-rep and H2.3-rep. Its crash hypotheses (H2.2) also met their thresholds, but we did not repeat them and do not count them as fidelity evidence (§6.3). An ablation of H2.1-rep then showed that most of the apparent S2 latency gain came from sleep times in our emulated DDS broker relays, not from real middleware behaviour (Table S21). For this reason, Part V uses only brokerless DDS and native Mosquitto. Part VI was designed after the Part V results were known and reuses the same topologies, so we report it only descriptively. Among other changes, it adds a version of S2 in which co-located applications share the CPU by exact processor sharing. Table S5b lists every hypothesis and outcome, including the inconclusive and negative ones.
+**Registration and deviations.** All protocols are kept in one file in our public Git repository [16], not in an external registry. Readers should know four facts, which Table S5c documents in full:
 
-**Protocol registration.** All protocols are kept in one file in our public Git repository [18], not in an external registry. The scenario is the unit of analysis. H2.3-rep and Part V were specified locally before execution but committed only afterwards, about 20 hours and 6 hours after the runs. Neither therefore has an independent timestamp from before execution. The reported Part V sweep is also the second one. A first complete sweep of 124 runs was discarded because a path error had left all its trace archives empty. The analysis stopped on the empty traces, so no simulator comparison was obtained. Before repeating the sweep, we fixed the error and changed one validity rule, which had rejected all nine runs of one MQTT topology because native brokers write no trace records. Table S5c gives the full timeline, commits and file digests.
+- The protocols of the confirmatory study and of H2.3-rep were written before the runs but committed only afterwards, by about 6 and 20 hours. They have no independent timestamp from before execution.
+- The reported sweep is the second one. A path error had left all trace archives of the first sweep empty. It was discarded before any simulator comparison was possible.
+- Between the two sweeps, one validity rule was changed. It had rejected all nine runs of one MQTT topology because native brokers write no trace records.
+- In C-H3, the raw comparator used one simulator seed instead of five. The follow-up study repeated this comparison with five seeds and reached the same conclusion.
 
-**Blinding and testbed.** The Part V sweep runner contains no simulator, calibration or statistics code, which a unit test checks. It shuffles the run order, but keeps the five C-H3 runs of each topology in one session. It checks container liveness and requires a topic-rate error of at most 10%. The analysis can start only after all traces have been sealed with SHA-256 checksums. All runs used one Linux workstation (Intel Core i7-1370P, 20 logical CPUs, 30 GiB RAM, Docker 29.1.3). Peak CPU is the highest 95th percentile of any container, sampled at 1 Hz, where 100% is one logical core.
+### Earlier and follow-up studies
+
+Study 1 was inconclusive on whether the shared CPU pool ranks publisher crashes better than the baseline engine (one-sided $p = 0.098$). Its archived traces provide the crash benchmark in Fig. 5. Study 2 had four protocol deviations, so we repeated its latency and calibration hypotheses with full safeguards as H2.1-rep and H2.3-rep. An ablation of H2.1-rep showed that most of the apparent latency gain came from sleep times in our own emulated DDS broker relays (Table S21). For this reason, the confirmatory study uses only brokerless DDS and native Mosquitto.
+
+The follow-up study (Part VI) was designed after the confirmatory results were known and reuses the same topologies. We therefore report it only descriptively. Table S5b lists every hypothesis and outcome of all studies, including the inconclusive and negative ones.
 
 ## Evaluation
 
-The evaluation uses 33 architecture models and three standalone applications [18]. The models are a synthetic ATM system at five sizes (29–444 components; 74 in the default version) and its two-tier switch variant (`atm_two_tier`), twelve generated domain topologies, two generated topologies for size tests (29 and 960 components), five hand-curated models inspired by open-source systems (Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices), and the eight topologies generated for Part V. We wrote the three standalone applications ourselves, without using the SaG code (§6.3).
+The evaluation uses 33 architecture models and three standalone applications [16]. The models are a synthetic ATM system at five sizes (29–444 components; 74 in the default version) and its two-tier switch variant (`atm_two_tier`), twelve generated domain topologies, two generated topologies for size tests (29 and 960 components), five hand-curated models inspired by open-source systems (Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices), and the eight topologies generated for the confirmatory study. We wrote the three standalone applications ourselves, without using the SaG code.
 
-### RQ1: Consistency across twin artefacts
+### Overview of outcomes
 
-We check consistency with 156 automated tests rather than a formal proof (Online Resource 1, Table S6). The tests cover five areas:
+Table 8 summarises the hypothesis tests. Neither proposed improvement of the simulator was confirmed, whereas the drift detector and parameter recovery met their criteria. The last column matters most: none of the confirmed results is evidence of simulator fidelity.
 
-- the well-formedness rules WF1–WF3 on all 33 models, plus malformed graphs that must be rejected;
-- rule-by-rule agreement of the derived `depends_on` edges between the simulators and the graph repositories;
-- the separation of raw and derived relations, and byte-identical regeneration of the generated models;
-- the M2S properties P1–P4 on DDS and Mosquitto (44 tests); and
-- the hybrid-verification, drift-detection and blinding logic.
-
-During development, these tests exposed three silent defects. The change simulator re-derived only one of the seven rules, which set all $I_M$ scores to zero. Rule 1 counted a topic twice when it was reachable both directly and through a library, which shifted weights by up to $\Delta w = 0.374$. An unrecognised `trigger_policy` key silently turned `all_of` into `any_of` in one standalone application and caused a false stall mismatch ($J = 0.50$). All three are fixed and covered by tests.
-
-### RQ2: Parameter recovery and drift detection
-
-**Which parameters can be recovered?** On synthetic ATM traces, S2M recovered topic rates within 3%, service means and CVs within 1%, and all observable trigger policies. It abstained on staleness windows and on periodic burstiness, as intended. H2.3-rep then tested recovery through real Cyclone DDS. We shifted 40% of the topic rates by $+50\%$ or $-35\%$ and doubled the service time on the busiest host. Calibration (S3) reduced delivery error on separate evaluation traces in all 14 topologies. The median error fell from 6.2% to 1.8% (HL $+0.078$, 95% CI [$+0.021$, $+0.174$], two-sided exact Wilcoxon $p = 0.00012$; Table S20). The perturbed values are shared-plan parameters (Table 4). The result therefore shows that S2M recovers known parameters; it is not fidelity evidence.
-
-**Does drift detection work without false alarms? (Confirmatory C-H3.)** A detector that compares observed latency with simulated latency has to tolerate the constant offset between the two. With the default tolerances, it raised an alarm on every nominal run (Table S11c). Widening the tolerances to the observed noise removes these alarms, but the median p50 tolerance then grows to 56.0% (range 46.5–184.9%; Table S28c). The nominal-relative detector avoids the offset by comparing new runs with earlier nominal runs (§4.2).
-
-Both criteria were met on the 12 topologies (60 of 60 runs valid; Table 9):
-
-- **C-H3a, false alarms:** none of the 12 held-out nominal runs raised an alarm (95% CI [0.0%, 26.5%]). The tolerances stayed at the declared 25% (p50) and 35% (p95) on every topology.
-- **C-H3b, detection:** all 12 global $1.50\times$ slowdowns were detected (95% CI [73.5%, 100%], one-sided binomial $p = 0.00024$). The p50 tolerances were narrower than the raw ones (25.0% vs. 56.0%, one-sided exact Wilcoxon $p = 0.00024$).
-
-Three limits apply. First, the raw detector also found all 12 slowdowns. C-H3 therefore confirms narrower tolerances at equal recall, not better recall. The raw tolerances come from a single simulator seed; with five seeds in Part VI, the raw median was 59.4% and the conclusion did not change. Second, evidence for milder or local slowdowns is only exploratory. In Part VI, the detector found 12 of 12 cases, against 10 of 12 for the raw detector, both for a $1.50\times$ slowdown of one host and for a global $1.25\times$ slowdown; the difference is not significant (one-sided McNemar $p = 0.25$). Third, the nominal runs must reflect the current host load. In one exploratory test, week-old nominal runs caused a false alarm on a saturated host (Table S24).
-
-### RQ3: Agreement, divergence and shared construction
-
-**Do shared host-CPU pools improve timing on DDS? (Confirmatory C-H1.)** No. We expected S2, which lets co-located applications compete for one CPU pool, to reduce median latency error compared with the independent stations of S1. The opposite trend appeared on eight brokerless topologies with one CPU core per host (32 of 32 runs valid; Fig. 3, Table S28a):
-
-- **C-H1a, median latency:** S2 improved only 1 of 8 topologies. The median p50 error rose from 0.349 to 0.677 (HL $-0.246$, 95% CI [$-0.541$, $+0.058$], one-sided $p_{\mathrm{Holm}} = 0.980$).
-- **C-H1b, tail latency:** S2 improved no topology. The median p95 error rose from 0.244 to 0.861 (HL $-0.650$, 95% CI [$-1.222$, $-0.247$], two-sided $p_{\mathrm{Holm}} = 0.0156$).
-
-Calibration did not rescue the shared pools. Calibrated independent stations (S3$_{\mathrm{S1}}$) reached a median p95 error of 0.119, with 7 of 8 topologies inside the 35% tolerance. Their median p50 error remained 0.286, with only 4 of 8 inside 25%. Calibrated shared pools (S3$_{\mathrm{S2}}$) had larger median errors of 1.193 (p50) and 1.727 (p95).
-
-We have not established the cause. For the calibrated pools, one possible explanation is that measured service times already contain the waiting caused by CPU contention, so that a shared pool counts it twice. This cannot explain the C-H1 result itself, because S2 uses planned service times.
-
-In Part VI, we also tested exact processor sharing. With planned service times, it did not improve significantly on the non-preemptive pool ($p_{\mathrm{Holm}} = 0.594$ for p50 and $0.148$ for p95; Table S5b). With fitted CPU times, it reduced p95 error on 7 of 8 topologies (HL $+0.197$, uncorrected one-sided $p = 0.012$) but made no clear difference for p50 (4 of 8, $p = 0.156$). Its errors remained larger than those of S3$_{\mathrm{S1}}$ on all 8 topologies for both metrics. The comparisons with fitted CPU times are secondary analyses (Table S29).
-
-In addition, the simulator does not model the DDS and operating-system transport floor of 0.65–3.36 ms (Table S18). We conclude only that the CPU-pool models tested here do not represent single-core container execution on this testbed.
-
-![Figure 3](figures/fig3_ch1_cpu.png)
-
-**Figure 3.** C-H1 on eight brokerless DDS topologies with one CPU core per host. Arrows lead from independent stations S1 (open circle) to shared host-CPU pools S2 (filled circle). Triangles show calibrated independent stations S3$_{\mathrm{S1}}$. Dashed lines mark the declared tolerances. $^{\star}$Generated for Part V
-
-**Can black-box broker times be calibrated on Mosquitto? (Confirmatory C-H2.)** Not reliably. S3$_{\mathrm{transit}}$ estimates the broker service time from observed transit times (Eq. (3)). On eight brokered topologies (32 of 32 runs valid; Table 7), it kept every simulated queue stable, with a median delivery error of 0.007, and had the lowest median p50 error (0.300, against 0.351 for S2 and 0.358 for S3$_{\mathrm{abstain}}$). It was not consistently better, however. It improved p50 on 4 of 8 topologies (HL $+0.044$, $p_{\mathrm{Holm}} = 0.922$) and p95 on 3 of 8 ($p_{\mathrm{Holm}} = 1.000$). For p95, S3$_{\mathrm{transit}}$ had the highest median error (0.320), and the baseline engine S0 the lowest (0.247).
-
-After seeing these results, we noticed that all four p50 improvements were on existing models and none on the four new ones. We had not planned to compare these groups, and we cannot explain the difference. In Part VI, neither S3$_{\mathrm{transit}}$ nor a simpler fixed-delay estimate was confirmed, even when broker times were deliberately misspecified (Table S5b). We therefore keep abstention as the default and treat broker calibration as exploratory.
-
-**Table 7.** C-H2: relative latency errors on eight Mosquitto topologies (Online Resource 1, Table S28b). Bold marks the lowest error among S2, S3$_{\mathrm{abstain}}$ (abs) and S3$_{\mathrm{transit}}$ (trn)
-
-| Topology (CPU p95) | Plan / Obs. ms | p50: S2 / S3$_{\mathrm{abs}}$ / S3$_{\mathrm{trn}}$ | p95: S2 / S3$_{\mathrm{abs}}$ / S3$_{\mathrm{trn}}$ | Deliv. err |
-| --- | --- | --- | --- | --- |
-| `conf_mqtt_building`$^{\star}$ (18.0%) | 5.0–9.3 / 15.2–16.2 | .321 / **.310** /.385 | **.287** /.307 /.373 | .002 |
-| `conf_mqtt_grid`$^{\star}$ (13.7%) | 9.3–9.8 / 6.6–12.9 | .254 / **.245** /.288 | .218 / **.198** /.327 | .005 |
-| `conf_mqtt_warehouse`$^{\star}$ (17.3%) | 6.1–10.9 / 8.8–15.5 | **.162** /.183 /.250 | .202 / **.198** /.251 | .008 |
-| `conf_mqtt_clinic`$^{\star}$ (14.0%) | 9.5–11.3 / 6.8–12.5 | .120 / **.103** /.312 | .219 / **.196** /.313 | .006 |
-| `homeassistant` (37.0%) | 2.1–6.1 / 3.0–10.1 | .449 /.416 / **.314** | .343 / **.306** /.353 | .007 |
-| `edgex` (47.1%) | 1.9–7.7 / 1.4–29.3 | .694 /.680 / **.428** | .523 /.599 / **.436** | .010 |
-| `healthcare` (7.1%) | 50.0–59.1 / 8.6–14.6 | .467 /.406 / **.247** | .269 /.268 / **.210** | .032 |
-| `integration_hub` (14.3%) | 5.8–11.6 / 2.7–14.7 | .381 /.415 / **.242** | .326 /.378 / **.239** | .032 |
-| **Median ($n = 8$)** | — | .351 /.358 / **.300** | **.278** /.287 /.320 | **.007** |
-
-*$^{\star}$Generated for Part V; the other four are existing models. S0 medians: 0.356 (p50) and 0.247 (p95). Delivery error is shown for S3$_{\mathrm{transit}}$.*
-
-**How does the simulator behave under Mosquitto broker and host crashes?** In 13 exploratory crash probes on three brokered topologies, simulated and observed stall sets matched exactly ($J = 1.000$; Table S26). The closed-form baseline $\mathbf{R}_{\mathrm{infra}}$ gave the same stall sets and predicted the observed impacts about as well (median absolute error 0.014, against 0.011 for the simulator). Under Step 3, we therefore do not count this agreement as fidelity evidence. The simulated impact diverged in two situations:
-
-- **Uncalibrated standby broker.** On `homeassistant`, killing the active broker moved traffic to a standby that had carried none before. S2M had therefore abstained on its service time. The planned value saturated the simulated queue (impact 0.899, against 0.179 observed). The baseline, which has no queues, gave 0.180.
-- **Replica split-brain.** On `healthcare`, replica heartbeats travel through the data broker. When it failed, all 20 standby replicas became active at once and duplicated deliveries (impact 0.235 simulated, $-0.142$ observed). The impact also differed when the host of this broker failed (0.552 simulated, 0.353 observed). The baseline missed this effect as well (0.161 and 0.570). The heartbeat dependency comes from our generator, not from MQTT, and neither $\mathcal{G}$ nor $I_{\mathrm{dyn}}$ represents it.
-
-**What happens during network partitions?** In exploratory tests, we cut the network for ten seconds on seven DDS topologies and, for three of them, also on Mosquitto (Tables S13, S26). Two effects worked in opposite directions. Reconnection added delay: 0.21–4.39 s median lag for peer rediscovery on DDS, and 0.68–2.14 s for reconnection on Mosquitto. Reliable delivery shortened outages, because buffered messages were replayed after the cut. Adding a single rediscovery delay of 0.59 s to $I_{\mathrm{dyn}}$ improved impact error on only 3 of 5 held-out topologies. A single delay is thus not sufficient; a model would need to combine rediscovery with buffering.
-
-**Is agreement on crash rankings fidelity evidence?** No. We compared all model tiers with the crashes observed in Study 1 ($n = 8$ topologies; 2,738 observed runs and 10,950 simulator runs; Table S23). For publisher crashes, the closed-form baseline $\mathbf{R}$ ranked impact about as well as the simulator (median $\rho = 0.931$ against 0.916 for S2). For infrastructure crashes, $\mathbf{R}_{\mathrm{infra}}$ matched or exceeded S2 on ranking in 6 of 8 topologies (median $\rho = 0.993$ against 0.984) and on stall sets in all 8 (median $J = 1.000$ against 0.939; Fig. 4). A formula that uses only the deployment plan thus explains these crashes as well as simulation does. Following Step 3 of our method, we classify the agreement as shared construction.
-
-Study 2 crashed all brokers and hosts on 14 topologies, including the eight of Study 1. S2 again ranked the impacts well (median $\rho = 0.979$; Table S10), but the observed impact of each target was not saved. We can therefore only bound the correlation between $\mathbf{R}_{\mathrm{infra}}$ and the observations: it is at least 0.910 at the median and at least 0.689 on every topology (Table S11b). This does not show that $\mathbf{R}_{\mathrm{infra}}$ is as accurate as S2. Because we cannot rule out shared construction, we do not count this agreement as fidelity evidence.
-
-Static and graph-based tiers correlated less with observed message loss ($\rho = 0.40$–$0.65$). They rank components by QoS-weighted criticality $w(t)$, whereas message loss depends on the raw rate $r_t$.
-
-![Figure 4](figures/fig5_infra.png)
-
-**Figure 4.** Infrastructure crashes in Study 1 (8 topologies, 172 targets, observed repetition 0 only; Online Resource 1, Table S11): simulator S2 (circle) and closed-form baseline $\mathbf{R}_{\mathrm{infra}}$ (diamond), each compared with the observed counterpart. Both axes start at 0.88, not at zero
-
-**Do the cascades hold in applications without generated stubs?** The generated stubs share their trigger logic with the simulator. To test cascades without them, we wrote two DDS robotics applications and one MQTT building-automation mesh. They use no SaG code and perform real CPU work (Table 8; Tables S15, S25, S27). The simulator predicted the stall set of all 15 injected crashes exactly. It also separated crashes that stop both branches of a pipeline from crashes that a redundant input survives.
-
-This agreement depends on the design, because we also wrote the models and declared the trigger policies in them. It shows that $I_{\mathrm{dyn}}$ executes declared policies correctly, not that it discovers them. Because the simulator and the applications follow the same declared policies, we classify this agreement as shared construction and do not count it as fidelity evidence. The closed-form baseline supports this. $\mathbf{R}_{\mathrm{infra}}$ alone ignores trigger policies and matched only 7 of the 15 stall sets (median absolute impact error 0.025, against 0.001 for the simulator). With the declared policies added, it matched all 15, with a median error of 0.001 (Table S30). We defined this extension after seeing the results.
-
-A partial check comes from S2M, which does not read the declared policies. The applications declare eight any-of or all-of policies. From crash traces, S2M recovered four of them and gave no result for three. For one all-of service with a single input, it returned any-of; with one input, the two policies are equivalent.
-
-Calibrated latency was mixed. The MQTT mesh reached both tolerances (p50 error 0.214, p95 error 0.238). The two DDS applications kept p50 errors of 0.368 and 0.468.
-
-**Table 8.** Exploratory results on three standalone applications written by the authors (Online Resource 1, Tables S15, S25 and S27). Arrows show errors before and after calibration, or before and after adding a reconnection delay
-
-| Application | Cal. error (deliv. / p50 / p95) | Crash $\rho$ | Stall $J$ (max res.) | Recovered any-of / all-of policies | 10 s partition err |
-| --- | --- | --- | --- | --- | --- |
-| 4-container DDS pipeline (4 hosts, 3 faulted) | 0.000 / $20.3\!\to\!0.368$ / $28.9\!\to\!0.096$ | —<sup>a</sup> | 3/3, $1.000$ ($\le 0.004$) | `planner` $\to$ `all_of` (1 of 2) | $1.70\!\to\!1.10$ s (lag 2.26 s) |
-| 7-container DDS mesh (7 hosts, 6 faulted) | 0.000 / $8.35\!\to\!0.468$ / $33.0\!\to\!0.389$ | **1.000** | **6/6, 1.000** ($\le 0.013$) | `planner_node` $\to$ `all_of`; `safety_node` $\to$ `any_of` (2 of 4)<sup>e</sup> | $1.37\!\to\!0.77$ s<sup>b</sup> (lag 2.46 s) |
-| 7-container MQTT IoT mesh (2 brokers + 5 app hosts, 6 faulted) | 0.000 / $7.81\!\to\!\mathbf{0.214}$ / $3.89\!\to\!\mathbf{0.238}$ | **1.000** | **6/6, 1.000** ($\le 0.008$) | `hvac_controller` $\to$ `all_of` (1 of 2; `env_aggregator` abstained<sup>c</sup>) | $0.86\!\to\!0.03$ s<sup>d</sup> (lag 1.18 s) |
-
-*<sup>a</sup>Spearman $\rho$ omitted for $n < 5$ (§5.1). <sup>b</sup>Cross-loss error drops $0.046 \to 0.026$. <sup>c</sup>No single crash enters both partial- and total-staleness states for `any_of`. <sup>d</sup>Out-of-sample transfer of 3-topology MQTT median lag ($\hat\tau_{\mathrm{mqtt}} = 0.89$ s; rel-loss error $0.029 \to 0.001$; in-sample $\hat\tau = 1.18$ s gives 0.32 s). <sup>e</sup>`vision_node`, an all-of service with one input, was inferred as `any_of`, which is equivalent; `tracker_node` gave no result.*
-
-Table 9 summarises the outcomes of Part V and H2.3-rep.
-
-**Table 9.** Outcomes of the Part V hypotheses and of the replication H2.3-rep (Online Resource 1, Tables S5b, S20 and S28)
+**Table 8.** Outcomes of the confirmatory hypotheses and of the replication H2.3-rep (Online Resource 1, Tables S5b, S20 and S28)
 
 | Hypothesis | Wins | Effect and 95% CI | $p$ | Outcome | What it tests |
 | --- | --- | --- | --- | --- | --- |
-| C-H1a: S2 vs. S1, DDS p50 | 1/8 | HL $-0.246$ [$-0.541, +0.058$] | 0.980<sup>a</sup> | not confirmed | simulator fidelity |
-| C-H1b (secondary): S2 vs. S1, DDS p95 | 0/8 | HL $-0.650$ [$-1.222, -0.247$] | 0.0156<sup>a</sup> | S2 is worse | simulator fidelity |
-| C-H2a/b: S3$_{\mathrm{transit}}$ vs. S2 / S3$_{\mathrm{abstain}}$, MQTT p50 | 4/8 | HL $+0.044$ [$-0.113, +0.203$] | 0.922<sup>b</sup> | not confirmed | simulator fidelity |
-| C-H2c/d: S3$_{\mathrm{transit}}$ vs. S2 / S3$_{\mathrm{abstain}}$, MQTT p95 | 3/8 | HL $-0.011$ [$-0.095, +0.073$] | 1.000<sup>b</sup> | not confirmed | simulator fidelity |
-| C-H3a: false alarms | 0/12 | [0.0%, 26.5%]; median tolerance 25% | —<sup>c</sup> | **confirmed** | drift monitor (C2) |
-| C-H3b: recall at $1.50\times$ | 12/12 | [73.5%, 100%] | 0.00024<sup>d</sup> | **confirmed** | drift monitor (C2) |
-| H2.3-rep: S3 vs. S2, delivery error | 14/14 | HL $+0.078$ [$+0.021, +0.174$] | 0.00012<sup>e</sup> | **confirmed** | parameter recovery |
+| C-H1a: shared CPU pool lowers DDS p50 error | 1/8 | HL $-0.246$ [$-0.541, +0.058$] | 0.980<sup>a</sup> | not confirmed | simulator timing |
+| C-H1b (secondary): shared CPU pool changes DDS p95 error | 0/8 | HL $-0.650$ [$-1.222, -0.247$] | 0.0156<sup>a</sup> | error increased | simulator timing |
+| C-H2a/b: transit calibration lowers MQTT p50 error | 4/8 | HL $+0.044$ [$-0.113, +0.203$] | 0.922<sup>b</sup> | not confirmed | simulator timing |
+| C-H2c/d: transit calibration lowers MQTT p95 error | 3/8 | HL $-0.011$ [$-0.095, +0.073$] | 1.000<sup>b</sup> | not confirmed | simulator timing |
+| C-H3a: no false alarms | 0/12 | [0.0%, 26.5%] | —<sup>c</sup> | **confirmed** | drift monitor |
+| C-H3b: detects $1.50\times$ slowdowns | 12/12 | [73.5%, 100%] | 0.00024<sup>d</sup> | **confirmed** | drift monitor |
+| H2.3-rep: calibration lowers delivery error | 14/14 | HL $+0.078$ [$+0.021, +0.174$] | 0.00012<sup>e</sup> | **confirmed** | parameter recovery |
 
-*Positive HL values favour the first-named arm. <sup>a</sup>Exact Wilcoxon, Holm-adjusted over C-H1a (one-sided) and C-H1b (two-sided). <sup>b</sup>One-sided exact Wilcoxon, Holm-adjusted over four tests. Effects are shown for the comparison with S2; for S3$_{\mathrm{abstain}}$, the CIs are [$-0.126, +0.177$] (p50) and [$-0.098, +0.111$] (p95). <sup>c</sup>Decided by thresholds, not by a test. <sup>d</sup>One-sided binomial test against 0.50; the second criterion, narrower tolerances than the raw detector, also gave $p = 0.00024$ (one-sided exact Wilcoxon). <sup>e</sup>Two-sided exact Wilcoxon.*
+*Positive HL values mean that the error decreased. <sup>a</sup>Exact Wilcoxon, Holm-adjusted over C-H1a (one-sided) and C-H1b (two-sided). <sup>b</sup>One-sided exact Wilcoxon, Holm-adjusted over four tests. Effects are shown against planned broker times; against abstaining calibration, the CIs are [$-0.126, +0.177$] (p50) and [$-0.098, +0.111$] (p95). <sup>c</sup>Decided by thresholds, not by a test. <sup>d</sup>One-sided binomial test against 0.50; the second criterion, narrower tolerances than the raw detector, also gave $p = 0.00024$. <sup>e</sup>Two-sided exact Wilcoxon.*
+
+### RQ1: Consistency across twin artefacts
+
+We check consistency with 156 automated tests rather than a formal proof (Table S6). They cover the well-formedness rules on all 33 models, including malformed graphs that must be rejected; the agreement of derived dependencies between implementations, rule by rule; the separation of raw and derived relations; the four M2S properties (44 tests); and the hybrid-verification, drift-detection and blinding logic.
+
+During development, these tests exposed three silent defects. The change simulator applied only one of the seven rules, which set all of its scores to zero. Rule 1 counted a topic twice when it was reachable both directly and through a library. A misspelled configuration key silently turned an all-of trigger into any-of in one standalone application. All three are fixed and covered by tests.
+
+### RQ2: Parameter recovery and drift detection
+
+**Which parameters can be recovered?** On synthetic ATM traces, S2M recovered topic rates within 3%, service times within 1%, and all observable trigger policies. It abstained on staleness windows and on periodic burstiness, as intended. H2.3-rep then tested recovery through real Cyclone DDS. We shifted 40% of the topic rates by $+50\%$ or $-35\%$ and doubled the service time on the busiest host. Calibration reduced the delivery error on separate traces in all 14 topologies, from a median of 6.2% to 1.8%. Because the perturbed values belong to the shared plan, this shows that S2M recovers known parameters, not that the simulator is faithful.
+
+**Does drift detection work without false alarms? (Confirmatory C-H3.)** Yes, within limits. A detector that compares observed with simulated latency must tolerate the constant offset between the two. With default tolerances, it raised an alarm on every nominal run (Table S11c). Wider tolerances remove these alarms, but the median p50 tolerance then grows to 56.0%. The nominal-relative detector avoids the offset (§4.3):
+
+- **False alarms (C-H3a):** none of the 12 held-out nominal runs raised an alarm. The tolerances stayed at the declared 25% (p50) and 35% (p95) on every topology.
+- **Detection (C-H3b):** all 12 global $1.50\times$ slowdowns were detected.
+
+Three limits apply. First, the raw detector also found all 12 slowdowns. The benefit is narrower tolerances, not better recall. Second, evidence for milder or local slowdowns is only exploratory. In the follow-up study, the detector found all 12 cases of a $1.50\times$ slowdown of one host and all 12 of a global $1.25\times$ slowdown, against 10 of 12 each for the raw detector. Third, the nominal runs must reflect the current host load. In one exploratory test, week-old nominal runs caused a false alarm on a saturated host (Table S24).
+
+### RQ3, part 1: Behaviour with independent mechanisms
+
+**Do shared CPU pools improve timing on DDS? (Confirmatory C-H1.)** No. We expected the shared CPU pool to reduce the median latency error, because co-located applications do compete for one core. The opposite trend appeared (Fig. 4). The p50 error improved on only 1 of 8 topologies, and its median rose from 0.349 to 0.677. The p95 error increased on all 8, and its median rose from 0.244 to 0.861.
+
+CPU saturation does not explain this. On Autoware, EdgeX and Home Assistant, the busiest container reached about 101% of its core, although we had planned a load of about 75% (Table S28a). On the five other topologies, however, the shared pool also increased the p95 error every time. Saturation did affect the independent stations: without calibration, their p95 error stayed within 35% on all five unsaturated topologies and on none of the three saturated ones.
+
+Calibration did not rescue the shared pool either: its median errors grew to 1.193 (p50) and 1.727 (p95). One possible reason is that measured service times already contain the waiting caused by CPU contention, so that the pool counts it twice. This is not a full explanation. The pool without calibration uses planned service times, and it failed as well. In the follow-up study, we fitted a pool with exact processor sharing to measured CPU time, which excludes waiting. It was still worse than calibrated independent stations on all 8 topologies (Table S29). We have not established the cause. We conclude only that the CPU-pool models tested here do not represent single-core container execution on this testbed.
+
+![Figure 4](figures/fig4_ch1_cpu.png)
+
+**Figure 4.** Latency errors on the eight DDS topologies of C-H1. Arrows lead from independent stations to the shared CPU pool. Crosses show the service-time baseline, computed from the same calibration run as the triangles. Dashed lines mark the tolerances. $^{\star}$Generated for this study. †Busiest container saturated its core (about 101% CPU)
+
+**Does calibrated simulation reproduce latency? (Post hoc.)** At first sight, yes for tail latency. Calibrated independent stations reached a median p95 error of 0.119, with 7 of 8 topologies within the 35% tolerance. Step 3 changes this picture. The service-time baseline uses the same calibration data, but no queueing and no simulation (Table 9).
+
+**Table 9.** Step 3 for latency on the eight DDS topologies of C-H1: calibrated independent stations against the service-time baseline (Online Resource 1, Table S31). A positive HL value favours the simulator
+
+| Metric |  |  | HL and 95% CI | Verdict (margin 0.05) |  |  |
+| --- | --- | --- | --- | --- | --- | --- |
+|  | Simulator | Baseline | Simulator | Baseline |  |  |
+| p95 | 0.119 | 0.166 | 7/8 | 7/8 | $+0.040$ [$+0.017, +0.064$] | explained by the baseline |
+| p50 | 0.286 | 0.401 | 4/8 | 2/8 | $+0.077$ [$+0.049, +0.138$] | simulator adds value |
+
+*Median error*
+
+*Within tolerance*
+
+- **Tail latency (p95): not counted as fidelity evidence.** The baseline is also within 35% on 7 of 8 topologies. The simulator had the lower error on 7 of 8 ($p = 0.008$), so it is not useless, but its median advantage of 0.040 is below our margin. Without calibration, the comparison was inconclusive (Table S31).
+- **Median latency (p50): limited evidence.** The simulator had the lower error on all 8 topologies ($p = 0.004$), and the advantage of 0.077 exceeds the margin. Simulated queueing thus appears to add information. The accuracy is still insufficient on half of the topologies, where the error exceeds the 25% tolerance.
+
+Two further comparisons put these errors in context. A second counterpart run predicts the evaluation runs far better than the simulator does: its median errors are 0.033 (p50) and 0.045 (p95). Much of the remaining error is therefore not random variation. Part of it may be the transport floor of 0.65–3.36 ms, which the simulator does not model (Table S18).
+
+**Can the times of unmodified brokers be calibrated on Mosquitto? (Confirmatory C-H2.)** Not reliably. Transit calibration kept every simulated queue stable and had the lowest median p50 error (0.300, against 0.351 with planned broker times and 0.358 with abstaining calibration). Its median p95 error, however, was the highest (0.320, against 0.278 and 0.287). It improved p50 on 4 of 8 topologies and p95 on 3 of 8 (Table S28b).
+
+A possible reason is a mismatch between the queueing model and the broker. Mosquitto probably forwards a message within microseconds, so that most of the observed transit time is a fixed offset in the network stack and the client. An M/M/1 queue describes such an offset poorly. We have not established this as the cause. A simpler fixed-delay estimate in the follow-up study was not confirmed either (Table S5b). All four p50 improvements were on existing models and none on the new ones, which we cannot explain. We therefore keep abstention as the default.
+
+Simulated tail latency was within 35% on 7 of 8 Mosquitto topologies even without calibration. We do not count this as fidelity evidence. Our service-time baseline has no broker and is therefore not a fair test on MQTT, so Step 3 is still open there.
+
+**What happens during network partitions?** The simulator models partitions only partly. In exploratory tests, we cut the network for ten seconds on seven DDS topologies and, for three of them, also on Mosquitto (Tables S13, S26). Two effects worked in opposite directions. Reconnection added delay: a median lag of 0.21–4.39 s on DDS and 0.68–2.14 s on Mosquitto. Reliable delivery shortened outages, because buffered messages were replayed after the cut. Adding a single reconnection delay of 0.59 s to $I_{\mathrm{dyn}}$ improved the impact error on only 3 of 5 held-out topologies. A better model would need to combine reconnection with buffering.
+
+### RQ3, part 2: Agreement by shared construction
+
+Crash effects depend mainly on placement, routing and trigger policies, which both sides read from the same plan.
+
+**Is agreement on crash rankings fidelity evidence?** No. The simulator ranked the crashes of Study 1 very well, but so did the closed-form baselines:
+
+- **Publisher crashes:** $\mathbf{R}$ reached a median $\rho$ of 0.931, against 0.916 for the simulator.
+- **Broker and host crashes:** $\mathbf{R}_{\mathrm{infra}}$ reached a median $\rho$ of 0.993, against 0.984. It also matched the stall sets at least as well on all 8 topologies (Fig. 5).
+
+A formula that uses only the deployment plan thus explains these crashes as well as simulation does. In Study 2, the simulator again ranked the impacts well (median $\rho = 0.979$), but the observed impact of each target was not saved. The baseline can therefore only be bounded (Table S11b). Because we cannot rule out shared construction, we do not count this agreement either.
+
+The dependency view and the graph simulators correlated less with observed message loss ($\rho = 0.40$–$0.65$; Table S23). They rank components by QoS-weighted criticality, whereas message loss depends on the raw message rate.
+
+![Figure 5](figures/fig5_infra.png)
+
+**Figure 5.** Infrastructure crashes in Study 1 (8 topologies, 172 targets, observed repetition 0 only; Online Resource 1, Table S11): simulator (circle) and closed-form baseline $\mathbf{R}_{\mathrm{infra}}$ (diamond), each compared with the observed counterpart. Both axes start at 0.88, not at zero
+
+**Do Mosquitto crashes give a different picture?** No. In 13 exploratory crash tests on three brokered topologies, the simulator matched all observed stall sets, and so did $\mathbf{R}_{\mathrm{infra}}$. Their median impact errors were 0.011 and 0.014 (Table S26). Two cases are still instructive, because the simulated impact was clearly wrong:
+
+- **Uncalibrated standby broker.** On Home Assistant, killing the active broker moved traffic to a standby that had carried none before, so S2M had abstained on its service time. The planned value saturated the simulated queue (impact 0.899, against 0.179 observed).
+- **Replica split-brain.** On Healthcare, replica heartbeats travel through the data broker. When it failed, all 20 standby replicas became active at once and duplicated deliveries (impact 0.235 simulated, $-0.142$ observed). This dependency comes from our generator, not from MQTT, and neither $\mathcal{G}$ nor $I_{\mathrm{dyn}}$ represents it.
+
+**Do the cascades hold in applications without generated stubs?** The generated stubs share their trigger logic with the simulator. To test cascades without them, we wrote two DDS robotics applications, one of which is the running example, and one MQTT building-automation application. They use no SaG code and perform real CPU work. The simulator predicted the stall sets of all 15 crashes exactly (Table 10).
+
+This is still shared construction, because we also declared the trigger policies in the models. $\mathbf{R}_{\mathrm{infra}}$ alone ignores these policies and matched only 7 of 15 stall sets. With the policies added, it matched all 15, with the same median impact error as the simulator (0.001; Table S30). The simulator therefore executes declared policies correctly, but it does not discover them.
+
+S2M provides a partial check, because it does not read the declared policies. Of the eight any-of or all-of policies, it recovered four from crash traces and gave no result for three. For the eighth, an all-of service with a single input, it returned any-of, which is equivalent in this case.
+
+**Table 10.** Exploratory results on three standalone applications written by the authors: latency errors after calibration, and crashes whose stall set was predicted exactly (Online Resource 1, Tables S15, S25, S27 and S30)
+
+| Application | p50 error | p95 error | Stall sets: simulator | Stall sets: $\mathbf{R}_{\mathrm{infra}}$ | Stall sets: $\mathbf{R}_{\mathrm{infra}}$ + policies |
+| --- | --- | --- | --- | --- | --- |
+| DDS pipeline (4 containers) | 0.368 | 0.096 | 3/3 | 1/3 | 3/3 |
+| DDS mesh (7 containers) | 0.468 | 0.389 | 6/6 | 3/6 | 6/6 |
+| MQTT building automation (7 containers) | 0.214 | 0.238 | 6/6 | 3/6 | 6/6 |
+
+Calibrated latency was mixed. Only the MQTT application met both tolerances. We have not computed the service-time baseline for these applications, so their latency agreement remains a candidate and is not counted.
 
 ### RQ4: Cost of twin services and counterpart
 
-Costs range from under a second to many hours on one machine (Table 10). On `atm`, `hybrid-verify` screened 39 faults in simulation and tested only 8 shortlisted ones on Docker. This took 107.4 min, with roughly one fifth of the Docker probes that exhaustive testing would need. These costs suggest a staged use: graph checks for each commit, simulation for each change set, shortlisted Docker probes at milestones, and full sweeps offline.
+Costs range from under a second to many hours on one machine (Table S32):
 
-**Table 10.** Measured single-machine cost of twin services and containerised counterpart sweeps
+- **Graph checks and simulators:** at most 1.01 s for the change gate on models with 29–444 components.
+- **Queue-flow simulation:** 1.5–4.3 s per fault.
+- **Hybrid verification:** 107.4 min on `atm`. It screened 39 faults in simulation and tested only 8 of them on Docker, about one fifth of an exhaustive test.
+- **Confirmatory study:** 95.3 min for 124 runs.
 
-| Artefact | Workload | Cost |
-| --- | --- | --- |
-| Change gate (analysis + checks) | ATM scale family, 29–444 components | 0.01–1.01 s |
-| Graph simulators ($I^*, I_{\mathrm{comp}}$) | 5-seed / exhaustive sweep, `atm` (74) / `av` (152) | 0.06–0.45 s |
-| Queue-flow simulator ($I_{\mathrm{dyn}}$) | per fault (`atm`/`av`) | 1.5–4.3 s |
-| Hybrid verification (in-process / Docker) | `tiny_system` (17); `atm` (39 screened, 8 probed $\times$ 3) | 54.2 s; 107.4 min |
-| Confirmatory suite (DDS + Mosquitto) | C-H1 (32) + C-H2 (32) + C-H3 (60) = 124 runs | 95.3 min ($\approx$46 s/run) |
-| Fault, standalone & preliminary sweeps | MQTT faults (44); IoT mesh (18); H2.3-rep (28); Study 1 (2,738 obs. runs) | 36.4 m; 12.9 m; 34.9 m; $\approx$56 h |
+This suggests a staged use: graph checks for each commit, simulation for each change set, a Docker shortlist at milestones, and full sweeps offline.
 
 ## Discussion and Threats to Validity
 
-### Lessons from applying the method
+### Implications for model-driven twin engineering
 
-**Classifying mechanisms first changed our conclusions.** Without the classification and the closed-form baselines, the crash rankings would have looked like strong evidence of fidelity ($\rho > 0.9$). Where we could compare them directly, closed-form baselines explained them about as well. Similarly, an ablation showed that most of an earlier latency improvement came from sleep times in our own emulated broker relays (§5.2). In both cases, agreement would have been over-interpreted if we had only compared traces.
+**Consistency is not fidelity.** Generators make it easy to derive a simulator and a running counterpart from one model. Their agreement then shows that the generators are consistent. It does not show that the simulator is faithful. A model-driven workflow should therefore record which counterpart mechanisms are independent of the model, which inherit its assumptions, and which are stubbed. This applies wherever both sides of a comparison come from one model.
 
-What remains as fidelity evidence? The clearest evidence concerns tail latency: calibrated independent stations reproduced p95 latency within 35% on 7 of 8 DDS topologies (§6.3). This was a secondary result, and it did not extend to median latency (within 25% on 4 of 8).
+**Simple baselines should be routine.** Three of our strongest-looking results became weaker when we looked for a simpler explanation. Crash rankings with $\rho > 0.9$ were matched by formulas over the deployment plan. An earlier latency gain came mostly from sleep times in our own emulated brokers (§6.3). The agreement on tail latency was largely explained by service times alone. We found the last one only because we applied our own Step 3 to our best result. We recommend choosing baselines and margins before the experiments, which we did not do for crashes.
 
-**When is discrete-event simulation worth its cost?** For open-loop crashes it was not needed, because $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ predicted them about as well at almost no cost. The simulator can add value only for dynamic behaviour, where our evidence differs by phenomenon:
+**What remains as fidelity evidence?** Little, for this simulator and this testbed. Among the results we could test in Step 3, simulation clearly beat its baseline only for median latency on DDS, and there the error exceeded our tolerance on half of the topologies. This is still a useful outcome, because it prevents a claim that a plain comparison would have supported. The counterpart also remains useful: it checks that declared policies are executed correctly, and it exposes mechanisms that the model lacks, such as reconnection lag, message replay and the split-brain of replicas.
 
-- **Reactive cascades:** matched in three single-host applications, but by shared construction, because the simulator and the applications follow the same declared trigger policies. A closed-form baseline with these policies did about as well.
-- **Steady-state timing:** on single-core DDS hosts, calibrated independent stations tracked tail latency best among the arms we tested, but median latency remained inaccurate. The shared-CPU models increased error; we have not established why, and the result applies only to the models we tested. Broker calibration on Mosquitto is unconfirmed: it gave no reliable improvement under our workloads and model assumptions, which does not rule out other calibration approaches.
-- **Network partitions:** only partly modelled, because a single delay does not capture reliable replay.
-- **Queue overflow and back-pressure:** not triggered in our nominal full-rate runs, and therefore not validated.
+### When is discrete-event simulation worth its cost?
 
-**The drift detector is usable within limits.** Comparing new runs with earlier nominal runs removes the constant simulator offset. The confirmed result covers same-session comparisons and a global $1.50\times$ slowdown on this testbed. Its demonstrated benefit is narrower tolerance at the same observed recall, rather than improved recall. The result supports the use of the detector as a monitor and says nothing about the fidelity of the simulator.
+- **Crashes:** the closed-form baselines suffice, at almost no cost. If components react to missing inputs, the declared trigger policies must be included.
+- **Tail latency:** calibrated service times alone give a similar estimate.
+- **Median latency:** simulation helps, but its accuracy must be checked for each system.
+- **Network partitions:** modelled only partly, because a single delay does not capture message replay.
+- **Queue overflow and back-pressure:** not triggered in our runs, and therefore not validated.
 
-**Static tiers serve a different purpose.** $G_{\mathrm{an}}$, $I^*$ and $I_{\mathrm{comp}}$ rank components by QoS-weighted criticality and support design-time review. They are not designed to predict message loss, for which the rate-based baselines are the better choice.
-
-**Implications for model-driven twin engineering.** Consistency between artefacts derived from one model should not be treated as sufficient evidence of fidelity. A model-driven workflow should record which counterpart mechanisms are independent of the model, which inherit its assumptions, and which are stubbed. A generated counterpart remains useful for checking consistency and executing declared policies, even where it cannot validate the simulator. We applied the method only to publish–subscribe systems, but the question it asks arises wherever both sides of a comparison are generated from one model.
+The drift detector can be used as a monitor, but it is confirmed only within one session and for a global $1.50\times$ slowdown on this testbed.
 
 ### From prototype to deployed twin instance
 
-Four artefacts are intended for reuse in a deployed digital twin instance (DTI): the metamodel, the trace schema, the calibrator with its drift detector, and the assessment method. We have not tested this transfer. A DTI would replace the generated stubs with instrumented production services. It would also need three capabilities that we have only designed: continuous telemetry ingestion, detection of topology changes with model repairs reviewed by an engineer, and actuation approved by an engineer. Once real services run, the classification in Table 4 would have to be repeated, because mechanisms that are stubbed today would become independent.
+Four artefacts are intended for reuse in a deployed digital twin instance: the metamodel, the trace format, the calibrator with its drift detector, and the assessment method. We have not tested this transfer. An instance would replace the stubs with instrumented production services. It would also need continuous telemetry, detection of topology changes, and actuation approved by an engineer, which we have only designed. The classification in Table 5 would then have to be repeated, because mechanisms that are stubbed today would become independent.
 
 ### Threats to validity
 
-**Construct validity.** Observed impact $I_{\mathrm{obs}}$ uses the same delivery-loss definition as $I_{\mathrm{dyn}}$, and Jaccard similarity ignores partial stalls. The classification in Table 4 is our own judgement; other analysts might draw some boundaries differently. Step 3 uses no predefined equivalence margin, so “about as well” is our judgement; future applications should set a margin in advance. Latency combines shared service times with independent scheduling and transport, so part of the latency agreement may also be due to shared construction. We assess timing using p50 and p95 at fixed planned loads, not by jitter or behaviour under varying load. The five models inspired by open-source systems use documented component names, but we chose their rates, QoS and placement. The ATM model and the eight topologies generated for Part V are synthetic.
+**Construct validity.** The classification in Table 5 is our own judgement, and other analysts might draw some boundaries differently. For crashes, “about as well” has no predefined margin. For latency, the verdict depends on the margin: the confidence interval for p95 ([$+0.017, +0.064$]) includes values above 0.05, so a smaller margin would have led to a different verdict. Observed impact $I_{\mathrm{obs}}$ uses the same definition of delivery loss as $I_{\mathrm{dyn}}$, and Jaccard similarity ignores partial stalls. We assess timing by p50 and p95 at fixed planned loads, not by jitter or under varying load. The five models inspired by open-source systems use documented component names, but we chose their rates, QoS and placement. The ATM model and the topologies generated for the confirmatory study are synthetic.
 
-**Internal validity.** H2.3-rep and Part V have no independent timestamp from before execution (§5.2, Table S5c). Blinding and sealing protect the analysis but cannot replace such a timestamp. Part V was also repeated in full after a first sweep with empty traces, and one validity rule was changed in between. The first sweep was deleted, so our account of it rests on a local session log. The causes of the two unconfirmed results in C-H1 and C-H2 remain open. The difference between existing and new models in C-H2 was noticed after the fact and remains unexplained. Generated mechanisms can also introduce dependencies that the model lacks, as the `healthcare` split-brain showed.
+**Internal validity.** H2.3-rep and the confirmatory study have no independent timestamp from before execution (§6.2, Table S5c). Blinding and sealing protect the analysis but cannot replace such a timestamp. The first sweep of the confirmatory study was deleted, so our account of it rests on a local session log. The service-time baseline was defined after the confirmatory results were known, although its rule was fixed before it was computed. We offer possible reasons for the unconfirmed results in C-H1 and C-H2, but we have not established them. In C-H1, three topologies ran at a higher load than planned.
 
-**External validity.** All Docker experiments ran on one Linux workstation over a local bridge. Physical network cards, propagation delay, switches and clock skew between hosts are therefore not covered. Injected faults were limited to kills, pauses and packet drops with `tc`. The three standalone applications are small, run on a single host, were instrumented by hand, and were written by us together with their models. Kafka, C++ and ROS 2 back-ends were not tested, and Rule 7 is exercised only on `atm_two_tier`.
+**External validity.** All Docker experiments ran on one Linux workstation over a local bridge. Physical network cards, propagation delay, switches and clock skew between hosts are therefore not covered. Injected faults were limited to kills, pauses and dropped packets. The three standalone applications are small, run on a single host, were instrumented by hand, and were written by us together with their models. Kafka, C++ and ROS 2 back-ends were not tested, and Rule 7 is exercised only on `atm_two_tier`.
 
-**Conclusion validity.** The topologies were generated or selected by hand, not sampled at random, so $p$-values describe this corpus only. The confirmatory blocks have 8 to 12 topologies. Intervals are therefore wide: zero false alarms in 12 runs is compatible with a true rate of up to 26.5%. An unconfirmed hypothesis in such a small sample is not proof that no effect exists.
+**Conclusion validity.** The topologies were generated or selected by hand, not sampled at random, so $p$-values describe this corpus only. The 16 topologies of the confirmatory study come from 14 base models and are therefore not fully independent. Its blocks have only 8 to 12 topologies, and intervals are wide: zero false alarms in 12 runs is compatible with a true rate of up to 26.5%. An unconfirmed hypothesis in such a small sample is not proof that no effect exists.
 
 ## Conclusion
 
-In a pre-deployment setting, a digital twin prototype may be assessed against an executable counterpart generated from the same architecture model. Agreement between the two is therefore not automatically evidence of fidelity. Our main contribution is an *independence-aware fidelity assessment method* (**C3**) that makes this distinction explicit. It classifies counterpart mechanisms as independent, shared or stubbed before comparison, counts agreement only on independent mechanisms as fidelity evidence, and checks crash results against closed-form baselines. The method builds on a single typed graph metamodel that feeds all analysis and simulation views (**C1**) and on the generation of DDS and MQTT counterparts with trace-based calibration (**C2**).
+Before deployment, a digital twin prototype can often be compared only with a counterpart generated from the same model. For this situation, we presented an *independence-aware fidelity assessment method* (**C3**). It classifies mechanisms as independent, shared or stubbed, and tests simulator results against closed-form baselines. The method builds on a single graph metamodel (**C1**) and on generated DDS and MQTT counterparts with trace-based calibration (**C2**).
 
-Applying the method changed what we can claim. Crash results appeared to show strong agreement, but closed-form baselines predicted them about as well. This includes the cascades in three standalone applications we wrote ourselves, once the declared trigger policies were added to the baseline. We therefore do not count this agreement as evidence of fidelity. Regarding independent timing behaviour, neither simulator hypothesis was confirmed: the tested shared-CPU model increased tail-latency error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on Mosquitto. In a secondary analysis, calibrated independent stations kept p95 latency error within 35% on 7 of 8 DDS topologies, although median latency remained inaccurate. Separately, the drift detector met its criteria for same-session, global $1.50\times$ slowdowns, with narrower tolerances than a detector based on simulator residuals at the same recall.
+The method changed what we can claim. Crash results and tail latency both appeared to show strong agreement, but simple baselines explained them about as well. Only median latency showed a clear benefit of simulation, with insufficient accuracy on half of the DDS topologies. Neither proposed improvement of simulator timing was confirmed. The drift detector met its criteria, but it is a monitor, not fidelity evidence.
 
-These findings are limited to a single workstation and to models that are either generated or hand-curated. Future work will extend the evaluation to multi-host networks and additional middleware, improve the host-CPU, broker and partition models, and study the transition from a prototype to a deployed twin instance (§7.2). More generally, when a model and its counterpart share the same origin, their agreement should be assessed for independence before it is reported as fidelity.
+These findings are limited to a single workstation and to generated or hand-curated models. Future work will extend the evaluation to several hosts and further middleware, improve the CPU, broker and partition models, and study the transition to a deployed twin instance. More generally, when a model and its counterpart share the same origin, their agreement should be assessed for independence before it is reported as fidelity.
 
 ## Declarations
 
 **Funding.** No funds, grants or other support were received.
 
-**Competing interests.** The authors have no relevant financial or non-financial competing interests to declare.
+**Competing interests.** The authors have no relevant financial or non-financial interests to disclose.
 
 **Ethics approval and consent to participate/publish.** Not applicable.
 
 **Author contributions.** **Ibrahim Onuralp Yigit:** Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing – original draft, Visualization. **Feza Buzluca:** Conceptualization, Methodology, Validation, Writing – review and editing, Supervision.
 
-**Data and code availability.** The SaG framework is available at https://github.com/onuralpyigit/software-as-a-graph [18], release `edt-sosym-submission-v1`. The repository contains Online Resource 1 (`docs/research/edt-sosym/SUPPLEMENT.md`), the study protocols (`docs/research/fidelity/PREREGISTRATION.md`), the topologies generated for Part V (`data/scenarios_confirmatory/`), the run manifests, logs and result summaries of Parts III–VI, the result summaries of Study 2, the Mosquitto experiments, the standalone applications and the post hoc analyses (`results/`; `results/README.md` maps each folder to its study and tables), the source code of the three standalone applications (`examples/independent_*`) and the reproduction scripts (`reproduce/`). The sealed traces of Parts III–VI (606 MiB) are archived on Zenodo (**[TBD: Zenodo DOI]**). **[TBD: State where the Study 1 traces are available.]**
+**Data and code availability.** The SaG framework is available at https://github.com/onuralpyigit/software-as-a-graph [16], release `edt-sosym-submission-v1`. The repository contains Online Resource 1 (`docs/research/edt-sosym/SUPPLEMENT.md`), the study protocols (`docs/research/fidelity/PREREGISTRATION.md`), the topologies generated for the confirmatory study (Part V) (`data/scenarios_confirmatory/`), the run manifests, logs and result summaries of Parts III–VI, the result summaries of Study 2, the Mosquitto experiments, the standalone applications and the post hoc analyses (`results/`; `results/README.md` maps each folder to its study and tables), the source code of the three standalone applications (`examples/independent_*`) and the reproduction scripts (`reproduce/`). The sealed traces of Parts III–VI (606 MiB) are archived on Zenodo (**[TBD: Zenodo DOI]**). The Study 1 traces (about 12 GB) are archived there separately (**[TBD: Zenodo DOI, Study 1]**).
 
-**Prior and concurrent work.** This paper extends the graph model of Yigit & Buzluca [16]. A companion manuscript is under review at the Journal of Systems and Software [17]. It compares analytical and learned rankings of critical components against simulator labels. The two manuscripts share the graph model and its two views, dependency Rules 1–6, topic weights, basic versions of three simulators, one closed-form baseline and models from the same corpus. They address different research questions and report no common experimental result (§1). A separate tool paper in preparation covers modelling, diagnosis and refactoring; it does not include the counterpart generation, calibration or fidelity assessment presented here.
+**Prior and concurrent work.** This paper extends the graph model of Yigit & Buzluca [17]. A companion manuscript is under review at the Journal of Systems and Software [18]. Section 1 lists the shared background; the two manuscripts report no common experimental result. A separate tool paper in preparation covers modelling, diagnosis and refactoring. It does not include the twin method or experiments presented here.
 
-**Use of generative AI.** During the preparation of this work, the authors used Anthropic's Claude (including Claude Opus 5.5 and 5.6) and Google's Gemini (including Gemini Neon and Hydrogen) to draft and revise manuscript text, for LaTeX typesetting and formatting, for internal peer-review checks, and to develop reproduction and analysis scripts. In the confirmatory study (Part V), the authors proposed the hypotheses and approved the experiment plan before execution. Working from that plan, a Gemini-based coding assistant drafted the protocol text, wrote the study scripts, and launched the container runs and the analysis. It also diagnosed the fault in the discarded first sweep and made the corrections described in Table S5c. The authors reviewed, edited and verified the AI-assisted text, code, figures and reported numbers against archived experimental artefacts and automated tests. The research questions, the interpretation of results and all scientific claims are the authors' own, and the authors take full responsibility for the content of the publication.
+**Use of generative AI.** During the preparation of this work, the authors used Anthropic's Claude (including Claude Opus 5.5 and 5.6) and Google's Gemini (including Gemini Neon and Hydrogen) to draft and revise manuscript text, for LaTeX typesetting and formatting, for internal peer-review checks, and to develop reproduction and analysis scripts. In the confirmatory study, the authors proposed the hypotheses and approved the experiment plan before execution. Working from that plan, a Gemini-based coding assistant drafted the protocol text, wrote the study scripts, and launched the container runs and the analysis. It also diagnosed the fault in the discarded first sweep and made the corrections described in Table S5c. The authors reviewed, edited and verified the AI-assisted text, code, figures and reported numbers against archived experimental artefacts and automated tests. The research questions, the interpretation of results and all scientific claims are the authors' own, and the authors take full responsibility for the content of the publication.
 
 ## References
 
@@ -522,9 +582,9 @@ These findings are limited to a single workstation and to models that are either
 13. David Jones, Chris Snider, Aydin Nassehi, Jason Yon, and Ben Hicks. Characterising the digital twin: A systematic literature review. *CIRP Journal of Manufacturing Science and Technology*, 29: 36–52, 2020. https://doi.org/10.1016/j.cirpj.2020.02.002.
 14. Louise Wright and Stuart Davidson. How to tell the difference between a model and a digital twin. *Advanced Modeling and Simulation in Engineering Sciences*, 7: 13, 2020. https://doi.org/10.1186/s40323-020-00147-4.
 15. ISO. ISO 23247-1:2021 automation systems and integration –- digital twin framework for manufacturing –- part 1: Overview and general principles. Technical report, International Organization for Standardization, 2021.
-16. Ibrahim Onuralp Yigit and Feza Buzluca. A graph-based dependency analysis method for identifying critical components in distributed publish–subscribe systems. In *Proc. IEEE Int. Conf. on Recent Advances in Systems Science and Engineering (RASSE)*, pages 1–9, 2025. https://doi.org/10.1109/RASSE64831.2025.11315354.
-17. Ibrahim Onuralp Yigit and Feza Buzluca. Software-as-a-Graph: When does graph learning improve cascade-impact ranking in publish–subscribe systems? Manuscript under review at the Journal of Systems and Software, 2026\natexlaba.
-18. Ibrahim Onuralp Yigit and Feza Buzluca. Software-as-a-Graph [software]. GitHub, https://github.com/onuralpyigit/software-as-a-graph (accessed 20 December 2026), 2026\natexlabb. Release edt-sosym-submission-v1; protocol commits and execution dates are listed in Online Resource 1, Table S5c.
+16. Ibrahim Onuralp Yigit and Feza Buzluca. Software-as-a-Graph [software]. GitHub, https://github.com/onuralpyigit/software-as-a-graph (accessed 20 December 2026), 2026\natexlaba. Release edt-sosym-submission-v1; protocol commits and execution dates are listed in Online Resource 1, Table S5c.
+17. Ibrahim Onuralp Yigit and Feza Buzluca. A graph-based dependency analysis method for identifying critical components in distributed publish–subscribe systems. In *Proc. IEEE Int. Conf. on Recent Advances in Systems Science and Engineering (RASSE)*, pages 1–9, 2025. https://doi.org/10.1109/RASSE64831.2025.11315354.
+18. Ibrahim Onuralp Yigit and Feza Buzluca. Software-as-a-Graph: When does graph learning improve cascade-impact ranking in publish–subscribe systems? Manuscript under review at the Journal of Systems and Software, 2026\natexlabb.
 19. Werner Kritzinger, Matthias Karner, Georg Traar, Jan Henjes, and Wilfried Sihn. Digital twin in manufacturing: A categorical literature review and classification. *IFAC-PapersOnLine*, 51 (11): 1016–1022, 2018. https://doi.org/10.1016/j.ifacol.2018.08.474.
 20. Nikolai Striffler and Tobias Voigt. Concepts and trends of virtual commissioning – A comprehensive review. *Journal of Manufacturing Systems*, 71: 664–680, 2023. https://doi.org/10.1016/j.jmsy.2023.10.013.
 21. Douglas C. Schmidt. Model-driven engineering. *IEEE Computer*, 39 (2): 25–31, 2006. https://doi.org/10.1109/MC.2006.58.
