@@ -85,7 +85,7 @@ SEEDS = (42, 123, 456, 789, 2024)
 
 
 def _r_infra(plan: Dict[str, Any], target: str) -> float:
-    """Closed-form Eq. (2) infrastructure crash loss for a broker or host target."""
+    """Closed-form Eq. (3) infrastructure crash loss for a broker or host target."""
     failed = set(study._failed_with(plan, target)) | {target}
     num = 0.0
     den = 0.0

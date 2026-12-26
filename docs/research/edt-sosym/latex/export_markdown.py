@@ -29,8 +29,9 @@ DRAFT_SECTIONS = DRAFT_DIR / "sections"
 FIG_FILES = {
     "fig:architecture": ("fig1_architecture.png", "Figure 1"),
     "fig:metamodel": ("fig2_metamodel.png", "Figure 2"),
-    "fig:ch1": ("fig3_ch1_cpu.png", "Figure 3"),
-    "fig:infra": ("fig5_infra.png", "Figure 4"),
+    "fig:decision": ("fig3_decision.png", "Figure 3"),
+    "fig:ch1": ("fig4_ch1_cpu.png", "Figure 4"),
+    "fig:infra": ("fig5_infra.png", "Figure 5"),
 }
 
 SECTION_ORDER = [
@@ -39,10 +40,11 @@ SECTION_ORDER = [
     ("sec2_background", "2. Background and Related Work"),
     ("sec3_architecture", "3. Metamodel and Twin Architecture"),
     ("sec4_transformations", "4. Model-to-System Generation and System-to-Model Calibration"),
-    ("sec5_fidelity", "5. Fidelity Assessment and Empirical Design"),
-    ("sec6_evaluation", "6. Evaluation"),
-    ("sec7_discussion", "7. Discussion and Threats to Validity"),
-    ("sec8_conclusion", "8. Conclusion"),
+    ("sec5_method", "5. Independence-Aware Fidelity Assessment"),
+    ("sec6_design", "6. Study Design"),
+    ("sec7_evaluation", "7. Evaluation"),
+    ("sec8_discussion", "8. Discussion and Threats to Validity"),
+    ("sec9_conclusion", "9. Conclusion"),
     ("declarations", "Statements and Declarations"),
 ]
 

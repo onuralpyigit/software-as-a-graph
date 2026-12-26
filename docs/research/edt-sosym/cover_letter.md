@@ -4,19 +4,20 @@ Dear Editors of the EDTConf Theme Section,
 
 We submit our manuscript, *"Independence-Aware Fidelity Assessment of Digital Twin Prototypes: A Model-Driven Approach for Publish–Subscribe Systems"*, for consideration as a Theme Section Paper in *Software and Systems Modeling*.
 
-**Problem.** Before deployment, no physical system is available against which a digital twin prototype (DTP) can be compared. An executable counterpart can be generated from the same architecture model, but agreement between the two may then merely reflect shared modelling assumptions. We call this *agreement by shared construction*.
+**Problem.** Before deployment, a digital twin prototype (DTP) has no physical system to be compared with. An executable counterpart can be generated from the same architecture model, but their agreement may then merely reflect shared assumptions. We call this *agreement by shared construction*.
 
 **Contributions.** The paper makes three contributions, all implemented in the open-source Software-as-a-Graph (SaG) framework:
 
 - **C1: Unified model-based engineering of architectural DTPs.** One typed graph metamodel with well-formedness rules provides both the structural view used for simulation and the derived dependency view used for analysis.
 - **C2: Model-to-System generation and System-to-Model calibration.** The same model is compiled into executable DDS or MQTT counterparts. Simulator parameters are estimated from their traces, with explicit abstention when they are not identifiable, and a drift detector compares new runs with nominal ones.
-- **C3: Independence-aware fidelity assessment (main contribution).** The method classifies counterpart mechanisms as independent, shared or stubbed, counts only agreement on independent mechanisms as fidelity evidence, and tests crash-related agreement against closed-form baselines. C1 and C2 provide the basis on which it is built and evaluated.
+- **C3: Independence-aware fidelity assessment (main contribution).** The method classifies counterpart mechanisms as independent, shared or stubbed, counts only agreement on independent mechanisms as fidelity evidence, and tests simulator results against closed-form baselines. C1 and C2 provide the basis on which it is built and evaluated.
 
 **Main findings.** We applied the method in a blinded study of 124 container runs on 16 topologies, together with earlier crash experiments and exploratory tests.
 
 - Closed-form baselines predicted observed crash impact about as well as the simulator did. We therefore do not count crash agreement as fidelity evidence.
 - Neither simulator timing hypothesis was confirmed. Shared host-CPU pools increased tail-latency error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on Mosquitto.
-- Tail latency gave the clearest fidelity evidence. In a secondary analysis, calibrated independent stations reproduced p95 latency within 35% on 7 of 8 DDS topologies, but median latency within 25% on only 4 of 8.
+- The calibrated simulator reproduced tail latency (p95) within 35% on 7 of 8 DDS topologies, but a formula that uses only service times did so as well. We therefore do not count this result as fidelity evidence either.
+- For median latency, the simulator beat that formula on all 8 DDS topologies, but its error was within 25% on only 4 of them. This is limited evidence. The latency baseline was defined after the confirmatory results were known, and the paper says so.
 - The drift detector met its criteria: no false alarm on 12 topologies and all 12 global 1.5× slowdowns detected. This result concerns monitoring, not simulator fidelity.
 
 We report the negative and inconclusive results in full. The study protocols are kept in our public repository, not in an external registry. The confirmatory protocol was committed only after the runs; the paper states this, and Table S5c of Online Resource 1 gives the timeline.
@@ -37,7 +38,7 @@ The paper cites the JSS manuscript and explains this relation in Section 1. We c
 
 **Other work.** The graph model extends Yigit and Buzluca (IEEE RASSE 2025), which is cited in the paper. A tool paper in preparation covers modelling, quality diagnosis and refactoring, and does not include the twin method or the evaluation presented here.
 
-**Material.** The manuscript has 27 pages, 4 vector figures and 10 tables. Online Resource 1 (Tables S1–S30) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release `edt-sosym-submission-v1`), and the sealed traces of Parts III–VI are archived on Zenodo ([TBD: DOI]).
+**Material.** The manuscript has 27 pages, 5 vector figures and 10 tables. Online Resource 1 (Tables S1–S32) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release `edt-sosym-submission-v1`), and the sealed traces of Parts III–VI are archived on Zenodo ([TBD: DOI]). The Study 1 traces are in a separate Zenodo archive ([TBD: DOI, Study 1]).
 
 Sincerely,  
 Ibrahim Onuralp Yigit (Corresponding author, `yigiti@itu.edu.tr`) and Feza Buzluca (`buzluca@itu.edu.tr`)  

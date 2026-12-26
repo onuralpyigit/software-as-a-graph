@@ -1,0 +1,89 @@
+\section{Study Design}
+\label{sec:design}
+\label{sec:protocol}
+
+Table~\ref{tab:evidence_overview} lists all evidence to which we apply the method. Only the first two rows, the confirmatory study, are reported as confirmatory.
+
+\begin{table}[t]
+\centering
+\caption{Evidence sources. Tables~S\emph{n} are in Online Resource~1}
+\label{tab:evidence_overview}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth} c >{\raggedright\arraybackslash}Y@{}}
+\toprule
+Evidence source & Status & Scale & RQ & What it can show \\
+\midrule
+C-H1 and C-H2: DDS host CPU, MQTT calibration (Table~\ref{tab:conf_design}) & Confirmatory & 16 topologies, 64 runs & RQ3 & simulator timing \\
+C-H3: drift detection (Table~\ref{tab:conf_design}) & Confirmatory & 12 topologies, 60 runs & RQ2 & monitor performance \\
+\midrule
+Automated tests (S6) & Verification & 33 models, 156 tests & RQ1 & consistency \\
+H2.3-rep: recovery of perturbed parameters (S20) & Replication & 14 topologies, 28 runs & RQ2 & parameter recovery \\
+H2.1-rep and ablation of emulated relays (S16, S21) & Replication & 13 topologies, 39 runs & RQ3 & confounded \\
+Study~1: crashes (S9, S11, S23) & Preliminary, inconclusive & 8 topologies, 2,738 observed runs & RQ3 & shared construction \\
+Study~2: larger DDS sweep (S10--S12) & Preliminary, 4 deviations & 14 topologies, 853 runs & RQ3 & superseded \\
+\midrule
+Service-time baseline for latency (S31) & Post hoc & the 64 runs of C-H1 and C-H2 & RQ3 & Step~3 for latency \\
+Follow-up study (S5b, S5c, S29) & Exploratory & 16 topologies, 160 runs & RQ2, RQ3 & descriptive only \\
+DDS drift at $1.25\times$--$3.00\times$ (S19, S24) & Exploratory & 6 topologies, 5 levels & RQ2 & monitor performance \\
+Network partitions and latency floor (S13, S18, S26) & Exploratory & 7 DDS and 3 MQTT topologies & RQ3 & independent behaviour \\
+Mosquitto crashes (S26) & Exploratory & 3 topologies, 13 crashes & RQ3 & shared construction \\
+Three standalone applications (Table~\ref{tab:standalone}) & Exploratory & 4, 7 and 7 containers & RQ3 & crashes: shared; latency: candidate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Versions of the simulator}
+\label{sec:arms}
+
+We compare several versions of $\Idyn$. The labels in parentheses are those used in the protocols and in Online Resource~1.
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Baseline engine} (S0): no broker stations and no host-CPU model.
+  \item \textbf{Independent stations} (S1): adds DDS deadline semantics and replica awareness. Each application is served independently of the others on its host.
+  \item \textbf{Shared CPU pool} (S2): applications on one host compete for a non-preemptive CPU pool. Brokers are stations with their planned service time, so we call this version \emph{planned broker times} in the MQTT experiments.
+  \item \textbf{Calibrated versions} (S3), fitted on a separate counterpart trace. On DDS, these are \emph{calibrated independent stations} (S3$_{\mathrm{S1}}$) and the \emph{calibrated shared pool} (S3$_{\mathrm{S2}}$). On MQTT, \emph{abstaining calibration} (S3$_{\mathrm{abstain}}$) leaves the broker time at its planned value, whereas \emph{transit calibration} (S3$_{\mathrm{transit}}$) estimates it with Eq.~\eqref{eq:mm1inv}.
+\end{itemize}
+
+\subsection{Confirmatory study}
+\label{sec:confirmatory}
+
+The confirmatory study (Part~V of the protocol file) comprises 124 Docker runs in three blocks (Table~\ref{tab:conf_design}). C-H1 and C-H2 test two proposed improvements of simulator timing. C-H3 tests the drift detector, which compares counterpart runs only and is therefore not evidence of simulator fidelity.
+
+\paragraph{Topologies.}
+The study uses 16 topologies. Eight were generated for it and not used during development. The other eight are existing models that were run with fresh seeds. They come from only six base models, because EdgeX and Home Assistant appear both in C-H1 and in C-H2. For C-H1, we removed the brokers from the four existing models (ATM, Autoware, EdgeX and Home Assistant) so that they run as peer-to-peer DDS.
+
+\begin{table}[t]
+\centering
+\caption{Design of the confirmatory study. All runs last 35\,s with a 5\,s warm-up. Calibration and evaluation runs are separate. HL: Hodges--Lehmann estimate}
+\label{tab:conf_design}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.07\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} c >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}Y@{}}
+\toprule
+Block & Question & $n$ (runs) & Setup & Decision rule \\
+\midrule
+\textbf{C-H1} & Does a shared CPU pool reduce latency error compared with independent stations? & 8 (32) & Brokerless DDS; stubs that burn CPU time; one CPU core per host; planned load of the busiest host $u \approx 0.75$; 1 calibration and 3 evaluation runs & C-H1a (primary, p50, one-sided): Holm-adjusted $p < 0.05$, HL $> 0$ and $\ge 6/8$ wins. C-H1b (secondary, p95): two-sided. Exact Wilcoxon tests \\
+\textbf{C-H2} & Does transit calibration of the broker reduce latency error? & 8 (32) & Native Mosquitto; stubs that sleep; 1 calibration and 3 evaluation runs & Four one-sided exact Wilcoxon tests (p50 and p95, against planned broker times and abstaining calibration): Holm-adjusted $p < 0.05$, HL $> 0$ and median delivery error $\le 0.05$ \\
+\textbf{C-H3} & Does nominal-relative drift detection avoid false alarms and detect a global $1.50\times$ slowdown? & 12 (60) & 6 DDS and 6 MQTT topologies; per topology, 3 nominal fitting runs, 1 held-out nominal run and 1 run with all application service times slowed & C-H3a: false positives $\le 1/12$ and median p50 tolerance $\le 0.30$. C-H3b: recall $\ge 10/12$ (binomial $p < 0.02$ vs.\ 0.50), at least the raw recall, and p50 tolerances narrower than raw (Wilcoxon $p < 0.01$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Blinding and testbed.}
+The program that ran the containers contains no simulator, calibration or statistics code, which a unit test checks. It shuffles the run order, but keeps the five C-H3 runs of each topology in one session. A run is valid only if its containers stay alive and its topic rates are within 10\% of the plan. The analysis can start only after all traces have been sealed with SHA-256 checksums. Simulator results are medians over five seeds. All runs used one Linux workstation (Intel Core i7-1370P, 20 logical CPUs, 30\,GiB RAM, Docker~29.1.3).
+
+\paragraph{Registration and deviations.}
+All protocols are kept in one file in our public Git repository~\citep{sag-software}, not in an external registry. Readers should know four facts, which Table~S5c documents in full:
+\begin{itemize}[leftmargin=*,nosep]
+  \item The protocols of the confirmatory study and of H2.3-rep were written before the runs but committed only afterwards, by about 6 and 20 hours. They have no independent timestamp from before execution.
+  \item The reported sweep is the second one. A path error had left all trace archives of the first sweep empty. It was discarded before any simulator comparison was possible.
+  \item Between the two sweeps, one validity rule was changed. It had rejected all nine runs of one MQTT topology because native brokers write no trace records.
+  \item In C-H3, the raw comparator used one simulator seed instead of five. The follow-up study repeated this comparison with five seeds and reached the same conclusion.
+\end{itemize}
+
+\subsection{Earlier and follow-up studies}
+\label{sec:otherstudies}
+
+Study~1 was inconclusive on whether the shared CPU pool ranks publisher crashes better than the baseline engine (one-sided $p = 0.098$). Its archived traces provide the crash benchmark in Fig.~\ref{fig:infra}. Study~2 had four protocol deviations, so we repeated its latency and calibration hypotheses with full safeguards as H2.1-rep and H2.3-rep. An ablation of H2.1-rep showed that most of the apparent latency gain came from sleep times in our own emulated DDS broker relays (Table~S21). For this reason, the confirmatory study uses only brokerless DDS and native Mosquitto.
+
+The follow-up study (Part~VI) was designed after the confirmatory results were known and reuses the same topologies. We therefore report it only descriptively. Table~S5b lists every hypothesis and outcome of all studies, including the inconclusive and negative ones.

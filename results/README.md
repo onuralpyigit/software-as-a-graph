@@ -1,6 +1,6 @@
 # Result files: which folder belongs to which study
 
-This page covers the digital-twin (EDT-SoSyM) paper, [docs/research/edt-sosym/](../docs/research/edt-sosym/README.md). Its tables S1–S30 are in [SUPPLEMENT.md](../docs/research/edt-sosym/SUPPLEMENT.md). The other JSON files at the top level of this folder belong to other papers.
+This page covers the digital-twin (EDT-SoSyM) paper, [docs/research/edt-sosym/](../docs/research/edt-sosym/README.md). Its tables S1–S32 are in [SUPPLEMENT.md](../docs/research/edt-sosym/SUPPLEMENT.md). The other JSON files at the top level of this folder belong to other papers.
 
 > **Two folders have similar names.**
 > The **confirmatory** results reported in the paper (C-H1, C-H2, C-H3; 124 runs) are in `confirmatory_study_v1_20261214/`.
@@ -11,10 +11,10 @@ This page covers the digital-twin (EDT-SoSyM) paper, [docs/research/edt-sosym/](
 
 | Folder | Study | Status in the paper | Tables |
 |---|---|---|---|
-| `confirmatory_study_v1_20261214/` | Part V: C-H1, C-H2, C-H3 (124 runs) | **Confirmatory** | Paper: Tables 6, 7, 9 and Fig. 3. Supplement: S28 |
+| `confirmatory_study_v1_20261214/` | Part V: C-H1, C-H2, C-H3 (124 runs) | **Confirmatory** | Paper: Tables 7, 8 and Fig. 4. Supplement: S28 |
 | `confirmatory_study/` | Part VI: H1, H2, H3 (160 runs), designed after Part V | Exploratory, descriptive only | Supplement: S5b, S29 |
 | `h2_1_faithful_replication/` | Part III: H2.1-rep (39 runs) | Replication, later found to be confounded | Supplement: S16 |
-| `h2_3_faithful_replication/` | Part IV: H2.3-rep (28 runs) | Replication, parameter recovery | Paper: Table 9. Supplement: S20 |
+| `h2_3_faithful_replication/` | Part IV: H2.3-rep (28 runs) | Replication, parameter recovery | Paper: Table 8. Supplement: S20 |
 
 Each folder has `manifest.json` (sealed run list with checksums), `attempts.jsonl` (run log) and a result file (`summary.json` or `analysis.json`).
 
@@ -41,6 +41,7 @@ Each folder has `manifest.json` (sealed run list with checksums), `attempts.json
 | `mqtt_backend_eval/` | Mosquitto latency, crashes and partitions | S26 |
 | `independent_dds_eval/`, `independent_dds_mesh_eval/`, `independent_mqtt_iot_eval/` | Three standalone applications | S15, S25, S27 |
 | `crash_baselines/` | Closed-form baselines for the Study 2, Mosquitto and standalone crashes | S11, S26, S30 |
+| `latency_baselines/` | Service-time baseline for the latency results of C-H1 (paper: Table 9 and Fig. 4) | S31 |
 | `edt_revision/` | Post-hoc baseline, stall-rule and drift analyses of Studies 1 and 2 | S11, S12 |
 | `fidelity_study_v2/` | Study 2 summary (one row per topology; crash observations per target were not saved) | S10 |
 

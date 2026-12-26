@@ -8,7 +8,7 @@ Post-hoc and exploratory. Reads the saved observations and simulator results; no
 
 Two baselines, both computed from the deployment plan alone:
 
-  R_infra            Eq. (2) of the paper (``edt_revision_analyses.r_infra``). Ignores trigger policies.
+  R_infra            Eq. (3) of the paper (``edt_revision_analyses.r_infra``). Ignores trigger policies.
   R_infra + policies R_infra after applying the declared trigger policies: a reactive component falls
                      silent if any (all_of) or all (any_of) of its input topics are dead, repeated until
                      nothing changes. Topics silenced only by such a cascade have no expected

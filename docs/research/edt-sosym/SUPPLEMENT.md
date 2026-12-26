@@ -5,7 +5,7 @@
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, Department of Computer Engineering, Istanbul Technical University, 34469 Istanbul, Turkey (`yigiti@itu.edu.tr`)
 
-This resource accompanies the 27-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`, Table S28) with its exploratory processor-sharing follow-up (Table S29), together with exact reproduction commands.
+This resource accompanies the 27-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`, Table S28) with its exploratory processor-sharing follow-up (Table S29), the closed-form baselines for the standalone crashes and for latency (Tables S30–S31), and measured costs (Table S32), together with exact reproduction commands.
 
 ### Reading Guide: Provenance Tags & Legacy Paths
 
@@ -14,9 +14,21 @@ This resource accompanies the 27-page manuscript ([manuscript.pdf](latex/manuscr
   - `[S1]` — Study 1 (Part I, commit `9f84aad9`; Tables S9, S11).
   - `[S2]` — Study 2 (Part II, commit `0bbe06af`, superseded due to four protocol deviations; Tables S10, S12).
   - `[S2-rep]` — Blinded faithful replications of Study 2 hypotheses (`H2.1-rep`, Part III, Table S16; `H2.3-rep`, Part IV, Table S20).
-  - `[PH]` — Post-hoc analyses computed from archived traces or models without new Docker runs (Tables S11, S22–S24, S30).
+  - `[PH]` — Post-hoc analyses computed from archived traces or models without new Docker runs (Tables S11, S22–S24, S30–S31).
   - `[F]` — Follow-up Docker evaluations and control experiments (Tables S13–S15, S18–S19, S21–S22, S24–S27, S29).
 - **Two similarly named result folders:** `results/confirmatory_study_v1_20261214/` holds the confirmatory study reported in the paper (Part V, `C-H1`–`C-H3`, 124 runs). `results/confirmatory_study/` holds the exploratory follow-up (Part VI, `H1`–`H3`, 160 runs). The two use the same topologies but different settings, so their numbers differ. [results/README.md](../../../results/README.md) maps every folder to its tables.
+- **Names used in the paper.** The paper uses descriptive names. This resource and the result files keep the original labels:
+
+  | Name in the paper | Label here |
+  |---|---|
+  | Baseline engine | `S0` |
+  | Independent stations | `S1` |
+  | Shared CPU pool (on MQTT: planned broker times) | `S2` |
+  | Calibrated independent stations / calibrated shared pool | `S3_S1` / `S3_S2` |
+  | Abstaining calibration / transit calibration | `S3_abstain` / `S3_transit` |
+  | Service-time baseline | `service_cal`, `service_plan` (Table S31) |
+  | Confirmatory study / follow-up study | Part V / Part VI |
+
 - **Legacy repository paths** (kept unchanged on disk for reproducibility):
   - `results/sosym_r2_analyses/` and `reproduce/sosym_r2_analyses.py` store the follow-up analyses in Tables S22–S24 (H2.1 regression diagnosis, static/graph-tier crash benchmark, nominal-relative drift, and brokerless DDS control).
 
@@ -41,6 +53,16 @@ This resource accompanies the 27-page manuscript ([manuscript.pdf](latex/manuscr
 | | `connects_to` | `Node`/`NetDev` $\leftrightarrow$ `Node`/`NetDev` (symmetric link: bandwidth, latency) |
 | | `uses` | `App`/`Lib` $\to$ `Lib` (code dependency chain) |
 | **Analysis ($G_{\mathrm{an}}$)** | $\ell \in \{\text{app}, \text{infra}, \text{mw}, \text{system}\}$ | Derived `depends_on` edges (Rules 1–7; probabilistic union & worst-case lift) projected by layer |
+
+### Topic Criticality Weight
+The weight $w(t)$ of a topic (§3.1 of the paper) combines a QoS score $q$, a payload-size factor $\tilde{s}$ and a rate factor $\tilde{f}$:
+
+$$w(t) = \mathrm{clamp}_{[0.01,\,1]}\left(\beta\, q(t) + \alpha\, \tilde{s}(t) + \psi\, \tilde{f}(t)\right), \qquad (\beta, \alpha, \psi) = (0.75, 0.15, 0.10)$$
+
+- $\tilde{s} = \min(1, \log_2(1 + \text{bytes}) / 20)$, which reaches 1 at 1 MiB.
+- $\tilde{f} = \min(1, \log_{10}(1 + \text{Hz}) / 3)$, which reaches 1 at about 1 kHz.
+
+Publish, subscribe and route edges inherit $w(t)$. *Sensitivity:* across the 375 topics of the seven core domain topologies, moving $(\beta, \alpha, \psi)$ from QoS only $(1, 0, 0)$ to equal weights $(1/3, 1/3, 1/3)$ keeps the topic ranking at Spearman $\rho \in [0.85, 0.97]$. The weights affect only the analysis view and the graph simulators, not the fidelity assessment of $I_{\mathrm{dyn}}$.
 
 ### Opt-in Simulator Arms & Pre-Deployment Uncertainty Sweeps
 Beyond the default queue-flow oracle ($I_{\mathrm{dyn}}$), the framework provides two opt-in runtime-realism arms and an uncertainty-quantification mode:
@@ -111,7 +133,7 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 
 ---
 
-## S4. Fidelity Tolerances, Registered Claim Table and Study Arms (§5)
+## S4. Fidelity Tolerances, Registered Claim Table and Study Arms (§4.2, §§5–6)
 
 ### Table S4: Default Steady-State Tolerances
 
@@ -132,7 +154,7 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 | Study 2 H2.3 significant | Under parameter misspecification, S2M calibration (S3) significantly cuts per-reader delivery error on emulated DDS systems. | That non-identifiable parameters (staleness window, periodic burstiness) are recovered. |
 | Study 2 H2.4 n.s. | S2 does not significantly outperform an unscaled crash reference on 10 s $p = 0.5$ top-3 publisher omissions. | That gray-failure modelling is superior on all fault modes or that unsupported modes work. |
 
-*Classification note.* The claim table above is reproduced as registered. Because the post-hoc structural reference in Table S11 closely tracks the H2.2 results from the deployment plan alone, the manuscript (§6.3) does not count H2.2 as fidelity evidence, and it treats H2.3 as a parameter-recovery round trip.
+*Classification note.* The claim table above is reproduced as registered. Because the post-hoc structural reference in Table S11 closely tracks the H2.2 results from the deployment plan alone, the manuscript (§7.5) does not count H2.2 as fidelity evidence, and it treats H2.3 as a parameter-recovery round trip.
 
 ### Study Arms (Study 1 and Study 2)
 
@@ -158,40 +180,40 @@ All study protocols are consolidated in one unified file: [../fidelity/PREREGIST
 
 ### Table S5b: Complete Registry of Pre-Specified Studies, Hypotheses and Outcomes
 
-One row per pre-specified hypothesis across all six pre-specified studies referenced in this manuscript—the five earlier/confirmatory studies (Parts I–V) plus the exploratory follow-up study (Part VI, reported descriptively; H2 grouped into four 4-way Holm families), including all inconclusive and negative outcomes; see Table 5 of the manuscript for the at-a-glance overview covering verification and exploratory evaluations as well.
+One row per pre-specified hypothesis across all six pre-specified studies referenced in this manuscript—the five earlier/confirmatory studies (Parts I–V) plus the exploratory follow-up study (Part VI, reported descriptively; H2 grouped into four 4-way Holm families), including all inconclusive and negative outcomes; see Table 6 of the manuscript for the at-a-glance overview covering verification and exploratory evaluations as well.
 
 | Study (Part) | Commit (freeze date) | $n$ (runs) | Hypothesis | Outcome (incl. inconclusive / negative) | Protocol deviations | Where used in paper |
 |---|---|---|---|---|---|---|
-| Study 1 (Part I) | `9f84aad9` (2026-11-16); sim `d4d5ca05` | 8 (2,738 obs; 10,950 sim) | **H1** *(primary)*: S2 vs. S0 publisher ranking | **Inconclusive** (6/8 wins, HL $+0.014$ $[-0.002, +0.094]$, one-sided $p_{\mathrm{sup}} = 0.098$, TOST $p = 0.098$) | Amendments 1–2 before sim comparison (`ede23272`, `777a716e`/`d324a21a`); `industrial_scada` withdrawn | §5.2 (Table 5, study history); §6.3 Fig. 4 & Table S23 (archived traces); Tables S9, S11 |
+| Study 1 (Part I) | `9f84aad9` (2026-11-16); sim `d4d5ca05` | 8 (2,738 obs; 10,950 sim) | **H1** *(primary)*: S2 vs. S0 publisher ranking | **Inconclusive** (6/8 wins, HL $+0.014$ $[-0.002, +0.094]$, one-sided $p_{\mathrm{sup}} = 0.098$, TOST $p = 0.098$) | Amendments 1–2 before sim comparison (`ede23272`, `777a716e`/`d324a21a`); `industrial_scada` withdrawn | §6.3 (Table 6); §7.5 Fig. 5 & Table S23 (archived traces); Tables S9, S11 |
 | Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs; 10,950 sim) | **H2** *(secondary)*: $\rho(\mathrm{S0}) > 0.70$ | **Not significant** (HL $+0.212$, raw $p = 0.016$, Holm n.s.) | Same as above | Table S9 |
-| Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs; 10,950 sim) | **H3** *(secondary)*: S2 vs. closed-form $\mathbf{R}$ | **Not significant** (med `0.916` vs. `0.931`, HL $+0.002$, raw $p = 0.84$) | Same as above | §6.3 (closed-form tier comparison); Table S9 |
+| Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs; 10,950 sim) | **H3** *(secondary)*: S2 vs. closed-form $\mathbf{R}$ | **Not significant** (med `0.916` vs. `0.931`, HL $+0.002$, raw $p = 0.84$) | Same as above | §7.5 (closed-form baselines); Table S9 |
 | Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs; 10,950 sim) | **H4** *(secondary)*: S0 vs. closed-form $\mathbf{R}$ | **Not significant** (HL $-0.014$, raw $p = 0.078$) | Same as above | Table S9 |
 | Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs; 10,950 sim) | **H5** *(secondary)*: S2 vs. S3 delivery error | **Not significant** (HL `0.000`, raw $p = 0.50$; floor effect) | Same as above | Table S9 |
-| Study 2 (Part II) | `0bbe06af` (2026-11-24) | 13 latency / 14 total (853) | **H2.1** *(primary)*: S2 vs. S0 p50 latency | **Better** (11/13 wins, HL $+0.135$, $p = 0.00061$) — *superseded by H2.1-rep* | 4 deviations: fixed run order, omitted validity checks, unblinded per-scenario analysis, no trace archiving (Table S12); 853 vs. 300–360 planned runs | §5.2 (Table 5, study history); §7.3 (internal validity); Tables S10, S12 |
-| Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.2a** *(secondary)*: Infra $\rho > 0.85$ | **Significant** (med `0.979`, $p_{\mathrm{Holm}} = 0.00049$) — *not counted as fidelity evidence* | Same 4 deviations | §5.2, §6.3; Tables S10, S11b, S12 |
-| Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.2b** *(secondary)*: Infra stall $J > 0.85$ | **Significant** (med `1.000`, $p_{\mathrm{Holm}} = 0.00049$) — *not counted as fidelity evidence* | Same 4 deviations | §5.2, §6.3; Tables S10, S11b, S12 |
-| Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.3** *(secondary)*: Perturbed cal. S2 vs. S3 | **Significant** (14/14 wins, HL $+0.096$, $p_{\mathrm{Holm}} = 0.00049$) — *superseded by H2.3-rep* | Same 4 deviations | §5.2; Tables S10, S12 |
+| Study 2 (Part II) | `0bbe06af` (2026-11-24) | 13 latency / 14 total (853) | **H2.1** *(primary)*: S2 vs. S0 p50 latency | **Better** (11/13 wins, HL $+0.135$, $p = 0.00061$) — *superseded by H2.1-rep* | 4 deviations: fixed run order, omitted validity checks, unblinded per-scenario analysis, no trace archiving (Table S12); 853 vs. 300–360 planned runs | §6.3 (Table 6); §8.4 (internal validity); Tables S10, S12 |
+| Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.2a** *(secondary)*: Infra $\rho > 0.85$ | **Significant** (med `0.979`, $p_{\mathrm{Holm}} = 0.00049$) — *not counted as fidelity evidence* | Same 4 deviations | §6.3, §7.5; Tables S10, S11b, S12 |
+| Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.2b** *(secondary)*: Infra stall $J > 0.85$ | **Significant** (med `1.000`, $p_{\mathrm{Holm}} = 0.00049$) — *not counted as fidelity evidence* | Same 4 deviations | §6.3, §7.5; Tables S10, S11b, S12 |
+| Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.3** *(secondary)*: Perturbed cal. S2 vs. S3 | **Significant** (14/14 wins, HL $+0.096$, $p_{\mathrm{Holm}} = 0.00049$) — *superseded by H2.3-rep* | Same 4 deviations | §6.3; Tables S10, S12 |
 | Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.4** *(secondary)*: Omission vs. crash ref | **Not significant** (HL $+0.00034$, raw $p = 0.542$) | Same 4 deviations | Table S10 |
-| H2.1-rep (Part III) | `b8143b02` (2026-12-01) | 13 (39/39 valid) | **H2.1-rep** *(primary)*: S2 vs. S0 p50 latency | **Better** (11/13 wins, med `0.358 → 0.226`, HL $+0.150$, one-sided $p = 0.0012$) — *later confounded by `BrokerRelay` sleeps (most of the gain, Table S21)* | None (shuffled, validity-checked, blinded, SHA-256 archived; 0 reruns) | §5.2 (Table 5, study history & 5-arm ablation); Tables S16, S21, S22 |
-| H2.3-rep (Part IV) | `dbfab5bb` (`dirty: True`); committed post-run in `555e10ee` (2026-12-09)\‡ | 14 (28/28 valid) | **H2.3-rep** *(primary)*: Perturbed cal. S2 vs. S3 delivery | **Significant** (14/14 wins, med `0.062 → 0.018`, HL $+0.078$, two-sided $p = 0.00012$) — *parameter recovery* | None in execution (shuffled, validity-checked, blinded, SHA-256 archived; 0 reruns); executed ~20.3 h before commit `555e10ee` (Table S5c) | §5.2 Table 5; §6.2; Table 9; Table S20 |
-| Confirmatory (Part V) | `b475250c` (`dirty: True`); committed post-run in `f27323d7` (2026-12-15)\* | 8 (32/32 valid) | **C-H1a** *(primary)*: DDS 1-core p50 (S1 vs. S2) | **Not confirmed** (1/8 wins, med `0.349 → 0.677`, HL $-0.246$ $[-0.541, +0.058]$, one-sided $p_{\mathrm{Holm}} = 0.980$) | Second complete sweep: a first 124-run sweep was discarded (empty trace archives) and one validity rule was changed before the repeat (Table S5c(f)). Reported sweep AST-blinded, shuffled, SHA-256 sealed; committed with results post-run, no independent pre-execution timestamp (Table S5c) | §5.2 Tables 5–6; §6.3 Fig. 3; Table 9; Table S28a |
-| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H1b** *(secondary; Holm-corrected with C-H1a)*: DDS 1-core p95 (S1 vs. S2) | **S2 degrades p95** (0/8 wins, med `0.244 → 0.861`, HL $-0.650$ $[-1.222, -0.247]$, two-sided $p_{\mathrm{Holm}} = 0.0156$) | None | §5.2 Tables 5–6; §6.3 Fig. 3; Table 9; Table S28a |
-| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2a** *(primary)*: MQTT p50 (S3$_{\mathrm{transit}}$ vs. S2) | **Not confirmed** (4/8 wins; post-hoc 4/4 on existing models, confounded with origin; HL $+0.044$ $[-0.113, +0.203]$, one-sided $p_{\mathrm{Holm}} = 0.922$) | None | §5.2 Tables 5–6; §6.3 Table 7; Table 9; Table S28b |
-| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2b** *(primary)*: MQTT p50 (S3$_{\mathrm{transit}}$ vs. S3$_{\mathrm{abstain}}$) | **Not confirmed** (4/8 wins; post-hoc 4/4 on existing models, confounded with origin; HL $+0.044$ $[-0.126, +0.177]$, one-sided $p_{\mathrm{Holm}} = 0.922$) | None | §5.2 Tables 5–6; §6.3 Table 7; Table 9; Table S28b |
-| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2c** *(primary)*: MQTT p95 (S3$_{\mathrm{transit}}$ vs. S2) | **Not confirmed** (3/8 wins, HL $-0.011$ $[-0.095, +0.073]$, one-sided $p_{\mathrm{Holm}} = 1.000$) | None | §5.2 Tables 5–6; §6.3 Table 7; Table 9; Table S28b |
-| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2d** *(primary)*: MQTT p95 (S3$_{\mathrm{transit}}$ vs. S3$_{\mathrm{abstain}}$) | **Not confirmed** (3/8 wins, HL $-0.001$ $[-0.098, +0.111]$, one-sided $p_{\mathrm{Holm}} = 1.000$) | None | §5.2 Tables 5–6; §6.3 Table 7; Table 9; Table S28b |
-| Confirmatory (Part V) | `f27323d7` | 12 (60/60 valid) | **C-H3a** *(primary)*: Drift same-session FP & tol floor | **Confirmed** (`0/12` FP, 95% CI `[0.0%, 26.5%]`; med p50 tol `25.0%` $\le$ `30%`) | None | §5.2 Tables 5–6; §6.2; Table 9; Table S28c |
-| Confirmatory (Part V) | `f27323d7` | 12 (60/60 valid) | **C-H3b** *(primary)*: Drift $1.50\times$ latency recall | **Confirmed** (`12/12` recall, 95% CI `[73.5%, 100%]`, one-sided $p_{\mathrm{binom}} = 0.00024$; recall $\ge$ raw `12/12`; p50 tol `25.0%` vs. raw `56.0%`, one-sided Wilcoxon $p = 0.00024$) | Raw comparator computed with one simulator seed (`42`) instead of the 5-seed median specified in Part V, §2, item 6; repeated with 5 seeds in Part VI (`59.4%`, same conclusion) | §5.2 Tables 5–6; §6.2; Table 9; Table S28c |
-| Follow-up (Part VI)† | `d02f6400` (frozen 2026-12-16; `dirty: False`) | 8 (32/32 valid) | **H1a** *(primary, descriptive)*: DDS 1-core p50 (`S1` vs. `S2_FIFO`) | **`S2_FIFO` degrades p50** (0/8 wins, med `0.251 → 0.778`, HL `−0.548` `[−0.795, −0.329]`, two-sided $p_{\mathrm{Holm}} = 0.0313$, raw `0.0078`) | None in execution (AST-blinded, SHA-256 sealed); designed after Part V and re-used its 16 topologies; pushed post-run; 3/8 existing H1 hosts at ~101% `peak_cpu_p95` | §5.2 (Table 5); Table S5c *(descriptive only)* |
-| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H1b** *(primary, descriptive)*: DDS 1-core p95 (`S1` vs. `S2_FIFO`) | **`S2_FIFO` degrades p95** (0/8 wins, med `0.264 → 0.726`, HL `−0.421` `[−1.116, −0.121]`, two-sided $p_{\mathrm{Holm}} = 0.0313$, raw `0.0078`) | Same as above | §5.2 (Table 5); Table S5c *(descriptive only)* |
-| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H1c** *(primary, descriptive)*: DDS 1-core p50 (`S2_PS < S2_FIFO`) | **Not confirmed** (4/8 wins, med `0.682` vs. `0.778`, HL `−0.006` `[−0.185, +0.178]`, one-sided $p_{\mathrm{Holm}} = 0.594$) | Same as above | §6.3 (C-H1); Tables S5c, S29 *(descriptive only)* |
-| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H1d** *(primary, descriptive)*: DDS 1-core p95 (`S2_PS < S2_FIFO`) | **Not confirmed** (5/8 wins, med `0.554` vs. `0.726`, HL `+0.176` `[−0.055, +0.572]`, one-sided $p_{\mathrm{Holm}} = 0.148$, raw `0.0742`) | Same as above | §6.3 (C-H1); Tables S5c, S29 *(descriptive only)* |
-| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H2-A `S3_transit`** *(4-way Holm family)*: MQTT nominal vs. `S2`/`S3_abstain` (p50/p95) | **Not confirmed** (0/4; p50 vs. `S2`: 4/8, HL `+0.077`, $p_{\mathrm{Holm}} = 0.625$; vs. `S3_abstain`: 4/8, HL `+0.066`, $p_{\mathrm{Holm}} = 0.691$; p95: 3/8 both, $p_{\mathrm{Holm}} = 1.000$; med delivery err `0.0103`) | Designed after Part V; re-used topologies; pushed post-run (Table S5c) | §6.3 (C-H2); Table S5c *(descriptive only)* |
-| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H2-A `S3_delay`** *(4-way Holm family)*: MQTT nominal vs. `S2`/`S3_abstain` (p50/p95) | **Not confirmed** (0/4; p50: 4/8 both, HL `+0.015`/`+0.006`, $p_{\mathrm{Holm}} = 1.000$; p95: 2/8 and 3/8, HL `−0.031`/`−0.033`, $p_{\mathrm{Holm}} = 1.000$; med delivery err `0.0103`) | Same as above | §6.3 (C-H2); Table S5c *(descriptive only)* |
-| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H2-B `S3_transit`** *(4-way Holm family)*: MQTT misspecified vs. `S2`/`S3_abstain` (p50/p95) | **Not confirmed** (0/4; p50 vs. `S2`/`S3_abstain`: 6/8 both, HL `+0.112`/`+0.077`, raw `0.039`, $p_{\mathrm{Holm}} = 0.156$; p95: 4/8 and 6/8, $p_{\mathrm{Holm}} = 0.320/0.313$; med delivery err `0.0103`) | Same as above | §6.3 (C-H2); Table S5c *(descriptive only)* |
-| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H2-B `S3_delay`** *(4-way Holm family)*: MQTT misspecified vs. `S2`/`S3_abstain` (p50/p95) | **Not confirmed** (0/4; p50: 6/8 and 4/8, HL `+0.051`/`+0.0004`, $p_{\mathrm{Holm}} = 0.625/1.000$; p95: 3/8 and 5/8, HL `−0.027`/`+0.004`, $p_{\mathrm{Holm}} = 1.000/0.961$; med delivery err `0.0103`) | Same as above | §6.3 (C-H2); Table S5c *(descriptive only)* |
-| Follow-up (Part VI)† | `d02f6400` | 12 (96/96 valid) | **H3a** *(primary, descriptive)*: Drift same-session FP & tol floor | **Confirmed** (`0/12` scenario FP `[0.0%, 26.5%]`, `0/24` run FP `[0.0%, 14.3%]`; med p50 tol `25.0%` vs. 5-seed raw `59.4%`, one-sided Wilcoxon $p = 0.00024$) | Same as above | §6.2 (C-H3); Table S5c *(descriptive only)* |
-| Follow-up (Part VI)† | `d02f6400` | 12 (96/96 valid) | **H3b** *(primary, descriptive)*: Drift multi-regime recall (`1.50×` global/host, `1.25×` global) | **Confirmed** (`12/12` recall `[73.5%, 100%]`, $p_{\mathrm{binom}} = 0.00024$ on all three regimes; raw `12/12`, `10/12`, `10/12`; one-sided McNemar $p = 1.00, 0.25, 0.25$) | Same as above | §6.2 (C-H3); Table S5c *(descriptive only)* |
+| H2.1-rep (Part III) | `b8143b02` (2026-12-01) | 13 (39/39 valid) | **H2.1-rep** *(primary)*: S2 vs. S0 p50 latency | **Better** (11/13 wins, med `0.358 → 0.226`, HL $+0.150$, one-sided $p = 0.0012$) — *later confounded by `BrokerRelay` sleeps (most of the gain, Table S21)* | None (shuffled, validity-checked, blinded, SHA-256 archived; 0 reruns) | §6.3 (Table 6, 5-arm ablation); Tables S16, S21, S22 |
+| H2.3-rep (Part IV) | `dbfab5bb` (`dirty: True`); committed post-run in `555e10ee` (2026-12-09)\‡ | 14 (28/28 valid) | **H2.3-rep** *(primary)*: Perturbed cal. S2 vs. S3 delivery | **Significant** (14/14 wins, med `0.062 → 0.018`, HL $+0.078$, two-sided $p = 0.00012$) — *parameter recovery* | None in execution (shuffled, validity-checked, blinded, SHA-256 archived; 0 reruns); executed ~20.3 h before commit `555e10ee` (Table S5c) | §6.3 (Table 6); §7.3; Table 8; Table S20 |
+| Confirmatory (Part V) | `b475250c` (`dirty: True`); committed post-run in `f27323d7` (2026-12-15)\* | 8 (32/32 valid) | **C-H1a** *(primary)*: DDS 1-core p50 (S1 vs. S2) | **Not confirmed** (1/8 wins, med `0.349 → 0.677`, HL $-0.246$ $[-0.541, +0.058]$, one-sided $p_{\mathrm{Holm}} = 0.980$) | Second complete sweep: a first 124-run sweep was discarded (empty trace archives) and one validity rule was changed before the repeat (Table S5c(f)). Reported sweep AST-blinded, shuffled, SHA-256 sealed; committed with results post-run, no independent pre-execution timestamp (Table S5c) | §6.2 Tables 6–7; §7.4 Fig. 4; Tables 8–9; Table S28a |
+| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H1b** *(secondary; Holm-corrected with C-H1a)*: DDS 1-core p95 (S1 vs. S2) | **S2 degrades p95** (0/8 wins, med `0.244 → 0.861`, HL $-0.650$ $[-1.222, -0.247]$, two-sided $p_{\mathrm{Holm}} = 0.0156$) | None | §6.2 Tables 6–7; §7.4 Fig. 4; Tables 8–9; Table S28a |
+| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2a** *(primary)*: MQTT p50 (S3$_{\mathrm{transit}}$ vs. S2) | **Not confirmed** (4/8 wins; post-hoc 4/4 on existing models, confounded with origin; HL $+0.044$ $[-0.113, +0.203]$, one-sided $p_{\mathrm{Holm}} = 0.922$) | None | §6.2 Tables 6–7; §7.4; Table 8; Table S28b |
+| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2b** *(primary)*: MQTT p50 (S3$_{\mathrm{transit}}$ vs. S3$_{\mathrm{abstain}}$) | **Not confirmed** (4/8 wins; post-hoc 4/4 on existing models, confounded with origin; HL $+0.044$ $[-0.126, +0.177]$, one-sided $p_{\mathrm{Holm}} = 0.922$) | None | §6.2 Tables 6–7; §7.4; Table 8; Table S28b |
+| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2c** *(primary)*: MQTT p95 (S3$_{\mathrm{transit}}$ vs. S2) | **Not confirmed** (3/8 wins, HL $-0.011$ $[-0.095, +0.073]$, one-sided $p_{\mathrm{Holm}} = 1.000$) | None | §6.2 Tables 6–7; §7.4; Table 8; Table S28b |
+| Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H2d** *(primary)*: MQTT p95 (S3$_{\mathrm{transit}}$ vs. S3$_{\mathrm{abstain}}$) | **Not confirmed** (3/8 wins, HL $-0.001$ $[-0.098, +0.111]$, one-sided $p_{\mathrm{Holm}} = 1.000$) | None | §6.2 Tables 6–7; §7.4; Table 8; Table S28b |
+| Confirmatory (Part V) | `f27323d7` | 12 (60/60 valid) | **C-H3a** *(primary)*: Drift same-session FP & tol floor | **Confirmed** (`0/12` FP, 95% CI `[0.0%, 26.5%]`; med p50 tol `25.0%` $\le$ `30%`) | None | §6.2 Tables 6–7; §7.3; Table 8; Table S28c |
+| Confirmatory (Part V) | `f27323d7` | 12 (60/60 valid) | **C-H3b** *(primary)*: Drift $1.50\times$ latency recall | **Confirmed** (`12/12` recall, 95% CI `[73.5%, 100%]`, one-sided $p_{\mathrm{binom}} = 0.00024$; recall $\ge$ raw `12/12`; p50 tol `25.0%` vs. raw `56.0%`, one-sided Wilcoxon $p = 0.00024$) | Raw comparator computed with one simulator seed (`42`) instead of the 5-seed median specified in Part V, §2, item 6; repeated with 5 seeds in Part VI (`59.4%`, same conclusion) | §6.2 Tables 6–7; §7.3; Table 8; Table S28c |
+| Follow-up (Part VI)† | `d02f6400` (frozen 2026-12-16; `dirty: False`) | 8 (32/32 valid) | **H1a** *(primary, descriptive)*: DDS 1-core p50 (`S1` vs. `S2_FIFO`) | **`S2_FIFO` degrades p50** (0/8 wins, med `0.251 → 0.778`, HL `−0.548` `[−0.795, −0.329]`, two-sided $p_{\mathrm{Holm}} = 0.0313$, raw `0.0078`) | None in execution (AST-blinded, SHA-256 sealed); designed after Part V and re-used its 16 topologies; pushed post-run; 3/8 existing H1 hosts at ~101% `peak_cpu_p95` | §6.3 (Table 6); Table S5c *(descriptive only)* |
+| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H1b** *(primary, descriptive)*: DDS 1-core p95 (`S1` vs. `S2_FIFO`) | **`S2_FIFO` degrades p95** (0/8 wins, med `0.264 → 0.726`, HL `−0.421` `[−1.116, −0.121]`, two-sided $p_{\mathrm{Holm}} = 0.0313$, raw `0.0078`) | Same as above | §6.3 (Table 6); Table S5c *(descriptive only)* |
+| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H1c** *(primary, descriptive)*: DDS 1-core p50 (`S2_PS < S2_FIFO`) | **Not confirmed** (4/8 wins, med `0.682` vs. `0.778`, HL `−0.006` `[−0.185, +0.178]`, one-sided $p_{\mathrm{Holm}} = 0.594$) | Same as above | §7.4 (C-H1); Tables S5c, S29 *(descriptive only)* |
+| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H1d** *(primary, descriptive)*: DDS 1-core p95 (`S2_PS < S2_FIFO`) | **Not confirmed** (5/8 wins, med `0.554` vs. `0.726`, HL `+0.176` `[−0.055, +0.572]`, one-sided $p_{\mathrm{Holm}} = 0.148$, raw `0.0742`) | Same as above | §7.4 (C-H1); Tables S5c, S29 *(descriptive only)* |
+| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H2-A `S3_transit`** *(4-way Holm family)*: MQTT nominal vs. `S2`/`S3_abstain` (p50/p95) | **Not confirmed** (0/4; p50 vs. `S2`: 4/8, HL `+0.077`, $p_{\mathrm{Holm}} = 0.625$; vs. `S3_abstain`: 4/8, HL `+0.066`, $p_{\mathrm{Holm}} = 0.691$; p95: 3/8 both, $p_{\mathrm{Holm}} = 1.000$; med delivery err `0.0103`) | Designed after Part V; re-used topologies; pushed post-run (Table S5c) | §7.4 (C-H2); Table S5c *(descriptive only)* |
+| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H2-A `S3_delay`** *(4-way Holm family)*: MQTT nominal vs. `S2`/`S3_abstain` (p50/p95) | **Not confirmed** (0/4; p50: 4/8 both, HL `+0.015`/`+0.006`, $p_{\mathrm{Holm}} = 1.000$; p95: 2/8 and 3/8, HL `−0.031`/`−0.033`, $p_{\mathrm{Holm}} = 1.000$; med delivery err `0.0103`) | Same as above | §7.4 (C-H2); Table S5c *(descriptive only)* |
+| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H2-B `S3_transit`** *(4-way Holm family)*: MQTT misspecified vs. `S2`/`S3_abstain` (p50/p95) | **Not confirmed** (0/4; p50 vs. `S2`/`S3_abstain`: 6/8 both, HL `+0.112`/`+0.077`, raw `0.039`, $p_{\mathrm{Holm}} = 0.156$; p95: 4/8 and 6/8, $p_{\mathrm{Holm}} = 0.320/0.313$; med delivery err `0.0103`) | Same as above | §7.4 (C-H2); Table S5c *(descriptive only)* |
+| Follow-up (Part VI)† | `d02f6400` | 8 (32/32 valid) | **H2-B `S3_delay`** *(4-way Holm family)*: MQTT misspecified vs. `S2`/`S3_abstain` (p50/p95) | **Not confirmed** (0/4; p50: 6/8 and 4/8, HL `+0.051`/`+0.0004`, $p_{\mathrm{Holm}} = 0.625/1.000$; p95: 3/8 and 5/8, HL `−0.027`/`+0.004`, $p_{\mathrm{Holm}} = 1.000/0.961$; med delivery err `0.0103`) | Same as above | §7.4 (C-H2); Table S5c *(descriptive only)* |
+| Follow-up (Part VI)† | `d02f6400` | 12 (96/96 valid) | **H3a** *(primary, descriptive)*: Drift same-session FP & tol floor | **Confirmed** (`0/12` scenario FP `[0.0%, 26.5%]`, `0/24` run FP `[0.0%, 14.3%]`; med p50 tol `25.0%` vs. 5-seed raw `59.4%`, one-sided Wilcoxon $p = 0.00024$) | Same as above | §7.3 (C-H3); Table S5c *(descriptive only)* |
+| Follow-up (Part VI)† | `d02f6400` | 12 (96/96 valid) | **H3b** *(primary, descriptive)*: Drift multi-regime recall (`1.50×` global/host, `1.25×` global) | **Confirmed** (`12/12` recall `[73.5%, 100%]`, $p_{\mathrm{binom}} = 0.00024$ on all three regimes; raw `12/12`, `10/12`, `10/12`; one-sided McNemar $p = 1.00, 0.25, 0.25$) | Same as above | §7.3 (C-H3); Table S5c *(descriptive only)* |
 
 *\*Part V (`PREREGISTRATION.md`, Part V) was pre-specified locally on 2026-12-14 before execution, ran on a dirty tree based on `b475250c`, sealed at `2026-12-14T21:38:08Z` under `results/confirmatory_study_v1_20261214/`, and was committed to the public repository together with its 124-run results in `f27323d7` (2026-12-15T03:34:27Z; pushed `03:34:32Z`). No independent pre-execution timestamp exists; see Table S5c(d) for the full `b475250c..f27323d7` diff. The reported sweep replaced a discarded first sweep, which applies to all Part V rows; see Table S5c(f).*
 
@@ -271,7 +293,7 @@ Generated deterministically outside the committed v1 corpus (`data/scenarios/MAN
 
 ---
 
-## S5. Detailed Evaluation Tables (§6)
+## S5. Detailed Evaluation Tables (§7)
 
 ### Table S6: Executable Consistency Invariants (156 pytest Checks)
 
@@ -279,7 +301,7 @@ Generated deterministically outside the committed v1 corpus (`data/scenarios/MAN
 |---|---|---:|
 | R1/R2 | Metamodel well-formedness WF1 (complete vertex/edge typing), WF2 (identity), and WF3 (`uses` acyclicity, `trigger`/`trigger_policy` syntax, numeric bounds) enforced at import across all 25 committed scenario and network models (20,207 structural edges; the eight Part V topologies are checked in the last row, giving the 33 models of the paper) plus negative tests and `trigger_policy` regression (`tests/test_wf1_typing.py`) | 12 |
 | R2 | Simulator re-derivation of `depends_on` from raw relations matches the repository arc for arc and weight for weight, rule by rule (Rules 1–7); ignores failed edges; a topic reachable directly and via a library is counted once (`tests/test_simulation_dependency_derivation.py`) | 15 |
-| R2 | In-memory and graph-database repositories agree on derived edges, statistics schema, and Rule 1 multi-path unions (`tests/test_repository_fidelity_parity.py`) | 6 |
+| R2 | In-memory and graph-database repositories agree on derived edges, statistics schema, and Rule 1 multi-path unions, where double counting had shifted weights by up to $\Delta w = 0.374$ before the fix (`tests/test_repository_fidelity_parity.py`) | 6 |
 | R3 | Feature/label leakage guards and non-substitution of simulation labels (`tests/test_no_simulation_leakage.py`) | 6 |
 | R3 | Prediction modules and use cases never import simulation packages (`tests/test_predict_simulate_separation.py`) | 2 |
 | R1 | Every committed scenario regenerates byte-identically from its configuration and matches manifest (`tests/test_scenario_corpus.py`) | 21 |
@@ -743,6 +765,10 @@ Protocol: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Part
 
 Calibrated independent stations brought p95 error inside 35% on 7 of 8 topologies (range `0.064`–`0.379`), but p50 error inside 25% on only 4 of 8 (up to `0.553`, on EdgeX).
 
+*Host load.* The busiest container of Autoware, EdgeX and Home Assistant saturated its single core (about 101%), although the planned load of the busiest host was about 75%. On the five other topologies, S2 also had a larger p95 error than S1 every time. Uncalibrated S1 was within 35% on exactly these five.
+
+*Topologies.* The 16 topologies of C-H1 and C-H2 come from 14 base models, because EdgeX and Home Assistant appear in both blocks. The four existing models in C-H1 had their brokers removed.
+
 Confirmatory tests: **C-H1a (p50, S1 vs. S2):** 1/8 wins, HL `-0.2457` `[-0.5411, +0.0581]`, $p_{\mathrm{Holm}} = 0.9805$ (not confirmed). **C-H1b (p95, two-sided S1 vs. S2):** 0/8 wins, HL `-0.6496` `[-1.2222, -0.2470]`, $p_{\mathrm{Holm}} = 0.0156$ (statistically significant degradation). Calibrated secondary (`S3_S1` vs. `S3_S2`): p50 2/8 wins, HL `-1.2329` `[-2.5046, -0.3473]`; p95 0/8 wins, HL `-1.4978` `[-2.1096, -0.8331]`, $p = 0.0078$.
 
 #### Table S28b: C-H2 — Native Eclipse Mosquitto 2.0.21 MQTT 5.0 M/M/1 Transit Calibration ($n = 8$, 32 Runs)
@@ -817,7 +843,7 @@ With fitted CPU times, processor sharing had a lower p95 error than the non-pree
 
 The 15 host crashes of Tables S15, S25 and S27, compared with two baselines computed from the deployment plan. Cells show impact, with the Jaccard similarity to the observed stall set in parentheses.
 
-- **R_infra** is Eq. (2) of the paper. It ignores trigger policies, so it misses every cascade.
+- **R_infra** is Eq. (3) of the paper. It ignores trigger policies, so it misses every cascade.
 - **R_infra + policies** also applies the declared trigger policies. A reactive component falls silent if any (`all_of`) or all (`any_of`) of its input topics are dead; this is repeated until nothing changes. Topics silenced only by such a cascade have no expected deliveries, as in Eq. (1), which keeps demand only for failed publishers.
 
 The second baseline was defined after the results were known.
@@ -846,6 +872,61 @@ The second baseline was defined after the results were known.
 With the declared policies, the closed-form baseline is about as accurate as the simulator (same median error, slightly larger maximum). Under Step 3 of the method, the crash agreement of the standalone applications is therefore shared construction, not fidelity evidence.
 
 *Coverage.* Crash agreement is now compared with a closed-form baseline for Study 1 (Tables S11a, S23), Mosquitto (Table S26b) and the standalone applications (this table). For Study 2, the observed impact of each target was not saved, so the correlation of the baseline with the observations can only be bounded (Table S11b). Of its 247 targets, 172 are on the eight topologies of Study 1; the other 75, on six topologies, have no direct comparison. The single smoke-test runs in Table S7 are not used as evidence.
+
+### Table S31: Service-Time Baseline for Latency (`[PH]`, `results/latency_baselines/results.json`)
+
+This table applies Step 3 of the method to the latency results of C-H1. The baseline predicts the p50 and p95 latency of a topic as quantiles of its subscribers' service-time distributions, mixed with equal weights. It has no queueing, no transport and no simulated time. It was defined after the Part V results were known. The baseline, the margin (0.05) and the decision rule were fixed before it was computed.
+
+- **`service_cal`** uses the same fitted service times as `S3_S1`, from the same calibration run.
+- **`service_plan`** uses the planned service times, as `S1` does.
+- **`cal_run`** uses the latencies observed in the calibration run itself. It shows run-to-run variation and is not a baseline.
+
+Errors follow Part V: the median relative error over topics, then the median over the three evaluation runs. Simulator errors are those of Table S28a.
+
+| Topology | Metric | `S3_S1` | `service_cal` | `S1` | `service_plan` | `cal_run` |
+|---|---|---:|---:|---:|---:|---:|
+| `conf_dds_robotics` | p50 | 0.326 | 0.355 | 0.428 | 0.475 | 0.017 |
+| `conf_dds_avionics` | p50 | 0.247 | 0.317 | 0.371 | 0.435 | 0.015 |
+| `conf_dds_telemetry` | p50 | 0.197 | 0.246 | 0.310 | 0.356 | 0.021 |
+| `conf_dds_factory` | p50 | 0.128 | 0.201 | 0.204 | 0.283 | 0.013 |
+| `atm_brokerless` | p50 | 0.506 | 0.576 | 0.476 | 0.670 | 0.117 |
+| `realworld_autoware_ros2_brokerless` | p50 | 0.357 | 0.472 | 0.351 | 0.565 | 0.051 |
+| `realworld_edgex_brokerless` | p50 | 0.553 | 0.644 | 0.342 | 0.566 | 0.045 |
+| `realworld_homeassistant_brokerless` | p50 | 0.244 | 0.446 | 0.348 | 0.486 | 0.053 |
+| `conf_dds_robotics` | p95 | 0.099 | 0.131 | 0.228 | 0.292 | 0.018 |
+| `conf_dds_avionics` | p95 | 0.077 | 0.161 | 0.228 | 0.281 | 0.018 |
+| `conf_dds_telemetry` | p95 | 0.102 | 0.119 | 0.221 | 0.274 | 0.037 |
+| `conf_dds_factory` | p95 | 0.064 | 0.109 | 0.128 | 0.151 | 0.015 |
+| `atm_brokerless` | p95 | 0.175 | 0.239 | 0.260 | 0.431 | 0.057 |
+| `realworld_autoware_ros2_brokerless` | p95 | 0.136 | 0.171 | 0.377 | 0.519 | 0.053 |
+| `realworld_edgex_brokerless` | p95 | 0.379 | 0.421 | 0.517 | 0.428 | 0.140 |
+| `realworld_homeassistant_brokerless` | p95 | 0.287 | 0.285 | 0.604 | 0.614 | 0.085 |
+| **Median** | p50 | 0.286 | 0.401 | 0.349 | 0.481 | 0.033 |
+| **Median** | p95 | 0.119 | 0.166 | 0.244 | 0.360 | 0.045 |
+| **Within tolerance** | p50 ≤ 25% | 4/8 | 2/8 | 1/8 | 0/8 | 8/8 |
+| **Within tolerance** | p95 ≤ 35% | 7/8 | 7/8 | 5/8 | 4/8 | 8/8 |
+
+Positive HL values favour the simulator. The simulator *adds value* if HL > 0.05 and $p < 0.05$. The agreement is *explained by the baseline* if HL ≤ 0.05. Anything else is *inconclusive*. The $p$-values are one-sided exact Wilcoxon tests without correction for multiple tests.
+
+| Comparison | Metric | Simulator wins | HL and 95% CI | $p$ | Verdict |
+|---|---|---:|---|---:|---|
+| `S3_S1` vs. `service_cal` | p50 | 8/8 | +0.077 `[+0.049, +0.138]` | 0.0039 | simulator adds value |
+| `S3_S1` vs. `service_cal` | p95 | 7/8 | +0.040 `[+0.017, +0.064]` | 0.0078 | explained by the baseline |
+| `S1` vs. `service_plan` | p50 | 8/8 | +0.130 `[+0.055, +0.209]` | 0.0039 | simulator adds value |
+| `S1` vs. `service_plan` | p95 | 7/8 | +0.053 `[−0.018, +0.118]` | 0.0547 | inconclusive |
+
+*MQTT.* The same baseline was computed for the eight Mosquitto topologies of C-H2. It has no broker, so it is not a fair test there, and we draw no conclusion from it. It was within tolerance on 0/8 (p50) and 1/8 (p95) topologies with fitted service times. For comparison, the p95 error was within 35% on 7/8 topologies for `S2`, 6/8 for `S3_abstain` and 5/8 for `S3_transit`.
+
+### Table S32: Measured Single-Machine Cost of Twin Services and Counterpart Sweeps
+
+| Artefact | Workload | Cost |
+|---|---|---|
+| Change gate (analysis + checks) | ATM scale family, 29–444 components | 0.01–1.01 s |
+| Graph simulators ($I^*$, $I_{\mathrm{comp}}$) | 5-seed / exhaustive sweep, `atm` (74) / `av` (152) | 0.06–0.45 s |
+| Queue-flow simulator ($I_{\mathrm{dyn}}$) | per fault (`atm` / `av`) | 1.5–4.3 s |
+| Hybrid verification (in-process / Docker) | `tiny_system` (17); `atm` (39 screened, 8 probed × 3) | 54.2 s; 107.4 min |
+| Confirmatory study (DDS + Mosquitto) | C-H1 (32) + C-H2 (32) + C-H3 (60) = 124 runs | 95.3 min (≈ 46 s/run) |
+| Fault, standalone and preliminary sweeps | MQTT faults (44); IoT mesh (18); H2.3-rep (28); Study 1 (2,738 observed runs) | 36.4 min; 12.9 min; 34.9 min; ≈ 56 h |
 
 ---
 
@@ -890,6 +971,9 @@ python3 reproduce/edt_revision_analyses.py
 
 # Closed-form baselines for the Study 2, Mosquitto and standalone crashes (Tables S11b, S26b, S30; no Docker)
 python3 reproduce/crash_baselines.py
+
+# Service-time baseline for the C-H1 latency results (Table S31; no Docker; needs the sealed Part V traces from Zenodo)
+python3 reproduce/latency_baselines.py --study-dir results/confirmatory_study_v1_20261214
 
 # Post-Study-2 follow-up Docker evaluations (Tables S13-S15)
 python3 reproduce/partition_rediscovery_eval.py --mode docker

@@ -1,0 +1,95 @@
+\section{Independence-Aware Fidelity Assessment}
+\label{sec:fidelity}
+\label{sec:independence}
+
+This section presents our main contribution (\textbf{C3}): a method for deciding how much of the agreement between a DTP and its generated counterpart counts as fidelity evidence. Because the counterpart is compiled from $\mathcal{G}$, treating every agreement as fidelity would be circular~\citep{sargent2013verification}. The method asks three questions, one per step (Fig.~\ref{fig:decision}). Only agreement that passes all three counts.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  q/.style={draw, thick, rounded corners=2pt, align=center, minimum width=38mm, minimum height=15mm, inner sep=3pt, fill=white},
+  stop/.style={draw, dashed, rounded corners=2pt, align=center, minimum width=38mm, minimum height=12mm, inner sep=3pt, fill=white},
+  good/.style={draw, double, double distance=1.2pt, very thick, rounded corners=2pt, align=center, minimum width=34mm, minimum height=15mm, inner sep=4pt, fill=white},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  lbl/.style={font=\sffamily\small\bfseries, fill=white, inner sep=1.5pt}
+]
+\node[q] (q1) at (0,0) {\textbf{Step 1: classify}\\ Does an independent\\ mechanism affect it?};
+\node[q] (q2) at (5.2,0) {\textbf{Step 2: compare}\\ Is the simulator\\ within tolerance?};
+\node[q] (q3) at (10.4,0) {\textbf{Step 3: baseline}\\ Does a closed-form baseline\\ do about as well?};
+\node[good] (ev) at (15.8,0) {\textbf{Fidelity evidence}\\ for this quantity\\ and this setting};
+\node[stop] (n1) at (0,-2.5) {Not evidence:\\ shared or stubbed};
+\node[stop] (n2) at (5.2,-2.5) {Not evidence:\\ report the divergence};
+\node[stop] (n3) at (10.4,-2.5) {Not evidence:\\ simulation adds little};
+\draw[arr] (q1) -- node[lbl, above=1pt]{yes} (q2);
+\draw[arr] (q2) -- node[lbl, above=1pt]{yes} (q3);
+\draw[arr] (q3) -- node[lbl, above=1pt]{no} (ev);
+\draw[arr] (q1) -- node[lbl]{no} (n1);
+\draw[arr] (q2) -- node[lbl]{no} (n2);
+\draw[arr] (q3) -- node[lbl]{yes} (n3);
+\end{tikzpicture}}
+\caption{The assessment method as a decision path for one compared quantity, such as crash impact or p95 latency. Only agreement that passes all three steps counts as fidelity evidence}
+\label{fig:decision}
+\end{figure}
+
+\subsection{Step 1: classify mechanisms before comparing traces}
+\label{sec:step1}
+
+Each counterpart mechanism is assigned to one of three classes (Table~\ref{tab:independence}):
+\begin{itemize}[leftmargin=*,nosep]
+  \item \emph{Independent:} the behaviour comes from real middleware or the operating system, and the model does not prescribe it.
+  \item \emph{Shared:} the simulator and the counterpart read the same value or rule from the deployment plan.
+  \item \emph{Stubbed:} the counterpart replaces the real mechanism with a placeholder.
+\end{itemize}
+Some quantities combine classes. Latency is the main case: scheduling and transport are independent, but service times come from the shared plan or from calibration. Agreement on such a quantity is only a candidate for fidelity evidence, and Step~3 decides.
+
+\begin{table}[t]
+\centering
+\caption{Classification of counterpart mechanisms (C3)}
+\label{tab:independence}
+\small
+\begin{tabularx}{\textwidth}{@{}Y >{\raggedright\arraybackslash}p{0.13\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+Counterpart part & Class & What agreement means & Evaluated by \\
+\midrule
+Middleware delivery, discovery, liveliness, forwarding and reconnection; Linux networking and CPU scheduling; elapsed time; process kills and network cuts & Independent & Candidate for fidelity evidence & C-H1, C-H2, partitions \\
+Topic rates, service times, emulated DDS broker relays, queue bounds, failover rule, placement & Shared (same plan) & Agreement by shared construction & Crashes; parameter recovery \\
+Trigger policies and handling of late messages & Shared (same configuration) & Agreement by shared construction & Cascades in the standalone applications \\
+Application logic & Stubbed & Nothing: real business logic is not tested & Standalone applications, in part \\
+\midrule
+End-to-end latency & Independent and shared & Candidate, subject to Step~3 & C-H1, C-H2, latency baseline \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Step 2: compare one simulated and one observed trace}
+\label{sec:dimensions}
+
+Each report compares an $\Idyn$ trace with a counterpart trace in three dimensions:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Steady state:} relative errors per topic or reader, checked against the tolerances of Eq.~\eqref{eq:cons}.
+  \item \textbf{Fault response:} the observed impact $\Iobs(v)$ applies Eq.~\eqref{eq:idyn} to counterpart traces. Rankings are compared with Spearman's $\rho$ (only for $n \ge 5$ targets). The sets of publishers that fall silent, called stall sets, are compared with Jaccard similarity $J$. A publisher counts as stalled when it stays silent until the end of the run for at least $\max(1\,\text{s}, 3/\hat r, 1.5\cdot\text{max pre-fault gap})$, where $\hat r$ is its own rate before the fault.
+  \item \textbf{Middleware status:} the number of entities that report liveliness, deadline or sample-loss events. Mosquitto exposes no equivalent counters, so this dimension covers DDS only.
+\end{enumerate}
+
+\subsection{Step 3: test the agreement against closed-form baselines}
+\label{sec:step3}
+
+A closed-form baseline answers the question ``could we have known this without simulating?'' It may use the same inputs as the simulator version it is compared with, but no simulated time and no queues. If the baseline predicts the observations about as well as the simulator does, the agreement is not counted as fidelity evidence. We use one baseline per quantity:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Crashes:} $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eqs.~\eqref{eq:r} and~\eqref{eq:rinfra}). For applications with reactive triggers, we also apply the declared trigger policies, which $\mathbf{R}_{\mathrm{infra}}$ ignores.
+  \item \textbf{Latency:} a \emph{service-time baseline}. It predicts the p50 and p95 latency of a topic as quantiles of its subscribers' service-time distributions, weighted equally. It ignores queueing and transport.
+\end{itemize}
+Both extensions, the trigger policies and the service-time baseline, were added after the main results were known.
+
+``About as well'' needs a margin. For latency, we fixed the rule before computing the baseline. The simulator adds value only if it lowers the median relative error by more than 0.05 (Hodges--Lehmann estimate over topologies) and a one-sided exact Wilcoxon test gives $p < 0.05$. A difference of at most 0.05 counts as explained by the baseline. For crashes, we had set no margin, so the comparison there is our judgement. We recommend that future studies fix baselines and margins in their protocol. A margin should be small compared with the tolerance of Step~2.
+
+Our companion manuscript uses related formulas to check whether a \emph{ranker} merely restates a simulator~\citep{yigit2026learning}. Here, the \emph{simulator} itself is tested against observations.
+
+\subsection{The method applied to the running example}
+\label{sec:example}
+
+Consider again the crash of the \texttt{perception} host. The simulator predicts an impact of 0.498, and 0.498 was observed. A plain comparison would call this excellent fidelity. Under our method, the crash result depends on placement and trigger policies, which are \emph{shared} (Step~1). Step~3 confirms this: the baseline with the declared policies gives 0.500. The agreement shows that both sides execute the same plan, and no more.
+
+The latency of the same pipeline is a different case. After calibration, its p95 error was 0.096, well within the 35\% tolerance (Step~2). Latency includes independent transport and scheduling, so it is a candidate (Step~1). For this application, however, we have not computed the service-time baseline. Until Step~3 has been applied, the result remains a candidate and is not counted.
