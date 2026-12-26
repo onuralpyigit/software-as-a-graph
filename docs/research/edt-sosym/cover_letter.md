@@ -16,6 +16,7 @@ We submit our manuscript, *"Independence-Aware Fidelity Assessment of Digital Tw
 
 - Closed-form baselines predicted observed crash impact about as well as the simulator did. We therefore do not count crash agreement as fidelity evidence.
 - Neither simulator timing hypothesis was confirmed. Shared host-CPU pools increased tail-latency error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on Mosquitto.
+- Tail latency gave the clearest fidelity evidence. In a secondary analysis, calibrated independent stations reproduced p95 latency within 35% on 7 of 8 DDS topologies, but median latency within 25% on only 4 of 8.
 - The drift detector met its criteria: no false alarm on 12 topologies and all 12 global 1.5× slowdowns detected. This result concerns monitoring, not simulator fidelity.
 
 We report the negative and inconclusive results in full. The study protocols are kept in our public repository, not in an external registry. The confirmatory protocol was committed only after the runs; the paper states this, and Table S5c of Online Resource 1 gives the timeline.
@@ -30,13 +31,13 @@ We report the negative and inconclusive results in full. The study protocols are
 | Role of the simulators | Given reference labels for ranking; not compared with a running system | The object under test, compared with running containers |
 | Method | Graph neural networks, hybrid and analytical rankers; a criterion for rankings that restate a simulator | Counterpart generation, trace calibration, drift detection and independence-aware fidelity assessment |
 | Evidence | Ranking accuracy on simulator labels, including transfer to unseen models | Container experiments on Cyclone DDS and Mosquitto, and three standalone applications |
-| Shared background | Graph model, dependency Rules 1–6, topic weights, basic versions of three simulators, one closed-form baseline, models from the same corpus | The same background, restated briefly and cited |
+| Shared background | Graph model and its two views, dependency Rules 1–6, topic weights, basic versions of three simulators, one closed-form baseline, models from the same corpus | The same background, restated briefly and cited |
 
 The paper cites the JSS manuscript and explains this relation in Section 1. We can provide a copy to the editors and reviewers on request.
 
 **Other work.** The graph model extends Yigit and Buzluca (IEEE RASSE 2025), which is cited in the paper. A tool paper in preparation covers modelling, quality diagnosis and refactoring, and does not include the twin method or the evaluation presented here.
 
-**Material.** The manuscript has 26 pages, 4 vector figures and 10 tables. Online Resource 1 (Tables S1–S30) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release `edt-sosym-submission-v1`), and the sealed traces of Parts III–VI are archived on Zenodo ([TBD: DOI]).
+**Material.** The manuscript has 27 pages, 4 vector figures and 10 tables. Online Resource 1 (Tables S1–S30) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release `edt-sosym-submission-v1`), and the sealed traces of Parts III–VI are archived on Zenodo ([TBD: DOI]).
 
 Sincerely,  
 Ibrahim Onuralp Yigit (Corresponding author, `yigiti@itu.edu.tr`) and Feza Buzluca (`buzluca@itu.edu.tr`)  

@@ -16,11 +16,11 @@ As a running example, consider a four-container robotics pipeline (\texttt{senso
 
 \begin{figure}[t]
 \centering
-\resizebox{0.87\textwidth}{!}{%
+\resizebox{0.9\textwidth}{!}{%
 \begin{tikzpicture}[
   font=\sffamily\small,
   art/.style={draw, rounded corners=2pt, align=center, minimum height=7.5mm, inner sep=2.2pt, fill=white},
-  mdl/.style={art, double, double distance=1.2pt, very thick},
+  mdl/.style={art, inner sep=4pt, double, double distance=1.2pt, very thick},
   phys/.style={art, dashed, very thick},
   svc/.style={art, very thick},
   trans/.style={-{Latex[length=2mm]}, thick},
@@ -32,14 +32,14 @@ As a running example, consider a four-container robotics pipeline (\texttt{senso
   lanelbl/.style={font=\sffamily\scriptsize\bfseries, fill=white, inner sep=2pt}
 ]
 % ── model ────────────────────────────────────────────────────────────────
-\node[mdl] (m) at (1.0,0) {Architecture model $\mathcal{G}$\\ \scriptsize metamodel and rules (\S\ref{sec:metamodel})};
+\node[mdl] (m) at (1.0,0.45) {Architecture model $\mathcal{G}$\\ \scriptsize metamodel and rules (\S\ref{sec:metamodel})};
 % ── counterpart lane (physical role) ─────────────────────────────────────
-\node[phys, minimum width=27mm] (plan) at (-5.9,-1.6) {Deployment and\\ chaos plan};
-\node[phys, minimum width=27mm] (tb)   at (-5.9,-3.45) {Emulated\\ counterpart\\[-1pt] \scriptsize Docker + DDS / MQTT};
-\node[art,  minimum width=27mm] (tel)  at (-5.9,-5.3) {Telemetry\\ \scriptsize OpenTelemetry-\\[-2pt] \scriptsize shaped traces};
+\node[phys, minimum width=27mm] (plan) at (-6.5,-1.6) {Deployment and\\ chaos plan};
+\node[phys, minimum width=27mm] (tb)   at (-6.5,-3.45) {Emulated\\ counterpart\\[-1pt] \scriptsize Docker + DDS / MQTT};
+\node[art,  minimum width=27mm] (tel)  at (-6.5,-5.9) {Telemetry\\ \scriptsize OpenTelemetry-\\[-2pt] \scriptsize shaped traces};
 % ── between the lanes: shared fault input and calibration ────────────────
 \node[art, minimum width=24mm] (faults) at (-2.35,-1.6) {Fault\\ specifications\\[-1pt] \scriptsize one vocabulary};
-\node[art, minimum width=24mm] (cal)    at (-2.35,-5.3) {Calibrated\\ profile $\hat\theta$ (\S\ref{sec:s2m})\\[-1pt] \scriptsize rates, service times,\\[-2pt] \scriptsize trigger policies};
+\node[art, minimum width=24mm] (cal)    at (-2.35,-5.9) {Calibrated\\ profile $\hat\theta$ (\S\ref{sec:s2m})\\[-1pt] \scriptsize rates, service times,\\[-2pt] \scriptsize trigger policies};
 % ── virtual lane ─────────────────────────────────────────────────────────
 \node[art, minimum width=26mm] (gs)   at (1.85,-1.6) {Structural view $\Gs$\\ \scriptsize raw relations};
 \node[art, minimum width=25mm] (ga)   at (6.25,-1.6) {Analysis\\ view $\Ga(\ell)$\\[-1pt] \scriptsize derived \textsc{depends\_on}};
@@ -47,34 +47,34 @@ As a running example, consider a four-container robotics pipeline (\texttt{senso
 \node[art, minimum width=21mm] (idyn) at (3.05,-3.45) {Queue-flow\\ simulator\\[-1pt] \scriptsize $\Idyn$ (discrete-event)};
 \node[font=\sffamily\scriptsize, anchor=south, inner sep=1pt] (simlbl) at ($(gsim.north)!0.5!(idyn.north)+(0,0.05)$) {simulators: read $\Gs$ only};
 \node[grp, fit=(gsim)(idyn)(simlbl)] (sims) {};
-\node[art, minimum width=21mm] (fid)  at (3.05,-5.3) {Fidelity\\ report (\S\ref{sec:fidelity})\\[-1pt] \scriptsize steady state, faults,\\[-2pt] \scriptsize middleware status};
+\node[art, minimum width=21mm] (fid)  at (3.05,-5.9) {Fidelity\\ report (\S\ref{sec:fidelity})\\[-1pt] \scriptsize steady state, faults,\\[-2pt] \scriptsize middleware status};
 \node[svc, minimum width=25mm] (svc)  at (6.25,-3.45) {Twin services\\[-1pt] \scriptsize what-if, placement,\\[-2pt] \scriptsize change gating,\\[-2pt] \scriptsize hybrid verification};
 % ── lanes ────────────────────────────────────────────────────────────────
 \begin{scope}[on background layer]
   \node[lane, fit=(plan)(tb)(tel)] (physlane) {};
   \node[lane, fit=(gs)(ga)(sims)(fid)(svc)] (virtlane) {};
 \end{scope}
-\node[lanelbl, anchor=south west] at ([xshift=4pt]plan.north |- physlane.north) {Emulated counterpart (physical role)};
-\node[lanelbl, anchor=south west] at ([xshift=6pt]virtlane.north west) {Virtual side};
+\node[lanelbl, anchor=south west, align=left] at ([xshift=3pt,yshift=2pt]plan.north |- physlane.north) {Emulated counterpart\\ (physical role)};
+\node[lanelbl, anchor=south west] at ([xshift=4pt,yshift=2pt]virtlane.north west) {Virtual side};
 % ── model-side transformations ───────────────────────────────────────────
 \draw[trans] (m.west) -| node[lbl, pos=0.25]{M2S (\S\ref{sec:m2s})} (plan.north);
-\draw[trans] (m.south -| gs.north) -- node[lbl]{import} (gs.north);
+\draw[trans] (m.south -| gs.north) -- node[lbl, pos=0.3]{import} (gs.north);
 \draw[trans] (m.east) -| node[lbl, pos=0.3]{derive, 7 rules} (ga.north);
 \draw[trans] (plan) -- node[lbl]{compose} (tb);
-\draw[trans] (faults.west) -- node[lbl, above]{compile} (plan.east);
+\draw[trans] (faults.west) -- node[lbl, above, pos=0.43]{compile} (plan.east);
 \draw[trans] (faults.south) |- (sims.west);
 \draw[trans] (gs.south) -- (gs.south |- sims.north);
 \draw[trans] (ga) -- (svc);
 \draw[trans] (sims.east |- svc.west) -- (svc.west);
 % ── counterpart to model (S2M) and fidelity ──────────────────────────────
 \draw[trans] (tb) -- (tel);
-\draw[trans] (tel) -- node[lbl, above, pos=0.6]{S2M} (cal);
-\draw[cal]   (cal.north east) -- node[lbl, sloped, above]{overrides} (idyn.south west);
-\draw[trans] (idyn) -- node[lbl, right]{simulated trace} (fid);
+\draw[trans] (tel) -- node[lbl, above, pos=0.6, yshift=1pt]{S2M} (cal);
+\draw[cal]   (cal.north) -- ++(0,0.4) -| node[lbl, pos=0.33]{overrides} ([xshift=-6mm]idyn.south);
+\draw[trans] (idyn) -- node[lbl, right, pos=0.6, xshift=1pt]{simulated trace} (fid);
 \draw[trans] (tel.south) -- ++(0,-0.5) -| node[lbl, pos=0.25]{observed trace} (fid.south);
-\draw[loop]  (fid.west) -- node[lbl, below]{drift $\Rightarrow$ re-calibrate} (cal.east);
+\draw[loop]  (fid.west) -- node[lbl, below, pos=0.42, yshift=-1pt]{drift $\Rightarrow$ re-calibrate} (cal.east);
 % ── hybrid verification probes the counterpart (Tier 2) ──────────────────
-\draw[trans] (svc.south) -- ++(0,-2.65) -| node[lbl, pos=0.22]{Tier-2 probes of shortlisted faults (hybrid verification)} ([xshift=-4mm]physlane.west) |- (tb.west);
+\draw[trans] (svc.south) -- ++(0,-3.25) -| node[lbl, pos=0.22]{Tier-2 probes of shortlisted faults (hybrid verification)} ([xshift=-4mm]physlane.west) |- (tb.west);
 \end{tikzpicture}}
 \caption{Artefacts and transformations of the architectural digital twin prototype. Left: emulated counterpart (dashed); right: virtual side. Double border: single model; thick border: services. Calibration and fidelity comparison involve only $\Idyn$}
 \label{fig:architecture}
