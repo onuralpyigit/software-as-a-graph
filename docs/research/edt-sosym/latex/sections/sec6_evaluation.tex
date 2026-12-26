@@ -115,7 +115,7 @@ In addition, the simulator does not model the DDS and operating-system transport
 \end{figure}
 
 \paragraph{Can black-box broker times be calibrated on Mosquitto? (Confirmatory C-H2.)}
-Not reliably. S3$_{\mathrm{transit}}$ estimates the broker service time from observed transit times (Eq.~\eqref{eq:mm1inv}). On eight brokered topologies (32 of 32 runs valid; Table~\ref{tab:ch2}), it kept every simulated queue stable, with a median delivery error of 0.007, and had the lowest median p50 error (0.300, against 0.351 for S2 and 0.358 for S3$_{\mathrm{abstain}}$). It was not consistently better, however. It improved p50 on 4 of 8 topologies (HL $+0.044$, $p_{\mathrm{Holm}} = 0.922$) and p95 on 3 of 8 ($p_{\mathrm{Holm}} = 1.000$).
+Not reliably. S3$_{\mathrm{transit}}$ estimates the broker service time from observed transit times (Eq.~\eqref{eq:mm1inv}). On eight brokered topologies (32 of 32 runs valid; Table~\ref{tab:ch2}), it kept every simulated queue stable, with a median delivery error of 0.007, and had the lowest median p50 error (0.300, against 0.351 for S2 and 0.358 for S3$_{\mathrm{abstain}}$). It was not consistently better, however. It improved p50 on 4 of 8 topologies (HL $+0.044$, $p_{\mathrm{Holm}} = 0.922$) and p95 on 3 of 8 ($p_{\mathrm{Holm}} = 1.000$). For p95, S3$_{\mathrm{transit}}$ had the highest median error (0.320), and the baseline engine S0 the lowest (0.247).
 
 After seeing these results, we noticed that all four p50 improvements were on existing models and none on the four new ones. We had not planned to compare these groups, and we cannot explain the difference. In Part~VI, neither S3$_{\mathrm{transit}}$ nor a simpler fixed-delay estimate was confirmed, even when broker times were deliberately misspecified (Table~S5b). We therefore keep abstention as the default and treat broker calibration as exploratory.
 
@@ -190,7 +190,7 @@ Static and graph-based tiers correlated less with observed message loss ($\rho =
 \addlegendentry{closed-form baseline}
 \end{axis}
 \end{tikzpicture}
-\caption{Infrastructure crashes in Study~1 (8 topologies, 172 targets, observed repetition~0 only; Online Resource~1, Table~S11): simulator S2 (circle) and closed-form baseline $\mathbf{R}_{\mathrm{infra}}$ (diamond), each compared with the observed counterpart}
+\caption{Infrastructure crashes in Study~1 (8 topologies, 172 targets, observed repetition~0 only; Online Resource~1, Table~S11): simulator S2 (circle) and closed-form baseline $\mathbf{R}_{\mathrm{infra}}$ (diamond), each compared with the observed counterpart. Both axes start at 0.88, not at zero}
 \label{fig:infra}
 \end{figure}
 

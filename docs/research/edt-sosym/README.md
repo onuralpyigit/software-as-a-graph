@@ -5,7 +5,7 @@
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
 - **Framework:** [Software-as-a-Graph (SaG)](../../../README.md) — Unified study protocols in [PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Parts I–VI; commit-vs.-run timeline in [SUPPLEMENT.md](SUPPLEMENT.md) Table S5c); sealed 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`) plus native Mosquitto MQTT 5.0 back-end and three standalone applications.
-- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **26 pages**, 11pt Times, 1.5 line spacing, PDF 1.5; 241-word abstract, 8 sections, 4 vector figures, 10 tables, 63 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S30). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
+- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **27 pages**, 11pt Times, 1.5 line spacing, PDF 1.4; 245-word abstract, 8 sections, 4 vector figures, 10 tables, 63 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S30). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
 
 ---
 
@@ -43,6 +43,7 @@ Full numbers are in Section 6 of the paper and in [SUPPLEMENT.md](SUPPLEMENT.md)
 | RQ2 | C-H3 (confirmed): 0/12 false alarms; 12/12 global `1.50×` slowdowns; p50 tolerance `25.0%` vs. raw `56.0%` | Performance of the drift monitor (C2), not fidelity |
 | RQ3 | C-H1 (not confirmed): shared host-CPU pools improved p50 on 1/8 topologies and worsened p95 on 8/8 | Simulator fidelity limit on single-core DDS |
 | RQ3 | C-H2 (not confirmed): transit calibration improved p50 on 4/8 and p95 on 3/8 topologies | Simulator fidelity limit on Mosquitto |
+| RQ3 | Secondary analysis: calibrated independent stations reproduced p95 latency within 35% on 7/8 DDS topologies, but p50 within 25% on only 4/8 | Clearest fidelity evidence; not a confirmatory result |
 | RQ3 | Closed-form baselines predicted crashes about as well as the simulator (Study 1, Mosquitto). For Study 2, only a bound can be computed | Agreement by shared construction; Study 2 is not counted as fidelity evidence |
 | RQ3 | Three standalone applications written by the authors: 15/15 stall sets matched, also by a closed-form baseline with the declared trigger policies | Correct execution of declared policies; agreement by shared construction |
 | RQ4 | Under 1.01 s for change gating; 107.4 min for hybrid verification on `atm`; 95.3 min for the 124-run study | Cost |
@@ -53,12 +54,12 @@ Full numbers are in Section 6 of the paper and in [SUPPLEMENT.md](SUPPLEMENT.md)
 
 | File | Description |
 |---|---|
-| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 26-page SoSyM review PDF (11pt Times, 1.5 line spacing, PDF 1.5; 241-word abstract, 8 sections, 4 vector figures, 10 tables, 63 numbered references) |
-| [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.5; production notes for `sn-jnl`) |
+| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 27-page SoSyM review PDF (11pt Times, 1.5 line spacing, PDF 1.4; 245-word abstract, 8 sections, 4 vector figures, 10 tables, 63 numbered references) |
+| [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.4; production notes for `sn-jnl`) |
 | [latex/sections/](latex/sections/) | Modular LaTeX source files for the abstract, §§1–8 and declarations |
 | [latex/refs.bib](latex/refs.bib) | Bibliography (63 cited entries, numbered square-bracket citations) |
 | [latex/export_markdown.py](latex/export_markdown.py) | LaTeX-to-Markdown exporter generating synchronized KaTeX-safe mirrors from `manuscript.aux`, `manuscript.bbl` and `latex/sections/*.tex` |
-| [draft.md](draft.md) | Single-file KaTeX-safe Markdown mirror synchronized with the 26-page LaTeX manuscript |
+| [draft.md](draft.md) | Single-file KaTeX-safe Markdown mirror synchronized with the 27-page LaTeX manuscript |
 | [draft/sections/](draft/sections/) | Per-section Markdown mirrors (`abstract.md`, `sec1_introduction.md`–`sec8_conclusion.md`, `declarations.md`) |
 | [draft/references.md](draft/references.md) | Numbered Markdown bibliography (63 entries generated from `latex/manuscript.bbl`) |
 | [figures/](figures/) | High-resolution PNG renders of manuscript figures used by the Markdown mirror |
@@ -120,5 +121,5 @@ $S hybrid-verify --input data/scenarios/tiny_system.json \
 ## Relation to Companion Works
 
 - **IEEE RASSE 2025 (published):** introduced the basic graph model and the application-level form of Rule 1.
-- **Journal of Systems and Software (under review):** asks when graph learning ranks critical components better than simple formulas, using the simulators as given labels. Shared background: the graph model, Rules 1–6, topic weights, basic versions of $I^*$, $I_{\mathrm{comp}}$ and $I_{\mathrm{dyn}}$, the baseline $\mathbf{R}$ (JSS rate-weighted reference), and models from the same corpus. Only here: Rule 7, counterpart generation, calibration, drift detection, the fidelity assessment method and all container experiments. The comparison table is in [cover_letter.md](cover_letter.md).
+- **Journal of Systems and Software (under review):** asks when graph learning ranks critical components better than simple formulas, using the simulators as given labels. Shared background: the graph model and its two views, Rules 1–6, topic weights, basic versions of $I^*$, $I_{\mathrm{comp}}$ and $I_{\mathrm{dyn}}$, the baseline $\mathbf{R}$ (JSS rate-weighted reference), and models from the same corpus. Only here: Rule 7, counterpart generation, calibration, drift detection, the fidelity assessment method and all container experiments. The comparison table is in [cover_letter.md](cover_letter.md).
 - **SoSyM Tool Paper (in preparation):** covers modelling, quality diagnosis and refactoring, without the twin method, testbed, calibration or fidelity evaluation.

@@ -1,6 +1,6 @@
 ## Evaluation
 
-The evaluation uses 33 architecture models and three standalone applications [17]. The models are a synthetic ATM system at five sizes (29–444 components; 74 in the default version) and its two-tier switch variant (`atm_two_tier`), twelve generated domain topologies, two generated topologies for size tests (29 and 960 components), five hand-curated models inspired by open-source systems (Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices), and the eight topologies generated for Part V. We wrote the three standalone applications ourselves, without using the SaG code (§6.3).
+The evaluation uses 33 architecture models and three standalone applications [18]. The models are a synthetic ATM system at five sizes (29–444 components; 74 in the default version) and its two-tier switch variant (`atm_two_tier`), twelve generated domain topologies, two generated topologies for size tests (29 and 960 components), five hand-curated models inspired by open-source systems (Autoware, EdgeX, Home Assistant, Train-Ticket and cloud microservices), and the eight topologies generated for Part V. We wrote the three standalone applications ourselves, without using the SaG code (§6.3).
 
 ### RQ1: Consistency across twin artefacts
 
@@ -46,7 +46,7 @@ In addition, the simulator does not model the DDS and operating-system transport
 
 **Figure 3.** C-H1 on eight brokerless DDS topologies with one CPU core per host. Arrows lead from independent stations S1 (open circle) to shared host-CPU pools S2 (filled circle). Triangles show calibrated independent stations S3$_{\mathrm{S1}}$. Dashed lines mark the declared tolerances. $^{\star}$Generated for Part V
 
-**Can black-box broker times be calibrated on Mosquitto? (Confirmatory C-H2.)** Not reliably. S3$_{\mathrm{transit}}$ estimates the broker service time from observed transit times (Eq. (3)). On eight brokered topologies (32 of 32 runs valid; Table 7), it kept every simulated queue stable, with a median delivery error of 0.007, and had the lowest median p50 error (0.300, against 0.351 for S2 and 0.358 for S3$_{\mathrm{abstain}}$). It was not consistently better, however. It improved p50 on 4 of 8 topologies (HL $+0.044$, $p_{\mathrm{Holm}} = 0.922$) and p95 on 3 of 8 ($p_{\mathrm{Holm}} = 1.000$).
+**Can black-box broker times be calibrated on Mosquitto? (Confirmatory C-H2.)** Not reliably. S3$_{\mathrm{transit}}$ estimates the broker service time from observed transit times (Eq. (3)). On eight brokered topologies (32 of 32 runs valid; Table 7), it kept every simulated queue stable, with a median delivery error of 0.007, and had the lowest median p50 error (0.300, against 0.351 for S2 and 0.358 for S3$_{\mathrm{abstain}}$). It was not consistently better, however. It improved p50 on 4 of 8 topologies (HL $+0.044$, $p_{\mathrm{Holm}} = 0.922$) and p95 on 3 of 8 ($p_{\mathrm{Holm}} = 1.000$). For p95, S3$_{\mathrm{transit}}$ had the highest median error (0.320), and the baseline engine S0 the lowest (0.247).
 
 After seeing these results, we noticed that all four p50 improvements were on existing models and none on the four new ones. We had not planned to compare these groups, and we cannot explain the difference. In Part VI, neither S3$_{\mathrm{transit}}$ nor a simpler fixed-delay estimate was confirmed, even when broker times were deliberately misspecified (Table S5b). We therefore keep abstention as the default and treat broker calibration as exploratory.
 
@@ -81,7 +81,7 @@ Static and graph-based tiers correlated less with observed message loss ($\rho =
 
 ![Figure 4](../../figures/fig5_infra.png)
 
-**Figure 4.** Infrastructure crashes in Study 1 (8 topologies, 172 targets, observed repetition 0 only; Online Resource 1, Table S11): simulator S2 (circle) and closed-form baseline $\mathbf{R}_{\mathrm{infra}}$ (diamond), each compared with the observed counterpart
+**Figure 4.** Infrastructure crashes in Study 1 (8 topologies, 172 targets, observed repetition 0 only; Online Resource 1, Table S11): simulator S2 (circle) and closed-form baseline $\mathbf{R}_{\mathrm{infra}}$ (diamond), each compared with the observed counterpart. Both axes start at 0.88, not at zero
 
 **Do the cascades hold in applications without generated stubs?** The generated stubs share their trigger logic with the simulator. To test cascades without them, we wrote two DDS robotics applications and one MQTT building-automation mesh. They use no SaG code and perform real CPU work (Table 8; Tables S15, S25, S27). The simulator predicted the stall set of all 15 injected crashes exactly. It also separated crashes that stop both branches of a pipeline from crashes that a redundant input survives.
 

@@ -5,7 +5,7 @@
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, Department of Computer Engineering, Istanbul Technical University, 34469 Istanbul, Turkey (`yigiti@itu.edu.tr`)
 
-This resource accompanies the 26-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`, Table S28) with its exploratory processor-sharing follow-up (Table S29), together with exact reproduction commands.
+This resource accompanies the 27-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`, Table S28) with its exploratory processor-sharing follow-up (Table S29), together with exact reproduction commands.
 
 ### Reading Guide: Provenance Tags & Legacy Paths
 
@@ -156,7 +156,7 @@ All study protocols are consolidated in one unified file: [../fidelity/PREREGIST
 - **Amendment 1 (2026-11-21):** Standby-only hosts (`industrial_scada` `N4`) judged by `docker stats` container liveness instead of log recency (31/80 early attempts rejected under original check).
 - **Amendment 2 (2026-11-22):** `industrial_scada` withdrawn before any simulator comparison to avoid a ~400-run re-run (~7–8 h), yielding $n = 8$ at $\kappa = 1$. Both amendments were registered before any simulator arm ran.
 
-### Table S5b: Complete Registry of Pre-Registered Studies, Hypotheses and Outcomes
+### Table S5b: Complete Registry of Pre-Specified Studies, Hypotheses and Outcomes
 
 One row per pre-specified hypothesis across all six pre-specified studies referenced in this manuscript—the five earlier/confirmatory studies (Parts I–V) plus the exploratory follow-up study (Part VI, reported descriptively; H2 grouped into four 4-way Holm families), including all inconclusive and negative outcomes; see Table 5 of the manuscript for the at-a-glance overview covering verification and exploratory evaluations as well.
 
@@ -172,7 +172,7 @@ One row per pre-specified hypothesis across all six pre-specified studies refere
 | Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.2b** *(secondary)*: Infra stall $J > 0.85$ | **Significant** (med `1.000`, $p_{\mathrm{Holm}} = 0.00049$) — *not counted as fidelity evidence* | Same 4 deviations | §5.2, §6.3; Tables S10, S11b, S12 |
 | Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.3** *(secondary)*: Perturbed cal. S2 vs. S3 | **Significant** (14/14 wins, HL $+0.096$, $p_{\mathrm{Holm}} = 0.00049$) — *superseded by H2.3-rep* | Same 4 deviations | §5.2; Tables S10, S12 |
 | Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.4** *(secondary)*: Omission vs. crash ref | **Not significant** (HL $+0.00034$, raw $p = 0.542$) | Same 4 deviations | Table S10 |
-| H2.1-rep (Part III) | `b8143b02` (2026-12-01) | 13 (39/39 valid) | **H2.1-rep** *(primary)*: S2 vs. S0 p50 latency | **Better** (11/13 wins, med `0.358 → 0.226`, HL $+0.150$, one-sided $p = 0.0012$) — *later confounded by `BrokerRelay` sleeps (97% of gain, Table S21)* | None (shuffled, validity-checked, blinded, SHA-256 archived; 0 reruns) | §5.2 (Table 5, study history & 5-arm ablation); Tables S16, S21, S22 |
+| H2.1-rep (Part III) | `b8143b02` (2026-12-01) | 13 (39/39 valid) | **H2.1-rep** *(primary)*: S2 vs. S0 p50 latency | **Better** (11/13 wins, med `0.358 → 0.226`, HL $+0.150$, one-sided $p = 0.0012$) — *later confounded by `BrokerRelay` sleeps (most of the gain, Table S21)* | None (shuffled, validity-checked, blinded, SHA-256 archived; 0 reruns) | §5.2 (Table 5, study history & 5-arm ablation); Tables S16, S21, S22 |
 | H2.3-rep (Part IV) | `dbfab5bb` (`dirty: True`); committed post-run in `555e10ee` (2026-12-09)\‡ | 14 (28/28 valid) | **H2.3-rep** *(primary)*: Perturbed cal. S2 vs. S3 delivery | **Significant** (14/14 wins, med `0.062 → 0.018`, HL $+0.078$, two-sided $p = 0.00012$) — *parameter recovery* | None in execution (shuffled, validity-checked, blinded, SHA-256 archived; 0 reruns); executed ~20.3 h before commit `555e10ee` (Table S5c) | §5.2 Table 5; §6.2; Table 9; Table S20 |
 | Confirmatory (Part V) | `b475250c` (`dirty: True`); committed post-run in `f27323d7` (2026-12-15)\* | 8 (32/32 valid) | **C-H1a** *(primary)*: DDS 1-core p50 (S1 vs. S2) | **Not confirmed** (1/8 wins, med `0.349 → 0.677`, HL $-0.246$ $[-0.541, +0.058]$, one-sided $p_{\mathrm{Holm}} = 0.980$) | Second complete sweep: a first 124-run sweep was discarded (empty trace archives) and one validity rule was changed before the repeat (Table S5c(f)). Reported sweep AST-blinded, shuffled, SHA-256 sealed; committed with results post-run, no independent pre-execution timestamp (Table S5c) | §5.2 Tables 5–6; §6.3 Fig. 3; Table 9; Table S28a |
 | Confirmatory (Part V) | `f27323d7` | 8 (32/32 valid) | **C-H1b** *(secondary; Holm-corrected with C-H1a)*: DDS 1-core p95 (S1 vs. S2) | **S2 degrades p95** (0/8 wins, med `0.244 → 0.861`, HL $-0.650$ $[-1.222, -0.247]$, two-sided $p_{\mathrm{Holm}} = 0.0156$) | None | §5.2 Tables 5–6; §6.3 Fig. 3; Table 9; Table S28a |
@@ -598,7 +598,7 @@ Protocol: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Part
 | `realworld_trainticket` | 0.2986 | 0.2986 | 0.3060 | 0.1122 | 0.1982 |
 | **Median ($n = 13$ / $n = 10$ unsat.)** | **0.3579 / 0.3791** | **0.3347 / 0.3425** | **0.3609 / 0.3636** | **0.2009 / 0.2358** | **0.2265 / 0.2369** |
 
-Contrasts ($n = 13$, one-sided exact Wilcoxon): the full `S0 → S2_full` gain is HL `+0.150` (`35.8% → 22.6%` median p50 error, $p = 0.0012$). Adding the emulated broker relays alone (`S1_rng → S2_brokers`) gives HL `+0.145`, or 97% of that gain ($p = 0.0017$). Adding host-CPU pools on top (`S2_brokers → S2_full`) gives no further gain (HL `-0.004`, $p = 0.63$).
+Contrasts ($n = 13$, one-sided exact Wilcoxon): the full `S0 → S2_full` gain is HL `+0.150` (`35.8% → 22.6%` median p50 error, $p = 0.0012$). Adding the emulated broker relays alone (`S1_rng → S2_brokers`) gives HL `+0.145` ($p = 0.0017$), so most of the gain comes from the relays. Adding host-CPU pools on top (`S2_brokers → S2_full`) gives no further gain (HL `-0.004`, $p = 0.63$).
 
 **(b) Docker CPU-bound contention control (`service_work="cpu"`, `cpu_cores=1` per host, 4 topologies × 3 reps = 12 runs, 40 s, 5 s warm-up, 0.000 median rate error):**
 
@@ -723,7 +723,7 @@ Author-written standalone 7-container smart-building IoT mesh (`examples/indepen
 | S2M policy inference (`infer_policies=True`) | Recovered per single crash trace | `hvac_controller → all_of`, `temp_sensor`/`motion_sensor → periodic`; `env_aggregator` abstained per single trace |
 | 10 s `tc` broker partition (`H_broker_ingest`, 2 reps) | Obs. reconnect lag / eff. outage ($\tau=0 \to$ OOS $\hat\tau_{\mathrm{mqtt}}=0.885\text{ s}$; in-sample $1.175\text{ s}$) | `1.175 s` lag / `10.888 s` outage; OOS outage err `0.862 → 0.033 s` (rel-loss err `0.029 → 0.001`); in-sample `0.323 s` |
 
-### Table S28: Pre-Registered Cross-Middleware Confirmatory Study (`results/confirmatory_study_v1_20261214/summary.json`, 124/124 Valid Blinded Runs, 95.3 min)
+### Table S28: Pre-Specified Cross-Middleware Confirmatory Study (`results/confirmatory_study_v1_20261214/summary.json`, 124/124 Valid Blinded Runs, 95.3 min)
 
 Protocol: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Part V, pre-specified locally 14 Dec 2026; committed post-run in `f27323d7`, Table S5c). Full report: [../fidelity/CONFIRMATORY_RESULTS.md](../fidelity/CONFIRMATORY_RESULTS.md). Eight brand-new unseen confirmatory topologies live in `data/scenarios_confirmatory/` (strictly separate from the frozen v1 corpus manifest). Sealed `2026-12-14T21:38:08Z`, 124/124 valid, 0 exclusions, 5-seed simulator medians (`SIM_SEEDS = (42, 123, 456, 789, 2024)`) for C-H1 and C-H2 (single `seed=42` for C-H3's raw comparator; verified against a 5-seed raw comparator in Part VI, Table S5b), 35 s duration, 5 s warm-up.
 
@@ -817,8 +817,8 @@ With fitted CPU times, processor sharing had a lower p95 error than the non-pree
 
 The 15 host crashes of Tables S15, S25 and S27, compared with two baselines computed from the deployment plan. Cells show impact, with the Jaccard similarity to the observed stall set in parentheses.
 
-- **R_infra** is Eq. (3) of the paper. It ignores trigger policies, so it misses every cascade.
-- **R_infra + policies** also applies the declared trigger policies. A reactive component falls silent if any (`all_of`) or all (`any_of`) of its input topics are dead; this is repeated until nothing changes. Topics silenced only by such a cascade have no expected deliveries, as in Eq. (2), which keeps demand only for failed publishers.
+- **R_infra** is Eq. (2) of the paper. It ignores trigger policies, so it misses every cascade.
+- **R_infra + policies** also applies the declared trigger policies. A reactive component falls silent if any (`all_of`) or all (`any_of`) of its input topics are dead; this is repeated until nothing changes. Topics silenced only by such a cascade have no expected deliveries, as in Eq. (1), which keeps demand only for failed publishers.
 
 The second baseline was defined after the results were known.
 
