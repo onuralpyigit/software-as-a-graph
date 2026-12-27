@@ -16,8 +16,10 @@ We submit our manuscript, *"Independence-Aware Fidelity Assessment of Digital Tw
 
 - Closed-form baselines predicted observed crash impact about as well as the simulator did. We therefore do not count crash agreement as fidelity evidence.
 - Neither simulator timing hypothesis was confirmed. Shared host-CPU pools increased tail-latency error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on Mosquitto.
-- The calibrated simulator reproduced tail latency (p95) within 35% on 7 of 8 DDS topologies, but a formula that uses only service times did so as well. We therefore do not count this result as fidelity evidence either.
-- For median latency, the simulator beat that formula on all 8 DDS topologies, but its error was within 25% on only 4 of them. This is limited evidence. The latency baseline was defined after the confirmatory results were known, and the paper says so.
+- On DDS, the calibrated simulator reproduced tail latency (p95) within 35% on 7 of 8 topologies, but a formula that uses only service times did so as well. We therefore do not count this result as fidelity evidence either.
+- For median latency, the simulator beat that formula on all 8 DDS topologies, but its error was within 25% on only 4 of them. We count this agreement only as limited fidelity evidence for those four.
+- On MQTT, the simulator beat a similar formula for tail latency. We count this as limited fidelity evidence, for the 7 of 8 topologies within 35%.
+- Both latency baselines were defined after the confirmatory results were known, and the paper says so.
 - The drift detector met its criteria: no false alarm on 12 topologies and all 12 global 1.5× slowdowns detected. This result concerns monitoring, not simulator fidelity.
 
 We report the negative and inconclusive results in full. The study protocols are kept in our public repository, not in an external registry. The confirmatory protocol was committed only after the runs; the paper states this, and Table S5c of Online Resource 1 gives the timeline.
@@ -38,7 +40,7 @@ The paper cites the JSS manuscript and explains this relation in Section 1. We c
 
 **Other work.** The graph model extends Yigit and Buzluca (IEEE RASSE 2025), which is cited in the paper. A tool paper in preparation covers modelling, quality diagnosis and refactoring, and does not include the twin method or the evaluation presented here.
 
-**Material.** The manuscript has 27 pages, 5 vector figures and 10 tables. Online Resource 1 (Tables S1–S32) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release `edt-sosym-submission-v1`), and the sealed traces of Parts III–VI are archived on Zenodo (https://doi.org/10.5281/zenodo.25668453). The Study 1 traces are in a separate Zenodo archive (https://doi.org/10.5281/zenodo.25668455).
+**Material.** The manuscript has 28 pages, 5 vector figures and 10 tables. Online Resource 1 (Tables S1–S32) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release `edt-sosym-submission-v1`), and the sealed traces of Parts III–VI are archived on Zenodo (https://doi.org/10.5281/zenodo.25668453). The Study 1 traces are in a separate Zenodo archive (https://doi.org/10.5281/zenodo.25668455).
 
 Sincerely,  
 Ibrahim Onuralp Yigit (Corresponding author, `yigiti@itu.edu.tr`) and Feza Buzluca (`buzluca@itu.edu.tr`)  

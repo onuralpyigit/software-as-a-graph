@@ -5,7 +5,7 @@
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, Department of Computer Engineering, Istanbul Technical University, 34469 Istanbul, Turkey (`yigiti@itu.edu.tr`)
 
-This resource accompanies the 27-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, registered claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`, Table S28) with its exploratory processor-sharing follow-up (Table S29), the closed-form baselines for the standalone crashes and for latency (Tables S30–S31), and measured costs (Table S32), together with exact reproduction commands.
+This resource accompanies the 28-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, pre-specified claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`, Table S28) with its exploratory processor-sharing follow-up (Table S29), the closed-form baselines for the standalone crashes and for latency (Tables S30–S31), and measured costs (Table S32), together with exact reproduction commands.
 
 ### Reading Guide: Provenance Tags & Legacy Paths
 
@@ -133,7 +133,7 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 
 ---
 
-## S4. Fidelity Tolerances, Registered Claim Table and Study Arms (§4.2, §§5–6)
+## S4. Fidelity Tolerances, Pre-Specified Claim Table and Study Arms (§4.2, §§5–6)
 
 ### Table S4: Default Steady-State Tolerances
 
@@ -144,7 +144,7 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 | Latency p50 / p95 | 25% / 35% | Relative error |
 | Deadline-miss share | 0.05 | Absolute difference |
 
-### Table S5: Registered Claim Table Governing Study 1 & Study 2 Outcomes
+### Table S5: Pre-Specified Claim Table Governing Study 1 & Study 2 Outcomes
 
 | Outcome | Licensed Claim | Disallowed Claim |
 |---|---|---|
@@ -154,7 +154,7 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 | Study 2 H2.3 significant | Under parameter misspecification, S2M calibration (S3) significantly cuts per-reader delivery error on emulated DDS systems. | That non-identifiable parameters (staleness window, periodic burstiness) are recovered. |
 | Study 2 H2.4 n.s. | S2 does not significantly outperform an unscaled crash reference on 10 s $p = 0.5$ top-3 publisher omissions. | That gray-failure modelling is superior on all fault modes or that unsupported modes work. |
 
-*Classification note.* The claim table above is reproduced as registered. Because the post-hoc structural reference in Table S11 closely tracks the H2.2 results from the deployment plan alone, the manuscript (§7.5) does not count H2.2 as fidelity evidence, and it treats H2.3 as a parameter-recovery round trip.
+*Classification note.* The claim table above is reproduced as originally specified. Because the post-hoc structural reference in Table S11 closely tracks the H2.2 results from the deployment plan alone, the manuscript (§7.5) does not count H2.2 as fidelity evidence, and it treats H2.3 as a parameter-recovery round trip.
 
 ### Study Arms (Study 1 and Study 2)
 
@@ -172,11 +172,11 @@ Every event carries a shared-clock timestamp (`time_unix_s`), event name, and Op
 
 Study 1 hypotheses: **H1** S2 vs. S0 on publisher ranking (primary; one-sided exact Wilcoxon, HL + 95% CI, TOST against $\delta = 0.05$); Holm-corrected secondary **H2** $\rho(\mathrm{S0}) > 0.70$, **H3** S2 vs. R, **H4** S0 vs. R, **H5** S2 vs. S3 delivery error. Noise ceilings $C_s$ are leave-one-repetition-out Spearman correlations of the observed impacts.
 
-### Registered Protocols & Amendments Summary
+### Protocols & Amendments Summary
 All study protocols are consolidated in one unified file: [../fidelity/PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) — Part I (Study 1, commit `9f84aad9`, 16 Nov 2026; simulator freeze `d4d5ca05`), Part II (Study 2 — executed with protocol deviations, commit `0bbe06af`, 24 Nov 2026), Part III (faithful blinded `H2.1-rep`, clean local commit `b8143b02`, 1 Dec 2026), Part IV (faithful blinded `H2.3-rep`, protocol dated 8 Dec 2026; executed on dirty tree `dbfab5bb` and committed post-run in `555e10ee` on 9 Dec 2026), Part V (cross-middleware confirmatory study C-H1/C-H2/C-H3, pre-specified locally 14 Dec 2026, executed on dirty tree `b475250c`, sealed `2026-12-14T21:38:08Z`, committed with results in `f27323d7` on 15 Dec 2026), and Part VI (exploratory follow-up, clean local commit `d02f6400` 9 s before run, pushed post-run `2026-12-19T14:17:07Z`; reported descriptively). Full result reports: [../fidelity/RESULTS.md](../fidelity/RESULTS.md), [../fidelity/RESULTS_V2.md](../fidelity/RESULTS_V2.md), [../fidelity/RESULTS_H2_1.md](../fidelity/RESULTS_H2_1.md), [../fidelity/RESULTS_H2_3.md](../fidelity/RESULTS_H2_3.md), and [../fidelity/CONFIRMATORY_RESULTS.md](../fidelity/CONFIRMATORY_RESULTS.md).
 - **Capacity gate:** Pilot ramps set $B_h = 3{,}033$ msg/s (CPU binding limit). Nine of 12 candidates passed at $\kappa = 1$ (excluded: `av` CPU gate 108%, `enterprise` peer discovery/rate gate, `financial_trading` $\kappa = 0.165 < 0.2$).
 - **Amendment 1 (2026-11-21):** Standby-only hosts (`industrial_scada` `N4`) judged by `docker stats` container liveness instead of log recency (31/80 early attempts rejected under original check).
-- **Amendment 2 (2026-11-22):** `industrial_scada` withdrawn before any simulator comparison to avoid a ~400-run re-run (~7–8 h), yielding $n = 8$ at $\kappa = 1$. Both amendments were registered before any simulator arm ran.
+- **Amendment 2 (2026-11-22):** `industrial_scada` withdrawn before any simulator comparison to avoid a ~400-run re-run (~7–8 h), yielding $n = 8$ at $\kappa = 1$. Both amendments were committed before any simulator comparison.
 
 ### Table S5b: Complete Registry of Pre-Specified Studies, Hypotheses and Outcomes
 
@@ -229,12 +229,12 @@ All protocols in this study are consolidated in our public Git repository (**not
 
 | Study (Part) | Execution Git (`dirty`) | Commit date (local / UTC) | GitHub push UTC | First run start (UTC) | Last run end (UTC) | Sealed / Analysed (UTC) | Runs | Digest (SHA-256) | Status in manuscript |
 |---|---|---|---|---|---|---|---:|---|---|
-| **Part I** (Study 1) | *(no per-run manifest)* | `9f84aad9`: 2026-11-16T06:26:13+03:00 (`03:26:13Z`); sim `d4d5ca05` (`03:33:34Z`); Amend. 1 `ede23272` (`2026-11-21T15:48:13Z`); Amend. 2 `777a716e`/`d324a21a` (`2026-11-22T11:01:48Z`/`11:25:41Z`) | not queried | `2026-11-17T20:01:47Z` *(session 1)* | `2026-11-22T11:21:11Z` *(session 11)* | `n/a` / `2026-11-22T12:36:46Z` *(`analysis.json` mtime)* | 2,738 obs / 10,950 sim | `30c05c35d95d29034778431fdade1f2b4e64c4eab1cb5ac62351096cee49590c` *(`analysis_summary.json`)* | Preliminary (§5.2, Fig. 4, Tables S9/S23) |
-| **Part II** (Study 2) | *(no per-run manifest)* | `0bbe06af`: 2026-11-24T21:04:12+03:00 (`18:04:12Z`) | not queried | `2026-11-24T20:34:12Z` *(earliest `run.json` mtime)* | `2026-11-25T12:01:29Z` *(latest `run.json` mtime)* | `n/a` / `2026-11-25T12:01:47Z` *(`analysis_v2.json` mtime)* | 853 | `4d35f4452d9c8b73f231dd6daeb530dd3f2d7aa8b507fe758c0ef50967962fa7` *(`summary.json`)* | Superseded; 4 deviations (Tables S10, S12) |
-| **Part III** (`H2.1-rep`) | `b8143b02` (`dirty: False`) | `b8143b02`: 2026-12-01T22:06:26+03:00 (`19:06:26Z`) | not queried | `2026-12-01T19:06:36Z` *(traffic `19:06:50Z`)* | `2026-12-01T19:54:46Z` *(last `.gz` `19:54:47.35Z`)* | `19:54:47Z` / `19:59:59Z` (2026-12-01) | 39/39 | `b33f59ce41fc4d1048fb9bf13c4b6dc9f9837b35e782858d32f85aa87457b49b` *(`manifest.json`)* | Replication + ablation (§5.2, Tables S16, S21) |
-| **Part IV** (`H2.3-rep`) | Run on `dbfab5bb` (`dirty: True`); committed in `555e10ee` | `555e10ee`: 2026-12-09T21:53:36+03:00 (`18:53:36Z`) | not queried | `2026-12-08T21:53:09Z` *(traffic `21:53:19Z`)* | `2026-12-08T22:28:01Z` *(last `.gz` `22:28:02.00Z`)* | `22:28:02Z` / `22:34:19Z` (2026-12-08) | 28/28 | `d1716894085979d21e2cdd4135cdc6871386dcc8fd431b44a9a54b6185d4c0e8` *(`manifest.json`)* | Replication; ran **~20.3 h pre-commit** (§6.2, Table S20) |
-| **Part V** (`C-H1`–`C-H3`) | Run on `b475250c` (`dirty: True`); committed in `f27323d7` | `f27323d7`: 2026-12-15T06:34:27+03:00 (`03:34:27Z`) | `2026-12-15T03:34:32Z` | `2026-12-14T20:03:00Z` | `2026-12-14T21:38:08Z` *(`attempts.jsonl`)* | `21:38:08Z` / `21:40:35Z` (2026-12-14) | 124/124 | `1d3da0aecc362e3e4ba1713565631d6ad413144898a76413c540f93a03a9dde6` *(`manifest.json`)* | **Reported here**; ran **~5.9 h pre-commit** (`results/confirmatory_study_v1_20261214/`) |
-| *Part VI* (`H1`–`H3`, *exploratory follow-up*) | `d02f6400` (`dirty: False`) | `d02f6400`: 2026-12-16T00:00:38+03:00 (`2026-12-15T21:00:38Z`) | `2026-12-19T14:17:07Z` | `2026-12-15T21:00:55Z` | `2026-12-15T23:03:42Z` | `23:03:46Z` / `23:03:47Z` (2026-12-15) | 160/160 | `79eef2dfce29dae33122b4706ba6e4e31c990bf50f384d6f81afa2485c37acee` *(`manifest.json`)* | Archived separately (`results/confirmatory_study/`); reported descriptively (§5.2 Table 5, Table S5b) |
+| **Part I** (Study 1) | *(no per-run manifest)* | `9f84aad9`: 2026-11-16T06:26:13+03:00 (`03:26:13Z`); sim `d4d5ca05` (`03:33:34Z`); Amend. 1 `ede23272` (`2026-11-21T15:48:13Z`); Amend. 2 `777a716e`/`d324a21a` (`2026-11-22T11:01:48Z`/`11:25:41Z`) | not queried | `2026-11-17T20:01:47Z` *(session 1)* | `2026-11-22T11:21:11Z` *(session 11)* | `n/a` / `2026-11-22T12:36:46Z` *(`analysis.json` mtime)* | 2,738 obs / 10,950 sim | `30c05c35d95d29034778431fdade1f2b4e64c4eab1cb5ac62351096cee49590c` *(`analysis_summary.json`)* | Preliminary (§6.3, §7.5, Fig. 5, Tables S9/S23) |
+| **Part II** (Study 2) | *(no per-run manifest)* | `0bbe06af`: 2026-11-24T21:04:12+03:00 (`18:04:12Z`) | not queried | `2026-11-24T20:34:12Z` *(earliest `run.json` mtime)* | `2026-11-25T12:01:29Z` *(latest `run.json` mtime)* | `n/a` / `2026-11-25T12:01:47Z` *(`analysis_v2.json` mtime)* | 853 | `4d35f4452d9c8b73f231dd6daeb530dd3f2d7aa8b507fe758c0ef50967962fa7` *(`summary.json`)* | Superseded; 4 deviations (§6.3, Tables S10, S12) |
+| **Part III** (`H2.1-rep`) | `b8143b02` (`dirty: False`) | `b8143b02`: 2026-12-01T22:06:26+03:00 (`19:06:26Z`) | not queried | `2026-12-01T19:06:36Z` *(traffic `19:06:50Z`)* | `2026-12-01T19:54:46Z` *(last `.gz` `19:54:47.35Z`)* | `19:54:47Z` / `19:59:59Z` (2026-12-01) | 39/39 | `b33f59ce41fc4d1048fb9bf13c4b6dc9f9837b35e782858d32f85aa87457b49b` *(`manifest.json`)* | Replication + ablation (§6.3, Tables S16, S21) |
+| **Part IV** (`H2.3-rep`) | Run on `dbfab5bb` (`dirty: True`); committed in `555e10ee` | `555e10ee`: 2026-12-09T21:53:36+03:00 (`18:53:36Z`) | not queried | `2026-12-08T21:53:09Z` *(traffic `21:53:19Z`)* | `2026-12-08T22:28:01Z` *(last `.gz` `22:28:02.00Z`)* | `22:28:02Z` / `22:34:19Z` (2026-12-08) | 28/28 | `d1716894085979d21e2cdd4135cdc6871386dcc8fd431b44a9a54b6185d4c0e8` *(`manifest.json`)* | Replication; ran **~20.3 h pre-commit** (§6.3, §7.3, Table S20) |
+| **Part V** (`C-H1`–`C-H3`) | Run on `b475250c` (`dirty: True`); committed in `f27323d7` | `f27323d7`: 2026-12-15T06:34:27+03:00 (`03:34:27Z`) | `2026-12-15T03:34:32Z` | `2026-12-14T20:03:00Z` | `2026-12-14T21:38:08Z` *(`attempts.jsonl`)* | `21:38:08Z` / `21:40:35Z` (2026-12-14) | 124/124 | `1d3da0aecc362e3e4ba1713565631d6ad413144898a76413c540f93a03a9dde6` *(`manifest.json`)* | **Reported here** (§6.2, §§7.3–7.4, Tables 7–9); ran **~5.9 h pre-commit** (`results/confirmatory_study_v1_20261214/`) |
+| *Part VI* (`H1`–`H3`, *exploratory follow-up*) | `d02f6400` (`dirty: False`) | `d02f6400`: 2026-12-16T00:00:38+03:00 (`2026-12-15T21:00:38Z`) | `2026-12-19T14:17:07Z` | `2026-12-15T21:00:55Z` | `2026-12-15T23:03:42Z` | `23:03:46Z` / `23:03:47Z` (2026-12-15) | 160/160 | `79eef2dfce29dae33122b4706ba6e4e31c990bf50f384d6f81afa2485c37acee` *(`manifest.json`)* | Archived separately (`results/confirmatory_study/`); reported descriptively (§6.3, Table 6, Table S5b) |
 
 *Note on Part III & IV seal ordering and timestamp extraction:* In `H2.1-rep` (Part III) and `H2.3-rep` (Part IV), `attempts.jsonl` logs each attempt's start timestamp (`timestamp_utc`/`ts_utc`) and total wall time (`wall_s`, measured from attempt start including container startup and the 5 s start barrier), while `manifest.json` records `start_unix` (when container traffic begins, ~7–13 s after attempt start). True last-run completion (`attempt_start + wall_s`) was `19:54:46.19Z` for Part III (matching `attempts.jsonl` mtime `19:54:46.20Z`, followed by the final `.jsonl.gz` archive at `19:54:47.35Z` and `sealed_utc = 19:54:47.38Z`, +1.2 s post-run) and `22:28:01.21Z` for Part IV (matching `attempts.jsonl` mtime `22:28:01.21Z`, final `.jsonl.gz` at `22:28:02.00Z`, and `sealed_utc = 22:28:02.02Z`, +0.8 s post-run). Both manifests were therefore sealed strictly after their final run and trace archive completed. (An earlier draft of this table erroneously computed `start_unix + wall_s`, double-counting container startup time and shifting apparent end times to `19:54:59Z` and `22:28:08Z`.)
 
@@ -338,7 +338,7 @@ In the host-crash run with DDS semantics: `liveliness_alive_count` matched exact
 | `atm` | 517 s | 0.73 | `0.053 → 0.002` (−96%) | `0.392 → 0.305` (−22%) | `0.471 → 0.426` (−10%) | `0.059 → 0.040 → 0.029` |
 | `realworld_autoware_ros2` | 488 s | 0.80 | `0.284 → 0.036` (−87%) | `0.524 → 0.392` (−25%) | `0.620 → 0.228` (−63%) | `0.118 → 0.062 → 0.038` |
 
-### Table S9: Registered Study 1 Per-Scenario Spearman $\rho$ (O-open Publishers, `[S1]`)
+### Table S9: Study 1 Per-Scenario Spearman $\rho$ (O-open Publishers, `[S1]`)
 
 $C_s$ is the leave-one-repetition-out noise ceiling; $d_s = \rho(\mathrm{S2}) - \rho(\mathrm{S0})$.
 
@@ -430,11 +430,11 @@ R_infra is computed from the deployment plan alone: a crash stalls the publishin
 | Latency family (p50, p95) | 100% | 100% |
 | Runs | 43 | 17 |
 
-### Table S12: Study 2 Registered Plan vs. Deviated Execution & Closure Cross-Reference
+### Table S12: Study 2 Pre-Specified Plan vs. Deviated Execution & Closure Cross-Reference
 
 Per-task executed run counts in Study 2 (`commit 0bbe06af`, 17.95 h total): **853 runs** = 42 fault-free latency + 741 infrastructure crashes (247 targets × 3 reps) + 28 perturbed calibration + 42 gray-failure omission runs.
 
-| Item | Registered (`0bbe06af`) | Executed in Study 2 and Subsequent Closure |
+| Item | Pre-Specified (`0bbe06af`) | Executed in Study 2 and Subsequent Closure |
 |---|---|---|
 | Runs; machine time | 300–360 runs; 5–7 h | 853 runs (247 infra targets × 3); 17.95 h |
 | Descriptive analyses | Partition lag; H2.3 drift TP/FP; S0 p95 | Skipped in Study 2; closed via calibrated & baseline-relative drift + 6-topology dose-response (Tables S14, S19, S24), 7-topology partitions (Table S13), and H2.1-rep p95 (Table S16) |
@@ -875,7 +875,7 @@ With the declared policies, the closed-form baseline is about as accurate as the
 
 ### Table S31: Service-Time Baseline for Latency (`[PH]`, `results/latency_baselines/results.json`)
 
-This table applies Step 3 of the method to the latency results of C-H1. The baseline predicts the p50 and p95 latency of a topic as quantiles of its subscribers' service-time distributions, mixed with equal weights. It has no queueing, no transport and no simulated time. It was defined after the Part V results were known. The baseline, the margin (0.05) and the decision rule were fixed before it was computed.
+This table applies Step 3 of the method to latency: first for C-H1 (DDS), then for C-H2 (MQTT, Table S31b) and the standalone applications (Table S31c). The baseline predicts the p50 and p95 latency of a topic as quantiles of its subscribers' service-time distributions, mixed with equal weights. It has no queueing, no transport and no simulated time. It was defined after the Part V results were known. The baseline, the margin (0.05) and the decision rule were fixed before it was computed. For C-H1, the rule and the result were committed together (`ec1a0d03`), so this order cannot be verified independently.
 
 - **`service_cal`** uses the same fitted service times as `S3_S1`, from the same calibration run.
 - **`service_plan`** uses the planned service times, as `S1` does.
@@ -906,16 +906,67 @@ Errors follow Part V: the median relative error over topics, then the median ove
 | **Within tolerance** | p50 ≤ 25% | 4/8 | 2/8 | 1/8 | 0/8 | 8/8 |
 | **Within tolerance** | p95 ≤ 35% | 7/8 | 7/8 | 5/8 | 4/8 | 8/8 |
 
-Positive HL values favour the simulator. The simulator *adds value* if HL > 0.05 and $p < 0.05$. The agreement is *explained by the baseline* if HL ≤ 0.05. Anything else is *inconclusive*. The $p$-values are one-sided exact Wilcoxon tests without correction for multiple tests.
+Positive HL values favour the simulator. The simulator *adds value* if HL > 0.05 and $p < 0.05$. An advantage of at most 0.05 is *below the margin* and is not counted as added value; it does not prove equivalence. Anything else is *inconclusive*. The $p$-values are one-sided exact Wilcoxon tests without correction for multiple tests.
 
 | Comparison | Metric | Simulator wins | HL and 95% CI | $p$ | Verdict |
 |---|---|---:|---|---:|---|
 | `S3_S1` vs. `service_cal` | p50 | 8/8 | +0.077 `[+0.049, +0.138]` | 0.0039 | simulator adds value |
-| `S3_S1` vs. `service_cal` | p95 | 7/8 | +0.040 `[+0.017, +0.064]` | 0.0078 | explained by the baseline |
+| `S3_S1` vs. `service_cal` | p95 | 7/8 | +0.040 `[+0.017, +0.064]` | 0.0078 | advantage below margin; not counted |
 | `S1` vs. `service_plan` | p50 | 8/8 | +0.130 `[+0.055, +0.209]` | 0.0039 | simulator adds value |
 | `S1` vs. `service_plan` | p95 | 7/8 | +0.053 `[−0.018, +0.118]` | 0.0547 | inconclusive |
 
-*MQTT.* The same baseline was computed for the eight Mosquitto topologies of C-H2. It has no broker, so it is not a fair test there, and we draw no conclusion from it. It was within tolerance on 0/8 (p50) and 1/8 (p95) topologies with fitted service times. For comparison, the p95 error was within 35% on 7/8 topologies for `S2`, 6/8 for `S3_abstain` and 5/8 for `S3_transit`.
+#### Table S31b: MQTT, with the broker's service time (C-H2)
+
+The baseline above has no broker, so it is not a fair test on MQTT. (For the record, it was within tolerance on 0/8 topologies for p50 and 1/8 for p95 with fitted service times.) The baselines below add the service time of the broker, without queueing. Each uses the same application and broker times as the simulator version next to it. The rule was committed and pushed (`df9d44d5`) before the results (`5444b1ee`); see [LATENCY_BASELINE_RULE.md](../fidelity/LATENCY_BASELINE_RULE.md). It is still post hoc, because the results of C-H2 were known. Simulator errors are those of Table S28b.
+
+| Topology | Metric | `S2` | `broker_plan` | `S3_abstain` | `broker_abstain` | `S3_transit` | `broker_transit` |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `conf_mqtt_building` | p50 | 0.321 | 0.514 | 0.310 | 0.510 | 0.385 | 0.553 |
+| `conf_mqtt_grid` | p50 | 0.254 | 0.266 | 0.245 | 0.260 | 0.288 | 0.429 |
+| `conf_mqtt_warehouse` | p50 | 0.162 | 0.468 | 0.183 | 0.465 | 0.250 | 0.471 |
+| `conf_mqtt_clinic` | p50 | 0.120 | 0.356 | 0.103 | 0.337 | 0.312 | 0.454 |
+| `realworld_homeassistant` | p50 | 0.449 | 0.502 | 0.416 | 0.492 | 0.314 | 0.485 |
+| `realworld_edgex` | p50 | 0.694 | 0.820 | 0.680 | 0.819 | 0.428 | 0.423 |
+| `healthcare` | p50 | 0.467 | 0.507 | 0.406 | 0.524 | 0.247 | 0.686 |
+| `integration_hub_migration` | p50 | 0.381 | 0.192 | 0.415 | 0.215 | 0.242 | 0.395 |
+| `conf_mqtt_building` | p95 | 0.287 | 0.443 | 0.307 | 0.445 | 0.373 | 0.474 |
+| `conf_mqtt_grid` | p95 | 0.218 | 0.333 | 0.198 | 0.324 | 0.327 | 0.376 |
+| `conf_mqtt_warehouse` | p95 | 0.202 | 0.360 | 0.198 | 0.362 | 0.251 | 0.392 |
+| `conf_mqtt_clinic` | p95 | 0.219 | 0.365 | 0.196 | 0.342 | 0.313 | 0.426 |
+| `realworld_homeassistant` | p95 | 0.343 | 0.511 | 0.306 | 0.506 | 0.353 | 0.501 |
+| `realworld_edgex` | p95 | 0.523 | 0.627 | 0.599 | 0.625 | 0.436 | 0.260 |
+| `healthcare` | p95 | 0.269 | 0.323 | 0.268 | 0.316 | 0.210 | 0.393 |
+| `integration_hub_migration` | p95 | 0.326 | 0.248 | 0.378 | 0.200 | 0.239 | 0.295 |
+| **Median** | p50 | 0.351 | 0.485 | 0.358 | 0.479 | 0.300 | 0.462 |
+| **Median** | p95 | 0.278 | 0.363 | 0.287 | 0.352 | 0.320 | 0.393 |
+| **Within tolerance** | p50 ≤ 25% | 2/8 | 1/8 | 3/8 | 1/8 | 3/8 | 0/8 |
+| **Within tolerance** | p95 ≤ 35% | 7/8 | 3/8 | 6/8 | 4/8 | 5/8 | 2/8 |
+
+| Comparison | Metric | Simulator wins | HL and 95% CI | $p$ | Verdict |
+|---|---|---:|---|---:|---|
+| `S2` vs. `broker_plan` | p50 | 7/8 | +0.109 `[−0.068, +0.236]` | 0.0391 | simulator adds value |
+| **`S2` vs. `broker_plan`** | p95 | 7/8 | +0.121 `[+0.019, +0.159]` | 0.0117 | simulator adds value |
+| `S3_abstain` vs. `broker_abstain` | p50 | 7/8 | +0.126 `[−0.041, +0.234]` | 0.0547 | inconclusive |
+| `S3_abstain` vs. `broker_abstain` | p95 | 7/8 | +0.102 `[−0.026, +0.169]` | 0.0742 | inconclusive |
+| `S3_transit` vs. `broker_transit` | p50 | 7/8 | +0.161 `[+0.074, +0.303]` | 0.0078 | simulator adds value |
+| `S3_transit` vs. `broker_transit` | p95 | 7/8 | +0.100 `[−0.038, +0.148]` | 0.0742 | inconclusive |
+
+The comparison in bold was named in advance as the deciding one. By the rule, the p95 agreement of `S2` counts as limited, post hoc fidelity evidence on the seven topologies within the tolerance (all except `realworld_edgex`). Two findings weaken it. The p95 comparison is inconclusive for both calibrated versions. The baseline engine `S0`, which has no broker stations, has a lower median p95 error than `S2` (0.247 against 0.278; Table S28b), so the result does not support the broker model.
+
+#### Table S31c: Standalone applications (descriptive)
+
+One application gives one value per metric, so no test is possible, and none of these results is counted as fidelity evidence. The DDS applications use the service-time baseline with fitted times, and the MQTT application uses `broker_transit`. A positive advantage favours the simulator.
+
+| Application | Metric | Simulator error | Baseline error | Advantage | Simulator within tolerance | Margin (0.05) |
+|---|---|---:|---:|---:|---|---|
+| DDS pipeline (repeat) | p50 | 0.403 | 0.647 | +0.243 | no | above |
+| DDS pipeline (repeat) | p95 | 0.153 | 0.197 | +0.045 | yes | below |
+| DDS mesh | p50 | 0.468 | 0.643 | +0.175 | no | above |
+| DDS mesh | p95 | 0.390 | 0.678 | +0.289 | no | above |
+| MQTT building automation | p50 | 0.214 | 0.128 | −0.086 | yes | below |
+| MQTT building automation | p95 | 0.238 | 0.417 | +0.179 | yes | above |
+
+The runs of the DDS pipeline had overwritten each other, so its four fault-free runs were repeated on 27 December 2026 with the original settings. The simulator errors of the repeat (p50 0.403, p95 0.153) are somewhat higher than the original ones (0.368 and 0.096; Table S15), which the paper reports in Table 10. The mesh and the MQTT application use their archived runs, and the stored simulator errors were reproduced from them to within 0.001.
 
 ### Table S32: Measured Single-Machine Cost of Twin Services and Counterpart Sweeps
 
@@ -972,7 +1023,11 @@ python3 reproduce/edt_revision_analyses.py
 # Closed-form baselines for the Study 2, Mosquitto and standalone crashes (Tables S11b, S26b, S30; no Docker)
 python3 reproduce/crash_baselines.py
 
-# Service-time baseline for the C-H1 latency results (Table S31; no Docker; needs the sealed Part V traces from Zenodo)
+# Repeat the fault-free runs of the standalone DDS pipeline (Table S31c; Docker, about 3 min)
+python3 reproduce/independent_dds_latency_repeat.py
+
+# Service-time baselines for latency (Tables S31, S31b, S31c; no Docker; needs the sealed Part V traces from Zenodo
+# and the traces of the standalone applications, which their evaluation scripts write to results/)
 python3 reproduce/latency_baselines.py --study-dir results/confirmatory_study_v1_20261214
 
 # Post-Study-2 follow-up Docker evaluations (Tables S13-S15)

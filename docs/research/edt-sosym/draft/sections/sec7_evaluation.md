@@ -51,28 +51,30 @@ Calibration did not rescue the shared pool either: its median errors grew to 1.1
 
 **Does calibrated simulation reproduce latency? (Post hoc.)** At first sight, yes for tail latency. Calibrated independent stations reached a median p95 error of 0.119, with 7 of 8 topologies within the 35% tolerance. Step 3 changes this picture. The service-time baseline uses the same calibration data, but no queueing and no simulation (Table 9).
 
-**Table 9.** Step 3 for latency on the eight DDS topologies of C-H1: calibrated independent stations against the service-time baseline (Online Resource 1, Table S31). A positive HL value favours the simulator
+**Table 9.** Step 3 for latency: simulator against service-time baseline on the eight topologies each of C-H1 (DDS, calibrated independent stations) and C-H2 (MQTT, planned broker times). A positive HL value favours the simulator (Online Resource 1, Table S31)
 
 | Metric |  |  | HL and 95% CI | Verdict (margin 0.05) |  |  |
 | --- | --- | --- | --- | --- | --- | --- |
 |  | Simulator | Baseline | Simulator | Baseline |  |  |
-| p95 | 0.119 | 0.166 | 7/8 | 7/8 | $+0.040$ [$+0.017, +0.064$] | explained by the baseline |
-| p50 | 0.286 | 0.401 | 4/8 | 2/8 | $+0.077$ [$+0.049, +0.138$] | simulator adds value |
+| DDS p95 | 0.119 | 0.166 | 7/8 | 7/8 | $+0.040$ [$+0.017, +0.064$] | advantage below margin; not counted |
+| DDS p50 | 0.286 | 0.401 | 4/8 | 2/8 | $+0.077$ [$+0.049, +0.138$] | simulator adds value |
+| MQTT p95 | 0.278 | 0.363 | 7/8 | 3/8 | $+0.121$ [$+0.019, +0.159$] | simulator adds value |
+| MQTT p50 | 0.351 | 0.485 | 2/8 | 1/8 | $+0.109$ [$-0.068, +0.236$] | simulator adds value |
 
 *Median error*
 
 *Within tolerance*
 
-- **Tail latency (p95): not counted as fidelity evidence.** The baseline is also within 35% on 7 of 8 topologies. The simulator had the lower error on 7 of 8 ($p = 0.008$), so it is not useless, but its median advantage of 0.040 is below our margin. Without calibration, the comparison was inconclusive (Table S31).
-- **Median latency (p50): limited evidence.** The simulator had the lower error on all 8 topologies ($p = 0.004$), and the advantage of 0.077 exceeds the margin. Simulated queueing thus appears to add information. The accuracy is still insufficient on half of the topologies, where the error exceeds the 25% tolerance.
+- **Tail latency (p95): not counted as fidelity evidence.** The baseline is also within 35% on 7 of 8 topologies. The simulator had the lower error on 7 of 8 ($p = 0.008$), so it is not useless, but its median advantage of 0.040 is below our margin. Without calibration, the comparison was inconclusive (Table S31). This does not mean that the agreement was built in. It means that calibrated service times alone predict tail latency almost as well.
+- **Median latency (p50): evidence on four topologies only.** The simulator had the lower error on all 8 topologies ($p = 0.004$), and the advantage of 0.077 exceeds the margin (Step 3). Simulated queueing thus appears to add information. However, only 4 of 8 topologies met the 25% tolerance (Step 2). We therefore count this agreement only as limited fidelity evidence, and only for those four.
 
 Two further comparisons put these errors in context. A second counterpart run predicts the evaluation runs far better than the simulator does: its median errors are 0.033 (p50) and 0.045 (p95). Much of the remaining error is therefore not random variation. Part of it may be the transport floor of 0.65–3.36 ms, which the simulator does not model (Table S18).
 
-**Can the times of unmodified brokers be calibrated on Mosquitto? (Confirmatory C-H2.)** Not reliably. Transit calibration kept every simulated queue stable and had the lowest median p50 error (0.300, against 0.351 with planned broker times and 0.358 with abstaining calibration). Its median p95 error, however, was the highest (0.320, against 0.278 and 0.287). It improved p50 on 4 of 8 topologies and p95 on 3 of 8 (Table S28b).
+**Can the times of unmodified brokers be calibrated on Mosquitto? (Confirmatory C-H2.)** Not reliably. Transit calibration kept every simulated queue stable and had the lowest median p50 error (0.300, against 0.351 with planned broker times and 0.358 with abstaining calibration). Its median p95 error, however, was the highest (0.320, against 0.278 and 0.287). The baseline engine, which has no broker stations, had the lowest (0.247). Transit calibration improved p50 on 4 of 8 topologies and p95 on 3 of 8 (Table S28b).
 
-A possible reason is a mismatch between the queueing model and the broker. Mosquitto probably forwards a message within microseconds, so that most of the observed transit time is a fixed offset in the network stack and the client. An M/M/1 queue describes such an offset poorly. We have not established this as the cause. A simpler fixed-delay estimate in the follow-up study was not confirmed either (Table S5b). All four p50 improvements were on existing models and none on the new ones, which we cannot explain. We therefore keep abstention as the default.
+A possible reason is a mismatch between the queueing model and the broker. Mosquitto probably forwards a message within microseconds, so that most of the observed transit time is a fixed offset in the network stack and the client. An M/M/1 queue describes such an offset poorly. We have not established this as the cause. A simpler fixed-delay estimate in the follow-up study was not confirmed either (Table S5b). After seeing the results, we noticed that all four p50 improvements were on existing models and none on the new ones, which we cannot explain. We therefore keep abstention as the default.
 
-Simulated tail latency was within 35% on 7 of 8 Mosquitto topologies even without calibration. We do not count this as fidelity evidence. Our service-time baseline has no broker and is therefore not a fair test on MQTT, so Step 3 is still open there.
+**Does simulated latency on Mosquitto pass Step 3? (Post hoc.)** For tail latency, yes, but the evidence is limited. With planned broker times and no calibration, the simulator was within 35% on 7 of 8 topologies. The baseline adds the same broker times to the service times, without queueing; we committed its rule before computing the result. The simulator had the lower p95 error on 7 of 8 topologies ($p = 0.012$), and the advantage of 0.121 exceeds the margin (Table 9). We therefore count this agreement as limited fidelity evidence, and only for the seven topologies within the tolerance. Two findings weaken it. With either calibrated version, the same comparison was inconclusive ($p = 0.074$ each). The baseline engine had a lower median error without any broker stations, so the result does not support our broker model. For p50, the simulator also beat the baseline, but only 2 of 8 topologies met the tolerance.
 
 **What happens during network partitions?** The simulator models partitions only partly. In exploratory tests, we cut the network for ten seconds on seven DDS topologies and, for three of them, also on Mosquitto (Tables S13, S26). Two effects worked in opposite directions. Reconnection added delay: a median lag of 0.21–4.39 s on DDS and 0.68–2.14 s on Mosquitto. Reliable delivery shortened outages, because buffered messages were replayed after the cut. Adding a single reconnection delay of 0.59 s to $I_{\mathrm{dyn}}$ improved the impact error on only 3 of 5 held-out topologies. A better model would need to combine reconnection with buffering.
 
@@ -112,7 +114,7 @@ S2M provides a partial check, because it does not read the declared policies. Of
 | DDS mesh (7 containers) | 0.468 | 0.389 | 6/6 | 3/6 | 6/6 |
 | MQTT building automation (7 containers) | 0.214 | 0.238 | 6/6 | 3/6 | 6/6 |
 
-Calibrated latency was mixed. Only the MQTT application met both tolerances. We have not computed the service-time baseline for these applications, so their latency agreement remains a candidate and is not counted.
+Calibrated latency was mixed. Only the MQTT application met both tolerances. We also computed the service-time baseline (Table S31). For p95, the simulator's advantage was below the margin on the DDS pipeline and above it on the other two applications, but the DDS mesh missed the tolerance. For p50, the baseline was more accurate than the simulator on the MQTT application. A single application allows no statistical test, so we do not count any of these results.
 
 ### RQ4: Cost of twin services and counterpart
 

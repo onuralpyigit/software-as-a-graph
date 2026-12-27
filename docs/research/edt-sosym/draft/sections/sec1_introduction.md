@@ -19,8 +19,8 @@ Digital twins address this gap by pairing a virtual model with a physical counte
 **Main findings.** We applied the method in a blinded study of 124 container runs, together with earlier crash experiments and exploratory tests.
 
 - **Crashes:** closed-form baselines predicted them about as well as the simulator did, so crash agreement is not fidelity evidence here.
-- **Tail latency:** the calibrated simulator came within 35% on 7 of 8 DDS topologies, but a formula that uses only service times did so as well. This is not fidelity evidence either.
-- **Median latency:** the simulator beat that formula on all 8 topologies, but came within 25% on only 4.
+- **Tail latency:** on DDS, the calibrated simulator came within 35% on 7 of 8 topologies, but a formula that uses only service times did so as well. This is not fidelity evidence either. On MQTT, the simulator beat a similar formula. We count this as limited evidence, for the 7 of 8 topologies within the tolerance.
+- **Median latency:** on DDS, the simulator beat that formula on all 8 topologies, but came within 25% on only 4. We count it as fidelity evidence only for those four. All latency baselines are post hoc.
 - **Proposed improvements:** neither shared CPU pools on DDS nor broker calibration on MQTT was confirmed.
 - **Monitoring:** the drift detector raised no false alarm on 12 topologies and detected all 12 tested slowdowns. This does not concern simulator fidelity.
 
