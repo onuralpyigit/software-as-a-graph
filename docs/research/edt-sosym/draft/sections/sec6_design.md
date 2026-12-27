@@ -13,12 +13,12 @@ Table 6 lists all evidence to which we apply the method. Only the first two rows
 | H2.1-rep and ablation of emulated relays (S16, S21) | Replication | 13 topologies, 39 runs | RQ3 | confounded |
 | Study 1: crashes (S9, S11, S23) | Preliminary, inconclusive | 8 topologies, 2,738 observed runs | RQ3 | shared construction |
 | Study 2: larger DDS sweep (S10–S12) | Preliminary, 4 deviations | 14 topologies, 853 runs | RQ3 | superseded |
-| Service-time baseline for latency (S31) | Post hoc | the 64 runs of C-H1 and C-H2 | RQ3 | Step 3 for latency |
+| Service-time baseline for latency (S31) | Post hoc | the 64 runs of C-H1 and C-H2; 12 standalone runs | RQ3 | Step 3 for latency |
 | Follow-up study (S5b, S5c, S29) | Exploratory | 16 topologies, 160 runs | RQ2, RQ3 | descriptive only |
 | DDS drift at $1.25\times$–$3.00\times$ (S19, S24) | Exploratory | 6 topologies, 5 levels | RQ2 | monitor performance |
 | Network partitions and latency floor (S13, S18, S26) | Exploratory | 7 DDS and 3 MQTT topologies | RQ3 | independent behaviour |
 | Mosquitto crashes (S26) | Exploratory | 3 topologies, 13 crashes | RQ3 | shared construction |
-| Three standalone applications (Table 10) | Exploratory | 4, 7 and 7 containers | RQ3 | crashes: shared; latency: candidate |
+| Three standalone applications (Table 10) | Exploratory | 4, 7 and 7 containers | RQ3 | crashes: shared; latency: descriptive |
 
 ### Versions of the simulator
 
@@ -31,7 +31,7 @@ We compare several versions of $I_{\mathrm{dyn}}$. The labels in parentheses are
 
 ### Confirmatory study
 
-The confirmatory study (Part V of the protocol file) comprises 124 Docker runs in three blocks (Table 7). C-H1 and C-H2 test two proposed improvements of simulator timing. C-H3 tests the drift detector, which compares counterpart runs only and is therefore not evidence of simulator fidelity.
+The pre-specified confirmatory study (Part V of the protocol file) comprises 124 Docker runs in three blocks (Table 7). The topology is the unit of analysis: repeated runs of a topology are not counted as separate observations. C-H1 and C-H2 test two proposed improvements of simulator timing. C-H3 tests the drift detector, which compares counterpart runs only and is therefore not evidence of simulator fidelity.
 
 **Topologies.** The study uses 16 topologies. Eight were generated for it and not used during development. The other eight are existing models that were run with fresh seeds. They come from only six base models, because EdgeX and Home Assistant appear both in C-H1 and in C-H2. For C-H1, we removed the brokers from the four existing models (ATM, Autoware, EdgeX and Home Assistant) so that they run as peer-to-peer DDS.
 
@@ -45,7 +45,7 @@ The confirmatory study (Part V of the protocol file) comprises 124 Docker runs i
 
 **Blinding and testbed.** The program that ran the containers contains no simulator, calibration or statistics code, which a unit test checks. It shuffles the run order, but keeps the five C-H3 runs of each topology in one session. A run is valid only if its containers stay alive and its topic rates are within 10% of the plan. The analysis can start only after all traces have been sealed with SHA-256 checksums. Simulator results are medians over five seeds. All runs used one Linux workstation (Intel Core i7-1370P, 20 logical CPUs, 30 GiB RAM, Docker 29.1.3).
 
-**Registration and deviations.** All protocols are kept in one file in our public Git repository [16], not in an external registry. Readers should know four facts, which Table S5c documents in full:
+**Protocol specification and deviations.** All protocols are kept in one file in our public Git repository [16]. They were not registered in an external registry, so we do not claim formal preregistration. Readers should know four facts, which Table S5c documents in full:
 
 - The protocols of the confirmatory study and of H2.3-rep were written before the runs but committed only afterwards, by about 6 and 20 hours. They have no independent timestamp from before execution.
 - The reported sweep is the second one. A path error had left all trace archives of the first sweep empty. It was discarded before any simulator comparison was possible.

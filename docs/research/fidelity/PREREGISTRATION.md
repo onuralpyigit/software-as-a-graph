@@ -1,5 +1,7 @@
 # Pre-registration: Do the Current Simulators Match Observed Behaviour Better?
 
+**Note (2026-12-27):** This file records pre-specified protocols. They were not registered in an external registry.
+
 **Status: FROZEN 2026-11-16 9f84aad9.**
 
 - **What freezing means.** The file is registered when it is committed with this line changed to `FROZEN <date> <commit>`. That commit must come before any study number exists.

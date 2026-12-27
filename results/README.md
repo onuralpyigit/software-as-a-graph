@@ -41,7 +41,7 @@ Each folder has `manifest.json` (sealed run list with checksums), `attempts.json
 | `mqtt_backend_eval/` | Mosquitto latency, crashes and partitions | S26 |
 | `independent_dds_eval/`, `independent_dds_mesh_eval/`, `independent_mqtt_iot_eval/` | Three standalone applications | S15, S25, S27 |
 | `crash_baselines/` | Closed-form baselines for the Study 2, Mosquitto and standalone crashes | S11, S26, S30 |
-| `latency_baselines/` | Service-time baseline for the latency results of C-H1 (paper: Table 9 and Fig. 4) | S31 |
+| `latency_baselines/` | Service-time baselines for the latency results of C-H1 and C-H2 and of the standalone applications (paper: Table 9 and Fig. 4). Holds the per-topic inputs of the standalone comparison, including the repeated DDS pipeline runs | S31 |
 | `edt_revision/` | Post-hoc baseline, stall-rule and drift analyses of Studies 1 and 2 | S11, S12 |
 | `fidelity_study_v2/` | Study 2 summary (one row per topology; crash observations per target were not saved) | S10 |
 
