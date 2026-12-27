@@ -1,5 +1,5 @@
 {
-  "_note": "Post-hoc. Baseline, margin and decision rule were fixed before computation, but after the Part V results were known. ch2 is descriptive only.",
+  "_note": "Post-hoc. Baseline, margin and decision rule were fixed before computation, but after the Part V results were known. In ch2, the service_* baselines have no broker and are descriptive only; the broker_* baselines follow LATENCY_BASELINE_RULE.md.",
   "margin": 0.05,
   "alpha": 0.05,
   "arm_counts": {
@@ -272,7 +272,7 @@
           0.0641
         ],
         "p_one_sided": 0.007812,
-        "decision": "explained_by_baseline"
+        "decision": "advantage_below_margin"
       },
       "service_plan_vs_S1:latency_p50": {
         "simulator_wins": 8,
@@ -331,10 +331,25 @@
           "latency_p50": 0.0168,
           "latency_p95": 0.0196
         },
+        "broker_plan": {
+          "latency_p50": 0.5137,
+          "latency_p95": 0.4431
+        },
+        "broker_abstain": {
+          "latency_p50": 0.5104,
+          "latency_p95": 0.4453
+        },
+        "broker_transit": {
+          "latency_p50": 0.5529,
+          "latency_p95": 0.474
+        },
         "n_topics": {
           "service_cal": 13,
           "service_plan": 13,
           "cal_run": 13,
+          "broker_plan": 13,
+          "broker_abstain": 13,
+          "broker_transit": 13,
           "observed": 13
         }
       },
@@ -351,10 +366,25 @@
           "latency_p50": 0.0119,
           "latency_p95": 0.0119
         },
+        "broker_plan": {
+          "latency_p50": 0.2655,
+          "latency_p95": 0.3334
+        },
+        "broker_abstain": {
+          "latency_p50": 0.2597,
+          "latency_p95": 0.3236
+        },
+        "broker_transit": {
+          "latency_p50": 0.4287,
+          "latency_p95": 0.3755
+        },
         "n_topics": {
           "service_cal": 19,
           "service_plan": 19,
           "cal_run": 19,
+          "broker_plan": 19,
+          "broker_abstain": 19,
+          "broker_transit": 19,
           "observed": 19
         }
       },
@@ -371,10 +401,25 @@
           "latency_p50": 0.021,
           "latency_p95": 0.0286
         },
+        "broker_plan": {
+          "latency_p50": 0.4675,
+          "latency_p95": 0.3604
+        },
+        "broker_abstain": {
+          "latency_p50": 0.465,
+          "latency_p95": 0.3623
+        },
+        "broker_transit": {
+          "latency_p50": 0.4712,
+          "latency_p95": 0.3923
+        },
         "n_topics": {
           "service_cal": 16,
           "service_plan": 16,
           "cal_run": 16,
+          "broker_plan": 16,
+          "broker_abstain": 16,
+          "broker_transit": 16,
           "observed": 16
         }
       },
@@ -391,10 +436,25 @@
           "latency_p50": 0.018,
           "latency_p95": 0.0155
         },
+        "broker_plan": {
+          "latency_p50": 0.356,
+          "latency_p95": 0.3649
+        },
+        "broker_abstain": {
+          "latency_p50": 0.337,
+          "latency_p95": 0.3423
+        },
+        "broker_transit": {
+          "latency_p50": 0.4537,
+          "latency_p95": 0.4259
+        },
         "n_topics": {
           "service_cal": 21,
           "service_plan": 21,
           "cal_run": 21,
+          "broker_plan": 21,
+          "broker_abstain": 21,
+          "broker_transit": 21,
           "observed": 21
         }
       },
@@ -411,10 +471,25 @@
           "latency_p50": 0.0137,
           "latency_p95": 0.0047
         },
+        "broker_plan": {
+          "latency_p50": 0.5021,
+          "latency_p95": 0.5105
+        },
+        "broker_abstain": {
+          "latency_p50": 0.4923,
+          "latency_p95": 0.5059
+        },
+        "broker_transit": {
+          "latency_p50": 0.4847,
+          "latency_p95": 0.5007
+        },
         "n_topics": {
           "service_cal": 11,
           "service_plan": 11,
           "cal_run": 11,
+          "broker_plan": 11,
+          "broker_abstain": 11,
+          "broker_transit": 11,
           "observed": 11
         }
       },
@@ -431,10 +506,25 @@
           "latency_p50": 0.0506,
           "latency_p95": 0.0098
         },
+        "broker_plan": {
+          "latency_p50": 0.8196,
+          "latency_p95": 0.6271
+        },
+        "broker_abstain": {
+          "latency_p50": 0.8188,
+          "latency_p95": 0.6245
+        },
+        "broker_transit": {
+          "latency_p50": 0.4226,
+          "latency_p95": 0.2599
+        },
         "n_topics": {
           "service_cal": 11,
           "service_plan": 11,
           "cal_run": 11,
+          "broker_plan": 11,
+          "broker_abstain": 11,
+          "broker_transit": 11,
           "observed": 11
         }
       },
@@ -451,10 +541,25 @@
           "latency_p50": 0.0202,
           "latency_p95": 0.0057
         },
+        "broker_plan": {
+          "latency_p50": 0.5066,
+          "latency_p95": 0.3231
+        },
+        "broker_abstain": {
+          "latency_p50": 0.524,
+          "latency_p95": 0.3162
+        },
+        "broker_transit": {
+          "latency_p50": 0.6859,
+          "latency_p95": 0.3928
+        },
         "n_topics": {
           "service_cal": 22,
           "service_plan": 22,
           "cal_run": 22,
+          "broker_plan": 22,
+          "broker_abstain": 22,
+          "broker_transit": 22,
           "observed": 22
         }
       },
@@ -471,10 +576,25 @@
           "latency_p50": 0.0181,
           "latency_p95": 0.0156
         },
+        "broker_plan": {
+          "latency_p50": 0.1924,
+          "latency_p95": 0.2477
+        },
+        "broker_abstain": {
+          "latency_p50": 0.2147,
+          "latency_p95": 0.2003
+        },
+        "broker_transit": {
+          "latency_p50": 0.3948,
+          "latency_p95": 0.2945
+        },
         "n_topics": {
           "service_cal": 14,
           "service_plan": 14,
           "cal_run": 14,
+          "broker_plan": 14,
+          "broker_abstain": 14,
+          "broker_transit": 14,
           "observed": 14
         }
       }
@@ -531,6 +651,84 @@
         ],
         "p_one_sided": 0.011719,
         "decision": "simulator_adds_value"
+      },
+      "broker_plan_vs_S2:latency_p50": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.4848,
+        "median_simulator": 0.351,
+        "hl": 0.1091,
+        "ci95": [
+          -0.0678,
+          0.2363
+        ],
+        "p_one_sided": 0.039062,
+        "decision": "simulator_adds_value"
+      },
+      "broker_plan_vs_S2:latency_p95": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.3627,
+        "median_simulator": 0.2779,
+        "hl": 0.1206,
+        "ci95": [
+          0.019,
+          0.1587
+        ],
+        "p_one_sided": 0.011719,
+        "decision": "simulator_adds_value"
+      },
+      "broker_abstain_vs_S3_abstain:latency_p50": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.4787,
+        "median_simulator": 0.3581,
+        "hl": 0.1264,
+        "ci95": [
+          -0.041,
+          0.2343
+        ],
+        "p_one_sided": 0.054688,
+        "decision": "inconclusive"
+      },
+      "broker_abstain_vs_S3_abstain:latency_p95": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.3523,
+        "median_simulator": 0.2871,
+        "hl": 0.1016,
+        "ci95": [
+          -0.026,
+          0.1693
+        ],
+        "p_one_sided": 0.074219,
+        "decision": "inconclusive"
+      },
+      "broker_transit_vs_S3_transit:latency_p50": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.4625,
+        "median_simulator": 0.3,
+        "hl": 0.1612,
+        "ci95": [
+          0.0741,
+          0.3033
+        ],
+        "p_one_sided": 0.007812,
+        "decision": "simulator_adds_value"
+      },
+      "broker_transit_vs_S3_transit:latency_p95": {
+        "simulator_wins": 7,
+        "n": 8,
+        "median_baseline": 0.3925,
+        "median_simulator": 0.3202,
+        "hl": 0.0995,
+        "ci95": [
+          -0.0375,
+          0.1482
+        ],
+        "p_one_sided": 0.074219,
+        "decision": "inconclusive"
       }
     },
     "within_tolerance": {
@@ -545,6 +743,427 @@
       "cal_run": {
         "latency_p50": 8,
         "latency_p95": 8
+      },
+      "broker_plan": {
+        "latency_p50": 1,
+        "latency_p95": 3
+      },
+      "broker_abstain": {
+        "latency_p50": 1,
+        "latency_p95": 4
+      },
+      "broker_transit": {
+        "latency_p50": 0,
+        "latency_p95": 2
+      }
+    }
+  },
+  "standalone": {
+    "pipeline": {
+      "baseline": "service_cal",
+      "errors": {
+        "simulator": {
+          "latency_p50": 0.4034,
+          "latency_p95": 0.1526
+        },
+        "service_cal": {
+          "latency_p50": 0.6467,
+          "latency_p95": 0.1974
+        }
+      },
+      "advantage": {
+        "latency_p50": 0.2433,
+        "latency_p95": 0.0448
+      },
+      "above_margin": {
+        "latency_p50": true,
+        "latency_p95": false
+      },
+      "inputs": {
+        "service_time_dist": {
+          "monitor": {
+            "dist": "lognormal",
+            "mean_s": 0.00047364473342895505,
+            "cv": 0.1370751702381114,
+            "n": 600
+          },
+          "perception": {
+            "dist": "exponential",
+            "mean_s": 0.0017319968011644152,
+            "cv": 0.8412609221529589,
+            "n": 900
+          },
+          "planner": {
+            "dist": "exponential",
+            "mean_s": 0.0011061885621812609,
+            "cv": 0.7521045900193932,
+            "n": 900
+          }
+        },
+        "broker_mean_s": {},
+        "predicted_ms": {
+          "simulator": {
+            "latency_p50": {
+              "object_tracks": 0.4857101811617248,
+              "imu_data": 1.4080938609026816,
+              "control_cmd": 0.9352512650506739,
+              "lidar_scan": 1.396129684398062
+            },
+            "latency_p95": {
+              "object_tracks": 2.5942002893573948,
+              "imu_data": 5.648197343556749,
+              "control_cmd": 1.108679973349247,
+              "lidar_scan": 6.649456807133716
+            }
+          },
+          "service_cal": {
+            "latency_p50": {
+              "control_cmd": 0.46925667680220545,
+              "imu_data": 0.95207265818347,
+              "lidar_scan": 1.2005286994648032,
+              "object_tracks": 0.49286209285673355
+            },
+            "latency_p95": {
+              "control_cmd": 0.5873201218666471,
+              "imu_data": 4.361480052318296,
+              "lidar_scan": 5.1885987149421595,
+              "object_tracks": 2.547093293319078
+            }
+          }
+        },
+        "observed_ms": [
+          {
+            "latency_p50": {
+              "imu_data": 1.5274286270141602,
+              "lidar_scan": 4.934549331665039,
+              "object_tracks": 2.007722854614258,
+              "control_cmd": 1.0273456573486328
+            },
+            "latency_p95": {
+              "imu_data": 5.438208580017086,
+              "lidar_scan": 6.013321876525879,
+              "object_tracks": 3.5211563110351562,
+              "control_cmd": 1.3975143432617188
+            }
+          },
+          {
+            "latency_p50": {
+              "imu_data": 1.4798641204833984,
+              "lidar_scan": 4.819035530090332,
+              "object_tracks": 2.1234750747680664,
+              "control_cmd": 1.0259151458740234
+            },
+            "latency_p95": {
+              "imu_data": 5.117297172546386,
+              "lidar_scan": 6.007170677185059,
+              "object_tracks": 3.3828854560852046,
+              "control_cmd": 1.3830184936523438
+            }
+          },
+          {
+            "latency_p50": {
+              "imu_data": 1.6759634017944336,
+              "lidar_scan": 4.70888614654541,
+              "object_tracks": 2.395033836364746,
+              "control_cmd": 0.9595155715942383
+            },
+            "latency_p95": {
+              "imu_data": 4.878091812133789,
+              "lidar_scan": 5.86622953414917,
+              "object_tracks": 3.085708618164062,
+              "control_cmd": 1.1130809783935547
+            }
+          }
+        ]
+      }
+    },
+    "mesh": {
+      "baseline": "service_cal",
+      "errors": {
+        "simulator": {
+          "latency_p50": 0.468,
+          "latency_p95": 0.3895
+        },
+        "service_cal": {
+          "latency_p50": 0.6425,
+          "latency_p95": 0.6784
+        }
+      },
+      "advantage": {
+        "latency_p50": 0.1745,
+        "latency_p95": 0.2889
+      },
+      "above_margin": {
+        "latency_p50": true,
+        "latency_p95": true
+      },
+      "inputs": {
+        "service_time_dist": {
+          "actuator_node": {
+            "dist": "lognormal",
+            "mean_s": 0.0005767589145236545,
+            "cv": 0.19554881318289208,
+            "n": 900
+          },
+          "planner_node": {
+            "dist": "lognormal",
+            "mean_s": 0.0018260546525319418,
+            "cv": 0.17047494068195598,
+            "n": 600
+          },
+          "safety_node": {
+            "dist": "lognormal",
+            "mean_s": 0.001480179230372111,
+            "cv": 0.15786658210478588,
+            "n": 600
+          },
+          "tracker_node": {
+            "dist": "lognormal",
+            "mean_s": 0.0015153270297580295,
+            "cv": 0.18894768928353234,
+            "n": 900
+          },
+          "vision_node": {
+            "dist": "lognormal",
+            "mean_s": 0.003876669406890869,
+            "cv": 0.14053538278675481,
+            "n": 300
+          }
+        },
+        "broker_mean_s": {},
+        "predicted_ms": {
+          "simulator": {
+            "latency_p50": {
+              "fused_tracks": 1.4583492615027893,
+              "motion_plan": 1.8752060626052725,
+              "radar_scan": 1.8177648098696153,
+              "vision_tracks": 1.812412027264898,
+              "safety_cmd": 1.6990055595513809,
+              "lidar_scan": 3.0759987041681924
+            },
+            "latency_p95": {
+              "fused_tracks": 4.103907121686755,
+              "motion_plan": 3.3863483516840986,
+              "radar_scan": 3.507056229225291,
+              "vision_tracks": 2.402597025955977,
+              "safety_cmd": 2.0374571564588884,
+              "lidar_scan": 4.511392749248344
+            }
+          },
+          "service_cal": {
+            "latency_p50": {
+              "fused_tracks": 1.4171620560531353,
+              "lidar_scan": 2.560807221342683,
+              "motion_plan": 0.9561976424531333,
+              "radar_scan": 1.4889808912576237,
+              "safety_cmd": 0.5660379845123381,
+              "vision_tracks": 1.8000852075241123
+            },
+            "latency_p95": {
+              "fused_tracks": 2.155809569826576,
+              "lidar_scan": 4.592483753308116,
+              "motion_plan": 1.7876919720180895,
+              "radar_scan": 2.026199135636814,
+              "safety_cmd": 0.7784443807240277,
+              "vision_tracks": 2.37793986623974
+            }
+          }
+        },
+        "observed_ms": [
+          {
+            "latency_p50": {
+              "vision_tracks": 4.697442054748535,
+              "safety_cmd": 1.8184185028076172,
+              "radar_scan": 4.1588544845581055,
+              "motion_plan": 2.7905702590942383,
+              "fused_tracks": 3.4188032150268555,
+              "lidar_scan": 5.042552947998047
+            },
+            "latency_p95": {
+              "vision_tracks": 8.384835720062258,
+              "safety_cmd": 2.859318256378174,
+              "radar_scan": 5.180037021636962,
+              "motion_plan": 5.105125904083252,
+              "fused_tracks": 7.358324527740477,
+              "lidar_scan": 9.634006023406982
+            }
+          },
+          {
+            "latency_p50": {
+              "radar_scan": 4.356622695922852,
+              "safety_cmd": 1.9272565841674805,
+              "fused_tracks": 3.4023523330688477,
+              "lidar_scan": 4.5119524002075195,
+              "motion_plan": 2.8018951416015625,
+              "vision_tracks": 4.824042320251465
+            },
+            "latency_p95": {
+              "radar_scan": 5.473661422729492,
+              "safety_cmd": 3.1176328659057626,
+              "fused_tracks": 6.757783889770508,
+              "lidar_scan": 9.696090221405028,
+              "motion_plan": 5.377674102783202,
+              "vision_tracks": 8.482599258422852
+            }
+          },
+          {
+            "latency_p50": {
+              "radar_scan": 4.4296979904174805,
+              "safety_cmd": 1.9464492797851562,
+              "fused_tracks": 3.520846366882324,
+              "lidar_scan": 4.658341407775879,
+              "motion_plan": 2.886056900024414,
+              "vision_tracks": 5.225539207458496
+            },
+            "latency_p95": {
+              "radar_scan": 5.192530155181885,
+              "safety_cmd": 2.915453910827638,
+              "fused_tracks": 7.341563701629638,
+              "lidar_scan": 9.844017028808594,
+              "motion_plan": 5.219769477844233,
+              "vision_tracks": 7.983672618865968
+            }
+          }
+        ]
+      }
+    },
+    "mqtt_iot": {
+      "baseline": "broker_transit",
+      "errors": {
+        "simulator": {
+          "latency_p50": 0.2137,
+          "latency_p95": 0.2375
+        },
+        "service_cal": {
+          "latency_p50": 0.4086,
+          "latency_p95": 0.8007
+        },
+        "broker_transit": {
+          "latency_p50": 0.1278,
+          "latency_p95": 0.4169
+        }
+      },
+      "advantage": {
+        "latency_p50": -0.0859,
+        "latency_p95": 0.1794
+      },
+      "above_margin": {
+        "latency_p50": false,
+        "latency_p95": true
+      },
+      "inputs": {
+        "service_time_dist": {
+          "building_actuator": {
+            "dist": "lognormal",
+            "mean_s": 0.003498195308123448,
+            "cv": 0.29153153275137605,
+            "n": 1290
+          },
+          "env_aggregator": {
+            "dist": "lognormal",
+            "mean_s": 0.005834646489885118,
+            "cv": 0.2787213524585088,
+            "n": 900
+          },
+          "hvac_controller": {
+            "dist": "lognormal",
+            "mean_s": 0.005787347864221644,
+            "cv": 0.26958838677632824,
+            "n": 540
+          }
+        },
+        "broker_mean_s": {
+          "B_control": 0.0011304301218128877,
+          "B_ingest": 0.006089028416769074
+        },
+        "predicted_ms": {
+          "simulator": {
+            "latency_p50": {
+              "hvac_cmd": 4.4277640789109896,
+              "motion_events": 13.049720666629128,
+              "temp_readings": 11.71594351468741,
+              "env_state": 10.423862808529805
+            },
+            "latency_p95": {
+              "hvac_cmd": 7.883016063869158,
+              "motion_events": 33.07701572294305,
+              "temp_readings": 27.7524827946895,
+              "env_state": 29.136929366838334
+            }
+          },
+          "service_cal": {
+            "latency_p50": {
+              "env_state": 4.3737297377644415,
+              "hvac_cmd": 3.358389459879947,
+              "motion_events": 4.368839343394287,
+              "temp_readings": 5.6038492230463826
+            },
+            "latency_p95": {
+              "env_state": 7.86356281010433,
+              "hvac_cmd": 5.372230751553685,
+              "motion_events": 7.99497223645469,
+              "temp_readings": 8.727158332839709
+            }
+          },
+          "broker_transit": {
+            "latency_p50": {
+              "env_state": 9.093719568274189,
+              "hvac_cmd": 4.382469035576651,
+              "motion_events": 9.12387777181631,
+              "temp_readings": 10.224900652487628
+            },
+            "latency_p95": {
+              "env_state": 23.15558589243813,
+              "hvac_cmd": 7.4680965003352675,
+              "motion_events": 23.195999000871048,
+              "temp_readings": 24.27783335812736
+            }
+          }
+        },
+        "observed_ms": [
+          {
+            "latency_p50": {
+              "hvac_cmd": 5.222201347351074,
+              "env_state": 8.305907249450684,
+              "motion_events": 7.10749626159668,
+              "temp_readings": 9.992837905883789
+            },
+            "latency_p95": {
+              "hvac_cmd": 8.660280704498291,
+              "env_state": 34.023451805114746,
+              "motion_events": 47.493839263916016,
+              "temp_readings": 51.88443660736083
+            }
+          },
+          {
+            "latency_p50": {
+              "env_state": 7.913827896118164,
+              "hvac_cmd": 5.123257637023926,
+              "motion_events": 7.114887237548828,
+              "temp_readings": 9.854435920715332
+            },
+            "latency_p95": {
+              "env_state": 35.229146480560296,
+              "hvac_cmd": 7.874274253845214,
+              "motion_events": 47.81464338302612,
+              "temp_readings": 52.248167991638184
+            }
+          },
+          {
+            "latency_p50": {
+              "env_state": 8.7660551071167,
+              "hvac_cmd": 5.241036415100098,
+              "motion_events": 6.995439529418945,
+              "temp_readings": 9.696006774902344
+            },
+            "latency_p95": {
+              "env_state": 34.53186750411987,
+              "hvac_cmd": 9.631609916687006,
+              "motion_events": 46.80905342102051,
+              "temp_readings": 51.528847217559814
+            }
+          }
+        ]
       }
     }
   }

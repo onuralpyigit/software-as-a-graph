@@ -37,3 +37,9 @@ Each baseline uses the same service times as the simulator version it is compare
 - **Traces.** The mesh and the MQTT application use their archived calibration run and three evaluation runs. The pipeline has no such traces any more, because its runs overwrote each other. We repeat its four fault-free runs with the original settings (`reproduce/independent_dds_latency_repeat.py`) and report the simulator errors of the repeat next to the original ones.
 
 **No verdict.** One application gives one value per metric, so no test is possible. We report whether the advantage exceeds 0.05, but we do not count the result as fidelity evidence, whatever it shows.
+
+---
+
+## Added with the results (the rule above is unchanged)
+
+Results: Table S31 of the [supplement](../edt-sosym/SUPPLEMENT.md) and `results/latency_baselines/results.json`. The column of Table S28b mentioned in Section 1 is called "Plan / Obs. Broker ms".
