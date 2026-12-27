@@ -6,7 +6,7 @@ The evaluation uses 33 architecture models and three standalone applications~\ci
 \subsection{Overview of outcomes}
 \label{sec:overview}
 
-Table~\ref{tab:conf_summary} summarises the hypothesis tests. Neither proposed improvement of the simulator was confirmed, whereas the drift detector and parameter recovery met their criteria. The last column matters most: none of the confirmed results is evidence of simulator fidelity.
+Neither proposed improvement of the simulator was confirmed, whereas the drift detector and parameter recovery met their criteria (Table~\ref{tab:conf_summary}). None of these confirmed results is evidence of simulator fidelity.
 
 \begin{table}[t]
 \centering
@@ -33,39 +33,34 @@ H2.3-rep: calibration lowers delivery error & 14/14 & HL $+0.078$ [$+0.021, +0.1
 \subsection{RQ1: Consistency across twin artefacts}
 \label{sec:consistency}
 
-We check consistency with 156 automated tests rather than a formal proof (Table~S6). They cover the well-formedness rules on all 33 models, including malformed graphs that must be rejected; the agreement of derived dependencies between implementations, rule by rule; the separation of raw and derived relations; the four M2S properties (44 tests); and the hybrid-verification, drift-detection and blinding logic.
-
-During development, these tests exposed three silent defects. The change simulator applied only one of the seven rules, which set all of its scores to zero. Rule~1 counted a topic twice when it was reachable both directly and through a library. A misspelled configuration key silently turned an all-of trigger into any-of in one standalone application. All three are fixed and covered by tests.
+We check consistency with 156 automated tests rather than a formal proof (Table~S6). They cover the well-formedness rules on all 33 models and on malformed graphs, the rule-by-rule agreement of derived dependencies between implementations, the separation of raw and derived relations, the M2S properties, and the hybrid-verification, drift-detection and blinding logic. During development, these tests exposed three silent defects, all now fixed. The change simulator applied only one of the seven rules, which set all of its scores to zero. Rule~1 counted a topic twice when it was reachable both directly and through a library. In one standalone application, a misspelled key turned an all-of trigger into any-of.
 
 \subsection{RQ2: Parameter recovery and drift detection}
 \label{sec:rq2}
 
-\paragraph{Which parameters can be recovered?}
-On synthetic ATM traces, S2M recovered topic rates within 3\%, service times within 1\%, and all observable trigger policies. It abstained on staleness windows and on periodic burstiness, as intended. H2.3-rep then tested recovery through real Cyclone DDS. We shifted 40\% of the topic rates by $+50\%$ or $-35\%$ and doubled the service time on the busiest host. Calibration reduced the delivery error on separate traces in all 14 topologies, from a median of 6.2\% to 1.8\%. Because the perturbed values belong to the shared plan, this shows that S2M recovers known parameters, not that the simulator is faithful.
+\paragraph{Parameter recovery.}
+On synthetic ATM traces, S2M recovered topic rates within 3\%, service times within 1\%, and all observable trigger policies, and it abstained on staleness windows and periodic burstiness, as intended. H2.3-rep then tested recovery through real Cyclone DDS, with 40\% of the topic rates shifted by $+50\%$ or $-35\%$ and the service time on the busiest host doubled. On separate traces, calibration reduced the delivery error in all 14 topologies, from a median of 6.2\% to 1.8\%. Because the perturbed values belong to the shared plan, this shows parameter recovery, not simulator fidelity.
 
-\paragraph{Does drift detection work without false alarms? (Confirmatory C-H3.)}
-Yes, within limits. A detector that compares observed with simulated latency must tolerate the constant offset between the two. With default tolerances, it raised an alarm on every nominal run (Table~S11c). Wider tolerances remove these alarms, but the median p50 tolerance then grows to 56.0\%. The nominal-relative detector avoids the offset (\S\ref{sec:drift}):
-\begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{False alarms (C-H3a):} none of the 12 held-out nominal runs raised an alarm. The tolerances stayed at the declared 25\% (p50) and 35\% (p95) on every topology.
-  \item \textbf{Detection (C-H3b):} all 12 global $1.50\times$ slowdowns were detected.
-\end{itemize}
-Three limits apply. First, the raw detector also found all 12 slowdowns. The benefit is narrower tolerances, not better recall. Second, evidence for milder or local slowdowns is only exploratory. In the follow-up study, the detector found all 12 cases of a $1.50\times$ slowdown of one host and all 12 of a global $1.25\times$ slowdown, against 10 of 12 each for the raw detector. Third, the nominal runs must reflect the current host load. In one exploratory test, week-old nominal runs caused a false alarm on a saturated host (Table~S24).
+\paragraph{Drift detection (confirmatory, C-H3).}
+With default tolerances, the raw detector raised an alarm on every nominal run, because of the constant offset between observed and simulated latency (Table~S11c). Wider tolerances remove these alarms, but the median p50 tolerance then grows to 56.0\%. The nominal-relative detector avoids the offset. Its tolerances stayed at the declared 25\% (p50) and 35\% (p95) on every topology. It raised no alarm on 12 held-out nominal runs (C-H3a) and found all 12 global $1.50\times$ slowdowns (C-H3b).
+
+Three limits apply. The raw detector also found all 12 slowdowns, so the benefit is narrower tolerances, not better recall. Evidence for milder or local slowdowns is only exploratory (in the follow-up study, 12 of 12 detected for a $1.50\times$ slowdown of one host and for a global $1.25\times$ slowdown, against 10 of 12 each for the raw detector). Finally, the nominal runs must reflect the current host load, since week-old runs caused a false alarm on a saturated host in one exploratory test (Table~S24).
 
 \subsection{RQ3, part 1: Behaviour with independent mechanisms}
 \label{sec:rq3}
 
-\paragraph{Do shared CPU pools improve timing on DDS? (Confirmatory C-H1.)}
-No. We expected the shared CPU pool to reduce the median latency error, because co-located applications do compete for one core. The opposite trend appeared (Fig.~\ref{fig:ch1}). The p50 error improved on only 1 of 8 topologies, and its median rose from 0.349 to 0.677. The p95 error increased on all 8, and its median rose from 0.244 to 0.861.
+\paragraph{Shared CPU pools on DDS (confirmatory, C-H1).}
+Co-located applications compete for one core, so we expected the shared CPU pool to reduce the median latency error. The opposite trend appeared (Fig.~\ref{fig:ch1}). The p50 error improved on only 1 of 8 topologies, and its median rose from 0.349 to 0.677; the p95 error increased on all 8, with a median rising from 0.244 to 0.861.
 
-CPU saturation does not explain this. On Autoware, EdgeX and Home Assistant, the busiest container reached about 101\% of its core, although we had planned a load of about 75\% (Table~S28a). On the five other topologies, however, the shared pool also increased the p95 error every time. Saturation did affect the independent stations: without calibration, their p95 error stayed within 35\% on all five unsaturated topologies and on none of the three saturated ones.
+CPU saturation does not explain this. The busiest container did reach about 101\% of its core on three topologies, although we had planned a load of about 75\% (Table~S28a), but the shared pool also increased the p95 error on each of the five others. Saturation did affect the independent stations: their uncalibrated p95 error stayed within 35\% on all five unsaturated topologies and on none of the three saturated ones.
 
-Calibration did not rescue the shared pool either: its median errors grew to 1.193 (p50) and 1.727 (p95). One possible reason is that measured service times already contain the waiting caused by CPU contention, so that the pool counts it twice. This is not a full explanation. The pool without calibration uses planned service times, and it failed as well. In the follow-up study, we fitted a pool with exact processor sharing to measured CPU time, which excludes waiting. It was still worse than calibrated independent stations on all 8 topologies (Table~S29). We have not established the cause. We conclude only that the CPU-pool models tested here do not represent single-core container execution on this testbed.
+Calibration did not rescue the shared pool either: its median errors grew to 1.193 (p50) and 1.727 (p95). Measured service times may already contain the waiting caused by CPU contention, which the pool would then count twice, but the pool with planned service times failed as well. In the follow-up study, a pool with exact processor sharing, fitted to CPU time without waiting, was still worse than calibrated independent stations on all 8 topologies (Table~S29). We have not established the cause, only that the tested CPU-pool models do not represent single-core container execution here.
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[name=ch1p50, clip=false,
-  width=0.47\textwidth, height=5.7cm, font=\sffamily\scriptsize,
+  width=0.47\textwidth, height=4.8cm, font=\sffamily\scriptsize,
   tick label style={font=\sffamily\scriptsize}, label style={font=\sffamily\scriptsize},
   axis line style={thin}, tick style={thin},
   xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
@@ -92,7 +87,7 @@ Calibration did not rescue the shared pool either: its median errors grew to 1.1
 \addplot[only marks, mark=x, mark size=2.4pt, thick] coordinates {(0.2006,0) (0.2459,1) (0.3167,2) (0.3547,3) (0.5761,4) (0.4464,5) (0.6438,6) (0.4721,7)};
 \end{axis}
 \begin{axis}[name=ch1p95, at={(ch1p50.east)}, anchor=west, xshift=4mm, clip=false,
-  width=0.47\textwidth, height=5.7cm, font=\sffamily\scriptsize,
+  width=0.47\textwidth, height=4.8cm, font=\sffamily\scriptsize,
   tick label style={font=\sffamily\scriptsize}, label style={font=\sffamily\scriptsize},
   axis line style={thin}, tick style={thin},
   xmajorgrids, grid style={very thin, gray!40}, ytick style={draw=none},
@@ -128,8 +123,8 @@ Calibration did not rescue the shared pool either: its median errors grew to 1.1
 \label{fig:ch1}
 \end{figure}
 
-\paragraph{Does calibrated simulation reproduce latency? (Post hoc.)}
-At first sight, yes for tail latency. Calibrated independent stations reached a median p95 error of 0.119, with 7 of 8 topologies within the 35\% tolerance. Step~3 changes this picture. The service-time baseline uses the same calibration data, but no queueing and no simulation (Table~\ref{tab:latency_baseline}).
+\paragraph{Calibrated latency on DDS (post hoc).}
+Calibrated independent stations reached a median p95 error of 0.119, with 7 of 8 topologies within the 35\% tolerance. Step~3 qualifies this apparent success. The service-time baseline, which uses the same calibration data but no queueing and no simulation, is also within 35\% on 7 of 8 topologies (Table~\ref{tab:latency_baseline}). The simulator had the lower error on 7 of 8 ($p = 0.008$), but its median advantage of 0.040 is below our margin, so we do not count the p95 result as fidelity evidence. This does not mean that the agreement was built in, only that calibrated service times alone predict tail latency almost as well. Without calibration, the comparison was inconclusive (Table~S31).
 
 \begin{table}[t]
 \centering
@@ -149,38 +144,28 @@ MQTT p50 & 0.351 & 0.485 & 2/8 & 1/8 & $+0.109$ [$-0.068, +0.236$] & simulator a
 \end{tabularx}
 \end{table}
 
-\begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Tail latency (p95): not counted as fidelity evidence.} The baseline is also within 35\% on 7 of 8 topologies. The simulator had the lower error on 7 of 8 ($p = 0.008$), so it is not useless, but its median advantage of 0.040 is below our margin. Without calibration, the comparison was inconclusive (Table~S31). This does not mean that the agreement was built in. It means that calibrated service times alone predict tail latency almost as well.
-  \item \textbf{Median latency (p50): evidence on four topologies only.} The simulator had the lower error on all 8 topologies ($p = 0.004$), and the advantage of 0.077 exceeds the margin (Step~3). Simulated queueing thus appears to add information. However, only 4 of 8 topologies met the 25\% tolerance (Step~2). We therefore count this agreement only as limited fidelity evidence, and only for those four.
-\end{itemize}
+Median latency gave the reverse pattern. The simulator had the lower p50 error on all 8 topologies ($p = 0.004$), and the advantage of 0.077 exceeds the margin, so simulated queueing appears to add information. However, only 4 of 8 topologies met the 25\% tolerance of Step~2. We count this agreement as limited fidelity evidence, and only for those four.
 
-Two further comparisons put these errors in context. A second counterpart run predicts the evaluation runs far better than the simulator does: its median errors are 0.033 (p50) and 0.045 (p95). Much of the remaining error is therefore not random variation. Part of it may be the transport floor of 0.65--3.36\,ms, which the simulator does not model (Table~S18).
+A second counterpart run predicts the evaluation runs far better, with median errors of 0.033 (p50) and 0.045 (p95), so much of the remaining error is not random variation. Part of it may be the transport floor of 0.65--3.36\,ms, which the simulator does not model (Table~S18).
 
-\paragraph{Can the times of unmodified brokers be calibrated on Mosquitto? (Confirmatory C-H2.)}
-Not reliably. Transit calibration kept every simulated queue stable and had the lowest median p50 error (0.300, against 0.351 with planned broker times and 0.358 with abstaining calibration). Its median p95 error, however, was the highest (0.320, against 0.278 and 0.287). The baseline engine, which has no broker stations, had the lowest (0.247). Transit calibration improved p50 on 4 of 8 topologies and p95 on 3 of 8 (Table~S28b).
+\paragraph{Broker calibration on Mosquitto (confirmatory, C-H2).}
+Transit calibration did not improve latency reliably. It improved p50 on 4 of 8 topologies and p95 on 3 of 8, and although its median p50 error was the lowest of all versions (0.300, against 0.351 with planned broker times), its median p95 error was the highest (0.320, against 0.278). The baseline engine had the lowest p95 error (0.247; Table~S28b).
 
-A possible reason is a mismatch between the queueing model and the broker. Mosquitto probably forwards a message within microseconds, so that most of the observed transit time is a fixed offset in the network stack and the client. An M/M/1 queue describes such an offset poorly. We have not established this as the cause. A simpler fixed-delay estimate in the follow-up study was not confirmed either (Table~S5b). After seeing the results, we noticed that all four p50 improvements were on existing models and none on the new ones, which we cannot explain. We therefore keep abstention as the default.
+Mosquitto probably forwards a message within microseconds, so that most of the observed transit time is a fixed offset, which an M/M/1 queue describes poorly. We have not established this as the cause, and a simpler fixed-delay estimate in the follow-up study was not confirmed either (Table~S5b). All four p50 improvements were on existing models and none on the new ones, a pattern we noticed after seeing the results and cannot explain. Abstention therefore remains the default.
 
-\paragraph{Does simulated latency on Mosquitto pass Step~3? (Post hoc.)}
-For tail latency, yes, but the evidence is limited. With planned broker times and no calibration, the simulator was within 35\% on 7 of 8 topologies. The baseline adds the same broker times to the service times, without queueing; we committed its rule before computing the result. The simulator had the lower p95 error on 7 of 8 topologies ($p = 0.012$), and the advantage of 0.121 exceeds the margin (Table~\ref{tab:latency_baseline}). We therefore count this agreement as limited fidelity evidence, and only for the seven topologies within the tolerance. Two findings weaken it. With either calibrated version, the same comparison was inconclusive ($p = 0.074$ each). The baseline engine had a lower median error without any broker stations, so the result does not support our broker model. For p50, the simulator also beat the baseline, but only 2 of 8 topologies met the tolerance.
+\paragraph{Latency on Mosquitto against the baseline (post hoc).}
+With planned broker times and no calibration, the simulator was within 35\% on 7 of 8 topologies for p95. The baseline adds the same broker times to the service times, without queueing; we committed its rule before computing the result. The simulator had the lower error on 7 of 8 topologies ($p = 0.012$), and the advantage of 0.121 exceeds the margin (Table~\ref{tab:latency_baseline}). We count this agreement as limited fidelity evidence, and only for the seven topologies within the tolerance. Two findings weaken it: with either calibrated version, the same comparison was inconclusive ($p = 0.074$ each), and the baseline engine had a lower median error without any broker stations, so the result does not support our broker model. For p50, the simulator also beat the baseline, but only 2 of 8 met the tolerance.
 
-\paragraph{What happens during network partitions?}
-The simulator models partitions only partly. In exploratory tests, we cut the network for ten seconds on seven DDS topologies and, for three of them, also on Mosquitto (Tables~S13, S26). Two effects worked in opposite directions. Reconnection added delay: a median lag of 0.21--4.39\,s on DDS and 0.68--2.14\,s on Mosquitto. Reliable delivery shortened outages, because buffered messages were replayed after the cut. Adding a single reconnection delay of 0.59\,s to $\Idyn$ improved the impact error on only 3 of 5 held-out topologies. A better model would need to combine reconnection with buffering.
+\paragraph{Network partitions (exploratory).}
+We cut the network for ten seconds on seven DDS topologies and, for three of them, also on Mosquitto (Tables~S13, S26). Reconnection added a median lag of 0.21--4.39\,s on DDS and 0.68--2.14\,s on Mosquitto, whereas reliable delivery shortened outages by replaying buffered messages. These effects work in opposite directions, so the simulator models partitions only partly: adding a single reconnection delay to $\Idyn$ improved the impact error on only 3 of 5 held-out topologies.
 
 \subsection{RQ3, part 2: Agreement by shared construction}
 \label{sec:rq3shared}
 
-Crash effects depend mainly on placement, routing and trigger policies, which both sides read from the same plan.
+\paragraph{Crash rankings.}
+Crash effects depend mainly on placement, routing and trigger policies, which both sides read from the same plan. The simulator ranked the crashes of Study~1 very well, but so did the closed-form baselines. For publisher crashes, $\mathbf{R}$ reached a median $\rho$ of 0.931, against 0.916 for the simulator. For broker and host crashes, $\mathbf{R}_{\mathrm{infra}}$ reached 0.993, against 0.984, and matched the stall sets at least as well on all 8 topologies (Fig.~\ref{fig:infra}). Since a formula over the deployment plan explains these crashes as well as simulation does, agreement on them is not fidelity evidence.
 
-\paragraph{Is agreement on crash rankings fidelity evidence?}
-No. The simulator ranked the crashes of Study~1 very well, but so did the closed-form baselines:
-\begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Publisher crashes:} $\mathbf{R}$ reached a median $\rho$ of 0.931, against 0.916 for the simulator.
-  \item \textbf{Broker and host crashes:} $\mathbf{R}_{\mathrm{infra}}$ reached a median $\rho$ of 0.993, against 0.984. It also matched the stall sets at least as well on all 8 topologies (Fig.~\ref{fig:infra}).
-\end{itemize}
-A formula that uses only the deployment plan thus explains these crashes as well as simulation does. In Study~2, the simulator again ranked the impacts well (median $\rho = 0.979$), but the observed impact of each target was not saved. The baseline can therefore only be bounded (Table~S11b). Because we cannot rule out shared construction, we do not count this agreement either.
-
-The dependency view and the graph simulators correlated less with observed message loss ($\rho = 0.40$--$0.65$; Table~S23). They rank components by QoS-weighted criticality, whereas message loss depends on the raw message rate.
+In Study~2, the simulator again ranked the impacts well (median $\rho = 0.979$), but the observed impact of each target was not saved, so the baseline can only be bounded (Table~S11b) and we do not count this agreement either. The dependency view and the graph simulators correlated less with observed message loss ($\rho = 0.40$--$0.65$; Table~S23), because they rank by QoS-weighted criticality, not by message rate.
 
 \begin{figure}[t]
 \centering
@@ -215,19 +200,11 @@ The dependency view and the graph simulators correlated less with observed messa
 \label{fig:infra}
 \end{figure}
 
-\paragraph{Do Mosquitto crashes give a different picture?}
-No. In 13 exploratory crash tests on three brokered topologies, the simulator matched all observed stall sets, and so did $\mathbf{R}_{\mathrm{infra}}$. Their median impact errors were 0.011 and 0.014 (Table~S26). Two cases are still instructive, because the simulated impact was clearly wrong:
-\begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Uncalibrated standby broker.} On Home Assistant, killing the active broker moved traffic to a standby that had carried none before, so S2M had abstained on its service time. The planned value saturated the simulated queue (impact 0.899, against 0.179 observed).
-  \item \textbf{Replica split-brain.} On Healthcare, replica heartbeats travel through the data broker. When it failed, all 20 standby replicas became active at once and duplicated deliveries (impact 0.235 simulated, $-0.142$ observed). This dependency comes from our generator, not from MQTT, and neither $\mathcal{G}$ nor $\Idyn$ represents it.
-\end{itemize}
+\paragraph{Mosquitto crashes (exploratory).}
+In 13 crash tests on three brokered topologies, the simulator and $\mathbf{R}_{\mathrm{infra}}$ both matched all observed stall sets, with median impact errors of 0.011 and 0.014 (Table~S26). The simulated impact was clearly wrong twice. On Home Assistant, traffic moved to a standby broker that S2M had not been able to calibrate, and its planned service time saturated the simulated queue (impact 0.899, against 0.179 observed). On Healthcare, the failed broker also carried the replica heartbeats, so that all 20 standby replicas became active at once and duplicated deliveries (0.235 simulated, $-0.142$ observed). This split-brain comes from our generator, not from MQTT, and $\mathcal{G}$ does not represent it.
 
-\paragraph{Do the cascades hold in applications without generated stubs?}
-The generated stubs share their trigger logic with the simulator. To test cascades without them, we wrote two DDS robotics applications, one of which is the running example, and one MQTT building-automation application. They use no \SaG\ code and perform real CPU work. The simulator predicted the stall sets of all 15 crashes exactly (Table~\ref{tab:standalone}).
-
-This is still shared construction, because we also declared the trigger policies in the models. $\mathbf{R}_{\mathrm{infra}}$ alone ignores these policies and matched only 7 of 15 stall sets. With the policies added, it matched all 15, with the same median impact error as the simulator (0.001; Table~S30). The simulator therefore executes declared policies correctly, but it does not discover them.
-
-S2M provides a partial check, because it does not read the declared policies. Of the eight any-of or all-of policies, it recovered four from crash traces and gave no result for three. For the eighth, an all-of service with a single input, it returned any-of, which is equivalent in this case.
+\paragraph{Cascades in standalone applications (exploratory).}
+The generated stubs share their trigger logic with the simulator. To test cascades without them, we wrote two DDS robotics applications, one of which is the running example, and one MQTT building-automation application. The simulator predicted the stall sets of all 15 crashes exactly (Table~\ref{tab:standalone}). This is still shared construction, because we also declared the trigger policies in the models. $\mathbf{R}_{\mathrm{infra}}$ alone, which ignores these policies, matched only 7 of 15 stall sets; with the policies added, it matched all 15, with the same median impact error as the simulator (0.001; Table~S30). The simulator therefore executes declared policies correctly, but it does not discover them. S2M, which does not read them, recovered four of eight any-of or all-of policies from crash traces, gave no result for three, and returned an equivalent policy for one (Tables~S15, S25, S27).
 
 \begin{table}[t]
 \centering
@@ -245,16 +222,9 @@ MQTT building automation (7 containers) & 0.214 & 0.238 & 6/6 & 3/6 & 6/6 \\
 \end{tabularx}
 \end{table}
 
-Calibrated latency was mixed. Only the MQTT application met both tolerances. We also computed the service-time baseline (Table~S31). For p95, the simulator's advantage was below the margin on the DDS pipeline and above it on the other two applications, but the DDS mesh missed the tolerance. For p50, the baseline was more accurate than the simulator on the MQTT application. A single application allows no statistical test, so we do not count any of these results.
+Calibrated latency was mixed, and only the MQTT application met both tolerances. Since a single application allows no statistical test against the baseline, we do not count these results (Table~S31).
 
 \subsection{RQ4: Cost of twin services and counterpart}
 \label{sec:rq4}
 
-Costs range from under a second to many hours on one machine (Table~S32):
-\begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Graph checks and simulators:} at most 1.01\,s for the change gate on models with 29--444 components.
-  \item \textbf{Queue-flow simulation:} 1.5--4.3\,s per fault.
-  \item \textbf{Hybrid verification:} 107.4\,min on \texttt{atm}. It screened 39 faults in simulation and tested only 8 of them on Docker, about one fifth of an exhaustive test.
-  \item \textbf{Confirmatory study:} 95.3\,min for 124 runs.
-\end{itemize}
-This suggests a staged use: graph checks for each commit, simulation for each change set, a Docker shortlist at milestones, and full sweeps offline.
+Graph checks and graph simulators took at most 1.01\,s, reached by the change gate on models with 29--444 components, and queue-flow simulation took 1.5--4.3\,s per fault (Table~S32). Hybrid verification of \texttt{atm} took 107.4\,min, screening 39 faults in simulation and testing only 8 of them on Docker, about one fifth of an exhaustive test. The 124 runs of the confirmatory study took 95.3\,min. This suggests a staged use: graph checks for each commit, simulation for each change set, a Docker shortlist at milestones, and full sweeps offline.

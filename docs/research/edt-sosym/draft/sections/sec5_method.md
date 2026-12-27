@@ -1,6 +1,6 @@
 ## Independence-Aware Fidelity Assessment
 
-This section presents our main contribution (**C3**): a method for deciding how much of the agreement between a DTP and its generated counterpart counts as fidelity evidence. Because the counterpart is compiled from $\mathcal{G}$, treating every agreement as fidelity would be circular [58]. The method asks three questions, one per step (Fig. 3). Only agreement that passes all three counts.
+Because the counterpart is compiled from $\mathcal{G}$, treating every agreement with it as fidelity would be circular [56]. Our main contribution (**C3**) is a method that decides in three steps which agreement counts as fidelity evidence (Fig. 3). Only agreement that passes all three counts.
 
 ![Figure 3](../../figures/fig3_decision.png)
 
@@ -8,13 +8,9 @@ This section presents our main contribution (**C3**): a method for deciding how 
 
 ### Step 1: classify mechanisms before comparing traces
 
-Each counterpart mechanism is assigned to one of three classes (Table 5):
+Each counterpart mechanism is assigned to one of three classes before any traces are compared (Table 5). A mechanism is *independent* if its behaviour comes from real middleware or the operating system and the model does not prescribe it. It is *shared* if the simulator and the counterpart read the same value or rule from the deployment plan, and *stubbed* if the counterpart replaces the real mechanism with a placeholder.
 
-- *Independent:* the behaviour comes from real middleware or the operating system, and the model does not prescribe it.
-- *Shared:* the simulator and the counterpart read the same value or rule from the deployment plan.
-- *Stubbed:* the counterpart replaces the real mechanism with a placeholder.
-
-Some quantities combine classes. Latency is the main case: scheduling and transport are independent, but service times come from the shared plan or from calibration. Agreement on such a quantity is only a candidate for fidelity evidence, and Step 3 decides.
+Some quantities combine classes. In latency, scheduling and transport are independent, whereas service times come from the shared plan or from calibration. Agreement is then only a candidate, and Step 3 decides.
 
 **Table 5.** Classification of counterpart mechanisms (C3)
 
@@ -28,27 +24,20 @@ Some quantities combine classes. Latency is the main case: scheduling and transp
 
 ### Step 2: compare one simulated and one observed trace
 
-Each report compares an $I_{\mathrm{dyn}}$ trace with a counterpart trace in three dimensions:
-
-1. **Steady state:** relative errors per topic or reader, checked against the tolerances of Eq. (5).
-2. **Fault response:** the observed impact $I_{\mathrm{obs}}(v)$ applies Eq. (1) to counterpart traces. Rankings are compared with Spearman's $\rho$ (only for $n \ge 5$ targets). The sets of publishers that fall silent, called stall sets, are compared with Jaccard similarity $J$. A publisher counts as stalled when it stays silent until the end of the run for at least $\max(1\,\text{s}, 3/\hat r, 1.5\cdot\text{max pre-fault gap})$, where $\hat r$ is its own rate before the fault.
-3. **Middleware status:** the number of entities that report liveliness, deadline or sample-loss events. Mosquitto exposes no equivalent counters, so this dimension covers DDS only.
+Each report compares an $I_{\mathrm{dyn}}$ trace with a counterpart trace in three dimensions. For the *steady state*, relative errors per topic or reader are checked against the tolerances of Eq. (5). For the *fault response*, the observed impact $I_{\mathrm{obs}}(v)$ applies Eq. (1) to counterpart traces. Impact rankings are compared with Spearman's $\rho$ (only for $n \ge 5$ targets), and the sets of publishers that fall silent, called stall sets, with Jaccard similarity $J$. A publisher counts as stalled when it stays silent until the end of the run for at least $\max(1\,\text{s}, 3/\hat r, 1.5\cdot\text{max pre-fault gap})$, where $\hat r$ is its own rate before the fault. The *middleware status*, for DDS only, counts the entities that report liveliness, deadline or sample-loss events.
 
 ### Step 3: test the agreement against closed-form baselines
 
-A closed-form baseline answers the question “could we have known this without simulating?” It may use the same inputs as the simulator version it is compared with, but no simulated time and no queues. If the baseline predicts the observations about as well as the simulator does, the agreement is not counted as fidelity evidence. We use one baseline per quantity:
+A closed-form baseline answers the question “could we have known this without simulating?” It may use the same inputs as the simulator version it is compared with, but no simulated time and no queues. If it predicts the observations about as well as the simulator, the agreement is not counted as fidelity evidence.
 
-- **Crashes:** $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eqs. (2) and (3)). For applications with reactive triggers, we also apply the declared trigger policies, which $\mathbf{R}_{\mathrm{infra}}$ ignores.
-- **Latency:** a *service-time baseline*. It predicts the p50 and p95 latency of a topic as quantiles of its subscribers' service-time distributions, weighted equally. On MQTT, it adds the service time of the broker. It ignores queueing and transport.
+For crashes, the baselines are $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eqs. (2) and (3)); for applications with reactive triggers, we also apply the declared trigger policies, which $\mathbf{R}_{\mathrm{infra}}$ ignores. For latency, a *service-time baseline* predicts the p50 and p95 latency of a topic as quantiles of its subscribers' service-time distributions, weighted equally. On MQTT, it adds the service time of the broker. Both the policy extension and this baseline were added after the main results were known.
 
-Both extensions, the trigger policies and the service-time baseline, were added after the main results were known.
+“About as well” needs a margin. For latency, we fixed the rule before computing the baseline: the simulator adds value only if it lowers the median relative error by more than 0.05 (Hodges–Lehmann estimate over topologies) and a one-sided exact Wilcoxon test gives $p < 0.05$. A difference of at most 0.05 is not counted as added value, which does not prove equivalence. This test covers all topologies of a block together, whereas the tolerance of Step 2 is checked for each topology, so a result can count for some topologies only. For crashes, we had set no margin, and the comparison there is our judgement. In future studies, baselines and margins should be fixed in the protocol, and the margin should be small compared with the tolerance of Step 2.
 
-“About as well” needs a margin. For latency, we fixed the rule before computing the baseline. The simulator adds value only if it lowers the median relative error by more than 0.05 (Hodges–Lehmann estimate over topologies) and a one-sided exact Wilcoxon test gives $p < 0.05$. A difference of at most 0.05 is not counted as added value; it does not prove equivalence. This test covers all topologies of a block together, whereas the tolerance of Step 2 is checked for each topology. A result can therefore count for some topologies only. For crashes, we had set no margin, so the comparison there is our judgement. We recommend that future studies fix baselines and margins in their protocol. A margin should be small compared with the tolerance of Step 2.
-
-Our companion manuscript uses related formulas to check whether a *ranker* merely restates a simulator [18]. Here, the *simulator* itself is tested against observations.
+Our companion manuscript uses related formulas to check whether a *ranker* merely restates a simulator [18]; here, the *simulator* is tested.
 
 ### The method applied to the running example
 
-Consider again the crash of the `perception` host. The simulator predicts an impact of 0.498, and 0.498 was observed. A plain comparison would call this excellent fidelity. Under our method, the crash result depends on placement and trigger policies, which are *shared* (Step 1). Step 3 confirms this: the baseline with the declared policies gives 0.500. The agreement shows that both sides execute the same plan, and no more.
+Consider again the crash of the `perception` host, for which the simulator predicts an impact of 0.498 and 0.498 was observed. A plain comparison would call this excellent fidelity, but the result depends on placement and trigger policies, which are *shared* (Step 1), and the baseline with the declared policies gives 0.500 (Step 3). The agreement shows only that both sides execute the same plan.
 
-The latency of the same pipeline is a different case. After calibration, its p95 error was 0.096, well within the 35% tolerance (Step 2). Latency includes independent transport and scheduling, so it is a candidate (Step 1). For Step 3, we had to repeat the runs, because the original traces had been overwritten. In the repeat, the p95 error was 0.153 for the simulator and 0.197 for the service-time baseline. This advantage is below our margin of 0.05, so the result is not counted. Calibrated service times alone would have given a similar estimate.
+Latency in the same pipeline includes independent transport and scheduling, so it is a candidate (Step 1). After calibration, the p95 error was 0.096, well within the 35% tolerance (Step 2). For Step 3, we had to repeat the runs, because the original traces had been overwritten. In the repeat, the p95 error was 0.153 for the simulator and 0.197 for the service-time baseline. This advantage is below our margin of 0.05, so the result is not counted.

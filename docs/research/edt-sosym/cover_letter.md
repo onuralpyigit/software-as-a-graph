@@ -4,29 +4,25 @@ Dear Editors of the EDTConf Theme Section,
 
 We submit our manuscript, *"Independence-Aware Fidelity Assessment of Digital Twin Prototypes: A Model-Driven Approach for Publish–Subscribe Systems"*, for consideration as a Theme Section Paper in *Software and Systems Modeling*.
 
-**Problem.** Before deployment, a digital twin prototype (DTP) has no physical system to be compared with. An executable counterpart can be generated from the same architecture model, but their agreement may then merely reflect shared assumptions. We call this *agreement by shared construction*.
+Before deployment, a digital twin prototype (DTP) has no physical system to be compared with. An executable counterpart can be generated from the same architecture model, but agreement between the two may then merely reflect shared assumptions. The manuscript calls this *agreement by shared construction* and presents a method that separates it from evidence of fidelity.
 
-**Contributions.** The paper makes three contributions, all implemented in the open-source Software-as-a-Graph (SaG) framework:
+**Contributions.** The paper makes three contributions, all implemented in the open-source Software-as-a-Graph (SaG) framework. The third is the central one; the first two provide its basis.
 
-- **C1: Unified model-based engineering of architectural DTPs.** One typed graph metamodel with well-formedness rules provides both the structural view used for simulation and the derived dependency view used for analysis.
-- **C2: Model-to-System generation and System-to-Model calibration.** The same model is compiled into executable DDS or MQTT counterparts. Simulator parameters are estimated from their traces, with explicit abstention when they are not identifiable, and a drift detector compares new runs with nominal ones.
-- **C3: Independence-aware fidelity assessment (main contribution).** The method classifies counterpart mechanisms as independent, shared or stubbed, counts only agreement on independent mechanisms as fidelity evidence, and tests simulator results against closed-form baselines. C1 and C2 provide the basis on which it is built and evaluated.
+- **C1: Unified model-based engineering of architectural DTPs.** One typed graph metamodel provides both the structural view used for simulation and the derived dependency view used for analysis.
+- **C2: Model-to-System generation and System-to-Model calibration.** The model is compiled into executable DDS or MQTT counterparts. Their traces calibrate the simulator, with explicit abstention when a parameter is not identifiable, and feed a drift detector.
+- **C3: Independence-aware fidelity assessment.** Counterpart mechanisms are classified as independent, shared or stubbed, only agreement on independent mechanisms counts as fidelity evidence, and simulator results are tested against closed-form baselines.
 
-**Main findings.** We applied the method in a blinded study of 124 container runs on 16 topologies, together with earlier crash experiments and exploratory tests.
+**Main findings.** We applied the method in a blinded study of 124 container runs on 16 topologies, together with earlier crash experiments and exploratory tests. Two results that looked strong did not count as fidelity evidence. Closed-form baselines predicted crash impact about as well as the simulator did. On DDS, the calibrated simulator reproduced tail latency (p95) within 35% on 7 of 8 topologies, but so did a formula that uses only service times.
 
-- Closed-form baselines predicted observed crash impact about as well as the simulator did. We therefore do not count crash agreement as fidelity evidence.
-- Neither simulator timing hypothesis was confirmed. Shared host-CPU pools increased tail-latency error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on Mosquitto.
-- On DDS, the calibrated simulator reproduced tail latency (p95) within 35% on 7 of 8 topologies, but a formula that uses only service times did so as well. We therefore do not count this result as fidelity evidence either.
-- For median latency, the simulator beat that formula on all 8 DDS topologies, but its error was within 25% on only 4 of them. We count this agreement only as limited fidelity evidence for those four.
-- On MQTT, the simulator beat a similar formula for tail latency. We count this as limited fidelity evidence, for the 7 of 8 topologies within 35%.
-- Both latency baselines were defined after the confirmatory results were known, and the paper says so.
-- The drift detector met its criteria: no false alarm on 12 topologies and all 12 global 1.5× slowdowns detected. This result concerns monitoring, not simulator fidelity.
+The evidence that remains is limited. For median latency, the simulator beat that formula on all 8 DDS topologies, but its error was within 25% on only 4 of them, and we count the agreement for those four only. On MQTT, the simulator beat a similar formula for tail latency, and we count the agreement for the 7 of 8 topologies within 35%. Both latency baselines were defined after the confirmatory results were known, and the paper says so.
 
-We report the negative and inconclusive results in full. The study protocols are kept in our public repository, not in an external registry. The confirmatory protocol was committed only after the runs; the paper states this, and Table S5c of Online Resource 1 gives the timeline.
+Neither hypothesis about simulator timing was confirmed: shared host-CPU pools increased tail-latency error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on Mosquitto. The drift detector met its criteria, with no false alarm on 12 topologies and all 12 global 1.5× slowdowns detected, but this concerns monitoring, not simulator fidelity.
 
-**Fit to the theme section.** C1 addresses modelling methods and model consistency for digital twins. C2 addresses the combination of models with data. C3 addresses the fidelity and quality assurance of digital twins.
+The negative and inconclusive results are reported in full. The study protocols are kept in our public repository, not in an external registry. The confirmatory protocol was committed only after the runs; the paper states this, and Table S5c of Online Resource 1 gives the timeline.
 
-**Relation to our manuscript under review at JSS.** This manuscript is original and is not under consideration elsewhere. We want to be open about a companion manuscript under review at the *Journal of Systems and Software*: "Software-as-a-Graph: When Does Graph Learning Improve Cascade-Impact Ranking in Publish–Subscribe Systems?". Both papers build on the same framework, but they ask different questions and report no common experimental result.
+**Fit to the theme section.** The paper addresses modelling methods and model consistency for digital twins (C1), the combination of models with data (C2), and the fidelity and quality assurance of digital twins (C3).
+
+**Relation to our manuscript under review at JSS.** This manuscript is original and is not under consideration elsewhere. We wish to disclose a companion manuscript under review at the *Journal of Systems and Software*: "Software-as-a-Graph: When Does Graph Learning Improve Cascade-Impact Ranking in Publish–Subscribe Systems?". Both papers build on the same framework, but they ask different questions and report no common experimental result.
 
 | | JSS manuscript | This manuscript |
 |---|---|---|
@@ -40,7 +36,7 @@ The paper cites the JSS manuscript and explains this relation in Section 1. We c
 
 **Other work.** The graph model extends Yigit and Buzluca (IEEE RASSE 2025), which is cited in the paper. A tool paper in preparation covers modelling, quality diagnosis and refactoring, and does not include the twin method or the evaluation presented here.
 
-**Material.** The manuscript has 28 pages, 5 vector figures and 10 tables. Online Resource 1 (Tables S1–S32) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release `edt-sosym-submission-v1`), and the sealed traces of Parts III–VI are archived on Zenodo (https://doi.org/10.5281/zenodo.25668453). The Study 1 traces are in a separate Zenodo archive (https://doi.org/10.5281/zenodo.25668455).
+**Material.** The manuscript has 23 pages, 5 vector figures and 10 tables. Online Resource 1 (Tables S1–S32) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release `edt-sosym-submission-v1`), and the sealed traces of Parts III–VI are archived on Zenodo (https://doi.org/10.5281/zenodo.25668453). The Study 1 traces are in a separate Zenodo archive (https://doi.org/10.5281/zenodo.25668455).
 
 Sincerely,  
 Ibrahim Onuralp Yigit (Corresponding author, `yigiti@itu.edu.tr`) and Feza Buzluca (`buzluca@itu.edu.tr`)  

@@ -25,6 +25,7 @@
 \geometry{margin=1in}
 \usepackage{setspace}
 \usepackage{etoolbox}
+\usepackage{titlesec}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
@@ -49,6 +50,11 @@
 % Single-space floats for clean visual density while keeping body prose at 1.5 spacing.
 \AtBeginEnvironment{table}{\singlespacing}
 \AtBeginEnvironment{figure}{\singlespacing}
+
+% Less white space around headings than the article default.
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex minus .2ex}{1.0ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{0.7ex plus .2ex}
+\titlespacing*{\paragraph}{0pt}{0.8ex plus .4ex minus .2ex}{1em}
 
 \hypersetup{
     colorlinks=true,
@@ -108,7 +114,7 @@
 \begingroup
 \singlespacing
 \small
-\setlength{\bibsep}{1.5pt plus 0.5pt}
+\setlength{\bibsep}{0pt plus 0.3pt}
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
 \endgroup

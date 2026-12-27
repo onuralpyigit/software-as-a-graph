@@ -5,7 +5,7 @@
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, Department of Computer Engineering, Istanbul Technical University, 34469 Istanbul, Turkey (`yigiti@itu.edu.tr`)
 
-This resource accompanies the 28-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, pre-specified claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`, Table S28) with its exploratory processor-sharing follow-up (Table S29), the closed-form baselines for the standalone crashes and for latency (Tables S30–S31), and measured costs (Table S32), together with exact reproduction commands.
+This resource accompanies the 23-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, pre-specified claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`, Table S28) with its exploratory processor-sharing follow-up (Table S29), the closed-form baselines for the standalone crashes and for latency (Tables S30–S31), and measured costs (Table S32), together with exact reproduction commands.
 
 ### Reading Guide: Provenance Tags & Legacy Paths
 
@@ -108,6 +108,9 @@ Application-level faults reach a process inside a container via a control file p
 - **Opt-in build options:**
   - *CPU-bound service (`--service-work cpu`):* Burns service time on CPU instead of sleeping, capping each container at its plan CPU count and refusing to run if total demand exceeds host cores.
   - *Payload carrying (`--carry-payload`):* Puts each topic's declared payload size on the wire ($\approx 12\text{ ns/byte}$ serialisation cost, $\approx 0.4\text{ ms}$ for 32 KiB).
+- **Containers and images:** M2S builds separate DDS and MQTT Docker images and places all containers on one shared bridge. The deployment plan is written to `deployment.json`.
+- **Native brokers:** The *i*-th modelled broker runs as one `mosquitto` daemon on port 1883 + *i*. Clients use `paho-mqtt` 2.1.0.
+- **Timing stubs:** CPU-bound stubs burn their service time with SHA-256 hashing.
 - **Network gating (`--network-gating`):** Removes cut links and crashed hosts/devices from `connects_to` using the exact same shared reachability module as the simulator, partitioning disconnected host pairs before traffic starts.
 
 ---
@@ -725,6 +728,8 @@ Three naturally brokered corpus topologies compiled via `--transport mqtt` onto 
 | `healthcare` | `B1`, `B2`, `N3` | `0.333/0.353/0.301`; `0.114/0.132/0.086`; `0.376/0.386/0.335` | `1.00` (`A48` on `N3`) | *(see above)* |
 
 *Closed-form baseline (post hoc, `results/crash_baselines/results.json`).* Over the 13 crashes, the median absolute impact error is 0.0109 for the simulator and 0.0138 for R_infra (largest: 0.720 and 0.303). Both match all 13 observed stall sets; in 9 of the 13 crashes, no application stalled. The agreement is therefore classified as shared construction.
+
+*Why the simulator was wrong on two crashes.* On `realworld_homeassistant`, killing the active broker `B0` moved traffic to the standby `B2`, which had carried none before. S2M had therefore abstained on its service time, and the planned value saturated the simulated queue. On `healthcare`, replica heartbeats travel through the data broker. When `B0` failed, all 20 standby replicas became active at once and duplicated deliveries. This dependency comes from the generator, not from MQTT, and neither the architecture model nor $I_{\mathrm{dyn}}$ represents it.
 
 ### Table S27: Standalone 7-Container Native `eclipse-mosquitto:2.0` MQTT IoT Mesh (`[F]`, `results/independent_mqtt_iot_eval/results.json`)
 
