@@ -9,7 +9,7 @@ Simple baselines should be part of that routine, because three of our strongest-
 
 These results also indicate when discrete-event simulation is worth its cost. For crashes, the closed-form baselines suffice, provided that the declared trigger policies are included when components react to missing inputs. For tail latency on DDS, calibrated service times alone give a similar estimate. Simulation helps for tail latency on MQTT and for median latency, but this evidence is limited and post hoc, and accuracy must be checked for each system. Queue overflow and back-pressure were not triggered in our runs and are therefore not validated. The drift detector can be used as a monitor, but it is confirmed only within one session and for a global $1.50\times$ slowdown on this testbed.
 
-Little fidelity evidence thus remains for this simulator and this testbed, but the method prevented a claim that a plain comparison would have supported. The counterpart remains useful to check that declared policies are executed correctly and to expose mechanisms that the model lacks, such as reconnection lag, message replay and replica split-brain.
+Limited fidelity evidence thus remains for this simulator and this testbed, but the method prevented a claim that a plain comparison would have supported. The counterpart remains useful to check that declared policies are executed correctly and to expose mechanisms that the model lacks, such as reconnection lag, message replay and replica split-brain.
 
 \subsection{From prototype to deployed twin instance}
 \label{sec:livetwin}
