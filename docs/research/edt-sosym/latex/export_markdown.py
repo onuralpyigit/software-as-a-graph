@@ -521,6 +521,7 @@ def export_references_from_bbl(bbl_path: pathlib.Path, out_path: pathlib.Path) -
         s = re.sub(r"\\url\{([^}]+)\}", r"\1", s)
         s = re.sub(r"\\emph\{([^{}]*)\}", r"*\1*", s)
         s = re.sub(r"\\tbd\{([^}]*)\}", r"[TBD: \1]", s)
+        s = re.sub(r"\\natexlab\{([^}]+)\}", r"\1", s)
         s = decode_tex_accents(s)
         s = s.replace("~", " ").replace(r"\ ", " ").replace("--", "–").replace(r"\&", "&").replace(r"\_", "_")
         s = s.replace("{", "").replace("}", "")

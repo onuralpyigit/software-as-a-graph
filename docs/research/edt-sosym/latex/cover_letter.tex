@@ -1,0 +1,95 @@
+% cover_letter.tex -- Submission cover letter for Software and Systems Modeling (SoSyM)
+% Rolling Theme Section: Engineering of Digital Twins (EDTConf journal-first track)
+
+\pdfminorversion=4
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{geometry}
+\geometry{margin=0.95in}
+\usepackage{setspace}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black,
+    pdftitle={Cover Letter -- Independence-Aware Fidelity Assessment of Digital Twin Prototypes},
+    pdfauthor={Ibrahim Onuralp Yigit and Feza Buzluca},
+    pdfsubject={Cover Letter for Software and Systems Modeling (SoSyM) -- Theme Section: Engineering of Digital Twins}
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\begin{document}
+
+\textbf{Submission for Theme Section: Engineering of Digital Twins}
+
+\vspace{4pt}
+Dear Editors of the EDTConf Theme Section,
+
+We submit our manuscript, \emph{``Independence-Aware Fidelity Assessment of Digital Twin Prototypes: A Model-Driven Approach for Publish--Subscribe Systems''}, for consideration as a Theme Section Paper in \emph{Software and Systems Modeling}.
+
+Before deployment, a digital twin prototype (DTP) has no physical system to be compared with. An executable counterpart can be generated from the same architecture model, but agreement between the two may then merely reflect shared assumptions. The manuscript calls this \emph{agreement by shared construction} and presents a method that separates it from evidence of fidelity.
+
+\textbf{Contributions.} The paper makes three contributions, all implemented in the open-source Software-as-a-Graph (SaG) framework. The third is the central one; the first two provide its basis.
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+  \item \textbf{C1: Unified model-based engineering of architectural DTPs.} One typed graph metamodel provides both the structural view used for simulation and the derived dependency view used for analysis.
+  \item \textbf{C2: Model-to-System generation and System-to-Model calibration.} The model is compiled into executable DDS or MQTT counterparts. Their traces calibrate the simulator, with explicit abstention when a parameter is not identifiable, and feed a drift detector.
+  \item \textbf{C3: Independence-aware fidelity assessment.} Counterpart mechanisms are classified as independent, shared or stubbed, only agreement on independent mechanisms counts as fidelity evidence, and simulator results are tested against closed-form baselines.
+\end{itemize}
+
+\textbf{Main findings.} We applied the method in a blinded study of 124 container runs on 16 topologies, together with earlier crash experiments and exploratory tests. Two results that looked strong did not count as fidelity evidence. Closed-form baselines predicted crash impact about as well as the simulator did. On DDS, the calibrated simulator reproduced tail latency (p95) within 35\% on 7 of 8 topologies, but so did a formula that uses only service times.
+
+The evidence that remains is limited. For median latency, the simulator beat that formula on all 8 DDS topologies, but its error was within 25\% on only 4 of them, and we count the agreement for those four only. On MQTT, the simulator beat a similar formula for tail latency, and we count the agreement for the 7 of 8 topologies within 35\%. Both latency baselines were defined after the confirmatory results were known, and the paper says so.
+
+Neither hypothesis about simulator timing was confirmed: shared host-CPU pools increased tail-latency error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on Mosquitto. The drift detector met its criteria, with no false alarm on 12 topologies and all 12 global 1.5$\times$ slowdowns detected, but this concerns monitoring, not simulator fidelity.
+
+The negative and inconclusive results are reported in full. The study protocols are kept in our public repository, not in an external registry. The confirmatory protocol was committed only after the runs; the paper states this, and Table~S5c of Online Resource~1 gives the timeline.
+
+\textbf{Fit to the theme section.} The paper addresses modelling methods and model consistency for digital twins (C1), the combination of models with data (C2), and the fidelity and quality assurance of digital twins (C3).
+
+\textbf{Relation to our manuscript under review at JSS.} This manuscript is original and is not under consideration elsewhere. We wish to disclose a companion manuscript under review at the \emph{Journal of Systems and Software}: ``Software-as-a-Graph: When Does Graph Learning Improve Cascade-Impact Ranking in Publish--Subscribe Systems?''. Both papers build on the same framework, but they ask different questions and report no common experimental result.
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth} Y Y@{}}
+\toprule
+ & \textbf{JSS manuscript} & \textbf{This manuscript} \\
+\midrule
+Question & When does graph learning rank critical components better than simple formulas? & When is agreement between a pre-deployment digital twin and its generated counterpart evidence of fidelity? \\
+Role of the simulators & Given reference labels for ranking; not compared with a running system & The object under test, compared with running containers \\
+Method & Graph neural networks, hybrid and analytical rankers; a criterion for rankings that restate a simulator & Counterpart generation, trace calibration, drift detection and independence-aware fidelity assessment \\
+Evidence & Ranking accuracy on simulator labels, including transfer to unseen models & Container experiments on Cyclone DDS and Mosquitto, and three standalone applications \\
+Shared background & Graph model and its two views, dependency Rules 1--6, topic weights, basic versions of three simulators, one closed-form baseline, models from the same corpus & The same background, restated briefly and cited \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The paper cites the JSS manuscript and explains this relation in Section~1. We can provide a copy to the editors and reviewers on request.
+
+\textbf{Other work.} The graph model extends Yigit and Buzluca (IEEE RASSE 2025), which is cited in the paper. A tool paper in preparation covers modelling, quality diagnosis and refactoring, and does not include the twin method or the evaluation presented here.
+
+\textbf{Material.} The manuscript has 23 pages, 5 vector figures and 10 tables. Online Resource~1 (Tables S1--S32) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release \texttt{edt-sosym-submission-v1}, \url{https://github.com/onuralpyigit/software-as-a-graph}), and the sealed traces of Parts~III--VI are archived on Zenodo (\url{https://doi.org/10.5281/zenodo.25668453}). The Study~1 traces are in a separate Zenodo archive (\url{https://doi.org/10.5281/zenodo.25668455}).
+
+\vspace{6pt}
+Sincerely,\\
+Ibrahim Onuralp Yigit (Corresponding author, \texttt{yigiti@itu.edu.tr})\\
+Feza Buzluca (\texttt{buzluca@itu.edu.tr})\\
+Department of Computer Engineering, Istanbul Technical University, 34469 Istanbul, Turkey\\
+HAVELSAN, Command, Control and Defense Technologies, 34903 Istanbul, Turkey
+
+\end{document}
