@@ -59,6 +59,7 @@ CITE_AUTHORS: Dict[str, str] = {
     "rathfelder2014event": "Rathfelder et al.",
     "walter2017expandable": "Walter et al.",
     "yigit2025graph": "Yigit & Buzluca",
+    "yigit2026learning": "Yigit & Buzluca",
     "eramo2022conceptualizing": "Eramo et al.",
     "lehner2022platforms": "Lehner et al.",
     "lehner2025mde": "Lehner et al.",
