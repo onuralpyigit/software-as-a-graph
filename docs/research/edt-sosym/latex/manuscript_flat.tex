@@ -96,7 +96,7 @@
 \onehalfspacing
 
 \begin{abstract}
-Before a publish--subscribe system is deployed, a digital twin prototype can often be compared only with an executable counterpart generated from the same architecture model, and their agreement may reflect shared assumptions rather than fidelity. This paper presents an independence-aware method that separates the two. It classifies each counterpart mechanism as independent of the model, shared with it, or stubbed; accepts only agreement on independent mechanisms as fidelity evidence; and checks simulator results against closed-form baselines. In the supporting toolchain, one graph model yields the simulators and containerised counterparts on Data Distribution Service (DDS) or Message Queuing Telemetry Transport (MQTT) middleware, whose traces calibrate the simulator. Applying the method changed our conclusions. Closed-form baselines predicted crashes about as well as the simulator. On 7 of 8 DDS topologies, the calibrated simulator reproduced tail latency within 35\%, but so did a formula that uses only service times. We therefore count neither crash nor DDS tail-latency agreement as fidelity evidence. For median latency, the simulator beat this formula on all 8 topologies but met the 25\% tolerance on only four. On MQTT, there was limited evidence for tail latency. Both latency tests were post hoc. In a blinded study of 124 container runs, neither proposed timing improvement was confirmed: modelling shared CPUs increased tail-latency error, and broker calibration gave no reliable gain. A separate drift detector raised no false alarms on 12 topologies and detected all 12 tested slowdowns. Agreement between a twin and its generated counterpart can thus overstate fidelity.
+Before a publish--subscribe system is deployed, a digital twin prototype can often be compared only with an executable counterpart generated from the same architecture model, and their agreement may reflect shared assumptions rather than fidelity. This paper presents an independence-aware method that separates the two. It classifies each counterpart mechanism as independent of the model, shared with it, or stubbed; accepts only agreement on independent mechanisms as fidelity evidence; and tests whether simulation adds value over closed-form baselines. In the supporting toolchain, one graph model yields the simulators and containerised counterparts on Data Distribution Service (DDS) or Message Queuing Telemetry Transport (MQTT) middleware, whose traces calibrate the simulator. Applying the method changed our conclusions. Crash agreement came from shared placement and policies, and closed-form baselines matched it. On 7 of 8 DDS topologies, the calibrated simulator reproduced tail latency within 35\%, but a service-time formula did nearly as well, so simulation showed no added value over it. For median latency, the simulator beat this formula on all 8 topologies but met the 25\% tolerance on only four; on MQTT, it showed limited added value for tail latency. Both latency tests were post hoc. In a blinded study of 124 container runs, neither proposed timing improvement was confirmed: shared CPUs increased tail-latency error, and broker calibration gave no reliable gain. A separate drift detector raised no false alarms on 12 topologies and detected all 12 slowdowns. Agreement between a twin and its counterpart can thus overstate fidelity and what simulation adds.
 
 \end{abstract}
 
@@ -121,11 +121,11 @@ The paper makes three contributions, all implemented in the open-source Software
 \begin{description}[leftmargin=1em,style=nextline,nosep]
   \item[C1: Unified model-based engineering of architectural DTPs (\S\ref{sec:architecture}).] One typed graph metamodel provides both the structural view used for simulation and the derived dependency view used for analysis. New here, compared with our earlier work~\citep{yigit2025graph,yigit2026learning}, are network devices, the well-formedness rules and dependency Rule~7.
   \item[C2: Model-to-System generation and System-to-Model calibration (\S\ref{sec:transformations}).] The model is compiled into executable DDS or MQTT counterparts. Their traces calibrate the simulator, with explicit abstention when a parameter is not identifiable, and feed a drift detector.
-  \item[C3: Independence-aware fidelity assessment (\S\ref{sec:fidelity}).] Mechanisms are classified as independent, shared or stubbed, only agreement on independent mechanisms is accepted as fidelity evidence, and simulator results are tested against closed-form baselines.
+  \item[C3: Independence-aware fidelity assessment (\S\ref{sec:fidelity}).] Mechanisms are classified as independent, shared or stubbed to isolate fidelity evidence, and simulator results are tested against closed-form baselines for added value.
 \end{description}
 
 \paragraph{Main findings.}
-In a blinded study of 124 container runs, earlier crash experiments and exploratory tests, closed-form baselines did about as well as the simulator for crashes and came close to it for tail latency on DDS, so neither counts as fidelity evidence. What remains is limited evidence from post hoc tests: for median latency on four of eight DDS topologies, and for tail latency on seven of eight MQTT topologies. Neither of two proposed improvements of simulator timing was confirmed. The drift detector met its criteria, but this concerns monitoring, not simulator fidelity.
+In a blinded 124-run study and earlier tests, crash agreement reflected the shared plan and matched closed-form baselines, so it is not fidelity evidence. On DDS, calibrated tail latency met the 35\% tolerance on seven of eight topologies, but a service-time formula did nearly as well, showing no added value from simulation. Evidence of fidelity with added value is limited and post hoc: median latency on four of eight DDS topologies, and tail latency on seven of eight MQTT topologies. Neither timing improvement was confirmed, and the drift detector concerns monitoring, not fidelity.
 
 \paragraph{Relation to our other work.}
 A conference paper introduced the basic publish--subscribe graph and its first dependency rule~\citep{yigit2025graph}. A companion manuscript, under review at the Journal of Systems and Software, asks when graph learning ranks critical components better than simple formulas, and uses our simulators as given reference labels~\citep{yigit2026learning}. Here, the simulator itself is under test, and no learned model is used. The two manuscripts share the graph model and its two views, dependency Rules~1--6, the topic weights, basic versions of three simulators, the publisher baseline $\mathbf{R}$, and models from the same corpus, which we restate only as far as needed. No experimental result is reported in both.
@@ -478,7 +478,7 @@ Drift detection asks not whether the simulator is accurate but whether the runni
 \label{sec:fidelity}
 \label{sec:independence}
 
-Because the counterpart is compiled from $\mathcal{G}$, treating every agreement with it as fidelity would be circular~\citep{sargent2013verification}. Our main contribution (\textbf{C3}) is a method that decides in three steps which agreement counts as fidelity evidence (Fig.~\ref{fig:decision}). Only agreement that passes all three counts.
+Because the counterpart is compiled from $\mathcal{G}$, treating every agreement with it as fidelity would be circular~\citep{sargent2013verification}. Our main contribution (\textbf{C3}) is a three-step method that separates shared construction from fidelity and tests whether simulation adds value over a closed-form baseline (Fig.~\ref{fig:decision}). Steps~1 and~2 assess fidelity on an independent mechanism; Step~3 checks added value.
 
 \begin{figure}[t]
 \centering
@@ -494,10 +494,10 @@ Because the counterpart is compiled from $\mathcal{G}$, treating every agreement
 \node[q] (q1) at (0,0) {\textbf{Step 1: classify}\\ Does an independent\\ mechanism affect it?};
 \node[q] (q2) at (5.2,0) {\textbf{Step 2: compare}\\ Is the simulator\\ within tolerance?};
 \node[q] (q3) at (10.4,0) {\textbf{Step 3: baseline}\\ Does a closed-form baseline\\ do about as well?};
-\node[good] (ev) at (15.8,0) {\textbf{Fidelity evidence}\\ for this quantity\\ and this setting};
-\node[stop] (n1) at (0,-2.5) {Not evidence:\\ shared or stubbed};
-\node[stop] (n2) at (5.2,-2.5) {Not evidence:\\ report the divergence};
-\node[stop] (n3) at (10.4,-2.5) {Not evidence:\\ simulation adds little};
+\node[good] (ev) at (15.8,0) {\textbf{Fidelity with}\\ \textbf{added value}\\ for this setting};
+\node[stop] (n1) at (0,-2.5) {Not fidelity evidence:\\ shared or stubbed};
+\node[stop] (n2) at (5.2,-2.5) {Not fidelity evidence:\\ report the divergence};
+\node[stop] (n3) at (10.4,-2.5) {No added value:\\ baseline suffices};
 \draw[arr] (q1) -- node[lbl, above=1pt]{yes} (q2);
 \draw[arr] (q2) -- node[lbl, above=1pt]{yes} (q3);
 \draw[arr] (q3) -- node[lbl, above=1pt]{no} (ev);
@@ -505,7 +505,7 @@ Because the counterpart is compiled from $\mathcal{G}$, treating every agreement
 \draw[arr] (q2) -- node[lbl]{no} (n2);
 \draw[arr] (q3) -- node[lbl]{yes} (n3);
 \end{tikzpicture}}
-\caption{The assessment method as a decision path for one compared quantity, such as crash impact or p95 latency. Only agreement that passes all three steps counts as fidelity evidence}
+\caption{Assessment decision path for one compared quantity. Steps~1 and~2 test fidelity on an independent mechanism; Step~3 tests added value over a closed-form baseline}
 \label{fig:decision}
 \end{figure}
 
@@ -514,7 +514,7 @@ Because the counterpart is compiled from $\mathcal{G}$, treating every agreement
 
 Each counterpart mechanism is assigned to one of three classes before any traces are compared (Table~\ref{tab:independence}). A mechanism is \emph{independent} if its behaviour comes from real middleware or the operating system and the model does not prescribe it. It is \emph{shared} if the simulator and the counterpart read the same value or rule from the deployment plan, and \emph{stubbed} if the counterpart replaces the real mechanism with a placeholder.
 
-Some quantities combine classes. In latency, scheduling and transport are independent, whereas service times come from the shared plan or from calibration. Agreement is then only a candidate, and Step~3 decides.
+Some quantities combine classes. In latency, scheduling and transport are independent, whereas service times come from the shared plan or from calibration. Step~2 can still show agreement on such a quantity, and Step~3 then tests whether simulation adds value beyond the service times alone.
 
 \begin{table}[t]
 \centering
@@ -543,7 +543,7 @@ Each report compares an $\Idyn$ trace with a counterpart trace in three dimensio
 \subsection{Step 3: test the agreement against closed-form baselines}
 \label{sec:step3}
 
-A closed-form baseline answers the question ``could we have known this without simulating?'' It may use the same inputs as the simulator version it is compared with, but no simulated time and no queues. If it predicts the observations about as well as the simulator, the agreement is not counted as fidelity evidence.
+A closed-form baseline asks ``could we have known this without simulating?'' using the same inputs without simulated time or queues. Step~3 tests whether simulation adds value over a simpler formula, not whether the simulator is faithful on its own: failing Step~3 does not show unfaithfulness, only that the baseline suffices. On mixed quantities like latency, Step~3 separates simulated dynamics from service times alone; on crashes, a plan-only baseline confirms that the shared plan suffices.
 
 For crashes, the baselines are $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eqs.~\eqref{eq:r} and~\eqref{eq:rinfra}); for applications with reactive triggers, we also apply the declared trigger policies, which $\mathbf{R}_{\mathrm{infra}}$ ignores. For latency, a \emph{service-time baseline} predicts the p50 and p95 latency of a topic as quantiles of its subscribers' service-time distributions, weighted equally. On MQTT, it adds the service time of the broker. Both the policy extension and this baseline were added after the main results were known.
 
@@ -556,7 +556,7 @@ Our companion manuscript uses related formulas to check whether a \emph{ranker} 
 
 Consider again the crash of the \texttt{perception} host, for which the simulator predicts an impact of 0.498 and 0.498 was observed. A plain comparison would call this excellent fidelity, but the result depends on placement and trigger policies, which are \emph{shared} (Step~1), and the baseline with the declared policies gives 0.500 (Step~3). The agreement shows only that both sides execute the same plan.
 
-Latency in the same pipeline includes independent transport and scheduling, so it is a candidate (Step~1). After calibration, the p95 error was 0.096, well within the 35\% tolerance (Step~2). For Step~3, we had to repeat the runs, because the original traces had been overwritten. In the repeat, the p95 error was 0.153 for the simulator and 0.197 for the service-time baseline. This advantage is below our margin of 0.05, so the result is not counted.
+Latency in the same pipeline includes independent transport and scheduling, so it is a candidate (Step~1). After calibration, the p95 error was 0.096, well within the 35\% tolerance (Step~2). For Step~3, we had to repeat the runs, because the original traces had been overwritten. In the repeat, the p95 error was 0.153 for the simulator and 0.197 for the service-time baseline. This advantage is below our margin of 0.05, so the simulator shows no added value over the baseline here.
 
 \section{Study Design}
 \label{sec:design}
@@ -764,7 +764,7 @@ Calibration did not rescue the shared pool either: its median errors grew to 1.1
 \end{figure}
 
 \paragraph{Calibrated latency on DDS (post hoc).}
-Calibrated independent stations reached a median p95 error of 0.119, with 7 of 8 topologies within the 35\% tolerance. Step~3 qualifies this apparent success. The service-time baseline, which uses the same calibration data but no queueing and no simulation, is also within 35\% on 7 of 8 topologies (Table~\ref{tab:latency_baseline}). The simulator had the lower error on 7 of 8 ($p = 0.008$), but its median advantage of 0.040 is below our margin, so we do not count the p95 result as fidelity evidence. This does not mean that the agreement was built in, only that calibrated service times alone predict tail latency almost as well. Without calibration, the comparison was inconclusive (Table~S31).
+Calibrated independent stations reached a median p95 error of 0.119, with 7 of 8 topologies within the 35\% tolerance. Step~3 qualifies this apparent success. The service-time baseline, which uses the same calibration data but no queueing and no simulation, is also within 35\% on 7 of 8 topologies (Table~\ref{tab:latency_baseline}). The simulator had the lower error on 7 of 8 ($p = 0.008$), but its median advantage of 0.040 is below our margin, so it shows no added value over the baseline. This does not mean it is unfaithful or built in; calibrated service times alone explain nearly all of the accuracy. Without calibration, the comparison was inconclusive (Table~S31).
 
 \begin{table}[t]
 \centering
@@ -784,7 +784,7 @@ MQTT p50 & 0.351 & 0.485 & 2/8 & 1/8 & $+0.109$ [$-0.068, +0.236$] & simulator a
 \end{tabularx}
 \end{table}
 
-Median latency gave the reverse pattern. The simulator had the lower p50 error on all 8 topologies ($p = 0.004$), and the advantage of 0.077 exceeds the margin, so simulated queueing appears to add information. However, only 4 of 8 topologies met the 25\% tolerance of Step~2. We count this agreement as limited fidelity evidence, and only for those four.
+Median latency gave the reverse pattern. The simulator had the lower p50 error on all 8 topologies ($p = 0.004$), and the advantage of 0.077 exceeds the margin, so simulated queueing appears to add information. However, only 4 of 8 topologies met the 25\% tolerance of Step~2. We count this as limited added-value fidelity evidence, and only for those four.
 
 A second counterpart run predicts the evaluation runs far better, with median errors of 0.033 (p50) and 0.045 (p95), so much of the remaining error is not random variation. Part of it may be the transport floor of 0.65--3.36\,ms, which the simulator does not model (Table~S18).
 
@@ -794,7 +794,7 @@ Transit calibration did not improve latency reliably. It improved p50 on 4 of 8 
 Mosquitto probably forwards a message within microseconds, so that most of the observed transit time is a fixed offset, which an M/M/1 queue describes poorly. We have not established this as the cause, and a simpler fixed-delay estimate in the follow-up study was not confirmed either (Table~S5b). All four p50 improvements were on existing models and none on the new ones, a pattern we noticed after seeing the results and cannot explain. Abstention therefore remains the default.
 
 \paragraph{Latency on Mosquitto against the baseline (post hoc).}
-With planned broker times and no calibration, the simulator was within 35\% on 7 of 8 topologies for p95. The baseline adds the same broker times to the service times, without queueing; we committed its rule before computing the result. The simulator had the lower error on 7 of 8 topologies ($p = 0.012$, uncorrected), and the advantage of 0.121 exceeds the margin (Table~\ref{tab:latency_baseline}). We count this agreement as limited fidelity evidence, and only for the seven topologies within the tolerance. Two findings weaken it: with either calibrated version, the same comparison was inconclusive ($p = 0.074$ each), and the baseline engine had a lower median error without any broker stations, so the result does not support our broker model. For p50, the simulator also beat the baseline, but only 2 of 8 met the tolerance.
+With planned broker times and no calibration, the simulator was within 35\% on 7 of 8 topologies for p95. The baseline adds the same broker times to the service times, without queueing; we committed its rule before computing the result. The simulator had the lower error on 7 of 8 topologies ($p = 0.012$, uncorrected), and the advantage of 0.121 exceeds the margin (Table~\ref{tab:latency_baseline}). We count this as limited added-value fidelity evidence, and only for those seven topologies. Two findings weaken it: with either calibrated version, the same comparison was inconclusive ($p = 0.074$ each), and the baseline engine had a lower median error without any broker stations, so the result does not support our broker model. For p50, the simulator also beat the baseline, but only 2 of 8 met the tolerance.
 
 \paragraph{Network partitions (exploratory).}
 We cut the network for ten seconds on seven DDS topologies and, for three of them, also on Mosquitto (Tables~S13, S26). Reconnection added a median lag of 0.21--4.39\,s on DDS and 0.68--2.14\,s on Mosquitto, whereas reliable delivery shortened outages by replaying buffered messages. These effects work in opposite directions, so the simulator models partitions only partly: adding a single reconnection delay to $\Idyn$ improved the impact error on only 3 of 5 held-out topologies.
@@ -803,7 +803,7 @@ We cut the network for ten seconds on seven DDS topologies and, for three of the
 \label{sec:rq3shared}
 
 \paragraph{Crash rankings.}
-Crash effects depend mainly on placement, routing and trigger policies, which both sides read from the same plan. The simulator ranked the crashes of Study~1 very well, but so did the closed-form baselines. For publisher crashes, $\mathbf{R}$ reached a median $\rho$ of 0.931, against 0.916 for the simulator. For broker and host crashes, $\mathbf{R}_{\mathrm{infra}}$ reached 0.993, against 0.984, and matched the stall sets at least as well on all 8 topologies (Fig.~\ref{fig:infra}). Since a formula over the deployment plan explains these crashes as well as simulation does, agreement on them is not fidelity evidence.
+Crash effects depend mainly on placement, routing and trigger policies, which both sides read from the same plan. The simulator ranked the crashes of Study~1 very well, but so did the closed-form baselines. For publisher crashes, $\mathbf{R}$ reached a median $\rho$ of 0.931, against 0.916 for the simulator. For broker and host crashes, $\mathbf{R}_{\mathrm{infra}}$ reached 0.993, against 0.984, and matched the stall sets at least as well on all 8 topologies (Fig.~\ref{fig:infra}). Since crashes follow shared placement and routing and a plan-only formula matches simulation, this agreement is shared construction, not fidelity evidence.
 
 In Study~2, the simulator again ranked the impacts well (median $\rho = 0.979$), but the observed impact of each target was not saved, so the baseline can only be bounded (Table~S11b) and we do not count this agreement either. The dependency view and the graph simulators correlated less with observed message loss ($\rho = 0.40$--$0.65$; Table~S23), because they rank by QoS-weighted criticality, not by message rate.
 
@@ -862,7 +862,7 @@ MQTT building automation (7 containers) & 0.214 & 0.238 & 6/6 & 3/6 & 6/6 \\
 \end{tabularx}
 \end{table}
 
-Calibrated latency was mixed, and only the MQTT application met both tolerances. Since a single application allows no statistical test against the baseline, we do not count these results (Table~S31).
+Calibrated latency was mixed, and only the MQTT application met both tolerances; with one application, no baseline test of added value is possible (Table~S31).
 
 \subsection{RQ4: Cost of twin services and counterpart}
 \label{sec:rq4}
@@ -876,11 +876,11 @@ Graph checks and graph simulators took at most 1.01\,s, reached by the change ga
 
 When a simulator and a running counterpart are derived from one model, their agreement shows that the generators are consistent, not that the simulator is faithful. A model-driven workflow should therefore record which counterpart mechanisms are independent of the model, shared with it, or stubbed.
 
-Simple baselines should be part of that routine, because three of our strongest-looking results became weaker when we looked for a simpler explanation. Formulas over the deployment plan matched crash rankings with $\rho > 0.9$. An earlier latency gain came mostly from sleep times in our own emulated brokers (\S\ref{sec:otherstudies}). Tail latency on DDS was predicted almost as well by service times alone, as we found only by applying Step~3 to our best result. Both baselines and margins should be chosen beforehand, which we did not do.
+Simple baselines should be part of that routine, because three strong-looking results weakened when we checked for a simpler explanation. Formulas over the deployment plan matched crash rankings with $\rho > 0.9$. An earlier latency gain came mostly from sleep times in our emulated brokers (\S\ref{sec:otherstudies}). Tail latency on DDS was predicted almost as well by service times alone, as we found only by applying Step~3 to our best result. Both baselines and margins should be fixed beforehand, which we did not do.
 
-These results also indicate when discrete-event simulation is worth its cost. For crashes, the closed-form baselines suffice, provided that the declared trigger policies are included when components react to missing inputs. For tail latency on DDS, calibrated service times alone give a similar estimate. Simulation helps for tail latency on MQTT and for median latency, but this evidence is limited and post hoc, and accuracy must be checked for each system. Queue overflow and back-pressure were not triggered in our runs and are therefore not validated. The drift detector can be used as a monitor, but it is confirmed only within one session and for a global $1.50\times$ slowdown on this testbed.
+These results also indicate when discrete-event simulation is worth its cost. For crashes, the closed-form baselines suffice when declared trigger policies are included for reactive components. For tail latency on DDS, calibrated service times alone give a similar estimate. Simulation helps for MQTT tail latency and median latency, but this evidence is limited and post hoc, and accuracy must be checked per system. Queue overflow and back-pressure were not triggered and remain unvalidated. The drift detector is confirmed only within one session and for a global $1.50\times$ slowdown on this testbed.
 
-Limited fidelity evidence thus remains for this simulator and this testbed, but the method prevented a claim that a plain comparison would have supported. The counterpart remains useful to check that declared policies are executed correctly and to expose mechanisms that the model lacks, such as reconnection lag, message replay and replica split-brain.
+Limited added-value fidelity evidence thus remains here---not because the simulator missed DDS tail latency, but because calibrated service times alone did nearly as well---yet the method prevented claims a plain comparison would have supported. The counterpart remains useful to check declared policies and expose missing mechanisms such as reconnection lag, message replay and replica split-brain.
 
 \subsection{From prototype to deployed twin instance}
 \label{sec:livetwin}
@@ -891,7 +891,7 @@ The metamodel, the trace format, the calibrator with its drift detector, and the
 \label{sec:threats}
 
 \paragraph{Construct validity.}
-The classification in Table~\ref{tab:independence} is our own judgement, and other analysts might classify some mechanisms differently. For crashes, ``about as well'' has no predefined margin. For latency, the verdict depends on the margin: the confidence interval for p95 on DDS ([$+0.017, +0.064$]) includes values above 0.05, and the one on MQTT ([$+0.019, +0.159$]) includes values below it, so another margin could have led to different verdicts. Observed impact $\Iobs$ uses the same definition of delivery loss as $\Idyn$, and Jaccard similarity ignores partial stalls. We assess timing by p50 and p95 at fixed planned loads, not by jitter or under varying load. The five models inspired by open-source systems use documented component names, but we chose their rates, QoS and placement. The ATM model and the topologies generated for the confirmatory study are synthetic.
+The classification in Table~\ref{tab:independence} is our own judgement, and other analysts might classify some mechanisms differently. For crashes, ``about as well'' has no predefined margin. For latency, the added-value verdict depends on the margin: the confidence interval for p95 on DDS ([$+0.017, +0.064$]) includes values above 0.05, and the one on MQTT ([$+0.019, +0.159$]) includes values below it, so another margin could change the verdict. Observed impact $\Iobs$ uses the same definition of delivery loss as $\Idyn$, and Jaccard similarity ignores partial stalls. We assess timing by p50 and p95 at fixed planned loads, not by jitter or under varying load. The five models inspired by open-source systems use documented component names, but we chose their rates, QoS and placement. The ATM model and the topologies generated for the confirmatory study are synthetic.
 
 \paragraph{Internal validity.}
 H2.3-rep and the confirmatory study have no independent timestamp from before execution (\S\ref{sec:confirmatory}, Table~S5c), and blinding and sealing cannot replace one. The first sweep of the confirmatory study was deleted, so our account of it rests on a local session log. The service-time baseline was defined after the confirmatory results were known. Its rule was fixed before it was computed, but for DDS the rule and the result were committed together, so this order cannot be verified independently; for MQTT and the standalone applications, the rule was committed and pushed first. We offer possible reasons for the unconfirmed results in C-H1 and C-H2, but we have not established them. In C-H1, three topologies ran at a higher load than planned.
@@ -907,7 +907,7 @@ The topologies were generated or selected by hand, not sampled at random, so $p$
 
 Before deployment, a digital twin prototype can often be compared only with a counterpart generated from the same model. For this situation, we presented an \emph{independence-aware fidelity assessment method} (\textbf{C3}), which classifies mechanisms as independent, shared or stubbed and tests simulator results against closed-form baselines. It builds on a graph metamodel (\textbf{C1}) and on generated DDS and MQTT counterparts with trace-based calibration (\textbf{C2}).
 
-The method changed what we can claim. Crash results and tail latency on DDS both appeared to show strong agreement, but simple baselines predicted them about as well. What we accept as fidelity evidence is limited and post hoc: median latency on half of the DDS topologies, and tail latency on seven of eight MQTT topologies. Neither proposed improvement of simulator timing was confirmed, and the drift detector met its criteria but is a monitor, not fidelity evidence.
+The method changed what we can claim. Crash agreement reflected shared construction and matched closed-form baselines. On DDS, calibrated tail latency met tolerance on seven of eight topologies, but a service-time formula did nearly as well, showing no clear added value. Limited post hoc added-value fidelity remains: median latency on four of eight DDS topologies and tail latency on seven of eight MQTT topologies. Neither timing improvement was confirmed, and drift detection is monitoring, not fidelity.
 
 These findings are limited to a single workstation and to generated or hand-curated models. Future work will extend the evaluation to several hosts and further middleware, improve the CPU, broker and partition models, and study the transition to a deployed twin instance. When a model and its counterpart share an origin, their agreement should be assessed for independence before it is called fidelity.
 

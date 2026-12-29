@@ -1,16 +1,16 @@
 ## Independence-Aware Fidelity Assessment
 
-Because the counterpart is compiled from $\mathcal{G}$, treating every agreement with it as fidelity would be circular [56]. Our main contribution (**C3**) is a method that decides in three steps which agreement counts as fidelity evidence (Fig. 3). Only agreement that passes all three counts.
+Because the counterpart is compiled from $\mathcal{G}$, treating every agreement with it as fidelity would be circular [56]. Our main contribution (**C3**) is a three-step method that separates shared construction from fidelity and tests whether simulation adds value over a closed-form baseline (Fig. 3). Steps 1 and 2 assess fidelity on an independent mechanism; Step 3 checks added value.
 
 ![Figure 3](../../figures/fig3_decision.png)
 
-**Figure 3.** The assessment method as a decision path for one compared quantity, such as crash impact or p95 latency. Only agreement that passes all three steps counts as fidelity evidence
+**Figure 3.** Assessment decision path for one compared quantity. Steps 1 and 2 test fidelity on an independent mechanism; Step 3 tests added value over a closed-form baseline
 
 ### Step 1: classify mechanisms before comparing traces
 
 Each counterpart mechanism is assigned to one of three classes before any traces are compared (Table 5). A mechanism is *independent* if its behaviour comes from real middleware or the operating system and the model does not prescribe it. It is *shared* if the simulator and the counterpart read the same value or rule from the deployment plan, and *stubbed* if the counterpart replaces the real mechanism with a placeholder.
 
-Some quantities combine classes. In latency, scheduling and transport are independent, whereas service times come from the shared plan or from calibration. Agreement is then only a candidate, and Step 3 decides.
+Some quantities combine classes. In latency, scheduling and transport are independent, whereas service times come from the shared plan or from calibration. Step 2 can still show agreement on such a quantity, and Step 3 then tests whether simulation adds value beyond the service times alone.
 
 **Table 5.** Classification of counterpart mechanisms (C3)
 
@@ -28,7 +28,7 @@ Each report compares an $I_{\mathrm{dyn}}$ trace with a counterpart trace in thr
 
 ### Step 3: test the agreement against closed-form baselines
 
-A closed-form baseline answers the question “could we have known this without simulating?” It may use the same inputs as the simulator version it is compared with, but no simulated time and no queues. If it predicts the observations about as well as the simulator, the agreement is not counted as fidelity evidence.
+A closed-form baseline asks “could we have known this without simulating?” using the same inputs without simulated time or queues. Step 3 tests whether simulation adds value over a simpler formula, not whether the simulator is faithful on its own: failing Step 3 does not show unfaithfulness, only that the baseline suffices. On mixed quantities like latency, Step 3 separates simulated dynamics from service times alone; on crashes, a plan-only baseline confirms that the shared plan suffices.
 
 For crashes, the baselines are $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eqs. (2) and (3)); for applications with reactive triggers, we also apply the declared trigger policies, which $\mathbf{R}_{\mathrm{infra}}$ ignores. For latency, a *service-time baseline* predicts the p50 and p95 latency of a topic as quantiles of its subscribers' service-time distributions, weighted equally. On MQTT, it adds the service time of the broker. Both the policy extension and this baseline were added after the main results were known.
 
@@ -40,4 +40,4 @@ Our companion manuscript uses related formulas to check whether a *ranker* merel
 
 Consider again the crash of the `perception` host, for which the simulator predicts an impact of 0.498 and 0.498 was observed. A plain comparison would call this excellent fidelity, but the result depends on placement and trigger policies, which are *shared* (Step 1), and the baseline with the declared policies gives 0.500 (Step 3). The agreement shows only that both sides execute the same plan.
 
-Latency in the same pipeline includes independent transport and scheduling, so it is a candidate (Step 1). After calibration, the p95 error was 0.096, well within the 35% tolerance (Step 2). For Step 3, we had to repeat the runs, because the original traces had been overwritten. In the repeat, the p95 error was 0.153 for the simulator and 0.197 for the service-time baseline. This advantage is below our margin of 0.05, so the result is not counted.
+Latency in the same pipeline includes independent transport and scheduling, so it is a candidate (Step 1). After calibration, the p95 error was 0.096, well within the 35% tolerance (Step 2). For Step 3, we had to repeat the runs, because the original traces had been overwritten. In the repeat, the p95 error was 0.153 for the simulator and 0.197 for the service-time baseline. This advantage is below our margin of 0.05, so the simulator shows no added value over the baseline here.

@@ -874,7 +874,7 @@ The second baseline was defined after the results were known.
 | **Largest absolute error** | | | 0.0124 | 0.3682 | 0.0205 |
 | **Exact stall sets** | | | **15/15** | **7/15** | **15/15** |
 
-With the declared policies, the closed-form baseline is about as accurate as the simulator (same median error, slightly larger maximum). Under Step 3 of the method, the crash agreement of the standalone applications is therefore shared construction, not fidelity evidence.
+With the declared policies, the closed-form baseline is about as accurate as the simulator (same median error, slightly larger maximum). Because the policies are shared in the model (Step 1) and the plan-only baseline confirms that no simulation is needed (Step 3), the crash agreement of the standalone applications is shared construction, not fidelity evidence.
 
 *Coverage.* Crash agreement is now compared with a closed-form baseline for Study 1 (Tables S11a, S23), Mosquitto (Table S26b) and the standalone applications (this table). For Study 2, the observed impact of each target was not saved, so the correlation of the baseline with the observations can only be bounded (Table S11b). Of its 247 targets, 172 are on the eight topologies of Study 1; the other 75, on six topologies, have no direct comparison. The single smoke-test runs in Table S7 are not used as evidence.
 
@@ -956,11 +956,11 @@ The baseline above has no broker, so it is not a fair test on MQTT. (For the rec
 | `S3_transit` vs. `broker_transit` | p50 | 7/8 | +0.161 `[+0.074, +0.303]` | 0.0078 | simulator adds value |
 | `S3_transit` vs. `broker_transit` | p95 | 7/8 | +0.100 `[−0.038, +0.148]` | 0.0742 | inconclusive |
 
-The comparison in bold was named in advance as the deciding one. By the rule, the p95 agreement of `S2` counts as limited, post hoc fidelity evidence on the seven topologies within the tolerance (all except `realworld_edgex`). Two findings weaken it. The p95 comparison is inconclusive for both calibrated versions. The baseline engine `S0`, which has no broker stations, has a lower median p95 error than `S2` (0.247 against 0.278; Table S28b), so the result does not support the broker model.
+The comparison in bold was named in advance as the deciding one. By the rule, the p95 agreement of `S2` counts as limited, post hoc evidence of fidelity with added value on the seven topologies within the tolerance (all except `realworld_edgex`). Two findings weaken it. The p95 comparison is inconclusive for both calibrated versions. The baseline engine `S0`, which has no broker stations, has a lower median p95 error than `S2` (0.247 against 0.278; Table S28b), so the result does not support the broker model.
 
 #### Table S31c: Standalone applications (descriptive)
 
-One application gives one value per metric, so no test is possible, and none of these results is counted as fidelity evidence. The DDS applications use the service-time baseline with fitted times, and the MQTT application uses `broker_transit`. A positive advantage favours the simulator.
+One application gives one value per metric, so no statistical test of added value is possible, and these results are reported descriptively rather than counted under Step 3. The DDS applications use the service-time baseline with fitted times, and the MQTT application uses `broker_transit`. A positive advantage favours the simulator.
 
 | Application | Metric | Simulator error | Baseline error | Advantage | Simulator within tolerance | Margin (0.05) |
 |---|---|---:|---:|---:|---|---|

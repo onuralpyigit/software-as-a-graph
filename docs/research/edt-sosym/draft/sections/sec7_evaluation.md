@@ -44,7 +44,7 @@ Calibration did not rescue the shared pool either: its median errors grew to 1.1
 
 **Figure 4.** Latency errors on the eight DDS topologies of C-H1. Arrows lead from independent stations to the shared CPU pool. Crosses show the service-time baseline, computed from the same calibration run as the triangles. Dashed lines mark the tolerances. $^{\star}$Generated for this study. †Busiest container saturated its core (about 101% CPU)
 
-**Calibrated latency on DDS (post hoc).** Calibrated independent stations reached a median p95 error of 0.119, with 7 of 8 topologies within the 35% tolerance. Step 3 qualifies this apparent success. The service-time baseline, which uses the same calibration data but no queueing and no simulation, is also within 35% on 7 of 8 topologies (Table 9). The simulator had the lower error on 7 of 8 ($p = 0.008$), but its median advantage of 0.040 is below our margin, so we do not count the p95 result as fidelity evidence. This does not mean that the agreement was built in, only that calibrated service times alone predict tail latency almost as well. Without calibration, the comparison was inconclusive (Table S31).
+**Calibrated latency on DDS (post hoc).** Calibrated independent stations reached a median p95 error of 0.119, with 7 of 8 topologies within the 35% tolerance. Step 3 qualifies this apparent success. The service-time baseline, which uses the same calibration data but no queueing and no simulation, is also within 35% on 7 of 8 topologies (Table 9). The simulator had the lower error on 7 of 8 ($p = 0.008$), but its median advantage of 0.040 is below our margin, so it shows no added value over the baseline. This does not mean it is unfaithful or built in; calibrated service times alone explain nearly all of the accuracy. Without calibration, the comparison was inconclusive (Table S31).
 
 **Table 9.** Step 3 for latency: simulator against service-time baseline on the eight topologies each of C-H1 (DDS, calibrated independent stations) and C-H2 (MQTT, planned broker times). A positive HL value favours the simulator (Online Resource 1, Table S31)
 
@@ -60,7 +60,7 @@ Calibration did not rescue the shared pool either: its median errors grew to 1.1
 
 *Within tolerance*
 
-Median latency gave the reverse pattern. The simulator had the lower p50 error on all 8 topologies ($p = 0.004$), and the advantage of 0.077 exceeds the margin, so simulated queueing appears to add information. However, only 4 of 8 topologies met the 25% tolerance of Step 2. We count this agreement as limited fidelity evidence, and only for those four.
+Median latency gave the reverse pattern. The simulator had the lower p50 error on all 8 topologies ($p = 0.004$), and the advantage of 0.077 exceeds the margin, so simulated queueing appears to add information. However, only 4 of 8 topologies met the 25% tolerance of Step 2. We count this as limited added-value fidelity evidence, and only for those four.
 
 A second counterpart run predicts the evaluation runs far better, with median errors of 0.033 (p50) and 0.045 (p95), so much of the remaining error is not random variation. Part of it may be the transport floor of 0.65–3.36 ms, which the simulator does not model (Table S18).
 
@@ -68,13 +68,13 @@ A second counterpart run predicts the evaluation runs far better, with median er
 
 Mosquitto probably forwards a message within microseconds, so that most of the observed transit time is a fixed offset, which an M/M/1 queue describes poorly. We have not established this as the cause, and a simpler fixed-delay estimate in the follow-up study was not confirmed either (Table S5b). All four p50 improvements were on existing models and none on the new ones, a pattern we noticed after seeing the results and cannot explain. Abstention therefore remains the default.
 
-**Latency on Mosquitto against the baseline (post hoc).** With planned broker times and no calibration, the simulator was within 35% on 7 of 8 topologies for p95. The baseline adds the same broker times to the service times, without queueing; we committed its rule before computing the result. The simulator had the lower error on 7 of 8 topologies ($p = 0.012$, uncorrected), and the advantage of 0.121 exceeds the margin (Table 9). We count this agreement as limited fidelity evidence, and only for the seven topologies within the tolerance. Two findings weaken it: with either calibrated version, the same comparison was inconclusive ($p = 0.074$ each), and the baseline engine had a lower median error without any broker stations, so the result does not support our broker model. For p50, the simulator also beat the baseline, but only 2 of 8 met the tolerance.
+**Latency on Mosquitto against the baseline (post hoc).** With planned broker times and no calibration, the simulator was within 35% on 7 of 8 topologies for p95. The baseline adds the same broker times to the service times, without queueing; we committed its rule before computing the result. The simulator had the lower error on 7 of 8 topologies ($p = 0.012$, uncorrected), and the advantage of 0.121 exceeds the margin (Table 9). We count this as limited added-value fidelity evidence, and only for those seven topologies. Two findings weaken it: with either calibrated version, the same comparison was inconclusive ($p = 0.074$ each), and the baseline engine had a lower median error without any broker stations, so the result does not support our broker model. For p50, the simulator also beat the baseline, but only 2 of 8 met the tolerance.
 
 **Network partitions (exploratory).** We cut the network for ten seconds on seven DDS topologies and, for three of them, also on Mosquitto (Tables S13, S26). Reconnection added a median lag of 0.21–4.39 s on DDS and 0.68–2.14 s on Mosquitto, whereas reliable delivery shortened outages by replaying buffered messages. These effects work in opposite directions, so the simulator models partitions only partly: adding a single reconnection delay to $I_{\mathrm{dyn}}$ improved the impact error on only 3 of 5 held-out topologies.
 
 ### RQ3, part 2: Agreement by shared construction
 
-**Crash rankings.** Crash effects depend mainly on placement, routing and trigger policies, which both sides read from the same plan. The simulator ranked the crashes of Study 1 very well, but so did the closed-form baselines. For publisher crashes, $\mathbf{R}$ reached a median $\rho$ of 0.931, against 0.916 for the simulator. For broker and host crashes, $\mathbf{R}_{\mathrm{infra}}$ reached 0.993, against 0.984, and matched the stall sets at least as well on all 8 topologies (Fig. 5). Since a formula over the deployment plan explains these crashes as well as simulation does, agreement on them is not fidelity evidence.
+**Crash rankings.** Crash effects depend mainly on placement, routing and trigger policies, which both sides read from the same plan. The simulator ranked the crashes of Study 1 very well, but so did the closed-form baselines. For publisher crashes, $\mathbf{R}$ reached a median $\rho$ of 0.931, against 0.916 for the simulator. For broker and host crashes, $\mathbf{R}_{\mathrm{infra}}$ reached 0.993, against 0.984, and matched the stall sets at least as well on all 8 topologies (Fig. 5). Since crashes follow shared placement and routing and a plan-only formula matches simulation, this agreement is shared construction, not fidelity evidence.
 
 In Study 2, the simulator again ranked the impacts well (median $\rho = 0.979$), but the observed impact of each target was not saved, so the baseline can only be bounded (Table S11b) and we do not count this agreement either. The dependency view and the graph simulators correlated less with observed message loss ($\rho = 0.40$–$0.65$; Table S23), because they rank by QoS-weighted criticality, not by message rate.
 
@@ -94,7 +94,7 @@ In Study 2, the simulator again ranked the impacts well (median $\rho = 0.979$),
 | DDS mesh (7 containers) | 0.468 | 0.389 | 6/6 | 3/6 | 6/6 |
 | MQTT building automation (7 containers) | 0.214 | 0.238 | 6/6 | 3/6 | 6/6 |
 
-Calibrated latency was mixed, and only the MQTT application met both tolerances. Since a single application allows no statistical test against the baseline, we do not count these results (Table S31).
+Calibrated latency was mixed, and only the MQTT application met both tolerances; with one application, no baseline test of added value is possible (Table S31).
 
 ### RQ4: Cost of twin services and counterpart
 
