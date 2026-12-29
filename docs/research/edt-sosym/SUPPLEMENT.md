@@ -1,7 +1,7 @@
 # Online Resource 1
 
 **Article:** *Independence-Aware Fidelity Assessment of Digital Twin Prototypes: A Model-Driven Approach for Publish–Subscribe Systems*  
-**Journal:** Software and Systems Modeling (Theme Section on Engineering Digital Twins)  
+**Journal:** Software and Systems Modeling (Theme Section on Engineering of Digital Twins)  
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, Department of Computer Engineering, Istanbul Technical University, 34469 Istanbul, Turkey (`yigiti@itu.edu.tr`)
 
@@ -192,7 +192,7 @@ One row per pre-specified hypothesis across all six pre-specified studies refere
 | Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs; 10,950 sim) | **H3** *(secondary)*: S2 vs. closed-form $\mathbf{R}$ | **Not significant** (med `0.916` vs. `0.931`, HL $+0.002$, raw $p = 0.84$) | Same as above | §7.5 (closed-form baselines); Table S9 |
 | Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs; 10,950 sim) | **H4** *(secondary)*: S0 vs. closed-form $\mathbf{R}$ | **Not significant** (HL $-0.014$, raw $p = 0.078$) | Same as above | Table S9 |
 | Study 1 (Part I) | `9f84aad9` | 8 (2,738 obs; 10,950 sim) | **H5** *(secondary)*: S2 vs. S3 delivery error | **Not significant** (HL `0.000`, raw $p = 0.50$; floor effect) | Same as above | Table S9 |
-| Study 2 (Part II) | `0bbe06af` (2026-11-24) | 13 latency / 14 total (853) | **H2.1** *(primary)*: S2 vs. S0 p50 latency | **Better** (11/13 wins, HL $+0.135$, $p = 0.00061$) — *superseded by H2.1-rep* | 4 deviations: fixed run order, omitted validity checks, unblinded per-scenario analysis, no trace archiving (Table S12); 853 vs. 300–360 planned runs | §6.3 (Table 6); §8.4 (internal validity); Tables S10, S12 |
+| Study 2 (Part II) | `0bbe06af` (2026-11-24) | 13 latency / 14 total (853) | **H2.1** *(primary)*: S2 vs. S0 p50 latency | **Better** (11/13 wins, HL $+0.135$, $p = 0.00061$) — *superseded by H2.1-rep* | 4 deviations: fixed run order, omitted validity checks, unblinded per-scenario analysis, no trace archiving (Table S12); 853 vs. 300–360 planned runs | §6.3 (Table 6); §8.3 (internal validity); Tables S10, S12 |
 | Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.2a** *(secondary)*: Infra $\rho > 0.85$ | **Significant** (med `0.979`, $p_{\mathrm{Holm}} = 0.00049$) — *not counted as fidelity evidence* | Same 4 deviations | §6.3, §7.5; Tables S10, S11b, S12 |
 | Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.2b** *(secondary)*: Infra stall $J > 0.85$ | **Significant** (med `1.000`, $p_{\mathrm{Holm}} = 0.00049$) — *not counted as fidelity evidence* | Same 4 deviations | §6.3, §7.5; Tables S10, S11b, S12 |
 | Study 2 (Part II) | `0bbe06af` | 14 (853) | **H2.3** *(secondary)*: Perturbed cal. S2 vs. S3 | **Significant** (14/14 wins, HL $+0.096$, $p_{\mathrm{Holm}} = 0.00049$) — *superseded by H2.3-rep* | Same 4 deviations | §6.3; Tables S10, S12 |

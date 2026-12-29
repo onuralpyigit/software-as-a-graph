@@ -38,8 +38,20 @@ html, body {
   font-size: 9.5pt;
   line-height: 1.38;
   color: #111;
+  background: #fff;
+  max-width: none !important;
+  width: 100%;
   margin: 0;
   padding: 0;
+  hyphens: none;
+}
+@media print {
+  body {
+    font-size: 9.5pt;
+    max-width: none !important;
+    margin: 0;
+    padding: 0;
+  }
 }
 h1 {
   font-size: 16pt;
@@ -78,7 +90,7 @@ ul, ol {
 li {
   margin: 1.5pt 0;
 }
-a {
+a, a:visited {
   color: #0b4ea2;
   text-decoration: none;
   overflow-wrap: break-word;
@@ -101,7 +113,6 @@ pre {
   padding: 6pt 8pt;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  break-inside: avoid;
 }
 pre code {
   background: transparent;
@@ -114,6 +125,7 @@ hr {
   margin: 10pt 0;
 }
 table {
+  display: table;
   width: 100%;
   border-collapse: collapse;
   margin: 5pt 0 8pt 0;
@@ -121,6 +133,11 @@ table {
   line-height: 1.24;
   table-layout: auto;
   overflow: visible !important;
+}
+tbody {
+  margin-top: 0;
+  border-top: none;
+  border-bottom: none;
 }
 colgroup, col {
   width: auto !important;
@@ -187,15 +204,22 @@ def polish_html(html: str) -> str:
     # Remove Pandoc's default inline table/scroll styles if any
     html = re.sub(r'\s+style="width:\d+%;"', "", html)
 
-    # Insert <wbr> after underscores and slashes inside inline <code> tags (outside <pre>)
+    # Insert <wbr> after underscores/slashes and every 8 chars in long hex digests (e.g. SHA-256)
+    # inside inline <code> tags (outside <pre>) so wide hashes never force Chromium to shrink the page.
+    def _wrap_inline_code(m: re.Match[str]) -> str:
+        body = re.sub(r"([_/])", r"\1<wbr>", m.group(1))
+        body = re.sub(
+            r"(?<![0-9a-fA-F])([0-9a-fA-F]{32,64})(?![0-9a-fA-F])",
+            lambda hm: "<wbr>".join(
+                hm.group(1)[j : j + 8] for j in range(0, len(hm.group(1)), 8)
+            ),
+            body,
+        )
+        return f"<code>{body}</code>"
+
     parts = re.split(r"(<pre\b[^>]*>.*?</pre>)", html, flags=re.S)
     for i in range(0, len(parts), 2):
-        parts[i] = re.sub(
-            r"<code>(.*?)</code>",
-            lambda m: "<code>" + re.sub(r"([_/])", r"\1<wbr>", m.group(1)) + "</code>",
-            parts[i],
-            flags=re.S,
-        )
+        parts[i] = re.sub(r"<code>(.*?)</code>", _wrap_inline_code, parts[i], flags=re.S)
     return "".join(parts)
 
 

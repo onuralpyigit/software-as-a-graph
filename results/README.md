@@ -47,4 +47,4 @@ Each folder has `manifest.json` (sealed run list with checksums), `attempts.json
 
 ## Not in this repository
 
-Raw traces are too large for Git. This includes the traces of Parts III–VI and the full `hybrid_docker_atm/` report. Study 1 and Study 2 are documented in [RESULTS.md](../docs/research/fidelity/RESULTS.md) and [RESULTS_V2.md](../docs/research/fidelity/RESULTS_V2.md).
+Raw traces are too large for Git. The sealed traces of Parts III–VI (351 runs, 606 MiB) are archived on Zenodo at <https://doi.org/10.5281/zenodo.25668453>, and the Study 1 (Part I) traces (about 12 GB) are archived separately at <https://doi.org/10.5281/zenodo.25668455>. The full `hybrid_docker_atm/` report is also omitted from Git. Study 1 and Study 2 are documented in [RESULTS.md](../docs/research/fidelity/RESULTS.md) and [RESULTS_V2.md](../docs/research/fidelity/RESULTS_V2.md).
