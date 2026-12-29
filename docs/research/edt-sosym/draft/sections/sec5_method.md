@@ -1,10 +1,10 @@
 ## Independence-Aware Fidelity Assessment
 
-Because the counterpart is compiled from $\mathcal{G}$, treating every agreement with it as fidelity would be circular [56]. Our main contribution (**C3**) is a three-step method that separates shared construction from fidelity and tests whether simulation adds value over a closed-form baseline (Fig. 3). Steps 1 and 2 assess fidelity on an independent mechanism; Step 3 checks added value.
+Because the counterpart is compiled from $\mathcal{G}$, treating every agreement with it as fidelity would be circular [56]. Our main contribution (**C3**) is a method that decides in three steps which agreement counts as fidelity evidence for the simulator (Fig. 3). Steps 1 and 2 ask whether the agreement concerns behaviour that the model does not prescribe, and whether it is close enough. Step 3 asks a different question: does the simulator add predictive value over a simple formula? We count only agreement that passes all three steps. A result that fails only Step 3 does not show that the simulator is unfaithful. It shows that the agreement cannot be credited to the simulated dynamics, because a formula without them does about as well.
 
 ![Figure 3](../../figures/fig3_decision.png)
 
-**Figure 3.** Assessment decision path for one compared quantity. Steps 1 and 2 test fidelity on an independent mechanism; Step 3 tests added value over a closed-form baseline
+**Figure 3.** The assessment method as a decision path for one compared quantity, such as crash impact or p95 latency. Only agreement that passes all three steps is counted. Step 3 tests added predictive value; failing it does not show that the simulator is unfaithful
 
 ### Step 1: classify mechanisms before comparing traces
 
@@ -28,7 +28,7 @@ Each report compares an $I_{\mathrm{dyn}}$ trace with a counterpart trace in thr
 
 ### Step 3: test the agreement against closed-form baselines
 
-A closed-form baseline asks “could we have known this without simulating?” using the same inputs without simulated time or queues. Step 3 tests whether simulation adds value over a simpler formula, not whether the simulator is faithful on its own: failing Step 3 does not show unfaithfulness, only that the baseline suffices. On mixed quantities like latency, Step 3 separates simulated dynamics from service times alone; on crashes, a plan-only baseline confirms that the shared plan suffices.
+A closed-form baseline asks “could we have known this without simulating?” using the same inputs without simulated time or queues. On mixed quantities like latency, Step 3 separates simulated dynamics from service times alone; on crashes, a plan-only baseline confirms that the shared plan suffices.
 
 For crashes, the baselines are $\mathbf{R}$ and $\mathbf{R}_{\mathrm{infra}}$ (Eqs. (2) and (3)); for applications with reactive triggers, we also apply the declared trigger policies, which $\mathbf{R}_{\mathrm{infra}}$ ignores. For latency, a *service-time baseline* predicts the p50 and p95 latency of a topic as quantiles of its subscribers' service-time distributions, weighted equally. On MQTT, it adds the service time of the broker. Both the policy extension and this baseline were added after the main results were known.
 
