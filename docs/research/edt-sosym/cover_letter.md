@@ -14,7 +14,7 @@ Before deployment, a digital twin prototype (DTP) has no physical system to be c
 
 **Main findings.** We applied the method in a blinded study of 124 container runs on 16 topologies, together with earlier crash experiments and exploratory tests. Two results that looked strong were qualified by the method. Crash agreement reflected the shared plan, and closed-form baselines predicted crash impact about as well as the simulator did, so it is not fidelity evidence. On DDS, the calibrated simulator reproduced tail latency (p95) within 35% on 7 of 8 topologies, but a formula using only service times did nearly as well, so simulation showed no clear added value over it.
 
-Evidence of fidelity with added value from simulation is limited. For median latency, the simulator beat that formula on all 8 DDS topologies, but its error was within 25% on only 4 of them, and we count the agreement for those four only. On MQTT, the simulator beat a similar formula for tail latency, and we count the agreement for the 7 of 8 topologies within 35%. Both latency baselines were defined after the confirmatory results were known, and the paper says so.
+The fidelity evidence that remains is limited. For median latency, the simulator beat that formula on all 8 DDS topologies, but its error was within 25% on only 4 of them, and we count the agreement for those four only. On MQTT, the simulator beat a similar formula for tail latency, and we count the agreement for the 7 of 8 topologies within 35%. Both latency baselines were defined after the confirmatory results were known, and the paper says so.
 
 Neither hypothesis about simulator timing was confirmed: shared host-CPU pools increased tail-latency error on single-core DDS hosts, and queueing-based broker calibration did not reliably reduce error on Mosquitto. The drift detector met its criteria, with no false alarm on 12 topologies and all 12 global 1.5× slowdowns detected, but this concerns monitoring, not simulator fidelity.
 
@@ -36,7 +36,7 @@ The paper cites the JSS manuscript and explains this relation in Section 1. We c
 
 **Other work.** The graph model extends Yigit and Buzluca (IEEE RASSE 2025), which is cited in the paper. A tool paper in preparation covers modelling, quality diagnosis and refactoring, and does not include the twin method or the evaluation presented here.
 
-**Material.** The manuscript has 23 pages, 5 vector figures and 10 tables. Online Resource 1 (Tables S1–S32) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release `edt-sosym-submission-v1`), and the sealed traces of Parts III–VI are archived on Zenodo (https://doi.org/10.5281/zenodo.25668453). The Study 1 traces are in a separate Zenodo archive (https://doi.org/10.5281/zenodo.25668455).
+**Material.** The manuscript has 24 pages, 5 vector figures and 10 tables. Online Resource 1 (Tables S1–S32) contains the detailed results, protocol provenance and reproduction commands. Code, protocols, models and result summaries are in the public repository (release `edt-sosym-submission-v1`), and the sealed traces of Parts III–VI are archived on Zenodo (https://doi.org/10.5281/zenodo.25668453). The Study 1 traces are in a separate Zenodo archive (https://doi.org/10.5281/zenodo.25668455).
 
 Sincerely,  
 Ibrahim Onuralp Yigit (Corresponding author, `yigiti@itu.edu.tr`) and Feza Buzluca (`buzluca@itu.edu.tr`)  

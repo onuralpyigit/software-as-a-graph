@@ -5,7 +5,7 @@
 - **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca
 - **Target Venue:** *Software and Systems Modeling (SoSyM)* — Rolling Theme Section on *Engineering of Digital Twins* (EDTConf journal-first track)
 - **Framework:** [Software-as-a-Graph (SaG)](../../../README.md) — Unified study protocols in [PREREGISTRATION.md](../fidelity/PREREGISTRATION.md) (Parts I–VI; commit-vs.-run timeline in [SUPPLEMENT.md](SUPPLEMENT.md) Table S5c); sealed 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`) plus native Mosquitto MQTT 5.0 back-end and three standalone applications.
-- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **23 pages**, 11pt Times, 1.5 line spacing, PDF 1.4; 250-word abstract, 9 sections, 5 vector figures, 10 tables, 63 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S32). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
+- **Status:** Revised SoSyM review manuscript ([latex/manuscript.pdf](latex/manuscript.pdf): **24 pages**, 11pt Times, 1.5 line spacing, PDF 1.4; 247-word abstract, 9 sections, 5 vector figures, 10 tables, 63 numbered references, plus Online Resource 1 [SUPPLEMENT.md](SUPPLEMENT.md) Tables S1–S32). The Markdown mirror ([draft.md](draft.md), [draft/sections/](draft/sections/), [draft/references.md](draft/references.md)) is generated directly from the LaTeX source.
 
 ---
 
@@ -44,8 +44,8 @@ Full numbers are in Section 7 of the paper and in [SUPPLEMENT.md](SUPPLEMENT.md)
 | RQ3 | C-H1 (not confirmed): shared host-CPU pools improved p50 on 1/8 topologies and worsened p95 on 8/8 | Simulator fidelity limit on single-core DDS |
 | RQ3 | C-H2 (not confirmed): transit calibration improved p50 on 4/8 and p95 on 3/8 topologies | Simulator fidelity limit on Mosquitto |
 | RQ3 | Post hoc: the calibrated simulator reproduced p95 latency within 35% on 7/8 DDS topologies, and so did a service-time baseline (HL `+0.040`, below the margin of 0.05) | Advantage below the margin; no clear added value over the service-time baseline |
-| RQ3 | Post hoc: for p50 latency, the simulator beat this baseline on 8/8 DDS topologies (HL `+0.077`), but was within 25% on only 4/8 | Limited evidence of fidelity with added value, for those four topologies only |
-| RQ3 | Post hoc: for p95 latency on MQTT, the simulator beat a baseline with broker times (7/8 wins, HL `+0.121`) and was within 35% on 7/8 topologies; inconclusive for the calibrated versions | Limited evidence of fidelity with added value, for those seven topologies only |
+| RQ3 | Post hoc: for p50 latency, the simulator beat this baseline on 8/8 DDS topologies (HL `+0.077`), but was within 25% on only 4/8 | Limited fidelity evidence, for those four topologies only |
+| RQ3 | Post hoc: for p95 latency on MQTT, the simulator beat a baseline with broker times (7/8 wins, HL `+0.121`) and was within 35% on 7/8 topologies; inconclusive for the calibrated versions | Limited fidelity evidence, for those seven topologies only |
 | RQ3 | Closed-form baselines predicted crashes about as well as the simulator (Study 1, Mosquitto). For Study 2, only a bound can be computed | Agreement by shared construction; Study 2 is not counted as fidelity evidence |
 | RQ3 | Three standalone applications written by the authors: 15/15 stall sets matched, also by a closed-form baseline with the declared trigger policies | Correct execution of declared policies; agreement by shared construction |
 | RQ4 | Under 1.01 s for change gating; 107.4 min for hybrid verification on `atm`; 95.3 min for the 124-run study | Cost |
@@ -56,12 +56,12 @@ Full numbers are in Section 7 of the paper and in [SUPPLEMENT.md](SUPPLEMENT.md)
 
 | File | Description |
 |---|---|
-| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 23-page SoSyM review PDF (11pt Times, 1.5 line spacing, PDF 1.4; 250-word abstract, 9 sections, 5 vector figures, 10 tables, 63 numbered references) |
+| [latex/manuscript.pdf](latex/manuscript.pdf) | Compiled 24-page SoSyM review PDF (11pt Times, 1.5 line spacing, PDF 1.4; 247-word abstract, 9 sections, 5 vector figures, 10 tables, 63 numbered references) |
 | [latex/manuscript.tex](latex/manuscript.tex) | Main LaTeX source (`article` class, 11pt, 1.5 spacing, `newtxtext`/`newtxmath`, PDF 1.4; production notes for `sn-jnl`) |
 | [latex/sections/](latex/sections/) | Modular LaTeX source files for the abstract, §§1–9 and declarations |
 | [latex/refs.bib](latex/refs.bib) | Bibliography (63 cited entries, numbered square-bracket citations) |
 | [latex/export_markdown.py](latex/export_markdown.py) | LaTeX-to-Markdown exporter generating synchronized KaTeX-safe mirrors from `manuscript.aux`, `manuscript.bbl` and `latex/sections/*.tex` |
-| [draft.md](draft.md) | Single-file KaTeX-safe Markdown mirror synchronized with the 23-page LaTeX manuscript |
+| [draft.md](draft.md) | Single-file KaTeX-safe Markdown mirror synchronized with the 24-page LaTeX manuscript |
 | [draft/sections/](draft/sections/) | Per-section Markdown mirrors (`abstract.md`, `sec1_introduction.md`–`sec9_conclusion.md`, `declarations.md`) |
 | [draft/references.md](draft/references.md) | Numbered Markdown bibliography (63 entries generated from `latex/manuscript.bbl`) |
 | [figures/](figures/) | High-resolution PNG renders of manuscript figures used by the Markdown mirror |

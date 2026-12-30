@@ -54,7 +54,7 @@ $$
 I_{\mathrm{dyn}}(v) = \frac{D_{\mathrm{pre}}}{E_{\mathrm{pre}}} - \frac{D_{\mathrm{post}}}{E_{\mathrm{post}}}. \tag{1}
 $$
 
-Here, $D$ counts deliveries within their deadline and $E$ expected deliveries, before ($[t_w, t_f)$) and after the fault ($[t_f, T]$). Messages that a failed publisher would have sent still count as expected.
+Here, $D$ counts deliveries within their deadline and $E$ expected deliveries, before ($[t_w, t_f)$) and after the fault ($[t_f, T]$). Messages that a publisher removed by the fault would have sent still count as expected, at its rate before the fault. A publisher that falls silent only because its inputs stop (a cascade) is treated differently: its unsent messages do not count as expected. $I_{\mathrm{dyn}}$ can therefore understate long cascades, which is one reason why we also compare the sets of silent publishers (§5.2).
 
 Some crash effects follow from the deployment plan $\mathcal{P}$ alone and need no simulation. The first baseline, $\mathbf{R}(a)$, is the message rate that readers lose when publisher $a$ stops. It is the rate-weighted reference of [18], without self-subscriptions:
 

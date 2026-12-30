@@ -5,7 +5,7 @@
 **Authors:** Ibrahim Onuralp Yigit, Feza Buzluca  
 **Corresponding author:** Ibrahim Onuralp Yigit, Department of Computer Engineering, Istanbul Technical University, 34469 Istanbul, Turkey (`yigiti@itu.edu.tr`)
 
-This resource accompanies the 23-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, pre-specified claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`, Table S28) with its exploratory processor-sharing follow-up (Table S29), the closed-form baselines for the standalone crashes and for latency (Tables S30–S31), and measured costs (Table S32), together with exact reproduction commands.
+This resource accompanies the 24-page manuscript ([manuscript.pdf](latex/manuscript.pdf)). It provides the metamodel, QoS and chaos mappings, trace-schema thresholds, pre-specified claim table, per-scenario matrices, post-hoc analyses, blinded replications (`H2.1-rep`, `H2.3-rep`), causal ablations, brokerless DDS and single-core CPU controls, nominal-relative drift analyses, native MQTT 5.0 / Eclipse Mosquitto M2S back-end evaluation, all three standalone applications, and the final 124-run cross-middleware confirmatory study (`C-H1`, `C-H2`, `C-H3`, Table S28) with its exploratory processor-sharing follow-up (Table S29), the closed-form baselines for the standalone crashes and for latency (Tables S30–S31), and measured costs (Table S32), together with exact reproduction commands.
 
 ### Reading Guide: Provenance Tags & Legacy Paths
 
@@ -956,7 +956,7 @@ The baseline above has no broker, so it is not a fair test on MQTT. (For the rec
 | `S3_transit` vs. `broker_transit` | p50 | 7/8 | +0.161 `[+0.074, +0.303]` | 0.0078 | simulator adds value |
 | `S3_transit` vs. `broker_transit` | p95 | 7/8 | +0.100 `[−0.038, +0.148]` | 0.0742 | inconclusive |
 
-The comparison in bold was named in advance as the deciding one. By the rule, the p95 agreement of `S2` counts as limited, post hoc evidence of fidelity with added value on the seven topologies within the tolerance (all except `realworld_edgex`). Two findings weaken it. The p95 comparison is inconclusive for both calibrated versions. The baseline engine `S0`, which has no broker stations, has a lower median p95 error than `S2` (0.247 against 0.278; Table S28b), so the result does not support the broker model.
+The comparison in bold was named in advance as the deciding one. By the rule, the p95 agreement of `S2` counts as limited, post hoc fidelity evidence on the seven topologies within the tolerance (all except `realworld_edgex`). Two findings weaken it. The p95 comparison is inconclusive for both calibrated versions. The baseline engine `S0`, which has no broker stations, has a lower median p95 error than `S2` (0.247 against 0.278; Table S28b), so the result does not support the broker model.
 
 #### Table S31c: Standalone applications (descriptive)
 
